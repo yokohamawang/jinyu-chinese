@@ -50,6 +50,19 @@
       }
       return {type:'order',stroke:first,expected:reference[first],box};
     }
+    // A reversed stroke can obscure a swap in the directional comparison.
+    // Require two independently identifiable strokes before reporting an order error.
+    const locationCosts=attempt.map((stroke,i)=>reference.map((target,j)=>{
+      const reversed=stroke.reduce((sum,p,k)=>sum+distance(p,target[target.length-1-k]),0)/stroke.length;
+      return Math.min(costs[i][j],reversed);
+    }));
+    const displaced=locationCosts.filter((row,i)=>{
+      const best=Math.min(...row), target=row.indexOf(best);
+      return target!==i && best<0.23
+        && row.every((cost,j)=>j===target || cost-best>0.035)
+        && locationCosts.every((other,j)=>j===i || other[target]>best);
+    });
+    if(displaced.length>=2) return {type:'order'};
     if(fits(errors)) return {type:'correct'};
     const worst=errors.indexOf(Math.max(...errors));
     return {type:'shape',stroke:worst,expected:reference[worst],box};
