@@ -21,6 +21,7 @@
   function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
   function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   const initialPage=new URLSearchParams(location.search).get('open');
+  let recordsOrigin='self';
   let root, page=['practice','book','records'].includes(initialPage)?initialPage:'learn', selectedSticker=null, pendingPinyin=false;
   if(initialPage==='book'){state.bookOpen=true;state.bookReady=false;state.bookFocusInventory=true;}
   let ownPresenceClient=null,ownPresenceChannel=null,ownPresenceAuth=null,ownPresenceBusy=false;
@@ -121,7 +122,7 @@
   function render(){
     if(!root)return;
     const main=root.querySelector('#kpFeatureMain');
-    const active=page==='book'||page==='rewards'?'self':page==='records'?'learn':page;
+    const active=page==='book'||page==='rewards'?'self':page==='records'?recordsOrigin:page;
     root.querySelectorAll('.kp-feature-nav [data-go]').forEach(b=>b.classList.toggle('is-active',b.dataset.go===active));
     const key=page==='book'?'sticker_book':page==='records'?'learning_records':page==='learn'?'learn':page==='practice'?'practice':page==='friends'?'friends':page==='story'?'story':page==='self'?'self':'rewards';
     const view=window.KoepandaFeatures&&window.KoepandaFeatures[key];
@@ -129,11 +130,11 @@
       main.innerHTML=`<section class="kp-feature-error" role="alert"><h1>このページを読み込めませんでした</h1><p>読み込みが途中で止まった可能性があります。学習ホームへ戻るか、ページを再読み込みしてください。</p><button class="kp-primary" data-go="learn">学習ホームへ戻る</button></section>`;
       return;
     }
-    try{updateMain(main,view({state,img,head,safe,save,STICKERS,QUESTIONS,selectedSticker}));if(typeof view.mount==='function')view.mount({state,img,head,safe,save,STICKERS,QUESTIONS,selectedSticker,main,root,render,toast,modal,closeModal});}
+    try{updateMain(main,view({state,img,head,safe,save,recordsOrigin,STICKERS,QUESTIONS,selectedSticker}));if(typeof view.mount==='function')view.mount({state,img,head,safe,save,STICKERS,QUESTIONS,selectedSticker,main,root,render,toast,modal,closeModal});}
     catch(error){console.error('[Koepanda] feature render failed:',key,error);main.innerHTML=`<section class="kp-feature-error" role="alert"><h1>ページを表示できませんでした</h1><p>このページの読み込み中に問題が起きました。ほかのページへ移動できます。</p><button class="kp-primary" data-go="learn">学習ホームへ戻る</button></section>`;}
   }
   function head(eyebrow,title,sub){return `<div class="kp-page-head"><span class="kp-eyebrow">${eyebrow}</span><h1>${title}</h1><p>${sub}</p></div>`;}
-  function actionContext(){return {state,save,safe,img,head,STICKERS,QUESTIONS,selectedSticker,setSelectedSticker:value=>{selectedSticker=value;},setPage:value=>{page=value;root.scrollTop=0;window.scrollTo(0,0);},root,render,toast,modal,closeModal};}
+  function actionContext(){return {state,save,safe,img,head,STICKERS,QUESTIONS,selectedSticker,setSelectedSticker:value=>{selectedSticker=value;},setPage:value=>{if(value==='records')recordsOrigin=page==='learn'?'learn':'self';page=value;root.scrollTop=0;window.scrollTo(0,0);},root,render,toast,modal,closeModal};}
   window.KP_REWARD_CONTEXT=actionContext;
   window.KP_OPEN_STICKER_BOOK=function(){state.bookOpen=true;state.coversOpen=false;state.bookReady=false;state.bookLoadError=false;state.bookError=false;state.bookFocusInventory=true;open('book');};
   function enterPinyin(){
@@ -142,7 +143,7 @@
     close();window.koepandaEnterKidsCourse();
   }
   function onClick(e){
-    const go=e.target.closest('[data-go]');if(go){pendingPinyin=false;if(go.dataset.go==='book'){state.bookOpen=false;state.bookReady=false;state.coversOpen=false;}page=go.dataset.go;root.scrollTop=0;window.scrollTo(0,0);render();return;}
+    const go=e.target.closest('[data-go]');if(go){pendingPinyin=false;if(go.dataset.go==='book'){state.bookOpen=false;state.bookReady=false;state.coversOpen=false;}if(go.dataset.go==='records')recordsOrigin=page==='learn'?'learn':'self';page=go.dataset.go;root.scrollTop=0;window.scrollTo(0,0);render();return;}
     const b=e.target.closest('[data-action]');if(!b)return;const action=b.dataset.action;
     if(action==='close'){open('learn');return;}
     if(action==='account'){const account=window.KP_ACCOUNT_API;if(account&&typeof account.open==='function')account.open();else toast('ログイン画面を読み込めませんでした。ページを再読み込みしてください。');return;}
