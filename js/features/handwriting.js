@@ -13,28 +13,38 @@
       return line[j-1].map((v,k)=>v+t*(line[j][k]-v));
     });
   }
-  function normalized(lines) {
-    const points=lines.flat();
-    const x=points.map(p=>p[0]), y=points.map(p=>p[1]);
-    const left=Math.min(...x), top=Math.min(...y);
-    const width=Math.max(...x)-left, height=Math.max(...y)-top;
-    const scale=Math.max(width,height,1);
-    return lines.map(line=>samples(line).map(([x,y])=>[(x-left-width/2)/scale,(y-top-height/2)/scale]));
+  function bounds(lines) {
+    let left=Infinity, top=Infinity, right=-Infinity, bottom=-Infinity;
+    for(const line of lines) for(const [x,y] of line){
+      left=Math.min(left,x);top=Math.min(top,y);
+      right=Math.max(right,x);bottom=Math.max(bottom,y);
+    }
+    return {x:(left+right)/2,y:(top+bottom)/2,scale:Math.max(right-left,bottom-top,1)};
   }
-  function matches(lines, model) {
-    if(lines.length!==model.length || lines.some(s=>s.length<2)) return false;
-    const points=lines.flat(), xs=points.map(p=>p[0]), ys=points.map(p=>p[1]);
-    if(Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))<45)return false;
-    const reference=normalized(model), attempt=normalized(lines);
+  function normalized(lines, box) {
+    return lines.map(line=>samples(line).map(([x,y])=>[(x-box.x)/box.scale,(y-box.y)/box.scale]));
+  }
+  function checkWriting(lines, model) {
+    if(lines.length>model.length) return {type:'extra',stroke:model.length};
+    if(lines.length<model.length) return null;
+
+    const box=bounds(lines);
+    if(box.scale<45) return {type:'small'};
+    const reference=normalized(model,bounds(model)), attempt=normalized(lines,box);
     const costs=attempt.map(stroke=>reference.map(target=>
       stroke.reduce((sum,p,j)=>sum+distance(p,target[j]),0)/stroke.length
     ));
     const errors=costs.map((row,i)=>row[i]);
     const fits=values=>Math.max(...values)<0.32 && values.reduce((a,b)=>a+b,0)/values.length<0.16;
-    if(fits(errors)) return 'correct';
+    if(fits(errors)) return {type:'correct'};
     const nearest=costs.map(row=>row.indexOf(Math.min(...row)));
-    if(new Set(nearest).size===model.length && fits(costs.map((row,i)=>row[nearest[i]]))) return 'order';
-    return false;
+    const firstOutOfOrder=nearest.findIndex((target,i)=>i!==target);
+    if(firstOutOfOrder>=0 && new Set(nearest).size===model.length &&
+       fits(costs.map((row,i)=>row[nearest[i]]))){
+      return {type:'order',stroke:firstOutOfOrder,expected:reference[firstOutOfOrder],box};
+    }
+    const worst=errors.indexOf(Math.max(...errors));
+    return {type:'shape',stroke:worst,expected:reference[worst],box};
   }
   window.KP_HANDWRITE=(root,word,finish)=>{
     const symbols=Array.from(word);
@@ -44,7 +54,7 @@
     root.classList.add('hw-root');
     const [slots,pad,status,actions]=root.children, [undo,clear,skip]=actions.children;
     const ctx=pad.getContext('2d');
-    let index=0,lines=[],active=null,done=false;
+    let index=0,lines=[],active=null,done=false,feedback=null;
     function render(){
       let letter=0;
       slots.replaceChildren(...symbols.flatMap(ch=>{
@@ -58,33 +68,81 @@
       }));
       ctx.clearRect(0,0,400,400);
       ctx.lineWidth=7;ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle='#215446';
-      for(const stroke of lines){ctx.beginPath();ctx.moveTo(...stroke[0]);for(const p of stroke.slice(1))ctx.lineTo(...p);ctx.stroke();}
+      lines.forEach((stroke,i)=>{
+        ctx.strokeStyle=i===feedback?.stroke?'#b44932':'#215446';
+        drawStroke(stroke);
+      });
+      if(feedback?.expected){
+        const {expected,box}=feedback;
+        const guide=expected.map(([x,y])=>[x*box.scale+box.x,y*box.scale+box.y]);
+        ctx.save();
+        ctx.strokeStyle='#1b638e';
+        ctx.fillStyle=ctx.strokeStyle;
+        ctx.lineWidth=5;
+        ctx.setLineDash([7,8]);
+        drawStroke(guide);
+        ctx.beginPath();ctx.arc(...guide[0],6,0,2*Math.PI);ctx.fill();
+        ctx.restore();
+      }
       undo.disabled=clear.disabled=!lines.length;
     }
-    function hint(){status.textContent=(index+1)+'文字目を指で書こう';}
+    function drawStroke(stroke){
+      ctx.beginPath();ctx.moveTo(...stroke[0]);
+      for(const p of stroke.slice(1))ctx.lineTo(...p);
+      ctx.stroke();
+    }
+    function hint(){
+      const model=window.KP_WRITE_MEDIANS[chars[index]];
+      const count=lines.length;
+      const progress=model?'（'+count+'／'+model.length+'画）':'';
+      const stroke=(feedback?.stroke+1)+'画目';
+      switch(feedback?.type){
+        case 'extra':
+          status.textContent=progress+' 画数が多いです。「一画戻す」で余分な線を消そう。';
+          break;
+        case 'order':
+          status.textContent=progress+' '+stroke+'で筆順が違います。青い点から点線の方向へ書こう。';
+          break;
+        case 'shape':
+          status.textContent=progress+' '+stroke+'の形・向きを確認しよう。青い点が書き始めです。';
+          break;
+        case 'small':
+          status.textContent=progress+' マスの中にもう少し大きく書こう。';
+          break;
+        default:
+          status.textContent=(index+1)+'文字目を指で書こう'+progress;
+      }
+      status.classList.toggle('hw-feedback',Boolean(feedback));
+    }
     function complete(ok){if(done)return;done=true;pad.hidden=actions.hidden=status.hidden=true;finish(ok,chars.slice(0,index).join(''));}
     function point(e){const r=pad.getBoundingClientRect();return [(e.clientX-r.left)*400/r.width,(e.clientY-r.top)*400/r.height];}
     pad.onpointerdown=e=>{
       if(done||active!==null||e.button!==0)return;
-      pad.setPointerCapture(e.pointerId);active=e.pointerId;lines.push([point(e)]);render();
+      const model=window.KP_WRITE_MEDIANS[chars[index]];
+      if(model && lines.length>model.length)return;
+      feedback=null;
+      active=e.pointerId;pad.setPointerCapture(active);lines.push([point(e)]);render();
     };
     pad.onpointermove=e=>{if(e.pointerId===active){lines.at(-1).push(point(e));render();}};
-    pad.onlostpointercapture=pad.onpointercancel=e=>{if(e.pointerId===active){active=null;lines.pop();render();}};
+    pad.onpointercancel=e=>{if(e.pointerId===active){active=null;lines.pop();refreshFeedback();}};
     pad.onpointerup=e=>{
       if(active!==e.pointerId)return;
       active=null;lines.at(-1).push(point(e));
-      const model=window.KP_WRITE_MEDIANS[chars[index]];
-      const result=model && matches(lines,model);
-      if(result){
-        index++;lines=[];render();
-        if(index===chars.length)complete(true);else {hint();if(result==='order')status.textContent='「'+chars[index-1]+'」を入力しました。筆順も確認しよう。'+status.textContent;}
-      }else{
-        render();
-        if(model && lines.length>=model.length)status.textContent=(index+1)+'文字目の「'+chars[index]+'」を書いてみよう（'+model.length+'画）。「一画戻す」か「書き直す」で何度でも試せます。';
-      }
+      refreshFeedback();
     };
-    undo.onclick=()=>{active=null;lines.pop();hint();render();};
-    clear.onclick=()=>{active=null;lines=[];hint();render();};
+    function refreshFeedback(){
+      const model=window.KP_WRITE_MEDIANS[chars[index]];
+      feedback=model?checkWriting(lines,model):null;
+      if(feedback?.type==='correct'){
+        index++;lines=[];feedback=null;render();
+        if(index===chars.length)complete(true);
+        else hint();
+        return;
+      }
+      render();hint();
+    }
+    undo.onclick=()=>{if(active===null){lines.pop();refreshFeedback();}};
+    clear.onclick=()=>{if(active===null){lines=[];refreshFeedback();}};
     skip.onclick=()=>complete(false);render();hint();
   };
 })();
