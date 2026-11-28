@@ -25,7 +25,14 @@
     return lines.map(line=>samples(line).map(([x,y])=>[(x-box.x)/box.scale,(y-box.y)/box.scale]));
   }
   function checkWriting(lines, model) {
-    if(lines.length>model.length) return {type:'extra',stroke:model.length};
+    if(lines.length>model.length){
+      // A brief tap or a split stroke can occur anywhere in the character.
+      // Report an order error only if omitting one trace still supports it.
+      const candidates=lines.map((_,i)=>checkWriting(lines.filter((_,j)=>j!==i),model));
+      const order=candidates.some(result=>result?.type==='order')
+        && !candidates.some(result=>result?.type==='correct');
+      return {type:'extra',order};
+    }
     if(lines.length<model.length) return null;
 
     const box=bounds(lines);
@@ -119,7 +126,9 @@
       const stroke=(feedback?.stroke+1)+'画目';
       switch(feedback?.type){
         case 'extra':
-          status.textContent=progress+' 画数が多いです。「一画戻す」で余分な線を消そう。';
+          status.textContent=progress+(feedback.order
+            ? ' 画数が多く、筆順にも違いがあります。「書き直す」で最初から書いてみよう。'
+            : ' 画数が多いです。途中で線が分かれていないか確認しよう。「書き直す」でやり直せます。');
           break;
         case 'order':
           status.textContent=progress+(feedback.expected
@@ -145,6 +154,12 @@
       lines.pop();
       refreshFeedback();
     }
+    // Suppress Safari's native long press before it selects nearby prompt text.
+    pad.addEventListener('touchstart',event=>{
+      if(event.cancelable)event.preventDefault();
+      const selection=window.getSelection();
+      if(selection && !selection.isCollapsed)selection.removeAllRanges();
+    },{passive:false});
     root.onselectstart=e=>e.preventDefault();
     pad.oncontextmenu=e=>e.preventDefault();
     pad.onpointerdown=e=>{
