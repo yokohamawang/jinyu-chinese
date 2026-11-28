@@ -7,3 +7,12 @@
 .hw-root > small {width:100%;min-height:2.7em;line-height:1.35}
 .hw-root > .hw-feedback {color:#943823;font-weight:600}
 .hw-root, .hw-root * {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+.g4-card:has(.hw-pad:not([hidden])),
+.g4-card:has(.hw-pad:not([hidden])) *,
+body:has(.hw-pad:not([hidden])) .ps-question-card,
+body:has(.hw-pad:not([hidden])) .ps-question-card * {
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
