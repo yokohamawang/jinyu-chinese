@@ -36,23 +36,15 @@
   function friendName(userId,profiles){return profiles[userId]?.nickname||'Koepanda learner';}
   function avatarMarkup(key,label,extra=''){const avatar=AVATARS[key]||AVATARS.xiaoyin;return `<span class="kp-avatar-art ${esc(avatar.color)} ${extra}" role="img" aria-label="${esc(label||avatar.label)}のアバター">${avatar.image?`<img src="${esc(avatar.image)}" alt="">`:avatar.emoji}</span>`;}
   function clearFriendPresence(){const channels=friendPresenceChannels.splice(0);channels.forEach(channel=>{try{snapshot?.client?.removeChannel(channel);}catch(_){}});onlineByFriend={};}
-  function onlineTotal(data){
-    const ids=data.accepted.map(row=>row.user_low===data.user.id?row.user_high:row.user_low)
-      .filter(id=>data.profiles[id]?.online_visible);
-    if(ids.some(id=>typeof onlineByFriend[id]!=='boolean'))return '—';
-    return String(ids.filter(id=>onlineByFriend[id]===true).length);
-  }
-  function progressRanking(ids,profiles,progress,selfId){
-    const rows=ids.filter(id=>(id===selfId||profiles[id]?.progress_visible) && progress[id]?.completed_units!=null)
-      .map(id=>({id,units:Number(progress[id].completed_units)}))
-      .filter(row=>Number.isFinite(row.units)).sort((a,b)=>b.units-a.units);
-    if(!rows.length)return '';
-    let rank=0;
-    const items=rows.map(({id,units},i)=>{
-      if(!i||units!==rows[i-1].units)rank=i+1;
-      return `<li class="${id===selfId?'kp-ranking-self':''}"><b>${rank}位</b>　${id===selfId?'あなた':esc(friendName(id,profiles))}　${units}単元</li>`;
-    });
-    return `<section class="kp-friends-card"><h2>友だちの学習ランキング</h2><p>あなたと学習記録を公開している友だちの累計完了単元数</p><ul style="list-style:none;padding:0">${items.join('')}</ul></section>`;
+  function progressRanking(leaderboard){
+    const rows=leaderboard?.rows||[];
+    const items=rows.map(row=>`<li class="${row.is_self?'kp-ranking-self':''}"><b>${Number(row.place)}位</b>　${esc(row.nickname||'Koepanda learner')}${row.is_self?'（あなた）':''}　${Number(row.completed_units)}単元</li>`).join('');
+    const results=!leaderboard?'ランキングを読み込めませんでした。':rows.length?'':'ランキングに表示できる学習記録はまだありません。';
+    return `<section class="kp-friends-card"><h2>みんなの学習ランキング</h2>
+      <p>参加した学習者の累計完了単元数・上位20人</p>
+      ${items?`<ol style="list-style:none;padding:0">${items}</ol>`:`<p>${results}</p>`}
+      ${leaderboard?`<p>プロフィール設定で参加できます。参加すると、表示名と完了単元数がログイン中の学習者に公開されます。</p><button class="kp-secondary" data-action="profile-open">参加設定</button>`:''}
+    </section>`;
   }
   function paintPresence(userId){
     const visible=snapshot?.profiles?.[userId]?.online_visible;
@@ -62,8 +54,6 @@
       const text=el.querySelector('[data-presence-label]');
       if(text)text.textContent=!visible?'オンライン状態は非公開':state===true?'オンライン':state===false?'オフライン':state==='error'?'状態を取得できません':'確認中';
     });
-    const count=document.querySelector('[data-kp-online-count]');
-    if(count&&snapshot)count.textContent=onlineTotal(snapshot);
   }
   function listenForFriendPresence(client,userId){
     onlineByFriend[userId]=null;
@@ -231,11 +221,13 @@
     setMessage(main,'データベースと同期しています…',false);
     const relationFilter=`user_low.eq.${user.id},user_high.eq.${user.id}`;
     const participantFilter=`from_user.eq.${user.id},to_user.eq.${user.id}`;
-    const [profileRes,relationsRes,greetingsRes,tradesRes]=await Promise.all([
+    const [profileRes,relationsRes,greetingsRes,tradesRes,leaderboardRes,onlineCount]=await Promise.all([
       client.from('kp_social_profiles').select('user_id,friend_code,nickname,avatar_key,progress_visible,online_visible').eq('user_id',user.id).maybeSingle(),
       client.from('kp_friendships').select('id,user_low,user_high,requested_by,status,created_at,accepted_at').or(relationFilter).order('created_at',{ascending:false}).limit(100),
       client.from('kp_greeting_cards').select('id,from_user,to_user,card_key,created_at,read_at').or(participantFilter).order('created_at',{ascending:false}).limit(20),
-      client.from('kp_sticker_trades').select('id,from_user,to_user,status,created_at,expires_at').or(participantFilter).order('created_at',{ascending:false}).limit(20)
+      client.from('kp_sticker_trades').select('id,from_user,to_user,status,created_at,expires_at').or(participantFilter).order('created_at',{ascending:false}).limit(20),
+      client.rpc('kp_site_learning_leaderboard'),
+      window.KP_SITE_ONLINE?.refresh()
     ]);
     for(const result of [profileRes,relationsRes,greetingsRes,tradesRes])if(result.error)throw result.error;
     const relations=relationsRes.data||[];
@@ -258,8 +250,6 @@
       const result=await client.rpc('kp_friend_learning_summary',{p_friend:id});
       return [id,result.error?null:(Array.isArray(result.data)?result.data[0]:result.data)||null];
     }));
-    const own=await client.from('course_progress').select('*',{count:'exact',head:true}).eq('user_id',user.id).eq('status','completed');
-    if(!own.error&&Number.isInteger(own.count))progress.push([user.id,{completed_units:own.count}]);
     let tradeItems=[];
     const tradeRows=tradesRes.data||[];
     if(tradeRows.length){
@@ -269,7 +259,7 @@
     }
     if(sequence!==loadSequence)return;
     clearFriendPresence();
-    snapshot={client,user,profile:profileRes.data,relations,accepted,pending,profiles,greetings:greetingsRes.data||[],trades:tradeRows,tradeItems,progress:Object.fromEntries(progress)};
+    snapshot={client,user,profile:profileRes.data,relations,accepted,pending,profiles,greetings:greetingsRes.data||[],trades:tradeRows,tradeItems,progress:Object.fromEntries(progress),onlineCount,leaderboard:leaderboardRes.error?null:leaderboardRes.data};
     body.innerHTML=renderBody(snapshot);
     renderInviteQr(body,profileRes.data?.friend_code);
     attachFriendPresence(snapshot);
@@ -293,7 +283,7 @@
     const incomingGreetings=greetings.filter(row=>row.to_user===user.id);
     const incomingTrades=trades.filter(row=>row.to_user===user.id&&row.status==='pending');
     const incomingGreetingsUnread=incomingGreetings.filter(g=>!g.read_at).length;
-    const onlineCount=onlineTotal(data);
+    const onlineCount=data.onlineCount??'—';
     const tab=(id,label,count)=>`<button class="kp-friends-tab ${activeTab===id?'is-active':''}" role="tab" aria-selected="${activeTab===id}" data-action="friends-tab" data-tab="${id}">${label}${count?`<span>${count}</span>`:''}</button>`;
     const friendsPanel=`<section class="kp-friends-card"><div class="kp-friends-section-heading"><span class="kp-friends-section-icon"><img src="./assets/brand/xiaoyin-friends.webp" alt=""></span><div><h2>友だち一覧</h2><p>学習の様子を見て、カードやシールで応援できます。</p></div></div>
       ${friends.length?`<div class="kp-friends-list">${friends.map(id=>{
@@ -302,15 +292,22 @@
         const learning=!p.progress_visible?`<div class="kp-learning-private">学習記録は非公開</div>`:summary?`<div class="kp-learning-summary"><span>${summary.studied_today?'今日は学習したよ':'今日はまだ学習していないよ'}</span><span>今週 <b>${Number(summary.weekly_days)||0}</b> 日</span><span><b>${Number(summary.completed_units)||0}</b> 単元完了</span></div>`:`<div class="kp-learning-private">学習記録を読み込めません</div>`;
         return `<article class="kp-friend-item kp-friend-card-row"><div class="kp-friend-identity">${avatarMarkup(p.avatar_key,friendName(id,profiles))}<div class="kp-friend-info"><b>${esc(friendName(id,profiles))}</b><span class="kp-presence ${onlineByFriend[id]===true?'is-online':''}" data-presence-user="${esc(id)}"><i aria-hidden="true"></i><small data-presence-label>${esc(presence)}</small></span></div></div>${learning}<div class="kp-friend-actions"><button class="kp-secondary kp-friend-action" data-action="greet-friend" data-id="${esc(id)}">応援カード</button><button class="kp-primary kp-friend-action" data-action="trade-open" data-id="${esc(id)}">シール交換</button></div></article>`;
       }).join('')}</div>`:`<div class="kp-friends-empty"><span aria-hidden="true">🌱</span><b>友だちはまだいません</b><p>「申請」から招待コードを使って、友だちを追加できます。</p><button class="kp-secondary" data-action="friends-tab" data-tab="requests">招待コードでつながる</button></div>`}</section>`;
-    const requestsPanel=`<section class="kp-friends-card kp-my-friend-card"><div class="kp-my-friend-top"><div><span class="kp-eyebrow">あなたの招待コード</span><p class="kp-friend-code-value">${esc(profile.friend_code)}</p><small>QRを見せるか、コードを伝えて友だち申請を受け取れます。</small></div><button class="kp-secondary" data-action="copy-friend-code">コードをコピー</button></div><div class="kp-my-friend-qr-row"><div class="kp-my-friend-qr" data-kp-my-friend-qr aria-label="あなたの招待QRコード">QRコードを準備しています…</div><div><b>QRコードでつながる</b><p>友だちにこのQRを見せてもらい、下の「読み取る」から追加できます。</p></div></div></section>
-      <section class="kp-friends-card kp-friend-add-card"><div class="kp-friends-section-heading"><span class="kp-friends-section-icon">🔎</span><div><h2>友だちを追加</h2><p>QRコードを読み取るか、招待コードを入力します。</p></div></div><button type="button" class="kp-qr-scan-button" data-action="friends-scan-qr"><span aria-hidden="true">▦</span> QRコードを読み取る</button><div class="kp-manual-code-divider"><span>またはコードを手入力</span></div><form class="kp-add-friend-form" id="kpFriendForm"><label for="kpFriendCodeInput">招待コード</label><div class="kp-add-friend-controls"><input id="kpFriendCodeInput" name="code" maxlength="12" placeholder="KP-AB12-XYZ" autocapitalize="characters" autocomplete="off" required><button class="kp-primary">申請を送る</button></div><small>読み取ったコードも、送信前にここで確認できます。</small></form></section>
+    const requestsPanel=`<section class="kp-friends-card kp-friend-request-guide" aria-labelledby="kpFriendRequestGuideTitle">
+        <h2 id="kpFriendRequestGuideTitle">友だち追加の手順</h2>
+        <ul>
+          <li><b>申請を受け取る</b>　自分のコードをコピーして、LINEやSMSなどで相手に送ります。相手に友だち申請を送ってもらい、「届いた申請」で承認します。</li>
+          <li><b>申請を送る</b>　相手のコードを入力するか、相手のQRコードを読み取ります。「申請を送る」を押し、相手が承認すると友だちになります。</li>
+        </ul>
+      </section>
+      <section class="kp-friends-card kp-my-friend-card"><div class="kp-my-friend-top"><div><span class="kp-eyebrow">自分の招待コード</span><p class="kp-friend-code-value">${esc(profile.friend_code)}</p><small>コピーしたコードは、メッセージに貼り付けて相手に送れます。</small></div><button class="kp-secondary" data-action="copy-friend-code">自分のコードをコピー</button></div><div class="kp-my-friend-qr-row"><div class="kp-my-friend-qr" data-kp-my-friend-qr aria-label="あなたの招待QRコード">QRコードを準備しています…</div><div><b>自分のQRコード</b><p>この画面を相手に見せて、相手のKoePandaで読み取ってもらいましょう。</p></div></div></section>
+      <section class="kp-friends-card kp-friend-add-card"><div class="kp-friends-section-heading"><span class="kp-friends-section-icon">🔎</span><div><h2>相手に申請を送る</h2></div></div><button type="button" class="kp-qr-scan-button" data-action="friends-scan-qr"><span aria-hidden="true">▦</span> 相手のQRコードを読み取る</button><div class="kp-manual-code-divider"><span>またはコードを入力・貼り付け</span></div><form class="kp-add-friend-form" id="kpFriendForm"><label for="kpFriendCodeInput">相手の招待コード</label><div class="kp-add-friend-controls"><input id="kpFriendCodeInput" name="code" maxlength="12" placeholder="KP-AB12-XYZ" autocapitalize="characters" autocomplete="off" required><button class="kp-primary">申請を送る</button></div><small>QRコードを読み取ると、相手のコードがここに入ります。</small></form></section>
       <section class="kp-friends-card"><div class="kp-friends-section-heading"><span class="kp-friends-section-icon">💌</span><div><h2>届いた申請</h2><p>承認すると友だちに追加されます。</p></div><span class="kp-friends-count">${incoming.length}件</span></div>${requestRows(incoming,user,profiles,true)}<div class="kp-friends-subheading kp-friends-subheading-spaced">送った申請 <span>${outgoing.length}</span></div>${requestRows(outgoing,user,profiles,false)}</section>`;
     const activityPanel=`<section class="kp-friends-card"><div class="kp-friends-section-heading"><span class="kp-friends-section-icon">🎟️</span><div><h2>シール交換</h2><p>内容を確認してから承認・お断りできます。</p></div><span class="kp-friends-count">${incomingTrades.length}件の返事待ち</span></div>
       ${trades.length?`<div class="kp-friends-list">${trades.slice(0,8).map(t=>{const isIncoming=t.to_user===user.id;const other=isIncoming?t.from_user:t.to_user;const items=tradeItems.filter(x=>x.trade_id===t.id);const giving=items.filter(x=>x.offered_by===user.id);const receiving=items.filter(x=>x.offered_by!==user.id);const itemNames=list=>list.length?list.map(x=>`<span class="kp-trade-sticker-chip"><span aria-hidden="true">${esc(x.glyph||'🎟️')}</span>${esc(x.title||'シール')}</span>`).join(''):'<span class="kp-trade-no-items">なし</span>';const details=items.length?`<div class="kp-trade-details"><div><small>あなたが渡す</small><div>${itemNames(giving)}</div></div><div><small>あなたが受け取る</small><div>${itemNames(receiving)}</div></div></div>`:`<p class="kp-trade-details-error">交換内容を読み込めません。更新して確認してください。</p>`;return `<article class="kp-friend-item kp-trade-item"><span class="kp-friend-avatar" aria-hidden="true">🎟️</span><div class="kp-friend-info"><b>${esc(friendName(other,profiles))}</b><small>${items.length}枚を含む交換 · ${shortDate(t.created_at)}</small></div><span class="kp-friends-pill">${esc(TRADE_STATUS[t.status]||t.status)}</span>${details}${t.status==='pending'?(isIncoming?`<div class="kp-friend-actions"><button class="kp-primary kp-friend-action" data-action="trade-reply" data-id="${esc(t.id)}" data-accept="true" ${items.length?'':'disabled'}>内容を確認して承認</button><button class="kp-secondary kp-friend-action" data-action="trade-reply" data-id="${esc(t.id)}" data-accept="false">断る</button></div>`:`<button class="kp-secondary kp-friend-action" data-action="trade-cancel" data-id="${esc(t.id)}">取り消す</button>`):''}</article>`;}).join('')}</div>`:`<div class="kp-friends-empty-inline">交換の申請はまだありません。</div>`}</section>
       <section class="kp-friends-card"><div class="kp-friends-section-heading"><span class="kp-friends-section-icon">💌</span><div><h2>応援カード</h2><p>友だちから届いたカードを確認できます。</p></div><span class="kp-friends-count">${incomingGreetingsUnread}件 未読</span></div>${incomingGreetings.length?`<div class="kp-greeting-inbox">${incomingGreetings.slice(0,10).map(g=>`<article class="kp-greeting-item ${g.read_at?'is-read':'is-unread'}"><span aria-hidden="true">${esc(CARDS[g.card_key]?.icon||'💌')}</span><div><b>${esc(friendName(g.from_user,profiles))}</b><p>${esc(CARDS[g.card_key]?.text||'応援カードが届きました')}</p><small>${shortDate(g.created_at)}</small></div>${!g.read_at?`<button class="kp-secondary kp-friend-action" data-action="greeting-read" data-id="${esc(g.id)}">既読にする</button>`:''}</article>`).join('')}</div>`:`<div class="kp-friends-empty-inline">カードが届いたらここに表示されます。</div>`}</section>`;
-    const panel=activeTab==='requests'?requestsPanel:activeTab==='activity'?activityPanel:friendsPanel+progressRanking([user.id,...friends],profiles,progress,user.id);
+    const panel=activeTab==='requests'?requestsPanel:activeTab==='activity'?activityPanel:friendsPanel+progressRanking(data.leaderboard);
     return `<section class="kp-friends-card kp-friends-profile-strip"><div class="kp-friend-identity">${avatarMarkup(profile.avatar_key,profile.nickname)}<div><b>${esc(profile.nickname||'あなた')}</b><small>あなたの友だちプロフィール</small></div></div><button class="kp-secondary" data-action="profile-open">プロフィール設定</button></section>
-      <div class="kp-friends-overview" aria-label="友だちの状況"><div><b data-kp-online-count aria-live="polite">${onlineCount}</b><span>オンラインの友だち</span></div><div><b>${friends.length}</b><span>友だち</span></div><div><b>${incoming.length}</b><span>届いた申請</span></div></div>
+      <div class="kp-friends-overview" aria-label="友だちの状況"><div><b data-kp-online-count aria-live="polite">${onlineCount}</b><span>全サイトのオンライン人数</span></div><div><b>${friends.length}</b><span>友だち</span></div><div><b>${incoming.length}</b><span>届いた申請</span></div></div>
       <div class="kp-friends-tabs" role="tablist" aria-label="友だちメニュー">${tab('friends','友だち')}${tab('requests','申請',incoming.length)}${tab('activity','交流',incomingTrades.length+incomingGreetingsUnread)}</div>
       ${panel}<p class="kp-friends-safety">オンライン表示と学習記録はプロフィール設定で個別に公開できます。自由入力のチャットやメール検索はありません。</p>`;
   }
@@ -319,7 +316,7 @@
   function openProfile(ctx){
     const p=snapshot.profile||{};
     const choices=Object.entries(AVATARS).map(([key,item])=>`<button type="button" class="kp-avatar-choice ${p.avatar_key===key?'is-selected':''}" data-action="avatar-select" data-avatar="${key}" aria-pressed="${p.avatar_key===key}">${avatarMarkup(key,item.label)}<small>${item.label}</small></button>`).join('');
-    ctx.modal('プロフィール設定',`<form id="kpFriendProfileForm" class="kp-profile-editor"><label for="kpFriendNickname">友だちに表示する名前</label><input id="kpFriendNickname" name="nickname" maxlength="24" required value="${esc(p.nickname||'')}" autocomplete="nickname"><input type="hidden" name="avatar_key" value="${esc(AVATARS[p.avatar_key]?p.avatar_key:'xiaoyin')}"><fieldset><legend>自分のアバター</legend><div class="kp-avatar-picker">${choices}</div></fieldset><label class="kp-friend-privacy"><span><b>学習の様子を友だちに見せる</b><small>今日の学習、今週の日数、完了した単元数を表示します。</small></span><input type="checkbox" name="progress_visible" ${p.progress_visible?'checked':''}></label><label class="kp-friend-privacy"><span><b>オンライン状態を友だちに見せる</b><small>使用中はオンラインと表示します。オフライン時刻は公開しません。</small></span><input type="checkbox" name="online_visible" ${p.online_visible?'checked':''}></label><button class="kp-primary kp-profile-save">設定を保存</button></form>`);
+    ctx.modal('プロフィール設定',`<form id="kpFriendProfileForm" class="kp-profile-editor"><label for="kpFriendNickname">友だちに表示する名前</label><input id="kpFriendNickname" name="nickname" maxlength="24" required value="${esc(p.nickname||'')}" autocomplete="nickname"><input type="hidden" name="avatar_key" value="${esc(AVATARS[p.avatar_key]?p.avatar_key:'xiaoyin')}"><fieldset><legend>自分のアバター</legend><div class="kp-avatar-picker">${choices}</div></fieldset><label class="kp-friend-privacy"><span><b>学習の様子を友だちに見せる</b><small>今日の学習、今週の日数、完了した単元数を表示します。</small></span><input type="checkbox" name="progress_visible" ${p.progress_visible?'checked':''}></label><label class="kp-friend-privacy"><span><b>オンライン状態を友だちに見せる</b><small>使用中はオンラインと表示します。オフライン時刻は公開しません。</small></span><input type="checkbox" name="online_visible" ${p.online_visible?'checked':''}></label>${snapshot.leaderboard?`<label class="kp-friend-privacy"><span><b>みんなの学習ランキングに参加する</b><small>表示名と完了単元数をログイン中の学習者に公開します。</small></span><input type="checkbox" name="leaderboard_visible" ${snapshot.leaderboard.joined?'checked':''}></label>`:''}<button class="kp-primary kp-profile-save">設定を保存</button></form>`);
   }
   async function updateProfile(ctx,form){
     if(!snapshot?.user)throw new Error('sign_in_required');
@@ -330,6 +327,11 @@
     const values={nickname,avatar_key,progress_visible:form.elements.progress_visible.checked,online_visible:form.elements.online_visible.checked};
     const result=await snapshot.client.from('kp_social_profiles').update(values).eq('user_id',snapshot.user.id);
     if(result.error)throw result.error;
+    const leaderboardVisible=form.elements.leaderboard_visible?.checked;
+    if(leaderboardVisible!==undefined && leaderboardVisible!==snapshot.leaderboard?.joined){
+      const rankingResult=await snapshot.client.rpc('kp_set_leaderboard_visibility',{p_visible:leaderboardVisible});
+      if(rankingResult.error)throw rankingResult.error;
+    }
     ctx.closeModal();ctx.toast('プロフィール設定を保存しました。');window.KP_PRESENCE_MANAGER?.refresh?.();await refresh(ctx);
   }
   async function sendRequest(ctx,form){
@@ -401,7 +403,7 @@
     'friends-scan-qr':ctx=>safeAction(ctx,()=>openQrScanner(ctx)),
     'copy-friend-code':ctx=>safeAction(ctx,async()=>{
       const code=snapshot?.profile?.friend_code;if(!code)throw new Error('profile_missing');
-      try{await navigator.clipboard.writeText(code);ctx.toast('招待コードをコピーしました。');}
+      try{await navigator.clipboard.writeText(code);ctx.toast('自分のコードをコピーしました。メッセージに貼り付けて相手に送りましょう。');}
       catch(_){ctx.toast(`あなたの招待コード：${code}`);}
     }),
     account:()=>document.getElementById('kpAccountTrigger')?.click(),
