@@ -41,7 +41,33 @@
     }catch(error){console.warn('[Koepanda] presence sync unavailable:',error);}
     finally{ownPresenceBusy=false;}
   }
+  let siteOnlineCount=null, siteOnlineSync=null, siteOnlineUnavailable=false;
+  function updateSiteOnlineCount(){
+    if(document.hidden || siteOnlineUnavailable)return Promise.resolve(siteOnlineCount);
+    if(siteOnlineSync)return siteOnlineSync;
+    siteOnlineSync=(async()=>{
+      const client=await window.KP_ACCOUNT_API?.getClient?.();
+      if(!client)return null;
+      const {data:{session}={}}=await client.auth.getSession();
+      if(!session)return null;
+      const result=await client.rpc('kp_site_online_count');
+      if(result.error?.code==='PGRST202')siteOnlineUnavailable=true;
+      const count=Number(result.data);
+      return !result.error && result.data!=null && Number.isSafeInteger(count) && count>=0?count:null;
+    })().catch(()=>null).then(count=>{
+      siteOnlineCount=count;
+      const display=document.querySelector('[data-kp-online-count]');
+      if(display)display.textContent=count??'—';
+      return count;
+    }).finally(()=>{siteOnlineSync=null;});
+    return siteOnlineSync;
+  }
   function startPresenceManager(){
+    window.KP_SITE_ONLINE={refresh:updateSiteOnlineCount};
+    updateSiteOnlineCount();
+    setInterval(updateSiteOnlineCount,30000);
+    document.addEventListener('visibilitychange',updateSiteOnlineCount);
+    window.addEventListener('kp-auth-state-changed',()=>setTimeout(updateSiteOnlineCount,0));
     window.KP_PRESENCE_MANAGER={refresh:syncOwnPresence,stop:async()=>{if(ownPresenceClient&&ownPresenceChannel){const channel=ownPresenceChannel;ownPresenceChannel=null;try{await ownPresenceClient.removeChannel(channel);}catch(_){}}}};
     Promise.resolve().then(syncOwnPresence);
     const api=window.KP_ACCOUNT_API;if(api&&typeof api.getClient==='function')Promise.resolve(api.getClient()).then(client=>{if(client&&!ownPresenceAuth)ownPresenceAuth=client.auth.onAuthStateChange(()=>setTimeout(syncOwnPresence,0)).data.subscription;}).catch(()=>{});
