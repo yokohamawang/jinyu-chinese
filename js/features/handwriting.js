@@ -36,13 +36,21 @@
     ));
     const errors=costs.map((row,i)=>row[i]);
     const fits=values=>Math.max(...values)<0.32 && values.reduce((a,b)=>a+b,0)/values.length<0.16;
-    if(fits(errors)) return {type:'correct'};
     const nearest=costs.map(row=>row.indexOf(Math.min(...row)));
-    const firstOutOfOrder=nearest.findIndex((target,i)=>i!==target);
-    if(firstOutOfOrder>=0 && new Set(nearest).size===model.length &&
-       fits(costs.map((row,i)=>row[nearest[i]]))){
-      return {type:'order',stroke:firstOutOfOrder,expected:reference[firstOutOfOrder],box};
+    const reordered = nearest.flatMap((target,i)=>target===i?[]:[i]);
+    const nearestErrors = costs.map((row,i)=>row[nearest[i]]);
+    // A loose shape match can pass even when several strokes are swapped.
+    // Require a clear improvement before treating a near tie as an order error.
+    const improvement = reordered.reduce((sum,i)=>sum+errors[i]-nearestErrors[i],0);
+    if(reordered.length && new Set(nearest).size===model.length &&
+       fits(nearestErrors) && improvement>0.045*reordered.length){
+      const first = reordered[0];
+      if(errors[first]-nearestErrors[first]<=0.045){
+        return {type:'order'};
+      }
+      return {type:'order',stroke:first,expected:reference[first],box};
     }
+    if(fits(errors)) return {type:'correct'};
     const worst=errors.indexOf(Math.max(...errors));
     return {type:'shape',stroke:worst,expected:reference[worst],box};
   }
@@ -101,7 +109,9 @@
           status.textContent=progress+' 画数が多いです。「一画戻す」で余分な線を消そう。';
           break;
         case 'order':
-          status.textContent=progress+' '+stroke+'で筆順が違います。青い点から点線の方向へ書こう。';
+          status.textContent=progress+(feedback.expected
+            ? ' '+stroke+'で筆順が違います。青い点から点線の方向へ書こう。'
+            : ' 筆順が違います。「書き直す」で最初の一画から書いてみよう。');
           break;
         case 'shape':
           status.textContent=progress+' '+stroke+'の形・向きを確認しよう。青い点が書き始めです。';
