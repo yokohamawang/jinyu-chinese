@@ -139,15 +139,29 @@
     }
     function complete(ok){if(done)return;done=true;pad.hidden=actions.hidden=status.hidden=true;finish(ok,chars.slice(0,index).join(''));}
     function point(e){const r=pad.getBoundingClientRect();return [(e.clientX-r.left)*400/r.width,(e.clientY-r.top)*400/r.height];}
+    function cancelStroke(){
+      if(active===null)return;
+      active=null;
+      lines.pop();
+      refreshFeedback();
+    }
+    root.onselectstart=e=>e.preventDefault();
+    pad.oncontextmenu=e=>e.preventDefault();
     pad.onpointerdown=e=>{
-      if(done||active!==null||e.button!==0)return;
+      if(done||!e.isPrimary||e.button!==0)return;
+      e.preventDefault();
+      cancelStroke();
       const model=window.KP_WRITE_MEDIANS[chars[index]];
       if(model && lines.length>model.length)return;
       feedback=null;
-      active=e.pointerId;pad.setPointerCapture(active);lines.push([point(e)]);render();
+      try {pad.setPointerCapture(e.pointerId);} catch {return;}
+      active=e.pointerId;
+      lines.push([point(e)]);
+      render();
     };
     pad.onpointermove=e=>{if(e.pointerId===active){lines.at(-1).push(point(e));render();}};
-    pad.onpointercancel=e=>{if(e.pointerId===active){active=null;lines.pop();refreshFeedback();}};
+    pad.onpointercancel=e=>{if(e.pointerId===active)cancelStroke();};
+    pad.onlostpointercapture=pad.onpointercancel;
     pad.onpointerup=e=>{
       if(active!==e.pointerId)return;
       active=null;lines.at(-1).push(point(e));
