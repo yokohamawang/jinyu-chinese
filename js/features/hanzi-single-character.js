@@ -314,7 +314,9 @@
        (window.KP_HANZI_ALL_ENTRIES||[]).find(e=>(e.character_sequence||[]).includes(right)));
     const correct=replacementPicture(right)||bank.find(item=>item.id===anchor?.entry_id);
     wrongChoices=0;
-    quizPrompt.textContent=choosePicturePrompt;
+    quizPrompt.textContent=correct && !correct.dedicated && correct.word !== right
+      ? `「${correct.word}」の意味に合う絵を選んでね`
+      : choosePicturePrompt;
     delete quizPrompt.dataset.result;
     quizPanel.scrollTop=0;
     if(!correct){
