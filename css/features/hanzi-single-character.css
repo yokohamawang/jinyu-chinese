@@ -361,3 +361,5 @@ body.kp316-active .pre4-finish-unit{display:none!important}
 .kp316-quiz-prompt[data-result]{font-weight:700;overflow-wrap:anywhere}
 .kp316-quiz-prompt[data-result='retry']{color:#9a4216}
 .kp316-quiz-prompt[data-result='correct']{color:#126e55}
+
+.kp316-quiz .kp456-text-choices .kp358-meaning-card{min-height:88px;aspect-ratio:auto;justify-content:center;padding:12px}.kp316-quiz .kp456-text-choices .kp358-meaning-card span{font-size:clamp(15px,4vw,19px);min-height:64px}
