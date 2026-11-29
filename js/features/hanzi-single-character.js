@@ -293,14 +293,12 @@
     return all.filter(e=>e?.recognition?.image_data||e?.recognition?.image).map(e=>({
       id:e.entry_id,word:e.simplified,meaning:e.ja_meaning,chars:e.character_sequence||[],
       imageData:e.recognition?.image_data||'',image:window.KP_HANZI_RECOGNITION_SCENES?.[e.entry_id]||e.recognition?.image||''
-    }));
+    })).map(item=>{const replacement=replacementPicture(item.word);return replacement?{...replacement,id:item.id}:item;});
   };
-  // Dedicated single-character pictures take precedence; retain the original scene catalog.
-  function dedicatedBank(){
-    return HANZI_LESSONS.filter(item=>window.KP_HANZI_CHAR_IMAGES?.[item.char]&&window.KP_HANZI_CHAR_MEANINGS?.[item.char]).map(item=>({
-      id:'char:'+item.char,word:item.char,meaning:window.KP_HANZI_CHAR_MEANINGS[item.char],
-      chars:[item.char],image:window.KP_HANZI_CHAR_IMAGES[item.char],dedicated:true
-    }));
+  // Only the explicitly redrawn characters override the original picture.
+  function replacementPicture(ch){
+    const image=window.KP_HANZI_CHAR_IMAGES?.[ch],meaning=window.KP_HANZI_CHAR_MEANINGS?.[ch];
+    return image&&meaning?{id:'char:'+ch,word:ch,meaning,chars:[ch],image,dedicated:true}:null;
   }
   let selectedMeaning=null;
   const quizPanel=quiz.querySelector('.kp316-quiz-panel');
@@ -309,14 +307,14 @@
   const choosePicturePrompt='意味に合う絵を選んでね';
   let wrongChoices=0;
   function openQuiz(){
-    const right=state.character,scenes=semanticBank(),dedicated=dedicatedBank(),bank=[...scenes,...dedicated];
+    const right=state.character,bank=semanticBank();
     if(!entry(right))return;
     const theme=window.KP_HANZI_UNIT_ENTRIES||[];
-    const anchor=((window.KP_HANZI_ALL_ENTRIES||[]).find(e=>e.simplified===right)||theme.find(e=>(e.character_sequence||[]).includes(right))||
+    const anchor=(theme.find(e=>(e.character_sequence||[]).includes(right))||
        (window.KP_HANZI_ALL_ENTRIES||[]).find(e=>(e.character_sequence||[]).includes(right)));
-    const correct=dedicated.find(item=>item.word===right)||scenes.find(item=>item.id===anchor?.entry_id);
+    const correct=replacementPicture(right)||bank.find(item=>item.id===anchor?.entry_id);
     wrongChoices=0;
-    quizPrompt.textContent=correct&&correct.word!==right?`「${correct.word}」の意味に合う絵を選んでね`:choosePicturePrompt;
+    quizPrompt.textContent=choosePicturePrompt;
     delete quizPrompt.dataset.result;
     quizPanel.scrollTop=0;
     if(!correct){
@@ -326,12 +324,11 @@
       return;
     }
     state.answered=false;selectedMeaning=correct;
-    const normalizeMeaning=value=>String(value||'').replace(/[／、・\s]/g,'');
-    const pool=bank.filter(x=>x.id!==correct.id&&x.word!==correct.word&&x.image!==correct.image&&normalizeMeaning(x.meaning)!==normalizeMeaning(correct.meaning)&&!x.chars.includes(right));
+    const pool=bank.filter(x=>x.id!==correct.id&&x.meaning!==correct.meaning&&(!correct.dedicated|| (x.word!==right&&x.image!==correct.image&&!x.chars.includes(right))));
     // Prefer variety from the same topic, then the existing picture catalog.
     const same=pool.filter(x=>theme.some(e=>e.entry_id===x.id));
     const distractors=[...same.sort(()=>Math.random()-.5),...pool.filter(x=>!same.includes(x)).sort(()=>Math.random()-.5)]
-      .filter((item,i,arr)=>arr.findIndex(x=>x.id===item.id||x.image===item.image||normalizeMeaning(x.meaning)===normalizeMeaning(item.meaning))===i).slice(0,3);
+      .filter((item,i,arr)=>arr.findIndex(x=>x.id===item.id)===i).slice(0,3);
     const choices=[correct,...distractors].sort(()=>Math.random()-.5);
     $('kp316SoundText').textContent=right;
     $('kp360Pinyin').textContent=entry(right)?.pinyin||'';
@@ -341,7 +338,7 @@
       const b=document.createElement('button');b.type='button';b.className='kp358-meaning-card';
       b.setAttribute('aria-label',item.meaning);b.dataset.answer=item.id;
       const img=document.createElement('img');img.alt='';img.loading='eager';
-      img.src=((item.dedicated||window.KP_HANZI_RECOGNITION_SCENES?.[item.id])?'./assets/hanzi/recognition/'+item.image:item.imageData||('./assets/hanzi/recognition/'+item.image));
+      img.src=(item.dedicated||window.KP_HANZI_RECOGNITION_SCENES?.[item.id]?'./assets/hanzi/recognition/'+item.image:item.imageData||('./assets/hanzi/recognition/'+item.image));
       const label=document.createElement('span');label.textContent=item.meaning;
       b.append(img,label);b.onclick=()=>choose(item.id);quizChoices.append(b);
     });
