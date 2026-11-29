@@ -10,14 +10,14 @@ const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
     </header>`;
   }
 
-  function landmark({href, anchor, palette, icon, title, note, topic}, index) {
+  function landmark({href, anchor, palette, icon, title, note, topic, locked, done}, index) {
     return `<li${anchor ? ` id="${escape(anchor)}"` : ''} data-landscape="${palette}" style="--trail-row:${Math.floor(index/2)+1}">
-      <a class="pre4-landmark" href="${href}">
-        <span class="pre4-landmark-pin" aria-hidden="true">${icon}</span>
+      <a class="pre4-landmark" ${locked?'aria-disabled="true"':'href="'+href+'"'}>
+        <span class="pre4-landmark-pin" aria-hidden="true">${locked?'🔒':done?'✓':icon}</span>
         <span class="pre4-landmark-label">
           <strong>${escape(title)}</strong>
           ${topic ? `<span>${escape(topic)}</span>` : ''}
-          ${note ? `<small>${escape(note)}</small>` : ''}
+          ${locked?'<small>前のレッスンに合格すると開きます</small>':note ? `<small>${escape(note)}</small>` : ''}
         </span>
       </a>
     </li>`;
@@ -120,10 +120,11 @@ function speak(text, onError, singleWord=false){
  speechSynthesis.speak(utterance);
 }
 window.addEventListener('pagehide',()=>window.speechSynthesis?.cancel());
+let progress;
 function map(){
  const world=stage<0;
  const stops=(world?stages:lessons.slice(stage*4,stage*4+4).map(row=>row[0])).map((title,i)=>({
-   href:world?'?stage='+i:'?lesson='+(stage*4+i),icon:world?icons[i]:['🌱','🍃','🌼','🍀'][i],
+   locked:!world&&!progress.unlocked(stage,i+1),done:!world&&progress.done(stage,i+1),href:world?'?stage='+i:'?lesson='+(stage*4+i),icon:world?icons[i]:['🌱','🍃','🌼','🍀'][i],
    palette:palettes[world?i:stage],title,note:world?'4つの小さな旅':lessons[stage*4+i][1]
  }));
  back.href=world?'./index.html?open=learn':'./grade4.html';
@@ -305,13 +306,18 @@ function grade(ok,selectedIndex){
  document.querySelector('#feedback').scrollIntoView({block:'nearest'});
  const api=window.KP_ACCOUNT_API;if(api?.recordPracticeAttempt)pendingWrite=pendingWrite.then(()=>api.recordPracticeAttempt(k,'grade4',ok)).catch(()=>false);
 }
-function finish(){
+async function finish(){
+ let passMessage='';
+ if(!reviewing && lesson>=0 && paper<0 && chapterWords<0 && challenge<0){
+   try{passMessage=await progress.finish(stage,lesson%4+1,score,queue.length);}
+   catch{passMessage='合格記録を保存できませんでした。通信を確認して再度挑戦してください。';}
+ }
  if(!reviewing)window.KP_ACCOUNT_API?.recordLearningCompletion('practice',paper>=0?'grade4-mock-'+paper:
    chapterWords>=0?'grade4-words-'+chapterWords+'-'+vocabStart:challenge>=0?'grade4-stage-'+challenge:'grade4-'+lesson);
  const destination=paper>=0?'?exam=1':chapterWords>=0?'?words='+chapterWords:
    challenge>=0?'?stage='+challenge:lesson>=0?'?stage='+stage:'./grade4.html';
  const points=paper>=0&&!reviewing?'<p>リスニング '+sectionScores.listening+' / 100点　筆記 '+sectionScores.written+' / 100点</p>':'';
- show(card('<h2>おつかれさま！</h2><p>'+queue.length+'問中 '+score+'問できました。</p>'+points+
+ show(card('<h2>おつかれさま！</h2><p>'+queue.length+'問中 '+score+'問できました。</p>'+points+(passMessage?'<p>'+escape(passMessage)+'</p>':'')+
    (missed.size?button('まちがえた問題をもう一度','retry',true):'')+link(destination,'ルートへ戻る')));
 }
 async function review(){
@@ -380,6 +386,11 @@ main.addEventListener('click',e=>{
  if(action==='yes'||action==='no')grade(action==='yes');
  if(action==='next'&&answered){position++;if(position<queue.length)question();else finish();}
 });
+async function start(){
+ if(stage>=0 && paper<0 && chapterWords<0 && challenge<0 && !params.has('review') && !params.has('exam')){
+   progress=await window.KP_LESSON_UNLOCK.load('grade4-lessons');
+   if(lesson>=0&&!progress.unlocked(stage,lesson%4+1)){location.replace('?stage='+stage);return;}
+ }
 if(paper>=0){
  back.href='?exam=1';
  queue=mockPapers[paper].map((_,index)=>mockKey(paper,index));
@@ -390,3 +401,5 @@ else if(challenge>=0){
  back.href='?stage='+challenge;
  queue=[key(challenge*4,7),key(challenge*4,6)];question();
 }else if(params.has('review'))review();else if(lesson>=0)study();else map();
+}
+start().catch(()=>show(card('学習記録を読み込めませんでした。'+link(location.search,'もう一度読み込む'))));

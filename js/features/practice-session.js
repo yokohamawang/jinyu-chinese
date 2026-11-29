@@ -377,7 +377,8 @@ function renderMockReview(entries,fullResult){
      section('筆記',entries.filter(({question})=>question.section==='written')):section('まちがえた問題',entries)}
    </details>`;
 }
-function finishPre4Quiz(){
+let stationProgress;
+async function finishPre4Quiz(){
  stopReference();
  window.clearInterval(mockClock);
  document.querySelector('.ps-mock-clock')?.remove();
@@ -396,6 +397,11 @@ function finishPre4Quiz(){
  const entries=fullResult?[...mockAnswers,...unanswered]:pending.map(question=>({
    question, actual:question.actual, number:question.number, ok:false
  }));
+ let passMessage='';
+ if(stationProgress&&!immediateRetry){
+   try{passMessage=await stationProgress.finish(unitId,lesson,score,questions.length);}
+   catch{passMessage='合格記録を保存できませんでした。通信を確認して再度挑戦してください。';}
+ }
  const corrections=renderMockReview(entries,fullResult);
  main.innerHTML=`<section class="ps-finish-card"><img src="./assets/hanzi/teacher-speaking.webp" alt="">
    <h2>${immediateRetry?'解き直しの結果':mockTimedOut?'時間になりました':'テストの結果'}</h2>
@@ -403,6 +409,7 @@ function finishPre4Quiz(){
    ${fullResult?`<p>聞き取り ${listen} / 50 · 筆記 ${written} / 50<br>練習の目安：60点 / 100点</p>`:''}
    <p>${pending.length?`まちがえた問題 ${pending.length}問`:unanswered.length?(mockAnswers.length?'解答した問題はすべて正解です。':'解答なし'):'全問正解！'}</p>
    ${unanswered.length?`<p>未解答 ${unanswered.length}問</p>`:''}
+   ${passMessage?`<p>${esc(passMessage)}</p>`: ''}
    ${corrections}<p role="status" id="pre4SaveStatus"></p>
    ${pending.length?'<button type="button" id="pre4Retry" class="ps-primary ps-return">まちがえた問題を解き直す</button>':''}
    <a class="ps-secondary ps-return" href="./practice-session.html?reviewLesson=pre4">準4級のまちがいレッスンへ</a>
@@ -459,7 +466,12 @@ async function start(){
    location.replace('./practice-session.html?'+params.toString());
    return;
  }
- document.getElementById('routeBack').href=backHref();try{const b=await fetch('./data/practice-catalog-0.1.json?v=301.256');if(!b.ok)throw Error('練習データを読み込めません');catalog=await b.json();if(!reviewLesson&&(track==='scenario'||reviewKey.startsWith('dialogue:'))){await window.KoepandaScenarioDialogue.start({main,catalog,activityId,reviewKey,backHref:backHref()});return}if(!reviewLesson&&(track==='daily'||reviewKey.startsWith('daily:'))){await window.KoepandaDailyPhrase.start({main,catalog,activityId,reviewKey,backHref:backHref()});return}prepareQuestionLayout();const a=await fetch('./data/pre4-content-package-0.1.json');if(!a.ok)throw Error('練習データを読み込めません');courseData=await a.json();if(pre4Quiz||pre4Review)courseData=await pre4.extend(courseData);courseData.vocabulary_entries.forEach(e=>entriesById.set(e.entry_id,e));(catalog.support_tokens||[]).forEach(e=>entriesById.set(e.id,e));catalog.daily_phrase_bank.forEach(e=>entriesById.set(e.id,e));if(reviewLesson)questions=await buildReviewLesson();else if(reviewKey)questions=buildReview(reviewKey);else if(pre4Quiz)questions=pre4.build(courseData,unitId,lesson,mode,shuffle);else if(track==='chapter')questions=buildChapter();else if(track==='theme')questions=buildTheme();else if(track==='daily')questions=buildDaily();else if(track==='scenario')questions=buildScenario();if(!questions.length)throw Error('このルートには問題がありません');document.title=document.getElementById('practiceTopTitle').textContent+' | KoePanda';document.getElementById('sessionTitle').textContent=reviewOnly?'もういちどチャレンジ':pageTitles[track]||'練習';if(pre4Quiz){quizMarkup=main.innerHTML;quizDock=document.querySelector('.ps-action-dock');}loadQuestion(questions[0]);if(mockPaper)startMockClock();}catch(e){const locked=String(e.message).startsWith('unlock:');document.querySelector('.ps-action-dock')?.remove();main.innerHTML=`<div class="ps-error"><b>${locked?'この章はまだ開いていません':'練習を開けませんでした'}</b><p>${locked?'学習ルートで前の章を学んでから、もう一度開いてください。':esc(e.message||'データを読み込めませんでした。')}</p><a class="ps-secondary ps-return" href="${backHref()}">${pre4Review||pre4Quiz?'準4級へ戻る':reviewLesson?'学習の記録に戻る':'ルートに戻る'}</a></div>`}}
+ document.getElementById('routeBack').href=backHref();try{if(pre4Quiz&&mode==='station'){
+   stationProgress=await window.KP_LESSON_UNLOCK.load('pre4-lessons');
+   if(!window.KP_PRE4_STATIONS[unitId]?.[lesson-1] || !stationProgress.unlocked(unitId,lesson)){
+     location.replace('./pre4.html?unit='+encodeURIComponent(unitId));return;
+   }
+ }const b=await fetch('./data/practice-catalog-0.1.json?v=301.256');if(!b.ok)throw Error('練習データを読み込めません');catalog=await b.json();if(!reviewLesson&&(track==='scenario'||reviewKey.startsWith('dialogue:'))){await window.KoepandaScenarioDialogue.start({main,catalog,activityId,reviewKey,backHref:backHref()});return}if(!reviewLesson&&(track==='daily'||reviewKey.startsWith('daily:'))){await window.KoepandaDailyPhrase.start({main,catalog,activityId,reviewKey,backHref:backHref()});return}prepareQuestionLayout();const a=await fetch('./data/pre4-content-package-0.1.json');if(!a.ok)throw Error('練習データを読み込めません');courseData=await a.json();if(pre4Quiz||pre4Review)courseData=await pre4.extend(courseData);courseData.vocabulary_entries.forEach(e=>entriesById.set(e.entry_id,e));(catalog.support_tokens||[]).forEach(e=>entriesById.set(e.id,e));catalog.daily_phrase_bank.forEach(e=>entriesById.set(e.id,e));if(reviewLesson)questions=await buildReviewLesson();else if(reviewKey)questions=buildReview(reviewKey);else if(pre4Quiz)questions=pre4.build(courseData,unitId,lesson,mode,shuffle);else if(track==='chapter')questions=buildChapter();else if(track==='theme')questions=buildTheme();else if(track==='daily')questions=buildDaily();else if(track==='scenario')questions=buildScenario();if(!questions.length)throw Error('このルートには問題がありません');document.title=document.getElementById('practiceTopTitle').textContent+' | KoePanda';document.getElementById('sessionTitle').textContent=reviewOnly?'もういちどチャレンジ':pageTitles[track]||'練習';if(pre4Quiz){quizMarkup=main.innerHTML;quizDock=document.querySelector('.ps-action-dock');}loadQuestion(questions[0]);if(mockPaper)startMockClock();}catch(e){const locked=String(e.message).startsWith('unlock:');document.querySelector('.ps-action-dock')?.remove();main.innerHTML=`<div class="ps-error"><b>${locked?'この章はまだ開いていません':'練習を開けませんでした'}</b><p>${locked?'学習ルートで前の章を学んでから、もう一度開いてください。':esc(e.message||'データを読み込めませんでした。')}</p><a class="ps-secondary ps-return" href="${backHref()}">${pre4Review||pre4Quiz?'準4級へ戻る':reviewLesson?'学習の記録に戻る':'ルートに戻る'}</a></div>`}}
 window.addEventListener('pagehide',()=>{stopReference();if(window.speechSynthesis)speechSynthesis.cancel()});
 start();
 })();

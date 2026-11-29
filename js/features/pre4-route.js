@@ -98,14 +98,14 @@
     </header>`;
   }
 
-  function landmark({href, anchor, palette, icon, title, note, topic}, index) {
+  function landmark({href, anchor, palette, icon, title, note, topic, locked, done}, index) {
     return `<li${anchor ? ` id="${escape(anchor)}"` : ''} data-landscape="${palette}" style="--trail-row:${Math.floor(index/2)+1}">
-      <a class="pre4-landmark" href="${href}">
-        <span class="pre4-landmark-pin" aria-hidden="true">${icon}</span>
+      <a class="pre4-landmark" ${locked?'aria-disabled="true"':'href="'+href+'"'}>
+        <span class="pre4-landmark-pin" aria-hidden="true">${locked?'🔒':done?'✓':icon}</span>
         <span class="pre4-landmark-label">
           <strong>${escape(title)}</strong>
           ${topic ? `<span>${escape(topic)}</span>` : ''}
-          ${note ? `<small>${escape(note)}</small>` : ''}
+          ${locked?'<small>前のレッスンに合格すると開きます</small>':note ? `<small>${escape(note)}</small>` : ''}
         </span>
       </a>
     </li>`;
@@ -174,13 +174,14 @@
     if (stopId) document.getElementById(stopId)?.scrollIntoView({block:'center'});
   }
 
+  let progress;
   function showUnit(unit, stations, stage) {
     const [title, goal] = chapterGoals[unit.unit_id.slice(5)];
     const palette = stage.id;
     main.classList.add('pre4-journey');
     main.innerHTML = mapHeader(title, goal, landscapes[palette].icon) +
       trailMap('lessons', 'レッスンの道', stations.map((item,index) => ({
-        href:stationHref(unit.unit_id,index), anchor:'lesson-'+(index+1), palette,
+        locked:!progress.unlocked(unit.unit_id,index+1), done:progress.done(unit.unit_id,index+1), href:stationHref(unit.unit_id,index), anchor:'lesson-'+(index+1), palette,
         icon:item.sentences ? '💬' : '◈', title:item.title,
       })));
     drawTrail();
@@ -338,9 +339,11 @@
       const stage=stages.find(item=>item.units.includes(unitId.slice(5)));
       if(stage)setBack(mapHref(stage,unitId),'学習ルートへ戻る');
       const stations=window.KP_PRE4_STATIONS[unitId];
+      progress=await window.KP_LESSON_UNLOCK.load('pre4-lessons');
       if(params.has('station')){
         const i=Number(params.get('station'));
         if(!stations[i-1])throw Error('レッスンが見つかりません。');
+        if(!progress.unlocked(unitId,i)){location.replace(route(unitId)+'#lesson-'+i);return;}
         showStation(unit,i,stations[i-1]);return;
       }
       // Old vocabulary-card URLs now open the corresponding sentence lesson.
