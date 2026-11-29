@@ -363,3 +363,8 @@ body.kp316-active .pre4-finish-unit{display:none!important}
 .kp316-quiz-prompt[data-result='correct']{color:#126e55}
 
 .kp316-quiz .kp456-text-choices .kp358-meaning-card{min-height:88px;aspect-ratio:auto;justify-content:center;padding:12px}.kp316-quiz .kp456-text-choices .kp358-meaning-card span{font-size:clamp(15px,4vw,19px);min-height:64px}
+
+/* Compact recognition choice grid; keep the existing illustration-led cards. */
+.kp316-quiz .kp358-meaning-choices:not(.kp456-text-choices){--kp-choice-size:clamp(66px,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - var(--kp-reading-chrome,310px))/2),188px);width:min(100%,calc(2 * var(--kp-choice-size) + 8px));align-self:center;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kp316-quiz .kp358-meaning-choices:not(.kp456-text-choices) .kp358-meaning-card img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;align-self:stretch}
+.kp316-quiz .kp358-meaning-choices:not(.kp456-text-choices) .kp358-meaning-card span{padding:4px 5px;min-height:30px}
