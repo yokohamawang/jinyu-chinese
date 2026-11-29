@@ -287,10 +287,19 @@
     if(stage)selectStage(stage);
     else{quiz.hidden=true;overlay.hidden=true;taskPopup.hidden=true;setStudyStep(2);resetModeSelection()}
   }
-  function characterBank(){
-    return HANZI_LESSONS.filter(item=>window.KP_HANZI_CHAR_MEANINGS?.[item.char]).map(item=>({
-      id:item.char,word:item.char,meaning:window.KP_HANZI_CHAR_MEANINGS[item.char],
-      image:window.KP_HANZI_CHAR_IMAGES?.[item.char]||''
+  // Reuse the existing Pre-4 semantic picture bank; never invent new artwork.
+  const semanticBank=()=>{
+    const all=window.KP_HANZI_ALL_ENTRIES||window.KP_HANZI_UNIT_ENTRIES||[];
+    return all.filter(e=>e?.recognition?.image_data||e?.recognition?.image).map(e=>({
+      id:e.entry_id,word:e.simplified,meaning:e.ja_meaning,chars:e.character_sequence||[],
+      imageData:e.recognition?.image_data||'',image:window.KP_HANZI_RECOGNITION_SCENES?.[e.entry_id]||e.recognition?.image||''
+    }));
+  };
+  // Dedicated single-character pictures take precedence; retain the original scene catalog.
+  function dedicatedBank(){
+    return HANZI_LESSONS.filter(item=>window.KP_HANZI_CHAR_IMAGES?.[item.char]&&window.KP_HANZI_CHAR_MEANINGS?.[item.char]).map(item=>({
+      id:'char:'+item.char,word:item.char,meaning:window.KP_HANZI_CHAR_MEANINGS[item.char],
+      chars:[item.char],image:window.KP_HANZI_CHAR_IMAGES[item.char],dedicated:true
     }));
   }
   let selectedMeaning=null;
@@ -300,47 +309,41 @@
   const choosePicturePrompt='意味に合う絵を選んでね';
   let wrongChoices=0;
   function openQuiz(){
-    const right=state.character,bank=characterBank();
+    const right=state.character,scenes=semanticBank(),dedicated=dedicatedBank(),bank=[...scenes,...dedicated];
     if(!entry(right))return;
-    const correct=bank.find(item=>item.id===right);
+    const theme=window.KP_HANZI_UNIT_ENTRIES||[];
+    const anchor=((window.KP_HANZI_ALL_ENTRIES||[]).find(e=>e.simplified===right)||theme.find(e=>(e.character_sequence||[]).includes(right))||
+       (window.KP_HANZI_ALL_ENTRIES||[]).find(e=>(e.character_sequence||[]).includes(right)));
+    const correct=dedicated.find(item=>item.word===right)||scenes.find(item=>item.id===anchor?.entry_id);
     wrongChoices=0;
-    quizPrompt.textContent=choosePicturePrompt;
+    quizPrompt.textContent=correct&&correct.word!==right?`「${correct.word}」の意味に合う絵を選んでね`:choosePicturePrompt;
     delete quizPrompt.dataset.result;
     quizPanel.scrollTop=0;
     if(!correct){
-      quizPrompt.textContent='この漢字の意味カードを読み込めませんでした。ページを更新してみてね。';
+      quizPrompt.textContent='この漢字の絵を読み込めませんでした。ページを更新してみてね。';
       quizChoices.replaceChildren();quiz.hidden=false;
-      console.warn('[Koepanda] character meaning card unavailable',right,bank.length);
+      console.warn('[Koepanda] semantic scene unavailable',right,anchor?.entry_id,bank.length);
       return;
     }
     state.answered=false;selectedMeaning=correct;
-    const currentScope=scoped();
-    const imageStyle=item=>!item.image?'none':item.image.endsWith('.svg')?'diagram':'illustration';
-    const style=imageStyle(correct);
-    let pictureMode=style!=='none';
-    quizPrompt.textContent=pictureMode?choosePicturePrompt:'漢字の意味を選んでね';
-    const overlapGroups=['二两','朋友','衣服','有在','不没','看视见','语词','饭餐','天日','今现','时点钟','妈爸','学习','医师','东南西北'];
-    const overlaps=(a,b)=>overlapGroups.some(group=>group.includes(a)&&group.includes(b));
-    const eligible=()=>bank.filter(x=>x.id!==correct.id&&x.meaning!==correct.meaning&&!overlaps(x.id,correct.id)&&(!pictureMode||(imageStyle(x)===style&&x.image!==correct.image)));
-    let pool=eligible();
-    if(pictureMode&&new Set(pool.map(x=>x.image)).size<3){pictureMode=false;pool=eligible();quizPrompt.textContent='漢字の意味を選んでね';}
-    // Prefer distractors from the same lesson scope so the choices feel coherent.
-    const same=pool.filter(x=>currentScope.includes(x.id));
+    const normalizeMeaning=value=>String(value||'').replace(/[／、・\s]/g,'');
+    const pool=bank.filter(x=>x.id!==correct.id&&x.word!==correct.word&&x.image!==correct.image&&normalizeMeaning(x.meaning)!==normalizeMeaning(correct.meaning)&&!x.chars.includes(right));
+    // Prefer variety from the same topic, then the existing picture catalog.
+    const same=pool.filter(x=>theme.some(e=>e.entry_id===x.id));
     const distractors=[...same.sort(()=>Math.random()-.5),...pool.filter(x=>!same.includes(x)).sort(()=>Math.random()-.5)]
-      .filter((item,i,arr)=>arr.findIndex(x=>x.meaning===item.meaning||(pictureMode&&x.image===item.image))===i).slice(0,3);
+      .filter((item,i,arr)=>arr.findIndex(x=>x.id===item.id||x.image===item.image||normalizeMeaning(x.meaning)===normalizeMeaning(item.meaning))===i).slice(0,3);
     const choices=[correct,...distractors].sort(()=>Math.random()-.5);
     $('kp316SoundText').textContent=right;
     $('kp360Pinyin').textContent=entry(right)?.pinyin||'';
     quizChoices.replaceChildren();
     quizChoices.classList.add('kp358-meaning-choices');
-    quizChoices.classList.toggle('kp456-text-choices',!pictureMode);
     choices.forEach(item=>{
       const b=document.createElement('button');b.type='button';b.className='kp358-meaning-card';
       b.setAttribute('aria-label',item.meaning);b.dataset.answer=item.id;
       const img=document.createElement('img');img.alt='';img.loading='eager';
-      if(pictureMode)img.src='./assets/hanzi/recognition/'+item.image;
+      img.src=((item.dedicated||window.KP_HANZI_RECOGNITION_SCENES?.[item.id])?'./assets/hanzi/recognition/'+item.image:item.imageData||('./assets/hanzi/recognition/'+item.image));
       const label=document.createElement('span');label.textContent=item.meaning;
-      if(pictureMode)b.append(img);b.append(label);b.onclick=()=>choose(item.id);quizChoices.append(b);
+      b.append(img,label);b.onclick=()=>choose(item.id);quizChoices.append(b);
     });
     quiz.hidden=false;requestAnimationFrame(()=>speak(right));
   }
@@ -360,7 +363,7 @@
       }else{
         const correctCard=cards.find(card=>card.dataset.answer===selectedMeaning.id);
         correctCard.classList.add('hinted');
-        quizPrompt.textContent='緑の枠の答えを選んでね';
+        quizPrompt.textContent='緑の枠の絵を選んでね';
         if(wrongChoices===2)speak(state.character);
       }
       return;
