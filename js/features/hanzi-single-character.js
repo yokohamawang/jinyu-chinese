@@ -326,12 +326,37 @@
       return;
     }
     state.answered=false;selectedMeaning=correct;
-    const pool=bank.filter(x=>x.id!==correct.id&&x.meaning!==correct.meaning&&(!correct.dedicated|| (x.word!==right&&x.image!==correct.image&&!x.chars.includes(right))));
-    // Prefer variety from the same topic, then the existing picture catalog.
-    const same=pool.filter(x=>theme.some(e=>e.entry_id===x.id));
-    const distractors=[...same.sort(()=>Math.random()-.5),...pool.filter(x=>!same.includes(x)).sort(()=>Math.random()-.5)]
-      .filter((item,i,arr)=>arr.findIndex(x=>x.id===item.id)===i).slice(0,3);
-    const choices=[correct,...distractors].sort(()=>Math.random()-.5);
+    const meaningKey = item => item.meaning.replace(/（[^）]*）/g, '').trim();
+    const imageKey = item => item.image || item.imageData;
+    const meanings = new Set([meaningKey(correct)]);
+    const images = new Set([imageKey(correct)]);
+    const themeIds = new Set(theme.map(item => item.entry_id));
+    const pool = bank.filter(item => item.id !== correct.id &&
+      (!correct.dedicated || (item.word !== right && !item.chars.includes(right))));
+    // Sample within the current topic first, then use the wider picture bank.
+    const distractors = [];
+    const shuffleOptions = items => {
+      const shuffled = [...items];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    };
+    const available = [
+      ...shuffleOptions(pool.filter(item => themeIds.has(item.id))),
+      ...shuffleOptions(pool.filter(item => !themeIds.has(item.id))),
+    ];
+    for (const item of available) {
+      const meaning = meaningKey(item);
+      const image = imageKey(item);
+      if (meanings.has(meaning) || images.has(image)) continue;
+      distractors.push(item);
+      meanings.add(meaning);
+      images.add(image);
+      if (distractors.length === 3) break;
+    }
+    const choices = shuffleOptions([correct, ...distractors]);
     $('kp316SoundText').textContent=right;
     $('kp360Pinyin').textContent=entry(right)?.pinyin||'';
     quizChoices.replaceChildren();
