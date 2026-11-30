@@ -10,16 +10,25 @@
     return `<section class="kp-section kp-chapter-practice"><div class="kp-section-title"><h2>今の章を復習</h2><span>今学んでいる章から5問ずつ</span></div><article class="kp-chapter-current"><span class="kp-eyebrow">${data.isComplete?'修了した章':'次のチャレンジ'} · ${String(u.index+1).padStart(2,'0')}</span><h3>${safe(u.title_ja)}</h3><p>${u.wordCount}語・${u.characterCount}字から出題。学習中の章を、3つの方法で復習できます。</p><div class="kp-chapter-modes"><button data-action="chapter-practice" data-unit="${safe(u.unit_id)}" data-mode="word"><b>絵からことば</b><small>場面を見て、ぴったりの中国語を選ぶ</small></button><button data-action="chapter-practice" data-unit="${safe(u.unit_id)}" data-mode="reading"><b>読み方パズル</b><small>漢字に合うピンインと声調を選ぶ</small></button><button data-action="chapter-practice" data-unit="${safe(u.unit_id)}" data-mode="meaning"><b>意味を思い出す</b><small>中国語から日本語の意味を選ぶ</small></button></div></article>${completedList}${data.lockedCount?`<p class="kp-chapter-footnote">次の章は、今の章の学習を終えると開きます。</p>`:''}</section>`;
   }
   function renderPracticeTracks(catalog,completed,safe){
-    if(!catalog)return `<section class="kp-practice-routes"><p class="kp-chapter-loading">練習コースを準備しています…</p></section>`;
     const routes=[
+      {id:'clinic',icon:'👂',title:'聞き分けクリニック',description:'似ている音の違いを知ろう',meta:'発音・聞き分け',href:'./pronunciation-clinic.html'},
+      {id:'scheduled',icon:'📅',title:'今日のおさらい',description:'忘れる前に、少しずつ',meta:'間隔復習',href:'./practice-session.html?reviewLesson=scheduled'},
+      {id:'pinyin-review',icon:'🎧',title:'ピンインの今日の復習',description:'聞きまちがえた音をもう一度',meta:'発音の復習',action:'pinyin-due-review'},
+      {id:'word-review',icon:'📒',title:'ことば・会話の復習',description:'まちがいノートをひらく',meta:'まちがい復習',action:'review'},
+      ...(catalog?[
       {id:'chapter',icon:'🗺️',title:'学習章の練習',description:'学習した章を、読み・意味・ことばのミッションで復習',meta:`${catalog.unit_summaries?.length||11}章`},
       {id:'daily',icon:'💬',title:'日常でよく使う中国語',description:'よく使うひとことを聞いて、声に出して練習',meta:'テーマ別'},
       {id:'scenario',icon:'🎭',title:'場面練習',description:'食事・移動・買い物など、場面ごとの会話を練習',meta:`${catalog.scenario_activities?.length||0}場面`}
+      ]:[])
     ];
-    return `<section class="kp-practice-routes" aria-label="練習コース"><div class="kp-practice-route-grid">${routes.map(route=>`<button class="kp-practice-route kp-route-${route.id}" data-action="practice-route" data-track="${route.id}"><span class="kp-route-icon" aria-hidden="true">${route.icon}</span><span class="kp-route-copy"><b>${safe(route.title)}</b><small>${safe(route.description)}</small><em>${safe(route.meta)}</em></span><span class="kp-route-arrow" aria-hidden="true">›</span></button>`).join('')}</div></section>`;
+    return `<section class="kp-practice-routes" aria-label="練習コース"><div class="kp-practice-route-grid">${routes.map(route=>{
+      const body=`<span class="kp-route-icon" aria-hidden="true">${route.icon}</span><span class="kp-route-copy"><b>${safe(route.title)}</b><small>${safe(route.description)}</small><em>${safe(route.meta)}</em></span><span class="kp-route-arrow" aria-hidden="true">›</span>`;
+      const cls=`kp-practice-route kp-route-${route.id}`;
+      return route.href?`<a class="${cls}" style="text-decoration:none" href="${safe(route.href)}">${body}</a>`:`<button class="${cls}" data-action="${route.action||'practice-route'}"${route.action?'':` data-track="${route.id}"`}>${body}</button>`;
+    }).join('')}</div>${catalog?'':'<p class="kp-chapter-loading">練習コースを準備しています…</p>'}</section>`;
   }
   window.KoepandaFeatures.practice = function({head,state,safe,QUESTIONS}){
-    return `${head('どの練習にする？','練習ひろば','好きなコースを選んで、ゆっくり進もう。')}<div class="kp-practice-welcome"><span aria-hidden="true">🌱</span><p>ひとつずつで大丈夫。気になる練習からはじめよう。</p></div><section class="kp-practice-routes" aria-label="復習"><div class="kp-practice-route-grid"><a class="kp-practice-route" style="text-decoration:none" href="./pronunciation-clinic.html"><span class="kp-route-copy"><b>聞き分けクリニック</b><small>似ている音の違いを知ろう</small></span></a><a class="kp-practice-route" style="text-decoration:none" href="./practice-session.html?reviewLesson=scheduled"><span class="kp-route-copy"><b>今日のおさらい</b><small>忘れる前に、少しずつ</small></span></a><button class="kp-practice-route" data-action="pinyin-due-review"><span class="kp-route-copy"><b>ピンインの今日の復習</b><small>聞きまちがえた音をもう一度</small></span></button><button class="kp-practice-route" data-action="review"><span class="kp-route-copy"><b>ことば・会話の復習</b><small>まちがいノートをひらく</small></span></button></div></section>${renderPracticeTracks(state.practiceCatalog,state.completedUnitIds||[],safe)}`;
+    return `${head('どの練習にする？','練習ひろば','好きなコースを選んで、ゆっくり進もう。')}<div class="kp-practice-welcome"><span aria-hidden="true">🌱</span><p>ひとつずつで大丈夫。気になる練習からはじめよう。</p></div>${renderPracticeTracks(state.practiceCatalog,state.completedUnitIds||[],safe)}`;
   }
   window.KoepandaFeatures.practice.mount=function(ctx){
     const requestedAction=new URLSearchParams(location.search);
