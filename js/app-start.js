@@ -455,7 +455,7 @@ try {
     return `<section class="kp-practice-routes" aria-label="練習コース"><div class="kp-practice-route-grid">${routes.map(route=>`<button class="kp-practice-route kp-route-${route.id}" data-action="practice-route" data-track="${route.id}"><span class="kp-route-icon" aria-hidden="true">${route.icon}</span><span class="kp-route-copy"><b>${safe(route.title)}</b><small>${safe(route.description)}</small><em>${safe(route.meta)}</em></span><span class="kp-route-arrow" aria-hidden="true">›</span></button>`).join('')}</div></section>`;
   }
   window.KoepandaFeatures.practice = function({head,state,safe,QUESTIONS}){
-    return `${head('どの練習にする？','練習ひろば','好きなコースを選んで、ゆっくり進もう。')}<div class="kp-practice-welcome"><span aria-hidden="true">🌱</span><p>ひとつずつで大丈夫。気になる練習からはじめよう。</p></div><section class="kp-practice-routes" aria-label="復習"><div class="kp-practice-route-grid"><button class="kp-practice-route" data-action="pinyin-due-review"><span class="kp-route-copy"><b>ピンインの今日の復習</b><small>聞きまちがえた音をもう一度</small></span></button><button class="kp-practice-route" data-action="review"><span class="kp-route-copy"><b>ことば・会話の復習</b><small>まちがいノートをひらく</small></span></button></div></section>${renderPracticeTracks(state.practiceCatalog,state.completedUnitIds||[],safe)}`;
+    return `${head('どの練習にする？','練習ひろば','好きなコースを選んで、ゆっくり進もう。')}<div class="kp-practice-welcome"><span aria-hidden="true">🌱</span><p>ひとつずつで大丈夫。気になる練習からはじめよう。</p></div><section class="kp-practice-routes" aria-label="復習"><div class="kp-practice-route-grid"><a class="kp-practice-route" style="text-decoration:none" href="./pronunciation-clinic.html"><span class="kp-route-copy"><b>聞き分けクリニック</b><small>似ている音の違いを知ろう</small></span></a><a class="kp-practice-route" style="text-decoration:none" href="./practice-session.html?reviewLesson=scheduled"><span class="kp-route-copy"><b>今日のおさらい</b><small>忘れる前に、少しずつ</small></span></a><button class="kp-practice-route" data-action="pinyin-due-review"><span class="kp-route-copy"><b>ピンインの今日の復習</b><small>聞きまちがえた音をもう一度</small></span></button><button class="kp-practice-route" data-action="review"><span class="kp-route-copy"><b>ことば・会話の復習</b><small>まちがいノートをひらく</small></span></button></div></section>${renderPracticeTracks(state.practiceCatalog,state.completedUnitIds||[],safe)}`;
   }
   window.KoepandaFeatures.practice.mount=function(ctx){
     const requestedAction=new URLSearchParams(location.search);
@@ -2008,9 +2008,9 @@ try {
       if (!sessionResult.data.session) return null;
       var query = c.from('kp_item_mastery')
         .select('item_key,course_key,correct_streak,wrong_count,interval_days,due_at,last_seen_at,mastered_at')
-        .is('mastered_at', null)
         .order('due_at', { ascending: true })
         .limit(100);
+      if (!options?.includeMastered) query = query.is('mastered_at', null);
       if (courseKey) query = query.eq('course_key', String(courseKey));
       if (options?.excludeCourse) query = query.neq('course_key', options.excludeCourse);
       if (options?.dueOnly) query = query.lte('due_at', new Date().toISOString());

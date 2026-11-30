@@ -411,9 +411,9 @@
       if (!sessionResult.data.session) return null;
       var query = c.from('kp_item_mastery')
         .select('item_key,course_key,correct_streak,wrong_count,interval_days,due_at,last_seen_at,mastered_at')
-        .is('mastered_at', null)
         .order('due_at', { ascending: true })
         .limit(100);
+      if (!options?.includeMastered) query = query.is('mastered_at', null);
       if (courseKey) query = query.eq('course_key', String(courseKey));
       if (options?.excludeCourse) query = query.neq('course_key', options.excludeCourse);
       if (options?.dueOnly) query = query.lte('due_at', new Date().toISOString());
