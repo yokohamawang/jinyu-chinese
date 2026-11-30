@@ -24,3 +24,10 @@
 .kp-self-record{display:flex;align-items:center;gap:12px;padding:16px;border-radius:19px;background:#f2f8f0;color:#597362}
 .kp-self-record>span{font-size:27px}
 .kp-self-record p{margin:0;font-size:13px;line-height:1.55}
+
+/* Administrator analytics only */
+[data-traffic-admin] .kp-analytics-period{display:block;width:100%;font:inherit;color:#376e55;background:#fff;border:1px solid #cdded1;border-radius:12px;padding:10px;margin:12px 0;}
+[data-traffic-admin] .kp-account-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
+[data-traffic-admin] .kp-analytics-breakdown{margin:14px 0;}
+[data-traffic-admin] .kp-analytics-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e3eadc;}
+[data-traffic-admin] .kp-analytics-legacy{font-size:12px;color:#65766a;line-height:1.5;}
