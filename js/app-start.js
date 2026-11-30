@@ -2175,6 +2175,12 @@ try {
   function open(where='practice'){pendingPinyin=false;page=where;root.scrollTop=0;window.scrollTo(0,0);root.classList.add('is-open');root.setAttribute('aria-hidden','false');document.body.classList.add('kp-feature-active');render();}
   function close(){root.classList.remove('is-open');root.setAttribute('aria-hidden','true');document.body.classList.remove('kp-feature-active');}
   function updateMain(main,html){
+    // Preserve the live China Explore document during background shell refreshes.
+    // Explicit navigation to the original story or another page still replaces it.
+    if(page==='story'){
+      const live=main.querySelector('.cx-embed iframe');
+      if(live && html.startsWith('<section class="cx-embed"')) return;
+    }
     // Background account/goal updates must not detach the image being downloaded.
     const current=page==='learn'&&main.querySelector('.kp-learning-home');
     if(current){
