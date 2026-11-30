@@ -1295,26 +1295,35 @@ try {
       const membership=await client.from('kp_traffic_admins').select('user_id').eq('user_id',user.id).maybeSingle();
       if(!valid()||membership.error||!membership.data)return;
       const title=document.createElement('h2');title.textContent='管理者メニュー・アクセス統計';
-      const note=document.createElement('p');note.textContent='ページ閲覧数（PV）・日本時間。ゲストを含みます。';
+      const note=document.createElement('p');note.textContent='日本時間・管理者のログイン中のアクセスを除外。UVはブラウザ単位の推計です。';
+      const period=document.createElement('select');period.setAttribute('aria-label','集計期間');period.className='kp-analytics-period';
+      for(const [value,label] of [['today','今日'],['yesterday','昨日'],['week','直近7日間'],['month','直近30日間'],['total','累計']]){const option=document.createElement('option');option.value=value;option.textContent=label;period.append(option);}
       const stats=document.createElement('div');stats.className='kp-account-stats';stats.setAttribute('aria-live','polite');
+      const breakdown=document.createElement('div');breakdown.className='kp-analytics-breakdown';
+      const legacy=document.createElement('p');legacy.className='kp-analytics-legacy';
       const refresh=document.createElement('button');refresh.type='button';refresh.className='kp-secondary';refresh.textContent='更新';
+      const fmt=n=>Number(n||0).toLocaleString('ja-JP');let request=0;
       async function load(){
-        refresh.disabled=true;stats.textContent='集計中…';
+        const seq=++request;const current=()=>valid()&&seq===request;
+        refresh.disabled=true;stats.textContent='集計中…';breakdown.replaceChildren();legacy.textContent='';
         try{
-          const {data,error}=await client.rpc('kp_traffic_summary');
-          if(!valid())return;
-          if(error||!data)throw error||Error('missing summary');
+          const {data,error}=await client.rpc('kp_analytics_summary',{p_period:period.value});
+          if(!current())return;if(error||!data)throw error||Error('missing summary');
           stats.replaceChildren();
-          for(const [key,label] of [['today','今日'],['yesterday','昨日'],['week','直近7日'],['month','直近30日'],['total','累計']]){
+          for(const [key,label] of [['pv','アクセス数（PV）'],['uv','訪問者数（UV・推計）'],['active','アクティブユーザー数'],['registered','登録ユーザー数（累計）'],['new_users','新規登録者数']]){
             const card=document.createElement('div');card.className='kp-account-stat';
             const name=document.createElement('span');name.textContent=label;
-            const count=document.createElement('strong');count.textContent=Number(data[key]).toLocaleString('ja-JP');
-            card.append(name,count);stats.append(card);
+            const count=document.createElement('strong');count.textContent=fmt(data[key]);card.append(name,count);stats.append(card);
           }
-        }catch(_){if(valid())stats.textContent='アクセス統計を取得できませんでした。';}
-        finally{if(valid())refresh.disabled=false;}
+          const heading=document.createElement('h3');heading.textContent='コンテンツ別アクセス';breakdown.append(heading);
+          for(const [key,label] of [['home','ホーム'],['pinyin','ピンイン'],['hanzi','漢字'],['pre4','準4級'],['grade4','4級'],['china','中国探索'],['practice','練習ひろば'],['help','ヘルプ'],['about','Koepandaについて']]){
+            const line=document.createElement('div');line.className='kp-analytics-row';const name=document.createElement('span');name.textContent=label;const count=document.createElement('b');count.textContent=fmt(data.sections?.[key])+' PV';line.append(name,count);breakdown.append(line);
+          }
+          legacy.textContent='旧方式のPV（参考・管理者を含む）：'+fmt(data.legacy_pv)+'。新方式のPV・UVには加算しません。';
+        }catch(_){if(current())stats.textContent='アクセス統計を取得できませんでした。';}
+        finally{if(current())refresh.disabled=false;}
       }
-      refresh.addEventListener('click',load);panel.append(title,note,stats,refresh);panel.hidden=false;await load();
+      period.addEventListener('change',load);refresh.addEventListener('click',load);panel.append(title,note,period,stats,breakdown,legacy,refresh);panel.hidden=false;await load();
     }catch(_){} // A traffic service outage must never interrupt learning.
   }
   window.addEventListener('kp-auth-state-changed',event=>{
@@ -2191,7 +2200,7 @@ try {
   function enterPinyin(){
     if(!window.KP_PINYIN_READY||typeof window.koepandaEnterKidsCourse!=='function'){toast('教材を準備しています。準備ができると自動で開きます。');return;}
     pendingPinyin=false;
-    close();window.koepandaEnterKidsCourse();
+    close();window.koepandaEnterKidsCourse();window.KP_TRAFFIC?.enterPinyin();
   }
   function onClick(e){
     const go=e.target.closest('[data-go]');if(go){pendingPinyin=false;if(go.dataset.go==='book'){state.bookOpen=false;state.bookReady=false;state.coversOpen=false;}if(go.dataset.go==='records')recordsOrigin=page==='learn'?'learn':'self';page=go.dataset.go;root.scrollTop=0;window.scrollTo(0,0);render();return;}

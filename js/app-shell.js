@@ -140,7 +140,7 @@
   function enterPinyin(){
     if(!window.KP_PINYIN_READY||typeof window.koepandaEnterKidsCourse!=='function'){toast('教材を準備しています。準備ができると自動で開きます。');return;}
     pendingPinyin=false;
-    close();window.koepandaEnterKidsCourse();
+    close();window.koepandaEnterKidsCourse();window.KP_TRAFFIC?.enterPinyin();
   }
   function onClick(e){
     const go=e.target.closest('[data-go]');if(go){pendingPinyin=false;if(go.dataset.go==='book'){state.bookOpen=false;state.bookReady=false;state.coversOpen=false;}if(go.dataset.go==='records')recordsOrigin=page==='learn'?'learn':'self';page=go.dataset.go;root.scrollTop=0;window.scrollTo(0,0);render();return;}
