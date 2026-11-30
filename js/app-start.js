@@ -802,6 +802,7 @@ try {
   function dateRange(cfg){if(!cfg.planStart||!cfg.planEnd)return[];const start=new Date(cfg.planStart+'T12:00:00'),end=new Date(cfg.planEnd+'T12:00:00');if(Number.isNaN(+start)||Number.isNaN(+end)||start>end)return[];const out=[];for(const d=new Date(start);d<=end;d.setDate(d.getDate()+1))out.push(dateKey(d));return out}
   function monthMarkup(set,cfg,required){const first=new Date(cursor.getFullYear(),cursor.getMonth(),1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));const planned=new Set(dateRange(cfg)),today=dateKey(new Date());return Array.from({length:42},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);const key=dateKey(d),inMonth=d.getMonth()===cursor.getMonth(),isPlanned=planned.has(key),atStart=key===cfg.planStart,atEnd=key===cfg.planEnd,prior=new Date(d);prior.setDate(prior.getDate()-1);const next=new Date(d);next.setDate(next.getDate()+1);const canAdd=!planned.size||key===dateKey(prior)||key===dateKey(next);const hasRoom=planned.size<required;const enabled=key>=today;return `<button type="button" class="kp-record-date${inMonth?'':' is-outside'}${set.has(key)?' is-done':''}${isPlanned?' is-planned':''}${atStart?' is-plan-start':''}${atEnd?' is-plan-end':''}${key===today?' is-today':''}" data-action="record-plan-date" data-date="${key}" aria-pressed="${isPlanned}" aria-label="${key}${set.has(key)?' 学習済み':''}${isPlanned?' 目標日':''}" ${enabled?'':'disabled'}>${d.getDate()}</button>`}).join('')}
   function render({head,recordsOrigin='self'}){
+    if(loadState==='guest')return `${head('自分の記録','学習記録','ログインすると学習記録を保存・確認できます。')}<section class="kp-section"><p>ゲストでは学習記録をご利用いただけません。</p><button type="button" class="kp-primary" data-action="account">新規登録・ログイン</button></section><button type="button" class="kp-record-back" data-go="${recordsOrigin}">戻る</button>`;
     const local=localDays(),all=days===null?local:days,set=new Set(all),total=set.size,streak=window.KP_GOAL.model(all).streak,cfg=settings(),options=window.KP_GOAL.model(all).options;
     const model=window.KP_GOAL.model(all),goal=model.g.target||0,required=0,planned=dateRange(cfg);const celebration='';
     const weekCount=all.filter(x=>{const d=new Date(x+'T12:00:00'),n=new Date();const monday=new Date(n);monday.setDate(n.getDate()-((n.getDay()+6)%7));monday.setHours(0,0,0,0);const next=new Date(monday);next.setDate(next.getDate()+7);return d>=monday&&d<next}).length;
@@ -817,7 +818,7 @@ try {
 
   }
   const feature=window.KoepandaFeatures.learning_records=render;
-  feature.mount=async ctx=>{ctxRef=ctx;if(loadState!=='idle')return;loadState='loading';const id=++loadId;loading=true;try{const client=await window.KP_ACCOUNT_API?.getClient();const session=client&&await client.auth.getSession();const user=session?.data?.session?.user;if(!user){if(id!==loadId)return;days=localDays();loadState='ready';return}const dates=new Set();
+  feature.mount=async ctx=>{ctxRef=ctx;if(loadState!=='idle')return;loadState='loading';const id=++loadId;loading=true;try{const client=await window.KP_ACCOUNT_API?.getClient();const session=client&&await client.auth.getSession();const user=session?.data?.session?.user;if(!user){if(id!==loadId)return;days=null;loadState='guest';return}const dates=new Set();
       for(let offset=0;;offset+=500){
         const res=await client.from('learning_days').select('study_date').eq('user_id',user.id).order('study_date').range(offset,offset+499);
         if(id!==loadId)return;
@@ -879,11 +880,11 @@ try {
   function progressRanking(leaderboard){
     const rows=leaderboard?.rows||[];
     const items=rows.map(row=>`<li class="${row.is_self?'kp-ranking-self':''}"><b>${Number(row.place)}位</b>　${esc(row.nickname||'Koepanda learner')}${row.is_self?'（あなた）':''}　${Number(row.completed_units)}単元</li>`).join('');
-    const results=!leaderboard?'ランキングを読み込めませんでした。':rows.length?'':'ランキングに表示できる学習記録はまだありません。';
+    const results=!leaderboard?'ランキングを読み込めませんでした。':rows.length?'':'まだ学習者がいません。';
     return `<section class="kp-friends-card"><h2>みんなの学習ランキング</h2>
-      <p>参加した学習者の累計完了単元数・上位20人</p>
+      <p>全学習者の累計完了単元数・上位20人</p>
       ${items?`<ol style="list-style:none;padding:0">${items}</ol>`:`<p>${results}</p>`}
-      ${leaderboard?`<p>プロフィール設定で参加できます。参加すると、表示名と完了単元数がログイン中の学習者に公開されます。</p><button class="kp-secondary" data-action="profile-open">参加設定</button>`:''}
+      ${leaderboard?.self&&!rows.some(row=>row.is_self)?`<p class="kp-ranking-self">あなたの順位：${Number(leaderboard.self.place)}位　${Number(leaderboard.self.completed_units)}単元</p>`:''}
     </section>`;
   }
   function paintPresence(userId){
@@ -1156,7 +1157,7 @@ try {
   function openProfile(ctx){
     const p=snapshot.profile||{};
     const choices=Object.entries(AVATARS).map(([key,item])=>`<button type="button" class="kp-avatar-choice ${p.avatar_key===key?'is-selected':''}" data-action="avatar-select" data-avatar="${key}" aria-pressed="${p.avatar_key===key}">${avatarMarkup(key,item.label)}<small>${item.label}</small></button>`).join('');
-    ctx.modal('プロフィール設定',`<form id="kpFriendProfileForm" class="kp-profile-editor"><label for="kpFriendNickname">友だちに表示する名前</label><input id="kpFriendNickname" name="nickname" maxlength="24" required value="${esc(p.nickname||'')}" autocomplete="nickname"><input type="hidden" name="avatar_key" value="${esc(AVATARS[p.avatar_key]?p.avatar_key:'xiaoyin')}"><fieldset><legend>自分のアバター</legend><div class="kp-avatar-picker">${choices}</div></fieldset><label class="kp-friend-privacy"><span><b>学習の様子を友だちに見せる</b><small>今日の学習、今週の日数、完了した単元数を表示します。</small></span><input type="checkbox" name="progress_visible" ${p.progress_visible?'checked':''}></label><label class="kp-friend-privacy"><span><b>オンライン状態を友だちに見せる</b><small>使用中はオンラインと表示します。オフライン時刻は公開しません。</small></span><input type="checkbox" name="online_visible" ${p.online_visible?'checked':''}></label>${snapshot.leaderboard?`<label class="kp-friend-privacy"><span><b>みんなの学習ランキングに参加する</b><small>表示名と完了単元数をログイン中の学習者に公開します。</small></span><input type="checkbox" name="leaderboard_visible" ${snapshot.leaderboard.joined?'checked':''}></label>`:''}<button class="kp-primary kp-profile-save">設定を保存</button></form>`);
+    ctx.modal('プロフィール設定',`<form id="kpFriendProfileForm" class="kp-profile-editor"><label for="kpFriendNickname">友だちに表示する名前</label><input id="kpFriendNickname" name="nickname" maxlength="24" required value="${esc(p.nickname||'')}" autocomplete="nickname"><input type="hidden" name="avatar_key" value="${esc(AVATARS[p.avatar_key]?p.avatar_key:'xiaoyin')}"><fieldset><legend>自分のアバター</legend><div class="kp-avatar-picker">${choices}</div></fieldset><label class="kp-friend-privacy"><span><b>学習の様子を友だちに見せる</b><small>今日の学習、今週の日数、完了した単元数を表示します。</small></span><input type="checkbox" name="progress_visible" ${p.progress_visible?'checked':''}></label><label class="kp-friend-privacy"><span><b>オンライン状態を友だちに見せる</b><small>使用中はオンラインと表示します。オフライン時刻は公開しません。</small></span><input type="checkbox" name="online_visible" ${p.online_visible?'checked':''}></label>${snapshot.leaderboard?`<label class="kp-friend-privacy"><span><b>ランキングに表示名を公開する</b><small>オフの場合は匿名で表示されます。</small></span><input type="checkbox" name="leaderboard_visible" ${p.leaderboard_visible?'checked':''}></label>`:''}<button class="kp-primary kp-profile-save">設定を保存</button></form>`);
   }
   async function updateProfile(ctx,form){
     if(!snapshot?.user)throw new Error('sign_in_required');
@@ -1168,7 +1169,7 @@ try {
     const result=await snapshot.client.from('kp_social_profiles').update(values).eq('user_id',snapshot.user.id);
     if(result.error)throw result.error;
     const leaderboardVisible=form.elements.leaderboard_visible?.checked;
-    if(leaderboardVisible!==undefined && leaderboardVisible!==snapshot.leaderboard?.joined){
+    if(leaderboardVisible!==undefined && leaderboardVisible!==snapshot.profile?.leaderboard_visible){
       const rankingResult=await snapshot.client.rpc('kp_set_leaderboard_visibility',{p_visible:leaderboardVisible});
       if(rankingResult.error)throw rankingResult.error;
     }
@@ -1281,10 +1282,49 @@ try {
 (function(){
   'use strict';
   window.KoepandaFeatures=window.KoepandaFeatures||{};
-  function syncAccountBox(box,user){if(!box)return;const status=box.querySelector('[data-self-status]'),hint=box.querySelector('[data-self-hint]'),button=box.querySelector('.kp-account-login');if(user){status.textContent='ログイン中';hint.textContent='シール帳の表紙・ページ・貼った位置と、友だち情報はアカウントに保存されます。';button.hidden=true;}else{status.textContent='ゲストとして学習中';hint.textContent='シール帳と友だち機能はログイン後に使えます。表紙や貼った位置はアカウントに保存されます。';button.hidden=false;}}
-  window.addEventListener('kp-auth-state-changed',event=>syncAccountBox(document.querySelector('.kp-self-account'),event.detail?.user||null));
+  function syncAccountBox(box,user){if(!box)return;const status=box.querySelector('[data-self-status]'),hint=box.querySelector('[data-self-hint]'),button=box.querySelector('.kp-account-login');if(user){status.textContent='ログイン中';hint.textContent='シール帳の表紙・ページ・貼った位置と、友だち情報はアカウントに保存されます。';button.hidden=true;}else{status.textContent='ゲストとして学習中';hint.textContent='学習記録・シール帳・友だち機能はログイン後に使えます。本名や住所などの登録は不要です。';button.hidden=false;}}
+  let trafficGeneration=0;
+  async function mountTraffic(box,client,user){
+    const panel=box.parentElement.querySelector('[data-traffic-admin]');
+    if(!panel)return;
+    const generation=++trafficGeneration;
+    panel.hidden=true;panel.replaceChildren();
+    if(!client||!user)return;
+    const valid=()=>generation===trafficGeneration&&panel.isConnected;
+    try{
+      const membership=await client.from('kp_traffic_admins').select('user_id').eq('user_id',user.id).maybeSingle();
+      if(!valid()||membership.error||!membership.data)return;
+      const title=document.createElement('h2');title.textContent='管理者メニュー・アクセス統計';
+      const note=document.createElement('p');note.textContent='ページ閲覧数（PV）・日本時間。ゲストを含みます。';
+      const stats=document.createElement('div');stats.className='kp-account-stats';stats.setAttribute('aria-live','polite');
+      const refresh=document.createElement('button');refresh.type='button';refresh.className='kp-secondary';refresh.textContent='更新';
+      async function load(){
+        refresh.disabled=true;stats.textContent='集計中…';
+        try{
+          const {data,error}=await client.rpc('kp_traffic_summary');
+          if(!valid())return;
+          if(error||!data)throw error||Error('missing summary');
+          stats.replaceChildren();
+          for(const [key,label] of [['today','今日'],['yesterday','昨日'],['week','直近7日'],['month','直近30日'],['total','累計']]){
+            const card=document.createElement('div');card.className='kp-account-stat';
+            const name=document.createElement('span');name.textContent=label;
+            const count=document.createElement('strong');count.textContent=Number(data[key]).toLocaleString('ja-JP');
+            card.append(name,count);stats.append(card);
+          }
+        }catch(_){if(valid())stats.textContent='アクセス統計を取得できませんでした。';}
+        finally{if(valid())refresh.disabled=false;}
+      }
+      refresh.addEventListener('click',load);panel.append(title,note,stats,refresh);panel.hidden=false;await load();
+    }catch(_){} // A traffic service outage must never interrupt learning.
+  }
+  window.addEventListener('kp-auth-state-changed',event=>{
+    const authGeneration=++trafficGeneration;const box=document.querySelector('.kp-self-account');
+    if(!box)return;syncAccountBox(box,event.detail?.user||null);
+    const panel=box.parentElement.querySelector('[data-traffic-admin]');if(panel){panel.hidden=true;panel.replaceChildren();}
+    if(event.detail?.user)window.KP_ACCOUNT_API?.getClient().then(client=>{if(box.isConnected&&authGeneration===trafficGeneration)mountTraffic(box,client,event.detail.user);}).catch(()=>{});
+  });
   const feature=window.KoepandaFeatures.self=function({head,state}){
-    return `${head('記録とコレクション','自分のページ','学習記録を保存して、集めたシールを楽しもう。')}<section class="kp-self-account"><img src="./assets/brand/xiaoyin-mascot.png" alt="小音"><div><b data-self-status>アカウントを確認中…</b><small data-self-hint>シール帳の表紙や貼った位置はアカウントに保存されます。シール帳と友だち機能はログインして利用できます。</small></div><button class="kp-account-login" data-action="account"><span class="kp-account-login-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="7.5" r="3.1"></circle><path d="M3.4 19c.5-3.2 2.3-4.8 5.6-4.8s5.1 1.6 5.6 4.8M19 14.4v5.2m-2.6-2.6h5.2"></path></svg></span><span class="kp-account-login-copy"><b>新規登録・ログイン</b><small>学習記録を引き継ぐ</small></span><span class="kp-account-login-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5"></path></svg></span></button></section><section class="kp-section"><div class="kp-section-title"><h2>コレクション</h2><span>${state.selfStickerCountLabel||'確認中…'}</span></div><div class="kp-self-collection"><button data-go="book"><span>📒</span><b>シール帳</b><small>シールを自由に貼って飾ろう</small><strong>開く ›</strong></button><button data-go="rewards"><span>🎁</span><b>ごほうびボックス</b><small>シリーズとお気に入りを管理</small><strong>開く ›</strong></button></div></section><section class="kp-section"><div class="kp-section-title"><h2>学習の記録</h2></div><div class="kp-self-record"><span>🌱</span><p>続けた分だけ、学習ロードとシールが育っていくよ。</p></div><button type="button" class="kp-primary" data-go="records">学習の記録を見る</button></section>`;
+    return `${head('記録とコレクション','自分のページ','学習記録を保存して、集めたシールを楽しもう。')}<section class="kp-self-account"><img src="./assets/brand/xiaoyin-mascot.png" alt="小音"><div><b data-self-status>アカウントを確認中…</b><small data-self-hint>シール帳の表紙や貼った位置はアカウントに保存されます。学習記録・シール帳・友だち機能はログインして利用できます。</small></div><button class="kp-account-login" data-action="account"><span class="kp-account-login-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="7.5" r="3.1"></circle><path d="M3.4 19c.5-3.2 2.3-4.8 5.6-4.8s5.1 1.6 5.6 4.8M19 14.4v5.2m-2.6-2.6h5.2"></path></svg></span><span class="kp-account-login-copy"><b>新規登録・ログイン</b><small>学習記録を引き継ぐ</small></span><span class="kp-account-login-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5"></path></svg></span></button></section><section class="kp-section"><div class="kp-section-title"><h2>コレクション</h2><span>${state.selfStickerCountLabel||'確認中…'}</span></div><div class="kp-self-collection"><button data-go="book"><span>📒</span><b>シール帳</b><small>シールを自由に貼って飾ろう</small><strong>開く ›</strong></button><button data-go="rewards"><span>🎁</span><b>ごほうびボックス</b><small>シリーズとお気に入りを管理</small><strong>開く ›</strong></button></div></section><section class="kp-section"><div class="kp-section-title"><h2>学習の記録</h2></div><div class="kp-self-record"><span>🌱</span><p>続けた分だけ、学習ロードとシールが育っていくよ。</p></div><button type="button" class="kp-primary" data-go="records">学習の記録を見る</button></section><section class="kp-section" data-traffic-admin hidden></section>`;
   };
   feature.mount=async ctx=>{
     const box=ctx.root.querySelector('.kp-self-account');if(!box)return;
@@ -1292,7 +1332,8 @@ try {
     try{
       const api=window.KP_ACCOUNT_API,client=api&&await api.getClient();
       const result=client&&await client.auth.getSession(),user=result?.data?.session?.user;
-      syncAccountBox(box,user);
+      if(!box.isConnected)return;syncAccountBox(box,user);
+      void mountTraffic(box,client,user);
       if(!user){const guestCount=`${ctx.state.unlocked.length}枚`;ctx.state.selfStickerCountUserId=null;ctx.state.selfStickerCountLoadFailed=false;if(ctx.state.selfStickerCountLabel!==guestCount){ctx.state.selfStickerCountLabel=guestCount;ctx.render();}return;}
       if(ctx.state.selfStickerCountUserId===user.id||ctx.state.selfStickerCountLoadFailed)return;
       ctx.state.selfStickerCountUserId=user.id;
@@ -1682,6 +1723,7 @@ try {
     clear(content);
     var form = el('form', 'kp-account-form');
     form.noValidate = true;
+    form.append(el('p', 'kp-account-empty', '登録はメールアドレスとパスワードだけ。本名・住所・電話番号などは不要です。ゲストでは学習記録とシール帳を利用できません。'));
     if (activeTab === 'signup') {
       var name = input('text', 'display_name', 'name', '例：パンダ');
       name.required = false;

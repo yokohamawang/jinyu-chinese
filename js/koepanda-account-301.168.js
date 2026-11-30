@@ -135,6 +135,7 @@
     clear(content);
     var form = el('form', 'kp-account-form');
     form.noValidate = true;
+    form.append(el('p', 'kp-account-empty', '登録はメールアドレスとパスワードだけ。本名・住所・電話番号などは不要です。ゲストでは学習記録とシール帳を利用できません。'));
     if (activeTab === 'signup') {
       var name = input('text', 'display_name', 'name', '例：パンダ');
       name.required = false;
