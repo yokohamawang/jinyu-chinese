@@ -129,7 +129,7 @@ function map(){
  }));
  back.href=world?'./index.html?open=learn':'./grade4.html';
  show(mapHeader(world?'4級のぼうけん':stages[stage],world?'今日のテーマを選ぼう':'気になる場面から始めよう',world?'':icons[stage])+(world?(window.KP_COURSE_OVERVIEW?.markup('grade4')||''):'')+trailMap(world?'world':'lessons','学習ルート',stops)+
- (world?'<nav class="pre4-journey-links"><a href="?exam=1">4級の模擬試験</a></nav>':'<nav class="pre4-journey-links"><a href="?words='+stage+'">ことばの教室 · '+grade4Vocabulary[stage].length+'語</a><a href="?challenge='+stage+'">章末チャレンジ · '+stories[stage][0]+'</a></nav>')+'<nav class="pre4-journey-links"><a href="?review=1">まちがえた問題を復習</a></nav>');drawTrail();
+ (world?'<nav class="pre4-journey-links"><a href="./practice-routes.html?track=scenario&amp;learn=grade4">実用会話 · 場面で学ぼう <span aria-hidden="true">›</span></a></nav><nav class="pre4-journey-links"><a href="?exam=1">4級の模擬試験</a></nav>':'<nav class="pre4-journey-links"><a href="?words='+stage+'">ことばの教室 · '+grade4Vocabulary[stage].length+'語</a><a href="?challenge='+stage+'">章末チャレンジ · '+stories[stage][0]+'</a></nav>')+'<nav class="pre4-journey-links"><a href="?review=1">まちがえた問題を復習</a></nav>');drawTrail();
 }
 function study(){
  const [title,word,py,meaning,a,ja,b,jb,,,,,tip]=lessons[lesson];
@@ -314,7 +314,7 @@ async function finish(){
  }
  if(!reviewing)window.KP_ACCOUNT_API?.recordLearningCompletion('practice',paper>=0?'grade4-mock-'+paper:
    chapterWords>=0?'grade4-words-'+chapterWords+'-'+vocabStart:challenge>=0?'grade4-stage-'+challenge:'grade4-'+lesson);
- const destination=paper>=0?'?exam=1':chapterWords>=0?'?words='+chapterWords:
+ const destination=params.has('scheduled')?'./index.html?open=records':paper>=0?'?exam=1':chapterWords>=0?'?words='+chapterWords:
    challenge>=0?'?stage='+challenge:lesson>=0?'?stage='+stage:'./grade4.html';
  const points=paper>=0&&!reviewing?'<p>リスニング '+sectionScores.listening+' / 100点　筆記 '+sectionScores.written+' / 100点</p>':'';
  show(card('<h2>おつかれさま！</h2><p>'+queue.length+'問中 '+score+'問できました。</p>'+points+(passMessage?'<p>'+escape(passMessage)+'</p>':'')+
@@ -322,8 +322,10 @@ async function finish(){
 }
 async function review(){
  back.href='./grade4.html';let rows;
- try{rows=await window.KP_ACCOUNT_API?.getPracticeReviewQueue('grade4');}catch{show(card('復習の記録を読み込めませんでした。'+button('もう一度','load')));return;}
- queue=(rows||[]).filter(r=>r.wrong_count>0&&getKey(r.item_key)).map(r=>r.item_key);
+ try{rows=await window.KP_ACCOUNT_API?.getPracticeReviewQueue('grade4',params.has('scheduled')?{dueOnly:true,includeMastered:true}:undefined);}catch{show(card('復習の記録を読み込めませんでした。'+button('もう一度','load')));return;}
+ const scheduled=params.has('scheduled');
+ queue=(rows||[]).filter(r=>(scheduled||r.wrong_count>0)&&getKey(r.item_key)).sort((a,b)=>scheduled?(Number(Boolean(a.mastered_at))-Number(Boolean(b.mastered_at))||b.wrong_count-a.wrong_count||Date.parse(a.due_at)-Date.parse(b.due_at)):0).map(r=>r.item_key);
+ if(scheduled)queue=queue.slice(0,10);
  if(queue.length){reviewing=true;position=score=0;question();}else show(card('<h2>復習する問題はありません</h2><p>ゲストは練習結果から、その場で解き直せます。</p>'+link('./grade4.html','ルートに戻る')));
 }
 main.addEventListener('click',e=>{
