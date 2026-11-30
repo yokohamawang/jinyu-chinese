@@ -781,3 +781,6 @@ button.is-pressed,a[href].is-pressed{transform:translateY(4px) scale(.975)!impor
 
 #pinyinRoadmap .is-image-failed > .kp197-tone-dock span { position: static; transform: none; }
 
+
+/* Practice hub: shared route cards, category icon accents. */
+.kp-route-clinic .kp-route-icon{background:#e9f8f0}.kp-route-scheduled .kp-route-icon{background:#fff2d5}.kp-route-pinyin-review .kp-route-icon{background:#e9f3fa}.kp-route-word-review .kp-route-icon{background:#f6eaf8}
