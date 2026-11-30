@@ -13,7 +13,7 @@
       if (mode === 'story') {
         return '<div class="cx-return"><button type="button" data-action="cx-return-explore">‹ 中国探索へ戻る</button></div>' + original(ctx);
       }
-      return '<section class="cx-embed" aria-label="中国探索"><iframe title="中国探索" src="./china-explore/index.html?v=301.406&amp;embedded=1" loading="eager" allow="microphone"></iframe></section>';
+      return '<section class="cx-embed" aria-label="中国探索"><iframe title="中国探索" src="./china-explore/index.html?v=301.473&amp;embedded=1" loading="eager" allow="microphone"></iframe></section>';
     }
     function wrapped(ctx) { return renderFeature(ctx); }
     wrapped.mount = function(ctx) {
@@ -58,7 +58,10 @@
       }
       if (e.data.type === 'koepanda-explore-layout') {
         const height = e.data.height;
-        if (Number.isFinite(height) && height > 0) iframe.style.height = Math.ceil(height) + 'px';
+        if (Number.isFinite(height) && height > 0) {
+          const nextHeight = Math.ceil(height) + 'px';
+          if (iframe.style.height !== nextHeight) iframe.style.height = nextHeight;
+        }
         if (mountedContext) {
           const root = mountedContext.root;
           if (e.data.reset) {

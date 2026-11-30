@@ -56,11 +56,15 @@ function source([label, url]) {
   return `<a class="source" href="${url}" target="_blank" rel="noopener">${label} ↗</a>`;
 }
 
+let lastReportedHeight = 0;
 function reportLayout(reset = false, sectionTop) {
   if (!embedded) return;
+  const height = Math.ceil(app.getBoundingClientRect().height);
+  if (!reset && !Number.isFinite(sectionTop) && height === lastReportedHeight) return;
+  lastReportedHeight = height;
   window.parent.postMessage({
     type: 'koepanda-explore-layout',
-    height: app.getBoundingClientRect().height,
+    height,
     reset,
     sectionTop
   }, location.origin);
