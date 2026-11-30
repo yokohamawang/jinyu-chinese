@@ -225,7 +225,71 @@
         "fill_word",
         "reply_choice",
         "pinyin_choice"
-      ]
+      ],
+      "challenge": {
+        "role": "友だち",
+        "nodes": {
+          "start": {
+            "prompt": "你好！你叫什么名字？",
+            "task": "小明または小红と名乗ろう",
+            "branches": [
+              {
+                "answers": [
+                  "我叫小明",
+                  "我的名字叫小明"
+                ],
+                "next": "a"
+              },
+              {
+                "answers": [
+                  "我叫小红",
+                  "我的名字叫小红"
+                ],
+                "next": "b"
+              }
+            ]
+          },
+          "a": {
+            "prompt": "小明，你是哪国人？",
+            "task": "日本人だと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我是日本人",
+                  "我来自日本"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "b": {
+            "prompt": "小红，你住在哪儿？",
+            "task": "横浜に住んでいると答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我住在横滨",
+                  "我在横滨住"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "final": {
+            "prompt": "很高兴认识你！",
+            "task": "会えてうれしいと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我也很高兴",
+                  "我也很高兴认识你"
+                ],
+                "next": null
+              }
+            ]
+          }
+        }
+      }
     },
     {
       "id": "fruit-shop",
@@ -439,7 +503,73 @@
         "fill_word",
         "reply_choice",
         "pinyin_choice"
-      ]
+      ],
+      "challenge": {
+        "role": "店員",
+        "nodes": {
+          "start": {
+            "prompt": "你想买什么？",
+            "task": "りんごかバナナを買おう",
+            "branches": [
+              {
+                "answers": [
+                  "我想买苹果",
+                  "我要苹果",
+                  "我买苹果"
+                ],
+                "next": "a"
+              },
+              {
+                "answers": [
+                  "我想买香蕉",
+                  "我要香蕉",
+                  "我买香蕉"
+                ],
+                "next": "b"
+              }
+            ]
+          },
+          "a": {
+            "prompt": "你要几个苹果？",
+            "task": "二個ほしいと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我要两个",
+                  "我要两个苹果"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "b": {
+            "prompt": "你要几根香蕉？",
+            "task": "三本ほしいと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我要三根",
+                  "我要三根香蕉"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "final": {
+            "prompt": "给你。",
+            "task": "お礼を言おう",
+            "branches": [
+              {
+                "answers": [
+                  "谢谢",
+                  "谢谢你"
+                ],
+                "next": null
+              }
+            ]
+          }
+        }
+      }
     },
     {
       "id": "at-school",
@@ -637,7 +767,75 @@
         "fill_word",
         "reply_choice",
         "pinyin_choice"
-      ]
+      ],
+      "challenge": {
+        "role": "クラスメート",
+        "nodes": {
+          "start": {
+            "prompt": "你喜欢学习什么？",
+            "task": "中国語か英語が好きだと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我喜欢学汉语",
+                  "我喜欢学习汉语",
+                  "我喜欢学中文"
+                ],
+                "next": "a"
+              },
+              {
+                "answers": [
+                  "我喜欢学英语",
+                  "我喜欢学习英语"
+                ],
+                "next": "b"
+              }
+            ]
+          },
+          "a": {
+            "prompt": "你每天都学汉语吗？",
+            "task": "毎日学ぶと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我每天都学汉语",
+                  "是的我每天学汉语",
+                  "我每天都学中文"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "b": {
+            "prompt": "你听英语歌吗？",
+            "task": "英語の歌を聴くと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我听英语歌",
+                  "是的我听英语歌"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "final": {
+            "prompt": "我们一起学习吧！",
+            "task": "賛成しよう",
+            "branches": [
+              {
+                "answers": [
+                  "好",
+                  "好啊",
+                  "好的",
+                  "我们一起学习吧"
+                ],
+                "next": null
+              }
+            ]
+          }
+        }
+      }
     },
     {
       "id": "weekend-outing",
@@ -881,7 +1079,75 @@
         "fill_word",
         "reply_choice",
         "pinyin_choice"
-      ]
+      ],
+      "challenge": {
+        "role": "友だち",
+        "nodes": {
+          "start": {
+            "prompt": "星期天你想去哪儿？",
+            "task": "公園か動物園を選ぼう",
+            "branches": [
+              {
+                "answers": [
+                  "我想去公园",
+                  "我要去公园",
+                  "去公园"
+                ],
+                "next": "a"
+              },
+              {
+                "answers": [
+                  "我想去动物园",
+                  "我要去动物园",
+                  "去动物园"
+                ],
+                "next": "b"
+              }
+            ]
+          },
+          "a": {
+            "prompt": "你想在公园做什么？",
+            "task": "散歩したいと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我想散步",
+                  "我要散步"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "b": {
+            "prompt": "你想看什么动物？",
+            "task": "パンダを見たいと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我想看熊猫",
+                  "我要看熊猫"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "final": {
+            "prompt": "我们一起去吧！",
+            "task": "賛成しよう",
+            "branches": [
+              {
+                "answers": [
+                  "好",
+                  "好啊",
+                  "好的",
+                  "一起去吧"
+                ],
+                "next": null
+              }
+            ]
+          }
+        }
+      }
     },
     {
       "id": "taxi-ride",
@@ -1055,7 +1321,76 @@
         "fill_word",
         "reply_choice",
         "pinyin_choice"
-      ]
+      ],
+      "challenge": {
+        "role": "運転手",
+        "nodes": {
+          "start": {
+            "prompt": "您要去哪儿？",
+            "task": "駅か空港へ行こう",
+            "branches": [
+              {
+                "answers": [
+                  "去火车站",
+                  "我要去火车站",
+                  "请去火车站"
+                ],
+                "next": "a"
+              },
+              {
+                "answers": [
+                  "去机场",
+                  "我要去机场",
+                  "请去机场"
+                ],
+                "next": "b"
+              }
+            ]
+          },
+          "a": {
+            "prompt": "火车站，好的。还有什么要问的？",
+            "task": "料金を聞こう",
+            "branches": [
+              {
+                "answers": [
+                  "多少钱",
+                  "大概多少钱",
+                  "要多少钱"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "b": {
+            "prompt": "机场，好的。还有什么要问的？",
+            "task": "時間を聞こう",
+            "branches": [
+              {
+                "answers": [
+                  "要多久",
+                  "需要多长时间",
+                  "要多长时间"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "final": {
+            "prompt": "到了。",
+            "task": "お礼を言おう",
+            "branches": [
+              {
+                "answers": [
+                  "谢谢",
+                  "谢谢您",
+                  "谢谢师傅"
+                ],
+                "next": null
+              }
+            ]
+          }
+        }
+      }
     },
     {
       "id": "restaurant-order",
@@ -1259,7 +1594,77 @@
         "fill_word",
         "reply_choice",
         "pinyin_choice"
-      ]
+      ],
+      "challenge": {
+        "role": "店員",
+        "nodes": {
+          "start": {
+            "prompt": "您想吃什么？",
+            "task": "餃子か麺を注文しよう",
+            "branches": [
+              {
+                "answers": [
+                  "我想吃饺子",
+                  "我要饺子",
+                  "我要一份饺子",
+                  "请给我一份饺子"
+                ],
+                "next": "a"
+              },
+              {
+                "answers": [
+                  "我想吃面条",
+                  "我要面条",
+                  "我要一碗面条"
+                ],
+                "next": "b"
+              }
+            ]
+          },
+          "a": {
+            "prompt": "您要几份饺子？",
+            "task": "一人前を頼もう",
+            "branches": [
+              {
+                "answers": [
+                  "一份",
+                  "我要一份",
+                  "我要一份饺子"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "b": {
+            "prompt": "您要大碗还是小碗？",
+            "task": "小盛りを頼もう",
+            "branches": [
+              {
+                "answers": [
+                  "小碗",
+                  "我要小碗",
+                  "我要一小碗"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "final": {
+            "prompt": "还要喝什么？",
+            "task": "お茶を一杯頼もう",
+            "branches": [
+              {
+                "answers": [
+                  "一杯茶",
+                  "我要一杯茶",
+                  "请给我一杯茶"
+                ],
+                "next": null
+              }
+            ]
+          }
+        }
+      }
     },
     {
       "id": "bill-payment",
@@ -1427,7 +1832,76 @@
         "fill_word",
         "reply_choice",
         "pinyin_choice"
-      ]
+      ],
+      "challenge": {
+        "role": "店員",
+        "nodes": {
+          "start": {
+            "prompt": "您好，一共三十元。您怎么付款？",
+            "task": "現金かQR決済を選ぼう",
+            "branches": [
+              {
+                "answers": [
+                  "我用现金",
+                  "现金",
+                  "用现金"
+                ],
+                "next": "a"
+              },
+              {
+                "answers": [
+                  "我扫码付款",
+                  "可以扫码吗",
+                  "我用手机付款"
+                ],
+                "next": "b"
+              }
+            ]
+          },
+          "a": {
+            "prompt": "请给我三十元。",
+            "task": "はい、どうぞと言おう",
+            "branches": [
+              {
+                "answers": [
+                  "给您",
+                  "给你",
+                  "好的给您"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "b": {
+            "prompt": "请扫这个码。",
+            "task": "わかりましたと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "好的",
+                  "好",
+                  "我知道了"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "final": {
+            "prompt": "谢谢，欢迎下次再来！",
+            "task": "お礼を言おう",
+            "branches": [
+              {
+                "answers": [
+                  "谢谢",
+                  "谢谢您",
+                  "谢谢你"
+                ],
+                "next": null
+              }
+            ]
+          }
+        }
+      }
     },
     {
       "id": "home-visit",
@@ -1601,7 +2075,3839 @@
         "fill_word",
         "reply_choice",
         "pinyin_choice"
-      ]
+      ],
+      "challenge": {
+        "role": "友だち",
+        "nodes": {
+          "start": {
+            "prompt": "欢迎来我家！你想喝什么？",
+            "task": "お茶か水を頼もう",
+            "branches": [
+              {
+                "answers": [
+                  "我想喝茶",
+                  "我要喝茶",
+                  "茶"
+                ],
+                "next": "a"
+              },
+              {
+                "answers": [
+                  "我想喝水",
+                  "我要喝水",
+                  "水"
+                ],
+                "next": "b"
+              }
+            ]
+          },
+          "a": {
+            "prompt": "你想喝热茶还是凉茶？",
+            "task": "温かいお茶を頼もう",
+            "branches": [
+              {
+                "answers": [
+                  "热茶",
+                  "我想喝热茶",
+                  "我要热茶"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "b": {
+            "prompt": "你想喝热水还是凉水？",
+            "task": "温かい水を頼もう",
+            "branches": [
+              {
+                "answers": [
+                  "热水",
+                  "我想喝热水",
+                  "我要热水"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "final": {
+            "prompt": "请坐。",
+            "task": "お礼を言おう",
+            "branches": [
+              {
+                "answers": [
+                  "谢谢",
+                  "谢谢你"
+                ],
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "extra-train",
+      "activity_id": "extra-train",
+      "title": "電車に乗る",
+      "context": "駅で切符を買い、乗り場を確認する",
+      "unlock_unit": "pre4-u10",
+      "level": "準4級〜4級",
+      "turns": [
+        {
+          "id": "extra-train-1",
+          "speaker": "friend",
+          "hanzi": "我要一张去北京的票。",
+          "translation": "北京行きの切符を一枚ください。",
+          "words": [
+            {
+              "id": "extra-train-1w1",
+              "hanzi": "我",
+              "pinyin": "wǒ",
+              "meaning": "私"
+            },
+            {
+              "id": "extra-train-1w2",
+              "hanzi": "要",
+              "pinyin": "yào",
+              "meaning": "欲しい"
+            },
+            {
+              "id": "extra-train-1w3",
+              "hanzi": "一张",
+              "pinyin": "yì zhāng",
+              "meaning": "一枚"
+            },
+            {
+              "id": "extra-train-1w4",
+              "hanzi": "去",
+              "pinyin": "qù",
+              "meaning": "行く"
+            },
+            {
+              "id": "extra-train-1w5",
+              "hanzi": "北京",
+              "pinyin": "Běijīng",
+              "meaning": "北京"
+            },
+            {
+              "id": "extra-train-1w6",
+              "hanzi": "的",
+              "pinyin": "de",
+              "meaning": "〜の"
+            },
+            {
+              "id": "extra-train-1w7",
+              "hanzi": "票",
+              "pinyin": "piào",
+              "meaning": "切符"
+            }
+          ]
+        },
+        {
+          "id": "extra-train-2",
+          "speaker": "xiaoyin",
+          "hanzi": "好的，上午九点的车。",
+          "translation": "かしこまりました。午前九時の電車です。",
+          "words": [
+            {
+              "id": "extra-train-2w1",
+              "hanzi": "好的",
+              "pinyin": "hǎo de",
+              "meaning": "かしこまりました"
+            },
+            {
+              "id": "extra-train-2w2",
+              "hanzi": "上午",
+              "pinyin": "shàngwǔ",
+              "meaning": "午前"
+            },
+            {
+              "id": "extra-train-2w3",
+              "hanzi": "九点",
+              "pinyin": "jiǔ diǎn",
+              "meaning": "九時"
+            },
+            {
+              "id": "extra-train-2w4",
+              "hanzi": "的",
+              "pinyin": "de",
+              "meaning": "〜の"
+            },
+            {
+              "id": "extra-train-2w5",
+              "hanzi": "车",
+              "pinyin": "chē",
+              "meaning": "列車"
+            }
+          ]
+        },
+        {
+          "id": "extra-train-3",
+          "speaker": "friend",
+          "hanzi": "在哪儿上车？",
+          "translation": "どこから乗りますか？",
+          "words": [
+            {
+              "id": "extra-train-3w1",
+              "hanzi": "在",
+              "pinyin": "zài",
+              "meaning": "〜で"
+            },
+            {
+              "id": "extra-train-3w2",
+              "hanzi": "哪儿",
+              "pinyin": "nǎr",
+              "meaning": "どこ"
+            },
+            {
+              "id": "extra-train-3w3",
+              "hanzi": "上车",
+              "pinyin": "shàng chē",
+              "meaning": "乗車する"
+            }
+          ]
+        },
+        {
+          "id": "extra-train-4",
+          "speaker": "xiaoyin",
+          "hanzi": "请在二号站台上车。",
+          "translation": "二番ホームから乗ってください。",
+          "words": [
+            {
+              "id": "extra-train-4w1",
+              "hanzi": "请",
+              "pinyin": "qǐng",
+              "meaning": "どうぞ"
+            },
+            {
+              "id": "extra-train-4w2",
+              "hanzi": "在",
+              "pinyin": "zài",
+              "meaning": "〜で"
+            },
+            {
+              "id": "extra-train-4w3",
+              "hanzi": "二号",
+              "pinyin": "èr hào",
+              "meaning": "二番"
+            },
+            {
+              "id": "extra-train-4w4",
+              "hanzi": "站台",
+              "pinyin": "zhàntái",
+              "meaning": "ホーム"
+            },
+            {
+              "id": "extra-train-4w5",
+              "hanzi": "上车",
+              "pinyin": "shàng chē",
+              "meaning": "乗車する"
+            }
+          ]
+        },
+        {
+          "id": "extra-train-5",
+          "speaker": "friend",
+          "hanzi": "多少钱？",
+          "translation": "いくらですか？",
+          "words": [
+            {
+              "id": "extra-train-5w1",
+              "hanzi": "多少钱",
+              "pinyin": "duōshao qián",
+              "meaning": "いくら"
+            }
+          ]
+        },
+        {
+          "id": "extra-train-6",
+          "speaker": "xiaoyin",
+          "hanzi": "五十元。",
+          "translation": "五十元です。",
+          "words": [
+            {
+              "id": "extra-train-6w1",
+              "hanzi": "五十",
+              "pinyin": "wǔshí",
+              "meaning": "五十"
+            },
+            {
+              "id": "extra-train-6w2",
+              "hanzi": "元",
+              "pinyin": "yuán",
+              "meaning": "元"
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "listen",
+          "type": "listen_meaning",
+          "turn_id": "extra-train-1",
+          "prompt": "聞こえた一文の意味は？",
+          "choices": [
+            "いくらですか？",
+            "北京行きの切符を一枚ください。",
+            "どこから乗りますか？"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "order",
+          "type": "word_order",
+          "turn_id": "extra-train-1",
+          "prompt": "音声のことばを順番に並べよう",
+          "distractor_word_ids": []
+        },
+        {
+          "id": "fill",
+          "type": "fill_word",
+          "turn_id": "extra-train-1",
+          "prompt": "空欄に入ることばは？",
+          "blank_word_id": "extra-train-1w3",
+          "choice_word_ids": [
+            "extra-train-1w2",
+            "extra-train-1w3",
+            "extra-train-1w1"
+          ]
+        },
+        {
+          "id": "reply",
+          "type": "reply_choice",
+          "turn_id": "extra-train-1",
+          "prompt": "自然な返事を選ぼう",
+          "choice_turn_ids": [
+            "extra-train-5",
+            "extra-train-1",
+            "extra-train-2"
+          ],
+          "answer_turn_id": "extra-train-2"
+        },
+        {
+          "id": "pinyin",
+          "type": "pinyin_choice",
+          "turn_id": "extra-train-1",
+          "prompt": "この音声のピンインは？",
+          "word_id": "extra-train-1w3",
+          "choices": [
+            "wǒ",
+            "yào",
+            "yì zhāng"
+          ],
+          "answer": 2
+        }
+      ],
+      "challenge": {
+        "role": "駅員",
+        "nodes": {
+          "start": {
+            "prompt": "您好，您去哪儿？",
+            "task": "北京か上海行きの切符を頼もう",
+            "branches": [
+              {
+                "answers": [
+                  "我要一张去北京的票",
+                  "我想去北京",
+                  "去北京"
+                ],
+                "next": "a"
+              },
+              {
+                "answers": [
+                  "我要一张去上海的票",
+                  "我想去上海",
+                  "去上海"
+                ],
+                "next": "b"
+              }
+            ]
+          },
+          "a": {
+            "prompt": "上午九点的车，可以吗？",
+            "task": "九時でよいと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "可以",
+                  "九点可以",
+                  "好的"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "b": {
+            "prompt": "下午两点的车，可以吗？",
+            "task": "二時でよいと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "可以",
+                  "两点可以",
+                  "好的"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "final": {
+            "prompt": "这是您的票。",
+            "task": "乗り場を聞こう",
+            "branches": [
+              {
+                "answers": [
+                  "在哪儿上车",
+                  "在哪个站台上车",
+                  "请问在哪儿上车"
+                ],
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "extra-directions",
+      "activity_id": "extra-directions",
+      "title": "道をたずねる",
+      "context": "駅への道と所要時間を聞く",
+      "unlock_unit": "pre4-u10",
+      "level": "準4級〜4級",
+      "turns": [
+        {
+          "id": "extra-directions-1",
+          "speaker": "friend",
+          "hanzi": "请问，火车站在哪儿？",
+          "translation": "すみません、駅はどこですか？",
+          "words": [
+            {
+              "id": "extra-directions-1w1",
+              "hanzi": "请问",
+              "pinyin": "qǐngwèn",
+              "meaning": "すみません"
+            },
+            {
+              "id": "extra-directions-1w2",
+              "hanzi": "火车站",
+              "pinyin": "huǒchēzhàn",
+              "meaning": "駅"
+            },
+            {
+              "id": "extra-directions-1w3",
+              "hanzi": "在",
+              "pinyin": "zài",
+              "meaning": "〜にある"
+            },
+            {
+              "id": "extra-directions-1w4",
+              "hanzi": "哪儿",
+              "pinyin": "nǎr",
+              "meaning": "どこ"
+            }
+          ]
+        },
+        {
+          "id": "extra-directions-2",
+          "speaker": "xiaoyin",
+          "hanzi": "一直走，然后向左拐。",
+          "translation": "まっすぐ行って、それから左に曲がってください。",
+          "words": [
+            {
+              "id": "extra-directions-2w1",
+              "hanzi": "一直",
+              "pinyin": "yìzhí",
+              "meaning": "まっすぐ"
+            },
+            {
+              "id": "extra-directions-2w2",
+              "hanzi": "走",
+              "pinyin": "zǒu",
+              "meaning": "歩く"
+            },
+            {
+              "id": "extra-directions-2w3",
+              "hanzi": "然后",
+              "pinyin": "ránhòu",
+              "meaning": "それから"
+            },
+            {
+              "id": "extra-directions-2w4",
+              "hanzi": "向左",
+              "pinyin": "xiàng zuǒ",
+              "meaning": "左へ"
+            },
+            {
+              "id": "extra-directions-2w5",
+              "hanzi": "拐",
+              "pinyin": "guǎi",
+              "meaning": "曲がる"
+            }
+          ]
+        },
+        {
+          "id": "extra-directions-3",
+          "speaker": "friend",
+          "hanzi": "离这儿远吗？",
+          "translation": "ここから遠いですか？",
+          "words": [
+            {
+              "id": "extra-directions-3w1",
+              "hanzi": "离",
+              "pinyin": "lí",
+              "meaning": "〜から"
+            },
+            {
+              "id": "extra-directions-3w2",
+              "hanzi": "这儿",
+              "pinyin": "zhèr",
+              "meaning": "ここ"
+            },
+            {
+              "id": "extra-directions-3w3",
+              "hanzi": "远",
+              "pinyin": "yuǎn",
+              "meaning": "遠い"
+            },
+            {
+              "id": "extra-directions-3w4",
+              "hanzi": "吗",
+              "pinyin": "ma",
+              "meaning": "疑問"
+            }
+          ]
+        },
+        {
+          "id": "extra-directions-4",
+          "speaker": "xiaoyin",
+          "hanzi": "不远，走路十分钟。",
+          "translation": "遠くないです。歩いて十分です。",
+          "words": [
+            {
+              "id": "extra-directions-4w1",
+              "hanzi": "不远",
+              "pinyin": "bù yuǎn",
+              "meaning": "遠くない"
+            },
+            {
+              "id": "extra-directions-4w2",
+              "hanzi": "走路",
+              "pinyin": "zǒulù",
+              "meaning": "歩く"
+            },
+            {
+              "id": "extra-directions-4w3",
+              "hanzi": "十分钟",
+              "pinyin": "shí fēnzhōng",
+              "meaning": "十分"
+            }
+          ]
+        },
+        {
+          "id": "extra-directions-5",
+          "speaker": "friend",
+          "hanzi": "谢谢。",
+          "translation": "ありがとうございます。",
+          "words": [
+            {
+              "id": "extra-directions-5w1",
+              "hanzi": "谢谢",
+              "pinyin": "xièxie",
+              "meaning": "ありがとう"
+            }
+          ]
+        },
+        {
+          "id": "extra-directions-6",
+          "speaker": "xiaoyin",
+          "hanzi": "不客气。",
+          "translation": "どういたしまして。",
+          "words": [
+            {
+              "id": "extra-directions-6w1",
+              "hanzi": "不客气",
+              "pinyin": "bú kèqi",
+              "meaning": "どういたしまして"
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "listen",
+          "type": "listen_meaning",
+          "turn_id": "extra-directions-1",
+          "prompt": "聞こえた一文の意味は？",
+          "choices": [
+            "ここから遠いですか？",
+            "すみません、駅はどこですか？",
+            "ありがとうございます。"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "order",
+          "type": "word_order",
+          "turn_id": "extra-directions-2",
+          "prompt": "音声のことばを順番に並べよう",
+          "distractor_word_ids": []
+        },
+        {
+          "id": "fill",
+          "type": "fill_word",
+          "turn_id": "extra-directions-2",
+          "prompt": "空欄に入ることばは？",
+          "blank_word_id": "extra-directions-2w1",
+          "choice_word_ids": [
+            "extra-directions-1w1",
+            "extra-directions-1w2",
+            "extra-directions-2w1"
+          ]
+        },
+        {
+          "id": "reply",
+          "type": "reply_choice",
+          "turn_id": "extra-directions-1",
+          "prompt": "自然な返事を選ぼう",
+          "choice_turn_ids": [
+            "extra-directions-1",
+            "extra-directions-2",
+            "extra-directions-5"
+          ],
+          "answer_turn_id": "extra-directions-2"
+        },
+        {
+          "id": "pinyin",
+          "type": "pinyin_choice",
+          "turn_id": "extra-directions-2",
+          "prompt": "この音声のピンインは？",
+          "word_id": "extra-directions-2w1",
+          "choices": [
+            "qǐngwèn",
+            "huǒchēzhàn",
+            "yìzhí"
+          ],
+          "answer": 2
+        }
+      ],
+      "challenge": {
+        "role": "通行人",
+        "nodes": {
+          "start": {
+            "prompt": "你好，需要帮忙吗？",
+            "task": "駅か郵便局の場所を聞こう",
+            "branches": [
+              {
+                "answers": [
+                  "请问火车站在哪儿",
+                  "火车站在哪儿",
+                  "火车站在哪里"
+                ],
+                "next": "a"
+              },
+              {
+                "answers": [
+                  "请问邮局在哪儿",
+                  "邮局在哪儿",
+                  "邮局在哪里"
+                ],
+                "next": "b"
+              }
+            ]
+          },
+          "a": {
+            "prompt": "一直走，然后向左拐。",
+            "task": "遠いか聞こう",
+            "branches": [
+              {
+                "answers": [
+                  "远吗",
+                  "离这儿远吗",
+                  "火车站远吗"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "b": {
+            "prompt": "一直走，然后向右拐。",
+            "task": "歩いて何分か聞こう",
+            "branches": [
+              {
+                "answers": [
+                  "走路要几分钟",
+                  "走路要多久",
+                  "走路需要多长时间"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "final": {
+            "prompt": "走路十分钟。",
+            "task": "お礼を言おう",
+            "branches": [
+              {
+                "answers": [
+                  "谢谢",
+                  "谢谢您",
+                  "谢谢你"
+                ],
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "extra-menu",
+      "activity_id": "extra-menu",
+      "title": "メニューを見る",
+      "context": "料理のおすすめと味を聞く",
+      "unlock_unit": "pre4-u10",
+      "level": "4級",
+      "turns": [
+        {
+          "id": "extra-menu-1",
+          "speaker": "friend",
+          "hanzi": "请给我看一下菜单。",
+          "translation": "メニューを見せてください。",
+          "words": [
+            {
+              "id": "extra-menu-1w1",
+              "hanzi": "请",
+              "pinyin": "qǐng",
+              "meaning": "どうぞ"
+            },
+            {
+              "id": "extra-menu-1w2",
+              "hanzi": "给",
+              "pinyin": "gěi",
+              "meaning": "〜に渡す"
+            },
+            {
+              "id": "extra-menu-1w3",
+              "hanzi": "我",
+              "pinyin": "wǒ",
+              "meaning": "私"
+            },
+            {
+              "id": "extra-menu-1w4",
+              "hanzi": "看",
+              "pinyin": "kàn",
+              "meaning": "見る"
+            },
+            {
+              "id": "extra-menu-1w5",
+              "hanzi": "一下",
+              "pinyin": "yíxià",
+              "meaning": "ちょっと"
+            },
+            {
+              "id": "extra-menu-1w6",
+              "hanzi": "菜单",
+              "pinyin": "càidān",
+              "meaning": "メニュー"
+            }
+          ]
+        },
+        {
+          "id": "extra-menu-2",
+          "speaker": "xiaoyin",
+          "hanzi": "给您。您想吃什么？",
+          "translation": "どうぞ。何を食べたいですか？",
+          "words": [
+            {
+              "id": "extra-menu-2w1",
+              "hanzi": "给",
+              "pinyin": "gěi",
+              "meaning": "渡す"
+            },
+            {
+              "id": "extra-menu-2w2",
+              "hanzi": "您",
+              "pinyin": "nín",
+              "meaning": "あなた（丁寧）"
+            },
+            {
+              "id": "extra-menu-2w3",
+              "hanzi": "您",
+              "pinyin": "nín",
+              "meaning": "あなた"
+            },
+            {
+              "id": "extra-menu-2w4",
+              "hanzi": "想",
+              "pinyin": "xiǎng",
+              "meaning": "〜したい"
+            },
+            {
+              "id": "extra-menu-2w5",
+              "hanzi": "吃",
+              "pinyin": "chī",
+              "meaning": "食べる"
+            },
+            {
+              "id": "extra-menu-2w6",
+              "hanzi": "什么",
+              "pinyin": "shénme",
+              "meaning": "何"
+            }
+          ]
+        },
+        {
+          "id": "extra-menu-3",
+          "speaker": "friend",
+          "hanzi": "有什么推荐吗？",
+          "translation": "何かおすすめはありますか？",
+          "words": [
+            {
+              "id": "extra-menu-3w1",
+              "hanzi": "有",
+              "pinyin": "yǒu",
+              "meaning": "ある"
+            },
+            {
+              "id": "extra-menu-3w2",
+              "hanzi": "什么",
+              "pinyin": "shénme",
+              "meaning": "何"
+            },
+            {
+              "id": "extra-menu-3w3",
+              "hanzi": "推荐",
+              "pinyin": "tuījiàn",
+              "meaning": "おすすめ"
+            },
+            {
+              "id": "extra-menu-3w4",
+              "hanzi": "吗",
+              "pinyin": "ma",
+              "meaning": "疑問"
+            }
+          ]
+        },
+        {
+          "id": "extra-menu-4",
+          "speaker": "xiaoyin",
+          "hanzi": "这道菜很好吃。",
+          "translation": "この料理はおいしいですよ。",
+          "words": [
+            {
+              "id": "extra-menu-4w1",
+              "hanzi": "这道",
+              "pinyin": "zhè dào",
+              "meaning": "この一品"
+            },
+            {
+              "id": "extra-menu-4w2",
+              "hanzi": "菜",
+              "pinyin": "cài",
+              "meaning": "料理"
+            },
+            {
+              "id": "extra-menu-4w3",
+              "hanzi": "很",
+              "pinyin": "hěn",
+              "meaning": "とても"
+            },
+            {
+              "id": "extra-menu-4w4",
+              "hanzi": "好吃",
+              "pinyin": "hǎochī",
+              "meaning": "おいしい"
+            }
+          ]
+        },
+        {
+          "id": "extra-menu-5",
+          "speaker": "friend",
+          "hanzi": "辣吗？",
+          "translation": "辛いですか？",
+          "words": [
+            {
+              "id": "extra-menu-5w1",
+              "hanzi": "辣",
+              "pinyin": "là",
+              "meaning": "辛い"
+            },
+            {
+              "id": "extra-menu-5w2",
+              "hanzi": "吗",
+              "pinyin": "ma",
+              "meaning": "疑問"
+            }
+          ]
+        },
+        {
+          "id": "extra-menu-6",
+          "speaker": "xiaoyin",
+          "hanzi": "有点儿辣。",
+          "translation": "少し辛いです。",
+          "words": [
+            {
+              "id": "extra-menu-6w1",
+              "hanzi": "有点儿",
+              "pinyin": "yǒudiǎnr",
+              "meaning": "少し"
+            },
+            {
+              "id": "extra-menu-6w2",
+              "hanzi": "辣",
+              "pinyin": "là",
+              "meaning": "辛い"
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "listen",
+          "type": "listen_meaning",
+          "turn_id": "extra-menu-1",
+          "prompt": "聞こえた一文の意味は？",
+          "choices": [
+            "何かおすすめはありますか？",
+            "メニューを見せてください。",
+            "辛いですか？"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "order",
+          "type": "word_order",
+          "turn_id": "extra-menu-1",
+          "prompt": "音声のことばを順番に並べよう",
+          "distractor_word_ids": []
+        },
+        {
+          "id": "fill",
+          "type": "fill_word",
+          "turn_id": "extra-menu-1",
+          "prompt": "空欄に入ることばは？",
+          "blank_word_id": "extra-menu-1w5",
+          "choice_word_ids": [
+            "extra-menu-1w1",
+            "extra-menu-1w2",
+            "extra-menu-1w5"
+          ]
+        },
+        {
+          "id": "reply",
+          "type": "reply_choice",
+          "turn_id": "extra-menu-1",
+          "prompt": "自然な返事を選ぼう",
+          "choice_turn_ids": [
+            "extra-menu-1",
+            "extra-menu-5",
+            "extra-menu-2"
+          ],
+          "answer_turn_id": "extra-menu-2"
+        },
+        {
+          "id": "pinyin",
+          "type": "pinyin_choice",
+          "turn_id": "extra-menu-1",
+          "prompt": "この音声のピンインは？",
+          "word_id": "extra-menu-1w5",
+          "choices": [
+            "gěi",
+            "yíxià",
+            "qǐng"
+          ],
+          "answer": 1
+        }
+      ],
+      "challenge": {
+        "role": "店員",
+        "nodes": {
+          "start": {
+            "prompt": "您好，您想看什么？",
+            "task": "メニューかおすすめを尋ねよう",
+            "branches": [
+              {
+                "answers": [
+                  "请给我看一下菜单",
+                  "我想看看菜单",
+                  "请给我菜单"
+                ],
+                "next": "a"
+              },
+              {
+                "answers": [
+                  "有什么推荐吗",
+                  "您有什么推荐",
+                  "请问有什么推荐"
+                ],
+                "next": "b"
+              }
+            ]
+          },
+          "a": {
+            "prompt": "给您。有什么想问的？",
+            "task": "辛いか尋ねよう",
+            "branches": [
+              {
+                "answers": [
+                  "辣吗",
+                  "这道菜辣吗",
+                  "请问这道菜辣吗"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "b": {
+            "prompt": "推荐这道鱼。您想问什么？",
+            "task": "値段を尋ねよう",
+            "branches": [
+              {
+                "answers": [
+                  "多少钱",
+                  "这道菜多少钱",
+                  "这道鱼多少钱"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "final": {
+            "prompt": "您想点这道菜吗？",
+            "task": "注文すると答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我要这道菜",
+                  "我想点这道菜",
+                  "好我要这道菜"
+                ],
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "extra-clothes",
+      "activity_id": "extra-clothes",
+      "title": "買い物をする",
+      "context": "服の色やサイズを選ぶ",
+      "unlock_unit": "pre4-u10",
+      "level": "4級",
+      "turns": [
+        {
+          "id": "extra-clothes-1",
+          "speaker": "friend",
+          "hanzi": "这件衣服多少钱？",
+          "translation": "この服はいくらですか？",
+          "words": [
+            {
+              "id": "extra-clothes-1w1",
+              "hanzi": "这件",
+              "pinyin": "zhè jiàn",
+              "meaning": "この一着"
+            },
+            {
+              "id": "extra-clothes-1w2",
+              "hanzi": "衣服",
+              "pinyin": "yīfu",
+              "meaning": "服"
+            },
+            {
+              "id": "extra-clothes-1w3",
+              "hanzi": "多少钱",
+              "pinyin": "duōshao qián",
+              "meaning": "いくら"
+            }
+          ]
+        },
+        {
+          "id": "extra-clothes-2",
+          "speaker": "xiaoyin",
+          "hanzi": "一百元。",
+          "translation": "百元です。",
+          "words": [
+            {
+              "id": "extra-clothes-2w1",
+              "hanzi": "一百",
+              "pinyin": "yìbǎi",
+              "meaning": "百"
+            },
+            {
+              "id": "extra-clothes-2w2",
+              "hanzi": "元",
+              "pinyin": "yuán",
+              "meaning": "元"
+            }
+          ]
+        },
+        {
+          "id": "extra-clothes-3",
+          "speaker": "friend",
+          "hanzi": "有大一点儿的吗？",
+          "translation": "もう少し大きいのはありますか？",
+          "words": [
+            {
+              "id": "extra-clothes-3w1",
+              "hanzi": "有",
+              "pinyin": "yǒu",
+              "meaning": "ある"
+            },
+            {
+              "id": "extra-clothes-3w2",
+              "hanzi": "大",
+              "pinyin": "dà",
+              "meaning": "大きい"
+            },
+            {
+              "id": "extra-clothes-3w3",
+              "hanzi": "一点儿",
+              "pinyin": "yìdiǎnr",
+              "meaning": "少し"
+            },
+            {
+              "id": "extra-clothes-3w4",
+              "hanzi": "的",
+              "pinyin": "de",
+              "meaning": "もの"
+            },
+            {
+              "id": "extra-clothes-3w5",
+              "hanzi": "吗",
+              "pinyin": "ma",
+              "meaning": "疑問"
+            }
+          ]
+        },
+        {
+          "id": "extra-clothes-4",
+          "speaker": "xiaoyin",
+          "hanzi": "有。蓝色的怎么样？",
+          "translation": "あります。青いのはいかがですか？",
+          "words": [
+            {
+              "id": "extra-clothes-4w1",
+              "hanzi": "有",
+              "pinyin": "yǒu",
+              "meaning": "ある"
+            },
+            {
+              "id": "extra-clothes-4w2",
+              "hanzi": "蓝色",
+              "pinyin": "lánsè",
+              "meaning": "青"
+            },
+            {
+              "id": "extra-clothes-4w3",
+              "hanzi": "的",
+              "pinyin": "de",
+              "meaning": "もの"
+            },
+            {
+              "id": "extra-clothes-4w4",
+              "hanzi": "怎么样",
+              "pinyin": "zěnmeyàng",
+              "meaning": "どうですか"
+            }
+          ]
+        },
+        {
+          "id": "extra-clothes-5",
+          "speaker": "friend",
+          "hanzi": "可以试穿吗？",
+          "translation": "試着してもいいですか？",
+          "words": [
+            {
+              "id": "extra-clothes-5w1",
+              "hanzi": "可以",
+              "pinyin": "kěyǐ",
+              "meaning": "〜してよい"
+            },
+            {
+              "id": "extra-clothes-5w2",
+              "hanzi": "试穿",
+              "pinyin": "shìchuān",
+              "meaning": "試着する"
+            },
+            {
+              "id": "extra-clothes-5w3",
+              "hanzi": "吗",
+              "pinyin": "ma",
+              "meaning": "疑問"
+            }
+          ]
+        },
+        {
+          "id": "extra-clothes-6",
+          "speaker": "xiaoyin",
+          "hanzi": "当然可以。",
+          "translation": "もちろんです。",
+          "words": [
+            {
+              "id": "extra-clothes-6w1",
+              "hanzi": "当然",
+              "pinyin": "dāngrán",
+              "meaning": "もちろん"
+            },
+            {
+              "id": "extra-clothes-6w2",
+              "hanzi": "可以",
+              "pinyin": "kěyǐ",
+              "meaning": "よい"
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "listen",
+          "type": "listen_meaning",
+          "turn_id": "extra-clothes-1",
+          "prompt": "聞こえた一文の意味は？",
+          "choices": [
+            "この服はいくらですか？",
+            "試着してもいいですか？",
+            "もう少し大きいのはありますか？"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "order",
+          "type": "word_order",
+          "turn_id": "extra-clothes-3",
+          "prompt": "音声のことばを順番に並べよう",
+          "distractor_word_ids": []
+        },
+        {
+          "id": "fill",
+          "type": "fill_word",
+          "turn_id": "extra-clothes-3",
+          "prompt": "空欄に入ることばは？",
+          "blank_word_id": "extra-clothes-3w3",
+          "choice_word_ids": [
+            "extra-clothes-3w3",
+            "extra-clothes-1w1",
+            "extra-clothes-1w2"
+          ]
+        },
+        {
+          "id": "reply",
+          "type": "reply_choice",
+          "turn_id": "extra-clothes-1",
+          "prompt": "自然な返事を選ぼう",
+          "choice_turn_ids": [
+            "extra-clothes-2",
+            "extra-clothes-5",
+            "extra-clothes-1"
+          ],
+          "answer_turn_id": "extra-clothes-2"
+        },
+        {
+          "id": "pinyin",
+          "type": "pinyin_choice",
+          "turn_id": "extra-clothes-3",
+          "prompt": "この音声のピンインは？",
+          "word_id": "extra-clothes-3w3",
+          "choices": [
+            "yìdiǎnr",
+            "yīfu",
+            "zhè jiàn"
+          ],
+          "answer": 0
+        }
+      ],
+      "challenge": {
+        "role": "店員",
+        "nodes": {
+          "start": {
+            "prompt": "您想买什么？",
+            "task": "服か靴を探していると答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我想买衣服",
+                  "我要买衣服",
+                  "衣服"
+                ],
+                "next": "a"
+              },
+              {
+                "answers": [
+                  "我想买鞋",
+                  "我要买鞋",
+                  "鞋"
+                ],
+                "next": "b"
+              }
+            ]
+          },
+          "a": {
+            "prompt": "这件衣服一百元。您想试试吗？",
+            "task": "試着したいと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我想试穿",
+                  "我要试穿",
+                  "可以试穿吗"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "b": {
+            "prompt": "这双鞋有蓝色和黑色。您喜欢什么颜色？",
+            "task": "黒が好きだと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我喜欢黑色",
+                  "我要黑色的",
+                  "黑色"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "final": {
+            "prompt": "还需要别的吗？",
+            "task": "他にはいらないと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "不用了",
+                  "不需要了",
+                  "不用了谢谢"
+                ],
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "extra-invite",
+      "activity_id": "extra-invite",
+      "title": "友だちを家に招く",
+      "context": "日時を相談して招待する",
+      "unlock_unit": "pre4-u10",
+      "level": "準4級〜4級",
+      "turns": [
+        {
+          "id": "extra-invite-1",
+          "speaker": "friend",
+          "hanzi": "星期六你有空吗？",
+          "translation": "土曜日は時間がありますか？",
+          "words": [
+            {
+              "id": "extra-invite-1w1",
+              "hanzi": "星期六",
+              "pinyin": "xīngqīliù",
+              "meaning": "土曜日"
+            },
+            {
+              "id": "extra-invite-1w2",
+              "hanzi": "你",
+              "pinyin": "nǐ",
+              "meaning": "あなた"
+            },
+            {
+              "id": "extra-invite-1w3",
+              "hanzi": "有空",
+              "pinyin": "yǒu kòng",
+              "meaning": "暇がある"
+            },
+            {
+              "id": "extra-invite-1w4",
+              "hanzi": "吗",
+              "pinyin": "ma",
+              "meaning": "疑問"
+            }
+          ]
+        },
+        {
+          "id": "extra-invite-2",
+          "speaker": "xiaoyin",
+          "hanzi": "有空。",
+          "translation": "はい、あります。",
+          "words": [
+            {
+              "id": "extra-invite-2w1",
+              "hanzi": "有",
+              "pinyin": "yǒu",
+              "meaning": "ある"
+            },
+            {
+              "id": "extra-invite-2w2",
+              "hanzi": "空",
+              "pinyin": "kòng",
+              "meaning": "暇"
+            }
+          ]
+        },
+        {
+          "id": "extra-invite-3",
+          "speaker": "friend",
+          "hanzi": "来我家玩吧！",
+          "translation": "うちに遊びに来ませんか？",
+          "words": [
+            {
+              "id": "extra-invite-3w1",
+              "hanzi": "来",
+              "pinyin": "lái",
+              "meaning": "来る"
+            },
+            {
+              "id": "extra-invite-3w2",
+              "hanzi": "我",
+              "pinyin": "wǒ",
+              "meaning": "私"
+            },
+            {
+              "id": "extra-invite-3w3",
+              "hanzi": "家",
+              "pinyin": "jiā",
+              "meaning": "家"
+            },
+            {
+              "id": "extra-invite-3w4",
+              "hanzi": "玩",
+              "pinyin": "wán",
+              "meaning": "遊ぶ"
+            },
+            {
+              "id": "extra-invite-3w5",
+              "hanzi": "吧",
+              "pinyin": "ba",
+              "meaning": "提案"
+            }
+          ]
+        },
+        {
+          "id": "extra-invite-4",
+          "speaker": "xiaoyin",
+          "hanzi": "好呀。几点去？",
+          "translation": "いいですね。何時に行けばいいですか？",
+          "words": [
+            {
+              "id": "extra-invite-4w1",
+              "hanzi": "好",
+              "pinyin": "hǎo",
+              "meaning": "いい"
+            },
+            {
+              "id": "extra-invite-4w2",
+              "hanzi": "呀",
+              "pinyin": "ya",
+              "meaning": "語気"
+            },
+            {
+              "id": "extra-invite-4w3",
+              "hanzi": "几点",
+              "pinyin": "jǐ diǎn",
+              "meaning": "何時"
+            },
+            {
+              "id": "extra-invite-4w4",
+              "hanzi": "去",
+              "pinyin": "qù",
+              "meaning": "行く"
+            }
+          ]
+        },
+        {
+          "id": "extra-invite-5",
+          "speaker": "friend",
+          "hanzi": "下午两点怎么样？",
+          "translation": "午後二時でどうですか？",
+          "words": [
+            {
+              "id": "extra-invite-5w1",
+              "hanzi": "下午",
+              "pinyin": "xiàwǔ",
+              "meaning": "午後"
+            },
+            {
+              "id": "extra-invite-5w2",
+              "hanzi": "两点",
+              "pinyin": "liǎng diǎn",
+              "meaning": "二時"
+            },
+            {
+              "id": "extra-invite-5w3",
+              "hanzi": "怎么样",
+              "pinyin": "zěnmeyàng",
+              "meaning": "どうですか"
+            }
+          ]
+        },
+        {
+          "id": "extra-invite-6",
+          "speaker": "xiaoyin",
+          "hanzi": "那星期六见！",
+          "translation": "では、土曜日に会いましょう。",
+          "words": [
+            {
+              "id": "extra-invite-6w1",
+              "hanzi": "那",
+              "pinyin": "nà",
+              "meaning": "では"
+            },
+            {
+              "id": "extra-invite-6w2",
+              "hanzi": "星期六",
+              "pinyin": "xīngqīliù",
+              "meaning": "土曜日"
+            },
+            {
+              "id": "extra-invite-6w3",
+              "hanzi": "见",
+              "pinyin": "jiàn",
+              "meaning": "会う"
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "listen",
+          "type": "listen_meaning",
+          "turn_id": "extra-invite-1",
+          "prompt": "聞こえた一文の意味は？",
+          "choices": [
+            "うちに遊びに来ませんか？",
+            "土曜日は時間がありますか？",
+            "午後二時でどうですか？"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "order",
+          "type": "word_order",
+          "turn_id": "extra-invite-3",
+          "prompt": "音声のことばを順番に並べよう",
+          "distractor_word_ids": []
+        },
+        {
+          "id": "fill",
+          "type": "fill_word",
+          "turn_id": "extra-invite-3",
+          "prompt": "空欄に入ることばは？",
+          "blank_word_id": "extra-invite-3w1",
+          "choice_word_ids": [
+            "extra-invite-1w2",
+            "extra-invite-3w1",
+            "extra-invite-1w1"
+          ]
+        },
+        {
+          "id": "reply",
+          "type": "reply_choice",
+          "turn_id": "extra-invite-1",
+          "prompt": "自然な返事を選ぼう",
+          "choice_turn_ids": [
+            "extra-invite-5",
+            "extra-invite-1",
+            "extra-invite-2"
+          ],
+          "answer_turn_id": "extra-invite-2"
+        },
+        {
+          "id": "pinyin",
+          "type": "pinyin_choice",
+          "turn_id": "extra-invite-3",
+          "prompt": "この音声のピンインは？",
+          "word_id": "extra-invite-3w1",
+          "choices": [
+            "xīngqīliù",
+            "nǐ",
+            "lái"
+          ],
+          "answer": 2
+        }
+      ],
+      "challenge": {
+        "role": "友だち",
+        "nodes": {
+          "start": {
+            "prompt": "星期六你有空吗？",
+            "task": "都合がよい、または日曜ならよいと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "有空",
+                  "我有空",
+                  "星期六有空"
+                ],
+                "next": "a"
+              },
+              {
+                "answers": [
+                  "星期六没空星期天有空",
+                  "星期天有空",
+                  "我星期天有空"
+                ],
+                "next": "b"
+              }
+            ]
+          },
+          "a": {
+            "prompt": "来我家玩吧！",
+            "task": "何時か尋ねよう",
+            "branches": [
+              {
+                "answers": [
+                  "几点去",
+                  "几点",
+                  "我几点去"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "b": {
+            "prompt": "那星期天来我家玩吧！",
+            "task": "何時か尋ねよう",
+            "branches": [
+              {
+                "answers": [
+                  "几点去",
+                  "几点",
+                  "我几点去"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "final": {
+            "prompt": "下午两点怎么样？",
+            "task": "二時でよいと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "好",
+                  "好的",
+                  "两点可以",
+                  "可以"
+                ],
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "extra-afterclass",
+      "activity_id": "extra-afterclass",
+      "title": "授業のあとに話す",
+      "context": "宿題や放課後の予定を話す",
+      "unlock_unit": "pre4-u10",
+      "level": "4級",
+      "turns": [
+        {
+          "id": "extra-afterclass-1",
+          "speaker": "friend",
+          "hanzi": "今天的作业多吗？",
+          "translation": "今日の宿題は多いですか？",
+          "words": [
+            {
+              "id": "extra-afterclass-1w1",
+              "hanzi": "今天",
+              "pinyin": "jīntiān",
+              "meaning": "今日"
+            },
+            {
+              "id": "extra-afterclass-1w2",
+              "hanzi": "的",
+              "pinyin": "de",
+              "meaning": "〜の"
+            },
+            {
+              "id": "extra-afterclass-1w3",
+              "hanzi": "作业",
+              "pinyin": "zuòyè",
+              "meaning": "宿題"
+            },
+            {
+              "id": "extra-afterclass-1w4",
+              "hanzi": "多",
+              "pinyin": "duō",
+              "meaning": "多い"
+            },
+            {
+              "id": "extra-afterclass-1w5",
+              "hanzi": "吗",
+              "pinyin": "ma",
+              "meaning": "疑問"
+            }
+          ]
+        },
+        {
+          "id": "extra-afterclass-2",
+          "speaker": "xiaoyin",
+          "hanzi": "不太多。",
+          "translation": "あまり多くありません。",
+          "words": [
+            {
+              "id": "extra-afterclass-2w1",
+              "hanzi": "不",
+              "pinyin": "bù",
+              "meaning": "〜ない"
+            },
+            {
+              "id": "extra-afterclass-2w2",
+              "hanzi": "太",
+              "pinyin": "tài",
+              "meaning": "あまり"
+            },
+            {
+              "id": "extra-afterclass-2w3",
+              "hanzi": "多",
+              "pinyin": "duō",
+              "meaning": "多い"
+            }
+          ]
+        },
+        {
+          "id": "extra-afterclass-3",
+          "speaker": "friend",
+          "hanzi": "放学后你做什么？",
+          "translation": "放課後は何をしますか？",
+          "words": [
+            {
+              "id": "extra-afterclass-3w1",
+              "hanzi": "放学",
+              "pinyin": "fàngxué",
+              "meaning": "学校が終わる"
+            },
+            {
+              "id": "extra-afterclass-3w2",
+              "hanzi": "后",
+              "pinyin": "hòu",
+              "meaning": "後"
+            },
+            {
+              "id": "extra-afterclass-3w3",
+              "hanzi": "你",
+              "pinyin": "nǐ",
+              "meaning": "あなた"
+            },
+            {
+              "id": "extra-afterclass-3w4",
+              "hanzi": "做",
+              "pinyin": "zuò",
+              "meaning": "する"
+            },
+            {
+              "id": "extra-afterclass-3w5",
+              "hanzi": "什么",
+              "pinyin": "shénme",
+              "meaning": "何"
+            }
+          ]
+        },
+        {
+          "id": "extra-afterclass-4",
+          "speaker": "xiaoyin",
+          "hanzi": "我去图书馆看书。",
+          "translation": "図書館へ本を読みに行きます。",
+          "words": [
+            {
+              "id": "extra-afterclass-4w1",
+              "hanzi": "我",
+              "pinyin": "wǒ",
+              "meaning": "私"
+            },
+            {
+              "id": "extra-afterclass-4w2",
+              "hanzi": "去",
+              "pinyin": "qù",
+              "meaning": "行く"
+            },
+            {
+              "id": "extra-afterclass-4w3",
+              "hanzi": "图书馆",
+              "pinyin": "túshūguǎn",
+              "meaning": "図書館"
+            },
+            {
+              "id": "extra-afterclass-4w4",
+              "hanzi": "看书",
+              "pinyin": "kàn shū",
+              "meaning": "本を読む"
+            }
+          ]
+        },
+        {
+          "id": "extra-afterclass-5",
+          "speaker": "friend",
+          "hanzi": "我可以一起去吗？",
+          "translation": "一緒に行ってもいいですか？",
+          "words": [
+            {
+              "id": "extra-afterclass-5w1",
+              "hanzi": "我",
+              "pinyin": "wǒ",
+              "meaning": "私"
+            },
+            {
+              "id": "extra-afterclass-5w2",
+              "hanzi": "可以",
+              "pinyin": "kěyǐ",
+              "meaning": "〜してよい"
+            },
+            {
+              "id": "extra-afterclass-5w3",
+              "hanzi": "一起",
+              "pinyin": "yìqǐ",
+              "meaning": "一緒に"
+            },
+            {
+              "id": "extra-afterclass-5w4",
+              "hanzi": "去",
+              "pinyin": "qù",
+              "meaning": "行く"
+            },
+            {
+              "id": "extra-afterclass-5w5",
+              "hanzi": "吗",
+              "pinyin": "ma",
+              "meaning": "疑問"
+            }
+          ]
+        },
+        {
+          "id": "extra-afterclass-6",
+          "speaker": "xiaoyin",
+          "hanzi": "当然，一起去吧。",
+          "translation": "もちろん、一緒に行きましょう。",
+          "words": [
+            {
+              "id": "extra-afterclass-6w1",
+              "hanzi": "当然",
+              "pinyin": "dāngrán",
+              "meaning": "もちろん"
+            },
+            {
+              "id": "extra-afterclass-6w2",
+              "hanzi": "一起",
+              "pinyin": "yìqǐ",
+              "meaning": "一緒に"
+            },
+            {
+              "id": "extra-afterclass-6w3",
+              "hanzi": "去",
+              "pinyin": "qù",
+              "meaning": "行く"
+            },
+            {
+              "id": "extra-afterclass-6w4",
+              "hanzi": "吧",
+              "pinyin": "ba",
+              "meaning": "提案"
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "listen",
+          "type": "listen_meaning",
+          "turn_id": "extra-afterclass-1",
+          "prompt": "聞こえた一文の意味は？",
+          "choices": [
+            "今日の宿題は多いですか？",
+            "一緒に行ってもいいですか？",
+            "放課後は何をしますか？"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "order",
+          "type": "word_order",
+          "turn_id": "extra-afterclass-1",
+          "prompt": "音声のことばを順番に並べよう",
+          "distractor_word_ids": []
+        },
+        {
+          "id": "fill",
+          "type": "fill_word",
+          "turn_id": "extra-afterclass-1",
+          "prompt": "空欄に入ることばは？",
+          "blank_word_id": "extra-afterclass-1w1",
+          "choice_word_ids": [
+            "extra-afterclass-1w1",
+            "extra-afterclass-1w3",
+            "extra-afterclass-1w2"
+          ]
+        },
+        {
+          "id": "reply",
+          "type": "reply_choice",
+          "turn_id": "extra-afterclass-1",
+          "prompt": "自然な返事を選ぼう",
+          "choice_turn_ids": [
+            "extra-afterclass-5",
+            "extra-afterclass-2",
+            "extra-afterclass-1"
+          ],
+          "answer_turn_id": "extra-afterclass-2"
+        },
+        {
+          "id": "pinyin",
+          "type": "pinyin_choice",
+          "turn_id": "extra-afterclass-1",
+          "prompt": "この音声のピンインは？",
+          "word_id": "extra-afterclass-1w1",
+          "choices": [
+            "zuòyè",
+            "jīntiān",
+            "de"
+          ],
+          "answer": 1
+        }
+      ],
+      "challenge": {
+        "role": "クラスメート",
+        "nodes": {
+          "start": {
+            "prompt": "放学后你想做什么？",
+            "task": "図書館か運動場へ行こう",
+            "branches": [
+              {
+                "answers": [
+                  "我想去图书馆",
+                  "我去图书馆"
+                ],
+                "next": "a"
+              },
+              {
+                "answers": [
+                  "我想去运动场",
+                  "我去运动场"
+                ],
+                "next": "b"
+              }
+            ]
+          },
+          "a": {
+            "prompt": "你想在图书馆做什么？",
+            "task": "本を読みたいと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我想看书",
+                  "我去看书",
+                  "看书"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "b": {
+            "prompt": "你想做什么运动？",
+            "task": "バスケをしたいと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我想打篮球",
+                  "我要打篮球",
+                  "打篮球"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "final": {
+            "prompt": "我可以一起去吗？",
+            "task": "賛成しよう",
+            "branches": [
+              {
+                "answers": [
+                  "可以",
+                  "当然可以",
+                  "一起去吧"
+                ],
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "extra-hotel",
+      "activity_id": "extra-hotel",
+      "title": "ホテルに泊まる",
+      "context": "予約を伝えて部屋と朝食を確認する",
+      "unlock_unit": "pre4-u10",
+      "level": "4級",
+      "turns": [
+        {
+          "id": "extra-hotel-1",
+          "speaker": "friend",
+          "hanzi": "你好，我订了房间。",
+          "translation": "こんにちは、部屋を予約しています。",
+          "words": [
+            {
+              "id": "extra-hotel-1w1",
+              "hanzi": "你好",
+              "pinyin": "nǐ hǎo",
+              "meaning": "こんにちは"
+            },
+            {
+              "id": "extra-hotel-1w2",
+              "hanzi": "我",
+              "pinyin": "wǒ",
+              "meaning": "私"
+            },
+            {
+              "id": "extra-hotel-1w3",
+              "hanzi": "订",
+              "pinyin": "dìng",
+              "meaning": "予約する"
+            },
+            {
+              "id": "extra-hotel-1w4",
+              "hanzi": "了",
+              "pinyin": "le",
+              "meaning": "完了"
+            },
+            {
+              "id": "extra-hotel-1w5",
+              "hanzi": "房间",
+              "pinyin": "fángjiān",
+              "meaning": "部屋"
+            }
+          ]
+        },
+        {
+          "id": "extra-hotel-2",
+          "speaker": "xiaoyin",
+          "hanzi": "您叫什么名字？",
+          "translation": "お名前は何ですか？",
+          "words": [
+            {
+              "id": "extra-hotel-2w1",
+              "hanzi": "您",
+              "pinyin": "nín",
+              "meaning": "あなた"
+            },
+            {
+              "id": "extra-hotel-2w2",
+              "hanzi": "叫",
+              "pinyin": "jiào",
+              "meaning": "名前をいう"
+            },
+            {
+              "id": "extra-hotel-2w3",
+              "hanzi": "什么",
+              "pinyin": "shénme",
+              "meaning": "何"
+            },
+            {
+              "id": "extra-hotel-2w4",
+              "hanzi": "名字",
+              "pinyin": "míngzi",
+              "meaning": "名前"
+            }
+          ]
+        },
+        {
+          "id": "extra-hotel-3",
+          "speaker": "friend",
+          "hanzi": "我叫田中。",
+          "translation": "田中といいます。",
+          "words": [
+            {
+              "id": "extra-hotel-3w1",
+              "hanzi": "我",
+              "pinyin": "wǒ",
+              "meaning": "私"
+            },
+            {
+              "id": "extra-hotel-3w2",
+              "hanzi": "叫",
+              "pinyin": "jiào",
+              "meaning": "名前をいう"
+            },
+            {
+              "id": "extra-hotel-3w3",
+              "hanzi": "田中",
+              "pinyin": "Tiánzhōng",
+              "meaning": "田中"
+            }
+          ]
+        },
+        {
+          "id": "extra-hotel-4",
+          "speaker": "xiaoyin",
+          "hanzi": "这是您的房卡。",
+          "translation": "こちらが部屋のカードです。",
+          "words": [
+            {
+              "id": "extra-hotel-4w1",
+              "hanzi": "这",
+              "pinyin": "zhè",
+              "meaning": "これ"
+            },
+            {
+              "id": "extra-hotel-4w2",
+              "hanzi": "是",
+              "pinyin": "shì",
+              "meaning": "〜です"
+            },
+            {
+              "id": "extra-hotel-4w3",
+              "hanzi": "您",
+              "pinyin": "nín",
+              "meaning": "あなた"
+            },
+            {
+              "id": "extra-hotel-4w4",
+              "hanzi": "的",
+              "pinyin": "de",
+              "meaning": "〜の"
+            },
+            {
+              "id": "extra-hotel-4w5",
+              "hanzi": "房卡",
+              "pinyin": "fángkǎ",
+              "meaning": "ルームカード"
+            }
+          ]
+        },
+        {
+          "id": "extra-hotel-5",
+          "speaker": "friend",
+          "hanzi": "早餐几点？",
+          "translation": "朝食は何時ですか？",
+          "words": [
+            {
+              "id": "extra-hotel-5w1",
+              "hanzi": "早餐",
+              "pinyin": "zǎocān",
+              "meaning": "朝食"
+            },
+            {
+              "id": "extra-hotel-5w2",
+              "hanzi": "几点",
+              "pinyin": "jǐ diǎn",
+              "meaning": "何時"
+            }
+          ]
+        },
+        {
+          "id": "extra-hotel-6",
+          "speaker": "xiaoyin",
+          "hanzi": "早上七点开始。",
+          "translation": "朝七時からです。",
+          "words": [
+            {
+              "id": "extra-hotel-6w1",
+              "hanzi": "早上",
+              "pinyin": "zǎoshang",
+              "meaning": "朝"
+            },
+            {
+              "id": "extra-hotel-6w2",
+              "hanzi": "七点",
+              "pinyin": "qī diǎn",
+              "meaning": "七時"
+            },
+            {
+              "id": "extra-hotel-6w3",
+              "hanzi": "开始",
+              "pinyin": "kāishǐ",
+              "meaning": "始まる"
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "listen",
+          "type": "listen_meaning",
+          "turn_id": "extra-hotel-1",
+          "prompt": "聞こえた一文の意味は？",
+          "choices": [
+            "こんにちは、部屋を予約しています。",
+            "田中といいます。",
+            "朝食は何時ですか？"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "order",
+          "type": "word_order",
+          "turn_id": "extra-hotel-1",
+          "prompt": "音声のことばを順番に並べよう",
+          "distractor_word_ids": []
+        },
+        {
+          "id": "fill",
+          "type": "fill_word",
+          "turn_id": "extra-hotel-1",
+          "prompt": "空欄に入ることばは？",
+          "blank_word_id": "extra-hotel-1w1",
+          "choice_word_ids": [
+            "extra-hotel-1w3",
+            "extra-hotel-1w1",
+            "extra-hotel-1w2"
+          ]
+        },
+        {
+          "id": "reply",
+          "type": "reply_choice",
+          "turn_id": "extra-hotel-1",
+          "prompt": "自然な返事を選ぼう",
+          "choice_turn_ids": [
+            "extra-hotel-2",
+            "extra-hotel-1",
+            "extra-hotel-5"
+          ],
+          "answer_turn_id": "extra-hotel-2"
+        },
+        {
+          "id": "pinyin",
+          "type": "pinyin_choice",
+          "turn_id": "extra-hotel-1",
+          "prompt": "この音声のピンインは？",
+          "word_id": "extra-hotel-1w1",
+          "choices": [
+            "nǐ hǎo",
+            "wǒ",
+            "dìng"
+          ],
+          "answer": 0
+        }
+      ],
+      "challenge": {
+        "role": "フロント",
+        "nodes": {
+          "start": {
+            "prompt": "您好，您订房间了吗？",
+            "task": "予約済み、または予約なしと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我订了房间",
+                  "我已经订了房间",
+                  "订了"
+                ],
+                "next": "a"
+              },
+              {
+                "answers": [
+                  "我没订房间",
+                  "我没有订房间",
+                  "没有"
+                ],
+                "next": "b"
+              }
+            ]
+          },
+          "a": {
+            "prompt": "请问您叫什么名字？",
+            "task": "田中と名乗ろう",
+            "branches": [
+              {
+                "answers": [
+                  "我叫田中",
+                  "我的名字叫田中"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "b": {
+            "prompt": "您要什么样的房间？",
+            "task": "一人部屋を頼もう",
+            "branches": [
+              {
+                "answers": [
+                  "我要单人间",
+                  "我想要单人间",
+                  "单人间"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "final": {
+            "prompt": "好的。还有什么要问的？",
+            "task": "朝食の時間を尋ねよう",
+            "branches": [
+              {
+                "answers": [
+                  "早餐几点",
+                  "早餐几点开始",
+                  "请问早餐几点开始"
+                ],
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "extra-phone",
+      "activity_id": "extra-phone",
+      "title": "電話をかける",
+      "context": "相手を呼び出して伝言を頼む",
+      "unlock_unit": "pre4-u10",
+      "level": "4級",
+      "turns": [
+        {
+          "id": "extra-phone-1",
+          "speaker": "friend",
+          "hanzi": "喂，小明在吗？",
+          "translation": "もしもし、小明はいますか？",
+          "words": [
+            {
+              "id": "extra-phone-1w1",
+              "hanzi": "喂",
+              "pinyin": "wéi",
+              "meaning": "もしもし"
+            },
+            {
+              "id": "extra-phone-1w2",
+              "hanzi": "小明",
+              "pinyin": "Xiǎomíng",
+              "meaning": "小明"
+            },
+            {
+              "id": "extra-phone-1w3",
+              "hanzi": "在",
+              "pinyin": "zài",
+              "meaning": "いる"
+            },
+            {
+              "id": "extra-phone-1w4",
+              "hanzi": "吗",
+              "pinyin": "ma",
+              "meaning": "疑問"
+            }
+          ]
+        },
+        {
+          "id": "extra-phone-2",
+          "speaker": "xiaoyin",
+          "hanzi": "他现在不在家。",
+          "translation": "今は家にいません。",
+          "words": [
+            {
+              "id": "extra-phone-2w1",
+              "hanzi": "他",
+              "pinyin": "tā",
+              "meaning": "彼"
+            },
+            {
+              "id": "extra-phone-2w2",
+              "hanzi": "现在",
+              "pinyin": "xiànzài",
+              "meaning": "今"
+            },
+            {
+              "id": "extra-phone-2w3",
+              "hanzi": "不",
+              "pinyin": "bú",
+              "meaning": "〜ない"
+            },
+            {
+              "id": "extra-phone-2w4",
+              "hanzi": "在家",
+              "pinyin": "zài jiā",
+              "meaning": "家にいる"
+            }
+          ]
+        },
+        {
+          "id": "extra-phone-3",
+          "speaker": "friend",
+          "hanzi": "他什么时候回来？",
+          "translation": "いつ帰りますか？",
+          "words": [
+            {
+              "id": "extra-phone-3w1",
+              "hanzi": "他",
+              "pinyin": "tā",
+              "meaning": "彼"
+            },
+            {
+              "id": "extra-phone-3w2",
+              "hanzi": "什么时候",
+              "pinyin": "shénme shíhou",
+              "meaning": "いつ"
+            },
+            {
+              "id": "extra-phone-3w3",
+              "hanzi": "回来",
+              "pinyin": "huílái",
+              "meaning": "戻る"
+            }
+          ]
+        },
+        {
+          "id": "extra-phone-4",
+          "speaker": "xiaoyin",
+          "hanzi": "晚上六点左右。",
+          "translation": "夕方六時ごろです。",
+          "words": [
+            {
+              "id": "extra-phone-4w1",
+              "hanzi": "晚上",
+              "pinyin": "wǎnshang",
+              "meaning": "夕方"
+            },
+            {
+              "id": "extra-phone-4w2",
+              "hanzi": "六点",
+              "pinyin": "liù diǎn",
+              "meaning": "六時"
+            },
+            {
+              "id": "extra-phone-4w3",
+              "hanzi": "左右",
+              "pinyin": "zuǒyòu",
+              "meaning": "ごろ"
+            }
+          ]
+        },
+        {
+          "id": "extra-phone-5",
+          "speaker": "friend",
+          "hanzi": "请让他给我回电话。",
+          "translation": "折り返し電話するよう伝えてください。",
+          "words": [
+            {
+              "id": "extra-phone-5w1",
+              "hanzi": "请",
+              "pinyin": "qǐng",
+              "meaning": "どうぞ"
+            },
+            {
+              "id": "extra-phone-5w2",
+              "hanzi": "让",
+              "pinyin": "ràng",
+              "meaning": "〜させる"
+            },
+            {
+              "id": "extra-phone-5w3",
+              "hanzi": "他",
+              "pinyin": "tā",
+              "meaning": "彼"
+            },
+            {
+              "id": "extra-phone-5w4",
+              "hanzi": "给",
+              "pinyin": "gěi",
+              "meaning": "〜に"
+            },
+            {
+              "id": "extra-phone-5w5",
+              "hanzi": "我",
+              "pinyin": "wǒ",
+              "meaning": "私"
+            },
+            {
+              "id": "extra-phone-5w6",
+              "hanzi": "回电话",
+              "pinyin": "huí diànhuà",
+              "meaning": "折り返し電話する"
+            }
+          ]
+        },
+        {
+          "id": "extra-phone-6",
+          "speaker": "xiaoyin",
+          "hanzi": "好的。",
+          "translation": "わかりました。",
+          "words": [
+            {
+              "id": "extra-phone-6w1",
+              "hanzi": "好",
+              "pinyin": "hǎo",
+              "meaning": "わかりました"
+            },
+            {
+              "id": "extra-phone-6w2",
+              "hanzi": "的",
+              "pinyin": "de",
+              "meaning": "語気"
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "listen",
+          "type": "listen_meaning",
+          "turn_id": "extra-phone-1",
+          "prompt": "聞こえた一文の意味は？",
+          "choices": [
+            "いつ帰りますか？",
+            "もしもし、小明はいますか？",
+            "折り返し電話するよう伝えてください。"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "order",
+          "type": "word_order",
+          "turn_id": "extra-phone-5",
+          "prompt": "音声のことばを順番に並べよう",
+          "distractor_word_ids": []
+        },
+        {
+          "id": "fill",
+          "type": "fill_word",
+          "turn_id": "extra-phone-5",
+          "prompt": "空欄に入ることばは？",
+          "blank_word_id": "extra-phone-5w6",
+          "choice_word_ids": [
+            "extra-phone-1w1",
+            "extra-phone-5w6",
+            "extra-phone-1w2"
+          ]
+        },
+        {
+          "id": "reply",
+          "type": "reply_choice",
+          "turn_id": "extra-phone-1",
+          "prompt": "自然な返事を選ぼう",
+          "choice_turn_ids": [
+            "extra-phone-2",
+            "extra-phone-1",
+            "extra-phone-5"
+          ],
+          "answer_turn_id": "extra-phone-2"
+        },
+        {
+          "id": "pinyin",
+          "type": "pinyin_choice",
+          "turn_id": "extra-phone-5",
+          "prompt": "この音声のピンインは？",
+          "word_id": "extra-phone-5w6",
+          "choices": [
+            "wéi",
+            "huí diànhuà",
+            "Xiǎomíng"
+          ],
+          "answer": 1
+        }
+      ],
+      "challenge": {
+        "role": "電話の相手",
+        "nodes": {
+          "start": {
+            "prompt": "喂，您好！",
+            "task": "小明か小红に取り次ぎを頼もう",
+            "branches": [
+              {
+                "answers": [
+                  "小明在吗",
+                  "请问小明在吗",
+                  "我找小明"
+                ],
+                "next": "a"
+              },
+              {
+                "answers": [
+                  "小红在吗",
+                  "请问小红在吗",
+                  "我找小红"
+                ],
+                "next": "b"
+              }
+            ]
+          },
+          "a": {
+            "prompt": "他现在不在家。",
+            "task": "いつ帰るか聞こう",
+            "branches": [
+              {
+                "answers": [
+                  "他什么时候回来",
+                  "他几点回来",
+                  "什么时候回来"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "b": {
+            "prompt": "她现在不在家。",
+            "task": "いつ帰るか聞こう",
+            "branches": [
+              {
+                "answers": [
+                  "她什么时候回来",
+                  "她几点回来",
+                  "什么时候回来"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "final": {
+            "prompt": "晚上六点左右。",
+            "task": "お礼を言って電話を終えよう",
+            "branches": [
+              {
+                "answers": [
+                  "谢谢再见",
+                  "谢谢您再见",
+                  "谢谢"
+                ],
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "extra-clinic",
+      "activity_id": "extra-clinic",
+      "title": "病院・薬局",
+      "context": "体調を説明して案内を聞く",
+      "unlock_unit": "pre4-u10",
+      "level": "4級",
+      "turns": [
+        {
+          "id": "extra-clinic-1",
+          "speaker": "xiaoyin",
+          "hanzi": "你哪儿不舒服？",
+          "translation": "どこが具合悪いですか？",
+          "words": [
+            {
+              "id": "extra-clinic-1w1",
+              "hanzi": "你",
+              "pinyin": "nǐ",
+              "meaning": "あなた"
+            },
+            {
+              "id": "extra-clinic-1w2",
+              "hanzi": "哪儿",
+              "pinyin": "nǎr",
+              "meaning": "どこ"
+            },
+            {
+              "id": "extra-clinic-1w3",
+              "hanzi": "不舒服",
+              "pinyin": "bù shūfu",
+              "meaning": "具合が悪い"
+            }
+          ]
+        },
+        {
+          "id": "extra-clinic-2",
+          "speaker": "friend",
+          "hanzi": "我头疼。",
+          "translation": "頭が痛いです。",
+          "words": [
+            {
+              "id": "extra-clinic-2w1",
+              "hanzi": "我",
+              "pinyin": "wǒ",
+              "meaning": "私"
+            },
+            {
+              "id": "extra-clinic-2w2",
+              "hanzi": "头",
+              "pinyin": "tóu",
+              "meaning": "頭"
+            },
+            {
+              "id": "extra-clinic-2w3",
+              "hanzi": "疼",
+              "pinyin": "téng",
+              "meaning": "痛い"
+            }
+          ]
+        },
+        {
+          "id": "extra-clinic-3",
+          "speaker": "xiaoyin",
+          "hanzi": "什么时候开始的？",
+          "translation": "いつからですか？",
+          "words": [
+            {
+              "id": "extra-clinic-3w1",
+              "hanzi": "什么时候",
+              "pinyin": "shénme shíhou",
+              "meaning": "いつ"
+            },
+            {
+              "id": "extra-clinic-3w2",
+              "hanzi": "开始",
+              "pinyin": "kāishǐ",
+              "meaning": "始まる"
+            },
+            {
+              "id": "extra-clinic-3w3",
+              "hanzi": "的",
+              "pinyin": "de",
+              "meaning": "語気"
+            }
+          ]
+        },
+        {
+          "id": "extra-clinic-4",
+          "speaker": "friend",
+          "hanzi": "昨天开始的。",
+          "translation": "昨日からです。",
+          "words": [
+            {
+              "id": "extra-clinic-4w1",
+              "hanzi": "昨天",
+              "pinyin": "zuótiān",
+              "meaning": "昨日"
+            },
+            {
+              "id": "extra-clinic-4w2",
+              "hanzi": "开始",
+              "pinyin": "kāishǐ",
+              "meaning": "始まる"
+            },
+            {
+              "id": "extra-clinic-4w3",
+              "hanzi": "的",
+              "pinyin": "de",
+              "meaning": "語気"
+            }
+          ]
+        },
+        {
+          "id": "extra-clinic-5",
+          "speaker": "xiaoyin",
+          "hanzi": "请先看医生。",
+          "translation": "まず診察を受けてください。",
+          "words": [
+            {
+              "id": "extra-clinic-5w1",
+              "hanzi": "请",
+              "pinyin": "qǐng",
+              "meaning": "どうぞ"
+            },
+            {
+              "id": "extra-clinic-5w2",
+              "hanzi": "先",
+              "pinyin": "xiān",
+              "meaning": "まず"
+            },
+            {
+              "id": "extra-clinic-5w3",
+              "hanzi": "看医生",
+              "pinyin": "kàn yīshēng",
+              "meaning": "診察を受ける"
+            }
+          ]
+        },
+        {
+          "id": "extra-clinic-6",
+          "speaker": "friend",
+          "hanzi": "好的，谢谢。",
+          "translation": "わかりました。ありがとうございます。",
+          "words": [
+            {
+              "id": "extra-clinic-6w1",
+              "hanzi": "好的",
+              "pinyin": "hǎo de",
+              "meaning": "わかりました"
+            },
+            {
+              "id": "extra-clinic-6w2",
+              "hanzi": "谢谢",
+              "pinyin": "xièxie",
+              "meaning": "ありがとう"
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "listen",
+          "type": "listen_meaning",
+          "turn_id": "extra-clinic-1",
+          "prompt": "聞こえた一文の意味は？",
+          "choices": [
+            "まず診察を受けてください。",
+            "いつからですか？",
+            "どこが具合悪いですか？"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "order",
+          "type": "word_order",
+          "turn_id": "extra-clinic-1",
+          "prompt": "音声のことばを順番に並べよう",
+          "distractor_word_ids": []
+        },
+        {
+          "id": "fill",
+          "type": "fill_word",
+          "turn_id": "extra-clinic-1",
+          "prompt": "空欄に入ることばは？",
+          "blank_word_id": "extra-clinic-1w2",
+          "choice_word_ids": [
+            "extra-clinic-1w2",
+            "extra-clinic-1w3",
+            "extra-clinic-1w1"
+          ]
+        },
+        {
+          "id": "reply",
+          "type": "reply_choice",
+          "turn_id": "extra-clinic-1",
+          "prompt": "自然な返事を選ぼう",
+          "choice_turn_ids": [
+            "extra-clinic-5",
+            "extra-clinic-2",
+            "extra-clinic-1"
+          ],
+          "answer_turn_id": "extra-clinic-2"
+        },
+        {
+          "id": "pinyin",
+          "type": "pinyin_choice",
+          "turn_id": "extra-clinic-1",
+          "prompt": "この音声のピンインは？",
+          "word_id": "extra-clinic-1w2",
+          "choices": [
+            "bù shūfu",
+            "nǐ",
+            "nǎr"
+          ],
+          "answer": 2
+        }
+      ],
+      "challenge": {
+        "role": "受付",
+        "nodes": {
+          "start": {
+            "prompt": "你哪儿不舒服？",
+            "task": "頭かお腹が痛いと伝えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我头疼",
+                  "头疼",
+                  "我的头疼"
+                ],
+                "next": "a"
+              },
+              {
+                "answers": [
+                  "我肚子疼",
+                  "肚子疼",
+                  "我的肚子疼"
+                ],
+                "next": "b"
+              }
+            ]
+          },
+          "a": {
+            "prompt": "头疼从什么时候开始的？",
+            "task": "昨日からと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "昨天开始的",
+                  "从昨天开始",
+                  "昨天"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "b": {
+            "prompt": "肚子疼从什么时候开始的？",
+            "task": "今朝からと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "今天早上开始的",
+                  "从今天早上开始",
+                  "今天早上"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "final": {
+            "prompt": "请先看医生。",
+            "task": "お礼を言おう",
+            "branches": [
+              {
+                "answers": [
+                  "谢谢",
+                  "谢谢您",
+                  "好的谢谢"
+                ],
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "extra-appointment",
+      "activity_id": "extra-appointment",
+      "title": "約束・予約",
+      "context": "都合のよい日時を決める",
+      "unlock_unit": "pre4-u10",
+      "level": "4級",
+      "turns": [
+        {
+          "id": "extra-appointment-1",
+          "speaker": "friend",
+          "hanzi": "明天下午你有空吗？",
+          "translation": "明日の午後は時間がありますか？",
+          "words": [
+            {
+              "id": "extra-appointment-1w1",
+              "hanzi": "明天",
+              "pinyin": "míngtiān",
+              "meaning": "明日"
+            },
+            {
+              "id": "extra-appointment-1w2",
+              "hanzi": "下午",
+              "pinyin": "xiàwǔ",
+              "meaning": "午後"
+            },
+            {
+              "id": "extra-appointment-1w3",
+              "hanzi": "你",
+              "pinyin": "nǐ",
+              "meaning": "あなた"
+            },
+            {
+              "id": "extra-appointment-1w4",
+              "hanzi": "有空",
+              "pinyin": "yǒu kòng",
+              "meaning": "暇がある"
+            },
+            {
+              "id": "extra-appointment-1w5",
+              "hanzi": "吗",
+              "pinyin": "ma",
+              "meaning": "疑問"
+            }
+          ]
+        },
+        {
+          "id": "extra-appointment-2",
+          "speaker": "xiaoyin",
+          "hanzi": "不好意思，我有事。",
+          "translation": "すみません、用事があります。",
+          "words": [
+            {
+              "id": "extra-appointment-2w1",
+              "hanzi": "不好意思",
+              "pinyin": "bù hǎoyìsi",
+              "meaning": "すみません"
+            },
+            {
+              "id": "extra-appointment-2w2",
+              "hanzi": "我",
+              "pinyin": "wǒ",
+              "meaning": "私"
+            },
+            {
+              "id": "extra-appointment-2w3",
+              "hanzi": "有事",
+              "pinyin": "yǒu shì",
+              "meaning": "用事がある"
+            }
+          ]
+        },
+        {
+          "id": "extra-appointment-3",
+          "speaker": "friend",
+          "hanzi": "那，星期五怎么样？",
+          "translation": "では、金曜日はどうですか？",
+          "words": [
+            {
+              "id": "extra-appointment-3w1",
+              "hanzi": "那",
+              "pinyin": "nà",
+              "meaning": "では"
+            },
+            {
+              "id": "extra-appointment-3w2",
+              "hanzi": "星期五",
+              "pinyin": "xīngqīwǔ",
+              "meaning": "金曜日"
+            },
+            {
+              "id": "extra-appointment-3w3",
+              "hanzi": "怎么样",
+              "pinyin": "zěnmeyàng",
+              "meaning": "どうですか"
+            }
+          ]
+        },
+        {
+          "id": "extra-appointment-4",
+          "speaker": "xiaoyin",
+          "hanzi": "星期五可以。",
+          "translation": "金曜日なら大丈夫です。",
+          "words": [
+            {
+              "id": "extra-appointment-4w1",
+              "hanzi": "星期五",
+              "pinyin": "xīngqīwǔ",
+              "meaning": "金曜日"
+            },
+            {
+              "id": "extra-appointment-4w2",
+              "hanzi": "可以",
+              "pinyin": "kěyǐ",
+              "meaning": "大丈夫"
+            }
+          ]
+        },
+        {
+          "id": "extra-appointment-5",
+          "speaker": "friend",
+          "hanzi": "我们三点见面吧。",
+          "translation": "三時に会いましょう。",
+          "words": [
+            {
+              "id": "extra-appointment-5w1",
+              "hanzi": "我们",
+              "pinyin": "wǒmen",
+              "meaning": "私たち"
+            },
+            {
+              "id": "extra-appointment-5w2",
+              "hanzi": "三点",
+              "pinyin": "sān diǎn",
+              "meaning": "三時"
+            },
+            {
+              "id": "extra-appointment-5w3",
+              "hanzi": "见面",
+              "pinyin": "jiànmiàn",
+              "meaning": "会う"
+            },
+            {
+              "id": "extra-appointment-5w4",
+              "hanzi": "吧",
+              "pinyin": "ba",
+              "meaning": "提案"
+            }
+          ]
+        },
+        {
+          "id": "extra-appointment-6",
+          "speaker": "xiaoyin",
+          "hanzi": "好，星期五见。",
+          "translation": "わかりました。また金曜日に。",
+          "words": [
+            {
+              "id": "extra-appointment-6w1",
+              "hanzi": "好",
+              "pinyin": "hǎo",
+              "meaning": "いいですよ"
+            },
+            {
+              "id": "extra-appointment-6w2",
+              "hanzi": "星期五",
+              "pinyin": "xīngqīwǔ",
+              "meaning": "金曜日"
+            },
+            {
+              "id": "extra-appointment-6w3",
+              "hanzi": "见",
+              "pinyin": "jiàn",
+              "meaning": "会う"
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "listen",
+          "type": "listen_meaning",
+          "turn_id": "extra-appointment-1",
+          "prompt": "聞こえた一文の意味は？",
+          "choices": [
+            "三時に会いましょう。",
+            "明日の午後は時間がありますか？",
+            "では、金曜日はどうですか？"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "order",
+          "type": "word_order",
+          "turn_id": "extra-appointment-1",
+          "prompt": "音声のことばを順番に並べよう",
+          "distractor_word_ids": []
+        },
+        {
+          "id": "fill",
+          "type": "fill_word",
+          "turn_id": "extra-appointment-1",
+          "prompt": "空欄に入ることばは？",
+          "blank_word_id": "extra-appointment-1w1",
+          "choice_word_ids": [
+            "extra-appointment-1w1",
+            "extra-appointment-1w3",
+            "extra-appointment-1w2"
+          ]
+        },
+        {
+          "id": "reply",
+          "type": "reply_choice",
+          "turn_id": "extra-appointment-1",
+          "prompt": "自然な返事を選ぼう",
+          "choice_turn_ids": [
+            "extra-appointment-2",
+            "extra-appointment-1",
+            "extra-appointment-5"
+          ],
+          "answer_turn_id": "extra-appointment-2"
+        },
+        {
+          "id": "pinyin",
+          "type": "pinyin_choice",
+          "turn_id": "extra-appointment-1",
+          "prompt": "この音声のピンインは？",
+          "word_id": "extra-appointment-1w1",
+          "choices": [
+            "nǐ",
+            "xiàwǔ",
+            "míngtiān"
+          ],
+          "answer": 2
+        }
+      ],
+      "challenge": {
+        "role": "友だち",
+        "nodes": {
+          "start": {
+            "prompt": "明天下午你有空吗？",
+            "task": "明日か金曜に会えると答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "有空",
+                  "我有空",
+                  "明天下午有空"
+                ],
+                "next": "a"
+              },
+              {
+                "answers": [
+                  "明天没空星期五有空",
+                  "星期五有空",
+                  "我星期五有空"
+                ],
+                "next": "b"
+              }
+            ]
+          },
+          "a": {
+            "prompt": "那我们明天下午见吧。几点？",
+            "task": "三時を提案しよう",
+            "branches": [
+              {
+                "answers": [
+                  "三点",
+                  "下午三点",
+                  "三点怎么样"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "b": {
+            "prompt": "那星期五见。几点？",
+            "task": "四時を提案しよう",
+            "branches": [
+              {
+                "answers": [
+                  "四点",
+                  "下午四点",
+                  "四点怎么样"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "final": {
+            "prompt": "好的，那时候见！",
+            "task": "別れのあいさつをしよう",
+            "branches": [
+              {
+                "answers": [
+                  "再见",
+                  "好再见",
+                  "好的再见"
+                ],
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "extra-apology",
+      "activity_id": "extra-apology",
+      "title": "おわびと理由の説明",
+      "context": "遅刻を謝り、理由を説明する",
+      "unlock_unit": "pre4-u10",
+      "level": "4級",
+      "turns": [
+        {
+          "id": "extra-apology-1",
+          "speaker": "friend",
+          "hanzi": "对不起，我迟到了。",
+          "translation": "すみません、遅刻しました。",
+          "words": [
+            {
+              "id": "extra-apology-1w1",
+              "hanzi": "对不起",
+              "pinyin": "duìbuqǐ",
+              "meaning": "ごめんなさい"
+            },
+            {
+              "id": "extra-apology-1w2",
+              "hanzi": "我",
+              "pinyin": "wǒ",
+              "meaning": "私"
+            },
+            {
+              "id": "extra-apology-1w3",
+              "hanzi": "迟到",
+              "pinyin": "chídào",
+              "meaning": "遅刻する"
+            },
+            {
+              "id": "extra-apology-1w4",
+              "hanzi": "了",
+              "pinyin": "le",
+              "meaning": "完了"
+            }
+          ]
+        },
+        {
+          "id": "extra-apology-2",
+          "speaker": "xiaoyin",
+          "hanzi": "你为什么迟到？",
+          "translation": "どうして遅れたのですか？",
+          "words": [
+            {
+              "id": "extra-apology-2w1",
+              "hanzi": "你",
+              "pinyin": "nǐ",
+              "meaning": "あなた"
+            },
+            {
+              "id": "extra-apology-2w2",
+              "hanzi": "为什么",
+              "pinyin": "wèishénme",
+              "meaning": "なぜ"
+            },
+            {
+              "id": "extra-apology-2w3",
+              "hanzi": "迟到",
+              "pinyin": "chídào",
+              "meaning": "遅刻する"
+            }
+          ]
+        },
+        {
+          "id": "extra-apology-3",
+          "speaker": "friend",
+          "hanzi": "因为公交车没来。",
+          "translation": "バスが来なかったからです。",
+          "words": [
+            {
+              "id": "extra-apology-3w1",
+              "hanzi": "因为",
+              "pinyin": "yīnwèi",
+              "meaning": "〜なので"
+            },
+            {
+              "id": "extra-apology-3w2",
+              "hanzi": "公交车",
+              "pinyin": "gōngjiāochē",
+              "meaning": "バス"
+            },
+            {
+              "id": "extra-apology-3w3",
+              "hanzi": "没",
+              "pinyin": "méi",
+              "meaning": "〜しなかった"
+            },
+            {
+              "id": "extra-apology-3w4",
+              "hanzi": "来",
+              "pinyin": "lái",
+              "meaning": "来る"
+            }
+          ]
+        },
+        {
+          "id": "extra-apology-4",
+          "speaker": "xiaoyin",
+          "hanzi": "没关系。",
+          "translation": "大丈夫ですよ。",
+          "words": [
+            {
+              "id": "extra-apology-4w1",
+              "hanzi": "没关系",
+              "pinyin": "méi guānxi",
+              "meaning": "大丈夫"
+            }
+          ]
+        },
+        {
+          "id": "extra-apology-5",
+          "speaker": "friend",
+          "hanzi": "下次我会早点儿出门。",
+          "translation": "次は早く出かけます。",
+          "words": [
+            {
+              "id": "extra-apology-5w1",
+              "hanzi": "下次",
+              "pinyin": "xià cì",
+              "meaning": "次回"
+            },
+            {
+              "id": "extra-apology-5w2",
+              "hanzi": "我",
+              "pinyin": "wǒ",
+              "meaning": "私"
+            },
+            {
+              "id": "extra-apology-5w3",
+              "hanzi": "会",
+              "pinyin": "huì",
+              "meaning": "〜するつもり"
+            },
+            {
+              "id": "extra-apology-5w4",
+              "hanzi": "早点儿",
+              "pinyin": "zǎodiǎnr",
+              "meaning": "少し早く"
+            },
+            {
+              "id": "extra-apology-5w5",
+              "hanzi": "出门",
+              "pinyin": "chūmén",
+              "meaning": "出かける"
+            }
+          ]
+        },
+        {
+          "id": "extra-apology-6",
+          "speaker": "xiaoyin",
+          "hanzi": "那，我们走吧。",
+          "translation": "では、行きましょう。",
+          "words": [
+            {
+              "id": "extra-apology-6w1",
+              "hanzi": "那",
+              "pinyin": "nà",
+              "meaning": "では"
+            },
+            {
+              "id": "extra-apology-6w2",
+              "hanzi": "我们",
+              "pinyin": "wǒmen",
+              "meaning": "私たち"
+            },
+            {
+              "id": "extra-apology-6w3",
+              "hanzi": "走",
+              "pinyin": "zǒu",
+              "meaning": "行く"
+            },
+            {
+              "id": "extra-apology-6w4",
+              "hanzi": "吧",
+              "pinyin": "ba",
+              "meaning": "提案"
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "listen",
+          "type": "listen_meaning",
+          "turn_id": "extra-apology-1",
+          "prompt": "聞こえた一文の意味は？",
+          "choices": [
+            "すみません、遅刻しました。",
+            "次は早く出かけます。",
+            "バスが来なかったからです。"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "order",
+          "type": "word_order",
+          "turn_id": "extra-apology-5",
+          "prompt": "音声のことばを順番に並べよう",
+          "distractor_word_ids": []
+        },
+        {
+          "id": "fill",
+          "type": "fill_word",
+          "turn_id": "extra-apology-5",
+          "prompt": "空欄に入ることばは？",
+          "blank_word_id": "extra-apology-5w1",
+          "choice_word_ids": [
+            "extra-apology-1w1",
+            "extra-apology-1w2",
+            "extra-apology-5w1"
+          ]
+        },
+        {
+          "id": "reply",
+          "type": "reply_choice",
+          "turn_id": "extra-apology-1",
+          "prompt": "自然な返事を選ぼう",
+          "choice_turn_ids": [
+            "extra-apology-5",
+            "extra-apology-1",
+            "extra-apology-2"
+          ],
+          "answer_turn_id": "extra-apology-2"
+        },
+        {
+          "id": "pinyin",
+          "type": "pinyin_choice",
+          "turn_id": "extra-apology-5",
+          "prompt": "この音声のピンインは？",
+          "word_id": "extra-apology-5w1",
+          "choices": [
+            "xià cì",
+            "duìbuqǐ",
+            "wǒ"
+          ],
+          "answer": 0
+        }
+      ],
+      "challenge": {
+        "role": "友だち",
+        "nodes": {
+          "start": {
+            "prompt": "你怎么现在才来？",
+            "task": "遅刻したことを謝り理由を伝えよう",
+            "branches": [
+              {
+                "answers": [
+                  "对不起公交车没来",
+                  "不好意思公交车没来",
+                  "对不起因为公交车没来"
+                ],
+                "next": "a"
+              },
+              {
+                "answers": [
+                  "对不起我起晚了",
+                  "不好意思我起晚了",
+                  "对不起因为我起晚了"
+                ],
+                "next": "b"
+              }
+            ]
+          },
+          "a": {
+            "prompt": "原来如此。下次可以早点儿出门吗？",
+            "task": "次は早く出ると答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我会早点儿出门",
+                  "下次我会早点儿出门",
+                  "好我会早点儿出门"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "b": {
+            "prompt": "原来如此。下次可以早点儿起床吗？",
+            "task": "次は早く起きると答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我会早点儿起床",
+                  "下次我会早点儿起床",
+                  "好我会早点儿起床"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "final": {
+            "prompt": "没关系，我们走吧。",
+            "task": "お礼を言おう",
+            "branches": [
+              {
+                "answers": [
+                  "谢谢",
+                  "谢谢你",
+                  "好的谢谢"
+                ],
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "extra-family",
+      "activity_id": "extra-family",
+      "title": "家族・趣味の紹介",
+      "context": "家族の人数や好きなことを話す",
+      "unlock_unit": "pre4-u10",
+      "level": "準4級〜4級",
+      "turns": [
+        {
+          "id": "extra-family-1",
+          "speaker": "xiaoyin",
+          "hanzi": "你家有几口人？",
+          "translation": "家族は何人ですか？",
+          "words": [
+            {
+              "id": "extra-family-1w1",
+              "hanzi": "你",
+              "pinyin": "nǐ",
+              "meaning": "あなた"
+            },
+            {
+              "id": "extra-family-1w2",
+              "hanzi": "家",
+              "pinyin": "jiā",
+              "meaning": "家族"
+            },
+            {
+              "id": "extra-family-1w3",
+              "hanzi": "有",
+              "pinyin": "yǒu",
+              "meaning": "いる"
+            },
+            {
+              "id": "extra-family-1w4",
+              "hanzi": "几口",
+              "pinyin": "jǐ kǒu",
+              "meaning": "何人"
+            },
+            {
+              "id": "extra-family-1w5",
+              "hanzi": "人",
+              "pinyin": "rén",
+              "meaning": "人"
+            }
+          ]
+        },
+        {
+          "id": "extra-family-2",
+          "speaker": "friend",
+          "hanzi": "三口人，爸爸、妈妈和我。",
+          "translation": "三人です。父、母と私です。",
+          "words": [
+            {
+              "id": "extra-family-2w1",
+              "hanzi": "三口",
+              "pinyin": "sān kǒu",
+              "meaning": "三人"
+            },
+            {
+              "id": "extra-family-2w2",
+              "hanzi": "人",
+              "pinyin": "rén",
+              "meaning": "人"
+            },
+            {
+              "id": "extra-family-2w3",
+              "hanzi": "爸爸",
+              "pinyin": "bàba",
+              "meaning": "父"
+            },
+            {
+              "id": "extra-family-2w4",
+              "hanzi": "妈妈",
+              "pinyin": "māma",
+              "meaning": "母"
+            },
+            {
+              "id": "extra-family-2w5",
+              "hanzi": "和",
+              "pinyin": "hé",
+              "meaning": "と"
+            },
+            {
+              "id": "extra-family-2w6",
+              "hanzi": "我",
+              "pinyin": "wǒ",
+              "meaning": "私"
+            }
+          ]
+        },
+        {
+          "id": "extra-family-3",
+          "speaker": "xiaoyin",
+          "hanzi": "你爸爸喜欢做什么？",
+          "translation": "お父さんは何が好きですか？",
+          "words": [
+            {
+              "id": "extra-family-3w1",
+              "hanzi": "你",
+              "pinyin": "nǐ",
+              "meaning": "あなた"
+            },
+            {
+              "id": "extra-family-3w2",
+              "hanzi": "爸爸",
+              "pinyin": "bàba",
+              "meaning": "父"
+            },
+            {
+              "id": "extra-family-3w3",
+              "hanzi": "喜欢",
+              "pinyin": "xǐhuan",
+              "meaning": "好き"
+            },
+            {
+              "id": "extra-family-3w4",
+              "hanzi": "做",
+              "pinyin": "zuò",
+              "meaning": "する"
+            },
+            {
+              "id": "extra-family-3w5",
+              "hanzi": "什么",
+              "pinyin": "shénme",
+              "meaning": "何"
+            }
+          ]
+        },
+        {
+          "id": "extra-family-4",
+          "speaker": "friend",
+          "hanzi": "他喜欢做饭。",
+          "translation": "父は料理が好きです。",
+          "words": [
+            {
+              "id": "extra-family-4w1",
+              "hanzi": "他",
+              "pinyin": "tā",
+              "meaning": "彼"
+            },
+            {
+              "id": "extra-family-4w2",
+              "hanzi": "喜欢",
+              "pinyin": "xǐhuan",
+              "meaning": "好き"
+            },
+            {
+              "id": "extra-family-4w3",
+              "hanzi": "做饭",
+              "pinyin": "zuò fàn",
+              "meaning": "料理する"
+            }
+          ]
+        },
+        {
+          "id": "extra-family-5",
+          "speaker": "xiaoyin",
+          "hanzi": "你呢？",
+          "translation": "あなたは？",
+          "words": [
+            {
+              "id": "extra-family-5w1",
+              "hanzi": "你",
+              "pinyin": "nǐ",
+              "meaning": "あなた"
+            },
+            {
+              "id": "extra-family-5w2",
+              "hanzi": "呢",
+              "pinyin": "ne",
+              "meaning": "〜は"
+            }
+          ]
+        },
+        {
+          "id": "extra-family-6",
+          "speaker": "friend",
+          "hanzi": "我喜欢听音乐。",
+          "translation": "私は音楽を聴くのが好きです。",
+          "words": [
+            {
+              "id": "extra-family-6w1",
+              "hanzi": "我",
+              "pinyin": "wǒ",
+              "meaning": "私"
+            },
+            {
+              "id": "extra-family-6w2",
+              "hanzi": "喜欢",
+              "pinyin": "xǐhuan",
+              "meaning": "好き"
+            },
+            {
+              "id": "extra-family-6w3",
+              "hanzi": "听",
+              "pinyin": "tīng",
+              "meaning": "聞く"
+            },
+            {
+              "id": "extra-family-6w4",
+              "hanzi": "音乐",
+              "pinyin": "yīnyuè",
+              "meaning": "音楽"
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "listen",
+          "type": "listen_meaning",
+          "turn_id": "extra-family-1",
+          "prompt": "聞こえた一文の意味は？",
+          "choices": [
+            "お父さんは何が好きですか？",
+            "あなたは？",
+            "家族は何人ですか？"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "order",
+          "type": "word_order",
+          "turn_id": "extra-family-2",
+          "prompt": "音声のことばを順番に並べよう",
+          "distractor_word_ids": []
+        },
+        {
+          "id": "fill",
+          "type": "fill_word",
+          "turn_id": "extra-family-2",
+          "prompt": "空欄に入ることばは？",
+          "blank_word_id": "extra-family-2w1",
+          "choice_word_ids": [
+            "extra-family-1w1",
+            "extra-family-2w1",
+            "extra-family-1w2"
+          ]
+        },
+        {
+          "id": "reply",
+          "type": "reply_choice",
+          "turn_id": "extra-family-1",
+          "prompt": "自然な返事を選ぼう",
+          "choice_turn_ids": [
+            "extra-family-2",
+            "extra-family-1",
+            "extra-family-5"
+          ],
+          "answer_turn_id": "extra-family-2"
+        },
+        {
+          "id": "pinyin",
+          "type": "pinyin_choice",
+          "turn_id": "extra-family-2",
+          "prompt": "この音声のピンインは？",
+          "word_id": "extra-family-2w1",
+          "choices": [
+            "sān kǒu",
+            "jiā",
+            "nǐ"
+          ],
+          "answer": 0
+        }
+      ],
+      "challenge": {
+        "role": "友だち",
+        "nodes": {
+          "start": {
+            "prompt": "你喜欢做什么？",
+            "task": "音楽かスポーツが好きと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我喜欢听音乐",
+                  "我爱听音乐"
+                ],
+                "next": "a"
+              },
+              {
+                "answers": [
+                  "我喜欢运动",
+                  "我爱运动"
+                ],
+                "next": "b"
+              }
+            ]
+          },
+          "a": {
+            "prompt": "你喜欢听什么歌？",
+            "task": "中国語の歌が好きだと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我喜欢听中文歌",
+                  "我喜欢中文歌",
+                  "中文歌"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "b": {
+            "prompt": "你喜欢什么运动？",
+            "task": "サッカーが好きだと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我喜欢踢足球",
+                  "我喜欢足球",
+                  "足球"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "final": {
+            "prompt": "你家有几口人？",
+            "task": "三人家族だと答えよう（練習用の設定）",
+            "branches": [
+              {
+                "answers": [
+                  "我家有三口人",
+                  "三口人",
+                  "三口"
+                ],
+                "next": null
+              }
+            ]
+          }
+        }
+      }
     }
   ]
 }

@@ -1054,6 +1054,138 @@
       "turn_count": 6,
       "category_id": "food",
       "category_title": "食べる・買う"
+    },
+    {
+      "id": "extra-train",
+      "title": "電車に乗る",
+      "description": "駅で切符を買い、乗り場を確認する",
+      "unlock_unit": "pre4-u10",
+      "dialogue_id": "extra-train",
+      "turn_count": 6,
+      "category_id": "transport",
+      "category_title": "移動する",
+      "level": "準4級〜4級"
+    },
+    {
+      "id": "extra-directions",
+      "title": "道をたずねる",
+      "description": "駅への道と所要時間を聞く",
+      "unlock_unit": "pre4-u10",
+      "dialogue_id": "extra-directions",
+      "turn_count": 6,
+      "category_id": "transport",
+      "category_title": "移動する",
+      "level": "準4級〜4級"
+    },
+    {
+      "id": "extra-menu",
+      "title": "メニューを見る",
+      "description": "料理のおすすめと味を聞く",
+      "unlock_unit": "pre4-u10",
+      "dialogue_id": "extra-menu",
+      "turn_count": 6,
+      "category_id": "food",
+      "category_title": "食べる・買う",
+      "level": "4級"
+    },
+    {
+      "id": "extra-clothes",
+      "title": "買い物をする",
+      "description": "服の色やサイズを選ぶ",
+      "unlock_unit": "pre4-u10",
+      "dialogue_id": "extra-clothes",
+      "turn_count": 6,
+      "category_id": "food",
+      "category_title": "食べる・買う",
+      "level": "4級"
+    },
+    {
+      "id": "extra-invite",
+      "title": "友だちを家に招く",
+      "description": "日時を相談して招待する",
+      "unlock_unit": "pre4-u10",
+      "dialogue_id": "extra-invite",
+      "turn_count": 6,
+      "category_id": "meet",
+      "category_title": "人と会う・訪ねる",
+      "level": "準4級〜4級"
+    },
+    {
+      "id": "extra-afterclass",
+      "title": "授業のあとに話す",
+      "description": "宿題や放課後の予定を話す",
+      "unlock_unit": "pre4-u10",
+      "dialogue_id": "extra-afterclass",
+      "turn_count": 6,
+      "category_id": "school",
+      "category_title": "学校・毎日の生活",
+      "level": "4級"
+    },
+    {
+      "id": "extra-hotel",
+      "title": "ホテルに泊まる",
+      "description": "予約を伝えて部屋と朝食を確認する",
+      "unlock_unit": "pre4-u10",
+      "dialogue_id": "extra-hotel",
+      "turn_count": 6,
+      "category_id": "transport",
+      "category_title": "移動する",
+      "level": "4級"
+    },
+    {
+      "id": "extra-phone",
+      "title": "電話をかける",
+      "description": "相手を呼び出して伝言を頼む",
+      "unlock_unit": "pre4-u10",
+      "dialogue_id": "extra-phone",
+      "turn_count": 6,
+      "category_id": "meet",
+      "category_title": "人と会う・訪ねる",
+      "level": "4級"
+    },
+    {
+      "id": "extra-clinic",
+      "title": "病院・薬局",
+      "description": "体調を説明して案内を聞く",
+      "unlock_unit": "pre4-u10",
+      "dialogue_id": "extra-clinic",
+      "turn_count": 6,
+      "category_id": "school",
+      "category_title": "学校・毎日の生活",
+      "level": "4級"
+    },
+    {
+      "id": "extra-appointment",
+      "title": "約束・予約",
+      "description": "都合のよい日時を決める",
+      "unlock_unit": "pre4-u10",
+      "dialogue_id": "extra-appointment",
+      "turn_count": 6,
+      "category_id": "school",
+      "category_title": "学校・毎日の生活",
+      "level": "4級"
+    },
+    {
+      "id": "extra-apology",
+      "title": "おわびと理由の説明",
+      "description": "遅刻を謝り、理由を説明する",
+      "unlock_unit": "pre4-u10",
+      "dialogue_id": "extra-apology",
+      "turn_count": 6,
+      "category_id": "meet",
+      "category_title": "人と会う・訪ねる",
+      "level": "4級"
+    },
+    {
+      "id": "extra-family",
+      "title": "家族・趣味の紹介",
+      "description": "家族の人数や好きなことを話す",
+      "unlock_unit": "pre4-u10",
+      "dialogue_id": "extra-family",
+      "turn_count": 6,
+      "category_id": "meet",
+      "category_title": "人と会う・訪ねる",
+      "level": "準4級〜4級"
     }
   ],
   "scenario_questions": [
@@ -1270,38 +1402,7 @@
     }
   ],
   "scenario_roadmap_note": "ひとつの場面を「全体を聞く → ピンイン付きテキストを行・語ごとに聞く → 意味・並べ替え・穴埋め・返答・ピンインに挑戦」の順で練習。各カテゴリーは短い会話から少しずつ増やす。",
-  "planned_scenarios": [
-    {
-      "category_id": "transport",
-      "title": "電車に乗る",
-      "description": "駅で行き先や切符をたずねる"
-    },
-    {
-      "category_id": "transport",
-      "title": "道をたずねる",
-      "description": "目的地までの道順を聞く"
-    },
-    {
-      "category_id": "food",
-      "title": "メニューを見る",
-      "description": "料理や飲みものについて聞く"
-    },
-    {
-      "category_id": "food",
-      "title": "買い物をする",
-      "description": "値段や数をたずねて買う"
-    },
-    {
-      "category_id": "meet",
-      "title": "友だちを家に招く",
-      "description": "訪問のお礼や家族を紹介する"
-    },
-    {
-      "category_id": "school",
-      "title": "授業のあとに話す",
-      "description": "好きな科目や放課後の予定を話す"
-    }
-  ],
+  "planned_scenarios": [],
   "unit_summaries": [
     {
       "unit_id": "pre4-u01",
