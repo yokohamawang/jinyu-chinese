@@ -158,3 +158,6 @@ body .ps-top .ps-count{min-width:50px;margin-left:0;flex-shrink:0}
 .fx-turn.is-speaking .fx-speaker i{background:#dcf8e9;box-shadow:0 0 0 4px #bcebd3;animation:fx-speaking-avatar 1.25s ease-in-out infinite alternate}
 @keyframes fx-speaking-avatar{from{box-shadow:0 0 0 2px #bcebd3}to{box-shadow:0 0 0 7px #bcebd366}}
 @media(prefers-reduced-motion:reduce){.fx-turn.is-speaking .fx-speaker i{animation:none}}
+
+/* Scenario challenge uses the existing session palette and card/button system. */
+.fx-challenge{padding:18px 16px}.fx-challenge .fx-speaker{display:flex;align-items:center;gap:7px}.fx-challenge-avatar{width:34px;height:34px;object-fit:contain}.fx-challenge h2{font-size:clamp(24px,5vw,32px);line-height:1.4;overflow-wrap:anywhere}.fx-challenge label{display:block;color:#385a4d;font-weight:750;margin:10px 0 5px}.fx-challenge input{box-sizing:border-box;width:100%;min-height:50px;padding:10px 14px;border:1px solid #bcd9cb;border-radius:14px;font:inherit;font-size:18px;background:#fff;color:#273b33}.fx-challenge .fx-controls{margin:10px 0}.fx-challenge small{display:block;color:#52665d;font-size:12px}.fx-challenge [hidden]{display:none!important}.fx-challenge .fx-primary{margin:12px auto}.fx-challenge .fx-feedback{margin:8px 0;min-height:0}.fx-challenge button:disabled{opacity:.55;cursor:default}
