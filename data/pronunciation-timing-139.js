@@ -6,8 +6,8 @@ window.KP139_AUDIO_WINDOWS={
     0.945
   ],
   "assets/audio/course-134/e2.wav": [
-    0.125,
-    0.395
+    0.06,
+    0.4
   ],
   "assets/audio/course-134/wei1.wav": [
     0.125,
@@ -26,8 +26,8 @@ window.KP139_AUDIO_WINDOWS={
     0.7
   ],
   "assets/audio/course-134/wu2.wav": [
-    0.125,
-    0.435
+    0.06,
+    0.42
   ],
   "assets/audio/course-134/zi1.wav": [
     0.12,
@@ -42,8 +42,8 @@ window.KP139_AUDIO_WINDOWS={
     0.675
   ],
   "assets/audio/course-134/o4.wav": [
-    0.12,
-    0.375
+    0.06,
+    0.34
   ],
   "assets/audio/course-134/ai1.wav": [
     0.125,
@@ -58,12 +58,12 @@ window.KP139_AUDIO_WINDOWS={
     0.765
   ],
   "assets/audio/course-134/yu2.wav": [
-    0.125,
-    0.405
+    0.06,
+    0.41
   ],
   "assets/audio/course-134/yi3.wav": [
-    0.565,
-    1.45
+    0.06,
+    1.0
   ],
   "assets/audio/course-134/yi1.wav": [
     0.895,
@@ -78,12 +78,12 @@ window.KP139_AUDIO_WINDOWS={
     0.675
   ],
   "assets/audio/course-134/wu4.wav": [
-    0.12,
-    0.45
+    0.06,
+    0.38
   ],
   "assets/audio/course-134/a3.wav": [
-    0.63,
-    1.5
+    0.06,
+    1.02
   ],
   "assets/audio/course-134/fo1.wav": [
     0.095,
@@ -94,28 +94,28 @@ window.KP139_AUDIO_WINDOWS={
     0.735
   ],
   "assets/audio/course-134/yu4.wav": [
-    0.12,
-    0.45
+    0.06,
+    0.42
   ],
   "assets/audio/course-134/e4.wav": [
-    0.12,
-    0.495
+    0.06,
+    0.5
   ],
   "assets/audio/course-134/o1.wav": [
-    0.125,
-    0.8
+    0.06,
+    0.85
   ],
   "assets/audio/course-134/yi2.wav": [
-    0.6,
-    0.925
+    0.06,
+    0.44
   ],
   "assets/audio/course-134/a4.wav": [
     0.125,
     0.425
   ],
   "assets/audio/course-134/o2.wav": [
-    0.115,
-    0.38
+    0.06,
+    0.41
   ],
   "assets/audio/course-134/ne1.wav": [
     0.29,
@@ -126,8 +126,8 @@ window.KP139_AUDIO_WINDOWS={
     0.77
   ],
   "assets/audio/course-134/e1.wav": [
-    0.125,
-    0.71
+    0.06,
+    0.74
   ],
   "assets/audio/course-134/yue1.wav": [
     0.125,
@@ -162,8 +162,8 @@ window.KP139_AUDIO_WINDOWS={
     0.63
   ],
   "assets/audio/course-134/wu3.wav": [
-    0.12,
-    1.065
+    0.06,
+    1.09
   ],
   "assets/audio/course-134/en1.wav": [
     0.12,
@@ -174,16 +174,16 @@ window.KP139_AUDIO_WINDOWS={
     0.7
   ],
   "assets/audio/course-134/a2.wav": [
-    0.755,
-    1.015
+    0.06,
+    0.38
   ],
   "assets/audio/course-134/xi1.wav": [
     0.26,
     0.725
   ],
   "assets/audio/course-134/e3.wav": [
-    0.12,
-    1.015
+    0.06,
+    1.04
   ],
   "assets/audio/course-134/zhi1.wav": [
     0.12,
@@ -206,8 +206,8 @@ window.KP139_AUDIO_WINDOWS={
     0.785
   ],
   "assets/audio/course-134/o3.wav": [
-    0.125,
-    0.975
+    0.06,
+    1.02
   ],
   "assets/audio/course-134/ying1.wav": [
     0.125,
@@ -246,8 +246,8 @@ window.KP139_AUDIO_WINDOWS={
     1.015
   ],
   "assets/audio/course-134/yu3.wav": [
-    0.12,
-    1.075
+    0.06,
+    1.08
   ],
   "assets/audio/initials/m.wav": [
     0.125,
@@ -398,12 +398,12 @@ window.KP139_AUDIO_WINDOWS={
     0.765
   ],
   "assets/audio/recorded/final/a2.wav": [
-    0.755,
-    1.015
+    0.06,
+    0.38
   ],
   "assets/audio/recorded/final/a3.wav": [
-    0.63,
-    1.5
+    0.06,
+    1.02
   ],
   "assets/audio/recorded/final/a4.wav": [
     0.125,
@@ -414,56 +414,56 @@ window.KP139_AUDIO_WINDOWS={
     0.74
   ],
   "assets/audio/recorded/final/o1.wav": [
-    0.125,
-    0.8
+    0.06,
+    0.85
   ],
   "assets/audio/recorded/final/o2.wav": [
-    0.115,
-    0.38
+    0.06,
+    0.41
   ],
   "assets/audio/recorded/final/o3.wav": [
-    0.125,
-    0.975
+    0.06,
+    1.02
   ],
   "assets/audio/recorded/final/o4.wav": [
-    0.12,
-    0.375
+    0.06,
+    0.34
   ],
   "assets/audio/recorded/final/e.wav": [
     0.595,
     1.23
   ],
   "assets/audio/recorded/final/e1.wav": [
-    0.125,
-    0.71
+    0.06,
+    0.74
   ],
   "assets/audio/recorded/final/e2.wav": [
-    0.125,
-    0.395
+    0.06,
+    0.4
   ],
   "assets/audio/recorded/final/e3.wav": [
-    0.12,
-    1.015
+    0.06,
+    1.04
   ],
   "assets/audio/recorded/final/e4.wav": [
-    0.12,
-    0.495
+    0.06,
+    0.5
   ],
   "assets/audio/recorded/final/i.wav": [
     0.12,
     0.86
   ],
   "assets/audio/recorded/final/i1.wav": [
-    0.6,
-    1.37
+    0.06,
+    0.94
   ],
   "assets/audio/recorded/final/i2.wav": [
-    0.6,
-    0.925
+    0.06,
+    0.44
   ],
   "assets/audio/recorded/final/i3.wav": [
-    0.565,
-    1.45
+    0.06,
+    1.0
   ],
   "assets/audio/recorded/final/i4.wav": [
     0.115,
@@ -474,40 +474,40 @@ window.KP139_AUDIO_WINDOWS={
     0.825
   ],
   "assets/audio/recorded/final/u1.wav": [
-    0.125,
-    0.86
+    0.06,
+    0.88
   ],
   "assets/audio/recorded/final/u2.wav": [
-    0.125,
-    0.435
+    0.06,
+    0.42
   ],
   "assets/audio/recorded/final/u3.wav": [
-    0.12,
-    1.065
+    0.06,
+    1.09
   ],
   "assets/audio/recorded/final/u4.wav": [
-    0.12,
-    0.45
+    0.06,
+    0.38
   ],
   "assets/audio/recorded/final/v.wav": [
     0.115,
     0.75
   ],
   "assets/audio/recorded/final/v1.wav": [
-    0.12,
-    0.75
+    0.06,
+    0.77
   ],
   "assets/audio/recorded/final/v2.wav": [
-    0.125,
-    0.405
+    0.06,
+    0.41
   ],
   "assets/audio/recorded/final/v3.wav": [
-    0.12,
-    1.075
+    0.06,
+    1.08
   ],
   "assets/audio/recorded/final/v4.wav": [
-    0.12,
-    0.45
+    0.06,
+    0.42
   ],
   "assets/audio/recorded/final/ai.wav": [
     0.125,
@@ -775,7 +775,7 @@ window.KP139_AUDIO_WINDOWS={
   ],
   "assets/audio/recorded/final/vn2.wav": [
     0.025,
-    0.70
+    0.7
   ],
   "assets/audio/recorded/final/vn3.wav": [
     0.12,
