@@ -39,7 +39,7 @@
     }
     if(!url)return;
     try{
-      const resolved=new URL(url,document.baseURI);if(resolved.pathname.includes('/assets/audio/'))resolved.searchParams.set('v','301.482');clip=new Audio(resolved.href);
+      const resolved=new URL(url,document.baseURI);if(resolved.pathname.includes('/assets/audio/'))resolved.searchParams.set('v','301.483');clip=new Audio(resolved.href);
       clip.playsInline=true;
       clip.onplaying=()=>{if(ticket===generation)onReady?.();};
       clip.onerror=fail;

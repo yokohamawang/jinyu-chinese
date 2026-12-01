@@ -81,7 +81,7 @@ function mount(root,isFinal){
  function stop(){generation++;if(audio){audio.pause();audio.onended=null;audio.onerror=null;audio=null}hear.disabled=false;hear.classList.remove('is-playing')}
  function playAudio(source){
   stop();if(!source)return;
-  var token=generation,clip=new Audio(new URL(source+(source.includes('?')?'&':'?')+'v=301.482',document.baseURI).href);audio=clip;
+  var token=generation,clip=new Audio(new URL(source+(source.includes('?')?'&':'?')+'v=301.483',document.baseURI).href);audio=clip;
   hear.disabled=true;hear.classList.add('is-playing');
   function end(message){
    if(token!==generation)return;
