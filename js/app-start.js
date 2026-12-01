@@ -451,6 +451,10 @@ try {
       {id:'scheduled',icon:'📅',title:'今日のおさらい',description:'忘れる前に、少しずつ',meta:'間隔復習',href:'./practice-session.html?reviewLesson=scheduled'},
       {id:'pinyin-review',icon:'🎧',title:'ピンインの今日の復習',description:'聞きまちがえた音をもう一度',meta:'発音の復習',action:'pinyin-due-review'},
       {id:'word-review',icon:'📒',title:'ことば・会話の復習',description:'まちがいノートをひらく',meta:'まちがい復習',action:'review'},
+      {id:'pre4-review',icon:'🌱',title:'準4級の復習',description:'まちがえた問題をもう一度',meta:'まちがい復習',href:'./practice-session.html?reviewLesson=pre4'},
+      {id:'grade4-review',icon:'🍀',title:'4級の復習',description:'まちがえた問題・今日のおさらい',meta:'まちがい復習',href:'./grade4.html?review=1'},
+      {id:'grade4-due',icon:'📅',title:'4級の今日のおさらい',description:'復習の時期が来た問題に挑戦',meta:'間隔復習',href:'./grade4.html?review=1&scheduled=1'},
+      {id:'saved-words',icon:'📖',title:'保存したことば',description:'保存したことばの意味を思い出そう',meta:'ことばの復習',href:'./practice-session.html?reviewLesson=words'},
       ...(catalog?[
       {id:'chapter',icon:'🗺️',title:'学習章の練習',description:'学習した章を、読み・意味・ことばのミッションで復習',meta:`${catalog.unit_summaries?.length||11}章`},
       {id:'daily',icon:'💬',title:'日常でよく使う中国語',description:'よく使うひとことを聞いて、声に出して練習',meta:'テーマ別'},
@@ -822,7 +826,7 @@ try {
       <section class="kp-record-week"><div class="kp-record-section-head"><h2>今週の学習</h2><span>${weekCount} / 7 日</span></div><div class="kp-record-week-grid">${weekMarkup(set)}</div></section>
       <section class="kp-record-month"><div class="kp-record-section-head"><h2>${cursor.getFullYear()}年 ${cursor.getMonth()+1}月</h2><div><button type="button" data-action="record-month" data-step="-1" aria-label="前の月">‹</button><button type="button" data-action="record-month" data-step="1" aria-label="次の月">›</button></div></div><p class="kp-record-plan-help">目標の終了日を選んでください。今日からその日まで、すべての日を連続して選択します。</p><div class="kp-record-month-grid kp-record-week-labels">${['月','火','水','木','金','土','日'].map(x=>`<small>${x}</small>`).join('')}</div><div class="kp-record-month-grid">${monthMarkup(set,cfg,required)}</div><p class="kp-record-plan-status">${planned.length?`${cfg.planSaved?'目標日程を保存しました：':'選択中：'}${planned.length} 日（${cfg.planStart} 〜 ${cfg.planEnd}） <button type="button" data-action="record-plan-clear">クリア</button>`:`目標の終了日を選択してください。`}${loading?'　記録を同期中…':''}</p><button type="button" class="kp-record-plan-save" data-action="record-plan-save" ${planned.length>0?'':'disabled'}>この連続日程で目標を設定</button></section>
       <section class="kp-record-goal"><div class="kp-record-goal-top"><span aria-hidden="true">🎋</span><div><small>連続学習の目標</small><h2>${model.expired?'目標期間が終了しました':goal?(model.remaining?`${goal}日連続まであと ${model.remaining} 日`:'目標達成！'):'目標を設定しよう'}</h2></div><strong>${streak}<small>日連続</small></strong></div><div class="kp-record-goal-track"><i style="width:${Math.min(100,(goal?Math.round(streak/goal*100):0))}%"></i></div><p>${model.expired?'次の目標を選べます。':goal?`終了日：${model.g.end.replaceAll('-','/')}。目標は変更できます。`:'下のボタン、またはカレンダーの終了日から目標を設定できます。'}</p><p role="status">${window.KP_GOAL_STORE.message()}</p><div class="kp-record-goal-options">${options.map(value=>`<button type="button" class="kp-record-goal-option${!model.expired && goal===value?' is-selected':''}" data-action="record-select-goal" data-goal="${value}" aria-pressed="${!model.expired && goal===value}"><b>${value}日</b><small>あと ${Math.max(0,value-streak)} 日</small></button>`).join('')}</div></section>
-      <section class="kp-record-week"><div class="kp-record-section-head"><h2>まちがいレッスン</h2></div><p>聞き違えた音・漢字の読み方・会話を、今日の復習から少しずつ。</p><div class="kp-record-review-actions"><button type="button" class="kp-primary" data-action="record-review-start" data-review-kind="mistakes">今日の復習を始める</button> <button type="button" class="kp-secondary" data-action="record-review-start" data-review-kind="words">保存したことば</button> <a class="kp-secondary" href="./grade4.html?review=1">4級の復習</a></div></section>
+
       <button type="button" class="kp-record-back" data-go="${recordsOrigin}">${backLabel}</button>`;
 
   }
@@ -2017,8 +2021,8 @@ try {
       if (!sessionResult.data.session) return null;
       var query = c.from('kp_item_mastery')
         .select('item_key,course_key,correct_streak,wrong_count,interval_days,due_at,last_seen_at,mastered_at')
-        .order('due_at', { ascending: true })
-        .limit(100);
+        .order(options?.recentFirst ? 'last_seen_at' : 'due_at', { ascending: !options?.recentFirst })
+        .limit(options?.recentFirst ? 500 : 100);
       if (!options?.includeMastered) query = query.is('mastered_at', null);
       if (courseKey) query = query.eq('course_key', String(courseKey));
       if (options?.excludeCourse) query = query.neq('course_key', options.excludeCourse);
