@@ -82,6 +82,39 @@
         "50ms leading and 80ms trailing silence",
         "d onset and vowel transition removed; derived final requires perceptual review"
       ]
+    },
+    "ing1": {
+      "source": "Pinyin_Audio_Split_20261102/īng.wav",
+      "sha256": "18d45289dd1533ef453ef0f940db950217d7332f37febd761082830a405d40a8",
+      "source_sha256": "4087badcf249352224763454f89b966fa0c3948cd8aef0bcbfe26edf557974bb",
+      "sample_rate": 16000,
+      "channels": 1,
+      "processing": "edge trim, 20ms fades, level adjustment"
+    },
+    "ong1": {
+      "source": "Pinyin_Audio_Split_20261102/ōng.wav",
+      "sha256": "6eb8d74a346e6054ed94086734d396a85f45bd1f897bb553a0ffb90a5b036759",
+      "source_sha256": "b5e113e7843453e277b9a38812be4fc4eb985fe7573bf498f325ec04f5fa4b4e",
+      "sample_rate": 16000,
+      "channels": 1,
+      "processing": "edge trim, 20ms fades, level adjustment"
+    },
+    "ang1": {
+      "source": "Pinyin_Audio_Split_20261102/āng.wav",
+      "sha256": "1c65ce232d00b6a0f4eb6202b353c3767b3c69c656e306378008b1deb3c0dca2",
+      "source_sha256": "bda315ed2ddd79129cc7c728973e8481563510a4491505578ea5ee4ca5d982ed",
+      "sample_rate": 16000,
+      "channels": 1,
+      "processing": "edge trim, 20ms fades, level adjustment"
+    },
+    "eng1": {
+      "source": "Pinyin_Audio_Split_20261102/ēng.wav",
+      "sha256": "d37b65089475d218a8223ba87065675a3935ac848c940b987a9c1633f76dde7d",
+      "source_sha256": "03b33e03251de9b9357a0f0f5a6db07cc78be6140ad5deccbf8c44062fe576a9",
+      "sample_rate": 16000,
+      "channels": 1,
+      "processing": "edge trim, 20ms fades, level adjustment"
     }
-  }
+  },
+  "replacement_source": "User-provided Pinyin_Audio_Split_20261102; processed user recordings for replaced files; original attribution applies only to unchanged records."
 }
