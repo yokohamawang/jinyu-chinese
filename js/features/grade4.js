@@ -297,8 +297,9 @@ const mockPapers=legacyPapers.map((_,round)=>examPaper(round));
 const mockKey=(round,index)=>'grade4:'+round+':'+index+':12';
 const vocabularyKey=(stage,index,mode)=>'grade4:'+stage+':'+index+':'+mode+':11';
 const sectionScores={listening:0,written:0};
-let currentOptions=[];
+let currentOptions=[],finishTimer,finishing=false;
 function question(){
+ clearTimeout(finishTimer);finishing=false;
  const q=exercise(queue[position]);answered=false;
  if(q.words){
    show(card('<small>'+escape(q.label||'一文を組み立てる')+' · '+(position+1)+' / '+queue.length+(baseTotal&&!reviewing&&position>=baseTotal?' · おさらい':'')+'</small><h2>'+escape(q.prompt)+'</h2><p>ことばをドラッグ、または順番にタップ</p><div id="g4slots"></div><hr><div id="g4bank"></div>'+button('答え合わせ','order',true)+'<div id="feedback" aria-live="polite"></div>'));
@@ -323,21 +324,23 @@ function grade(ok,selectedIndex){
  document.querySelector('#feedback').innerHTML='<div class="g4-feedback"><strong>'+(ok?'○ 正解！':'× 不正解 · ここを確認しよう')+'</strong><p>'+escape(q.choices?.[0]||q.word||q.model||q.solution)+'</p>'+escape(q.tip)+(q.transcript?'<details><summary>本文を読む</summary>'+line(q.transcript,'')+'</details>':'')+'</div>'+button(position+1===queue.length?'結果を見る':'次へ','next',true);
  document.querySelector('#feedback').scrollIntoView({block:'nearest'});
  const api=window.KP_ACCOUNT_API;if(api?.recordPracticeAttempt)pendingWrite=pendingWrite.then(()=>api.recordPracticeAttempt(k,'grade4',ok)).catch(()=>false);
+ if(position+1===queue.length&&paper<0){window.KoepandaRewardReveal?.prepareRewardAudio?.();const index=position;finishTimer=setTimeout(()=>{if(answered&&!finishing&&position===index)finish();},2200);}
 }
 async function finish(){
- await pendingWrite;
- let passMessage='';
+ if(finishing)return;finishing=true;clearTimeout(finishTimer);
+ let passMessage='',passWrite=null;
  if(!reviewing && lesson>=0 && paper<0 && chapterWords<0 && challenge<0){
-   try{passMessage=await progress.finish(stage,lesson%4+1,baseTotal?baseScore:score,baseTotal||queue.length);}
-   catch{passMessage='合格記録を保存できませんでした。通信を確認して再度挑戦してください。';}
+   passMessage='合格記録を確認しています…';passWrite=Promise.resolve().then(()=>progress.finish(stage,lesson%4+1,baseTotal?baseScore:score,baseTotal||queue.length));
  }
- if(!reviewing)window.KP_ACCOUNT_API?.recordLearningCompletion('practice',paper>=0?'grade4-mock-'+paper:
-   chapterWords>=0?'grade4-words-'+chapterWords+'-'+vocabStart:challenge>=0?'grade4-stage-'+challenge:'grade4-'+lesson);
+ const completion=!reviewing?window.KP_ACCOUNT_API?.recordLearningCompletion?.('practice',paper>=0?'grade4-mock-'+paper:
+   chapterWords>=0?'grade4-words-'+chapterWords+'-'+vocabStart:challenge>=0?'grade4-stage-'+challenge:'grade4-'+lesson):null;
  const destination=params.has('review')?'./index.html?open=practice':paper>=0?'?exam=1':chapterWords>=0?'?words='+chapterWords:
    challenge>=0?'?stage='+challenge:lesson>=0?'?stage='+stage:'./grade4.html';
  const points=paper>=0&&!reviewing?'<p>リスニング '+sectionScores.listening+' / 100点　筆記 '+sectionScores.written+' / 100点</p>':'';
- show(card('<h2>おつかれさま！</h2><p>'+queue.length+'問中 '+score+'問できました。</p>'+points+(passMessage?'<p>'+escape(passMessage)+'</p>':'')+
+ show(card('<h2>おつかれさま！</h2><p>'+queue.length+'問中 '+score+'問できました。</p>'+points+(passMessage?'<p id="g4PassStatus">'+escape(passMessage)+'</p>':'')+
    (missed.size?button('まちがえた問題をもう一度','retry',true):'')+link(destination,'ルートへ戻る')));
+ if(passWrite)passWrite.then(message=>{const el=main.querySelector('#g4PassStatus');if(el)el.textContent=message;}).catch(()=>{const el=main.querySelector('#g4PassStatus');if(el)el.textContent='合格記録を保存できませんでした。通信を確認してください。';});
+ window.KP_PRACTICE_COMPLETE?.present({root:main,score,total:queue.length,rewardScore:baseTotal&&!reviewing?baseScore:score,rewardTotal:baseTotal&&!reviewing?baseTotal:queue.length,activityKey:'practice.grade4.'+destination+'.'+lesson,completion,reward:!reviewing&&(!passWrite||baseScore>=Math.ceil(baseTotal*.8))});
 }
 async function review(){
  back.href='./index.html?open=practice';let rows;
@@ -405,7 +408,7 @@ main.addEventListener('click',e=>{
    input.readOnly=true;e.target.disabled=true;document.querySelector('#feedback').innerHTML='<h3>解答例</h3>'+line(q.model,'')+'<p>'+escape(q.tip)+'</p>'+button('意味と語順が合っていた','yes')+button('復習に入れる','no');return;
  }
  if(action==='yes'||action==='no')grade(action==='yes');
- if(action==='next'&&answered){position++;if(position<queue.length)question();else finish();}
+ if(action==='next'&&answered&&!finishing){clearTimeout(finishTimer);position++;if(position<queue.length)question();else finish();}
 });
 async function start(){
  if(stage>=0 && paper<0 && chapterWords<0 && challenge<0 && !params.has('review') && !params.has('exam')){

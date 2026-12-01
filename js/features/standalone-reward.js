@@ -30,7 +30,7 @@
   const params=new URLSearchParams(location.search);
   const activityKey=['practice',params.get('track')||'chapter',params.get('unit')||params.get('activity')||'unit'].join('.');
   const root=document.getElementById('practiceSession');
-  if(root&&!params.has('review')){
+  if(root&&!params.has('review')&&!params.has('reviewLesson')&&params.get('track')!=='pre4'){
     const observer=new MutationObserver(()=>{
       const card=root.querySelector('.ps-finish-card,.fx-finish');
       if(!card)return;

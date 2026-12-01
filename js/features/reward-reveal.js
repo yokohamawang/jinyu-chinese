@@ -158,6 +158,6 @@
     wrapped.__kpRewardHooked=true;
     window.koepandaShowResultCelebration=wrapped;
   }
-  window.KoepandaRewardReveal={award,installCourseResultHook,modes:Object.keys(PRESENTATION_MODES)};
+  window.KoepandaRewardReveal={award,prepareRewardAudio,playCompletionFanfare,installCourseResultHook,modes:Object.keys(PRESENTATION_MODES)};
   installCourseResultHook();
 })();
