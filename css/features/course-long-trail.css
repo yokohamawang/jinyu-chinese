@@ -1,0 +1,26 @@
+/* Continuous chapter/lesson map; scoped to the second-level route only. */
+.kp-trail-guide{display:grid;gap:5px;margin:0 6px 14px;color:#4c695d;font-size:12px;line-height:1.5}
+.kp-trail-guide>span{font-weight:700;color:#315d4a}
+.kp-trail-guide>small{font-size:12px}
+.kp-trail-guide label{display:flex;align-items:center;gap:8px;margin-top:5px;font-weight:700}
+.kp-trail-guide select{flex:1;min-width:0;min-height:44px;border:1px solid #cbdcc3;border-radius:12px;background:#fffef7;color:#315d4a;font:inherit;padding:8px}
+.kp-long-trail .pre4-trail-stops{row-gap:clamp(24px,5vw,39px);column-gap:clamp(12px,6vw,60px);padding:25px clamp(10px,4vw,36px) 34px}
+.kp-long-trail .pre4-trail-stops>.kp-trail-chapter{grid-column:1/-1;grid-row:var(--trail-row);margin:10px 0 3px}
+.kp-long-trail .pre4-trail-stops>.kp-trail-chapter:first-child{margin-top:0}
+.kp-long-trail .kp-trail-chapter .pre4-landmark{width:100%;gap:8px;pointer-events:none}
+.kp-long-trail .kp-trail-chapter .pre4-landmark-pin{width:clamp(62px,15vw,79px);font-size:clamp(26px,6vw,34px)}
+.kp-long-trail .kp-trail-chapter .pre4-landmark-label{width:min(100%,400px);padding:11px 14px;gap:4px;border-radius:16px;border-color:var(--pin-edge)}
+.kp-long-trail .kp-trail-chapter h2{font-size:clamp(16px,4vw,20px);line-height:1.35;margin:0;word-break:normal;overflow-wrap:anywhere}
+.kp-long-trail .kp-trail-chapter-number{font-size:10px;letter-spacing:.09em;color:#59705a}
+.kp-long-trail .pre4-trail-stops>.kp-trail-lesson{grid-column:var(--trail-col);grid-row:var(--trail-row)}
+.kp-long-trail .kp-trail-lesson .pre4-landmark{gap:8px;width:100%}
+.kp-long-trail .kp-trail-lesson .pre4-landmark-pin{width:clamp(46px,11vw,59px);font-size:clamp(17px,4.5vw,24px)}
+.kp-long-trail .kp-trail-lesson .pre4-landmark-label{min-height:42px;align-content:center;max-width:100%;padding:7px 9px}
+.kp-long-trail .kp-trail-lesson.is-locked .pre4-landmark-pin{background:#edf1e6;border-color:#aab9a4;box-shadow:0 4px 0 #879b82,0 6px 10px #3c50341a}
+.kp-long-trail .kp-trail-lesson.is-locked .pre4-landmark-label{background:#f4f5ed;color:#64766a}
+.kp-long-trail .kp-trail-lesson.is-locked .pre4-landmark{cursor:default;transform:none}
+.kp-long-trail .kp-trail-lesson.is-done .pre4-landmark-pin{background:#e1f1cd}
+.kp-long-trail .kp-trail-lesson.is-open .pre4-landmark-pin{outline:2px solid var(--pin-edge);outline-offset:3px}
+.kp-long-trail-path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.kp-long-trail-path path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.kp-path-edge{stroke:#dfc793;stroke-width:14}.kp-path-fill{stroke:#fff3d6;stroke-width:9}.kp-path-dash{stroke:#c39e62;stroke-width:1.5;stroke-dasharray:2 7}
