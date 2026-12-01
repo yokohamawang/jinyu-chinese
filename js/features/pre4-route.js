@@ -175,19 +175,6 @@
   }
 
   let progress;
-  function showUnit(unit, stations, stage) {
-    const [title, goal] = chapterGoals[unit.unit_id.slice(5)];
-    const palette = stage.id;
-    main.classList.add('pre4-journey');
-    main.innerHTML = mapHeader(title, goal, landscapes[palette].icon) +
-      trailMap('lessons', 'レッスンの道', stations.map((item,index) => ({
-        locked:!progress.unlocked(unit.unit_id,index+1), done:progress.done(unit.unit_id,index+1), href:stationHref(unit.unit_id,index), anchor:'lesson-'+(index+1), palette,
-        icon:item.sentences ? '💬' : '◈', title:item.title,
-      })));
-    drawTrail();
-    returnToStop(location.hash.slice(1));
-  }
-
   function mapHref(stage, stop) {
     return './pre4.html?stage='+stage.id+(stop?'#'+stop:'');
   }
@@ -196,12 +183,13 @@
     return route(unitId)+'&station='+(index+1);
   }
 
-  function showMap() {
+  async function showMap() {
     const stopId = location.hash.slice(1);
     const stage = stages.find(item => item.units.some(id => 'pre4-'+id === stopId)) ||
       stages.find(item => item.id === params.get('stage'));
     main.classList.add('pre4-journey');
     if (stage) {
+      progress=await window.KP_LESSON_UNLOCK.load('pre4-lessons');
       showStage(stage, stopId);
       return;
     }
@@ -227,19 +215,18 @@
     const next = stages[stages.indexOf(stage)+1];
     const scenery = landscapes[stage.id];
     main.innerHTML = mapHeader(scenery.name, stage.title+' · '+stage.preview, scenery.icon) +
-      trailMap('chapters', stage.title, stage.units.map(id => {
-        const unitId = 'pre4-'+id;
-        const [title] = chapterGoals[id];
-        return {
-          href:route(unitId), anchor:unitId, palette:stage.id, icon:'⚑', title,
-          note:window.KP_PRE4_STATIONS[unitId].length+'レッスン',
-        };
-      })) +
+      window.KP_LONG_TRAIL.markup(stage.title, stage.units.map(id => {
+        const unitId='pre4-'+id;
+        const [title,goal]=chapterGoals[id];
+        return {id:unitId,title,goal,lessons:window.KP_PRE4_STATIONS[unitId].map((item,index)=>({
+          id:unitId+'-lesson-'+(index+1),title:item.title,icon:item.sentences?'💬':'◈',href:stationHref(unitId,index),
+          locked:!progress.unlocked(unitId,index+1),done:progress.done(unitId,index+1)
+        }))};
+      }),stage.id) +
       `<nav class="pre4-journey-links" aria-label="次の行き先">
         <a href="${next?mapHref(next):route('exam')}">${next?'次のエリア · '+landscapes[next.id].name:'力だめし · 模擬試験'} <span aria-hidden="true">›</span></a>
       </nav>`;
-    drawTrail();
-    returnToStop(stopId);
+    window.KP_LONG_TRAIL.mount(main,stopId);
   }
 
   function showExam() {
@@ -275,7 +262,8 @@
   }
 
   function showStation(unit,number,item){
-    setBack(route(unit.unit_id)+'#lesson-'+number,'レッスンの道に戻る');
+    const stage=stages.find(item=>item.units.includes(unit.unit_id.slice(5)));
+    setBack(mapHref(stage,unit.unit_id+'-lesson-'+number),'学習ルートへ戻る');
     const glosses=dictionary;
     const supportingExamples = item.supportingExamples || [];
     const lines = item.sentences ? item.sentences.map(([text])=>sentenceTokens(text,glosses)) :
@@ -329,7 +317,13 @@
       }
       if (unitId === 'exam') { showExam(); return; }
       if (unitId === 'practice') { showPractice(); return; }
-      if (!unitId) { showMap(); return; }
+      if (!unitId) { await showMap(); return; }
+      const mappedStage=stages.find(item=>item.units.includes(unitId.slice(5)));
+      if(mappedStage && !params.has('station') && !params.has('lesson')) {
+        const oldHash=location.hash.slice(1);
+        const anchor=/^lesson-\d+$/.test(oldHash)?unitId+'-'+oldHash:unitId;
+        location.replace(mapHref(mappedStage,anchor));return;
+      }
       const response = await fetch('./data/pre4-content-package-0.1.json');
       if (!response.ok) throw Error('教材が読み込めませんでした。');
       const data = await window.KP_PRE4.extend(await response.json());
@@ -344,7 +338,7 @@
       if(params.has('station')){
         const i=Number(params.get('station'));
         if(!stations[i-1])throw Error('レッスンが見つかりません。');
-        if(!progress.unlocked(unitId,i)){location.replace(route(unitId)+'#lesson-'+i);return;}
+        if(!progress.unlocked(unitId,i)){location.replace(mapHref(stage,unitId+'-lesson-'+i));return;}
         showStation(unit,i,stations[i-1]);return;
       }
       // Old vocabulary-card URLs now open the corresponding sentence lesson.
@@ -353,7 +347,7 @@
         location.replace(stationHref(unitId, legacyLesson - 1));
         return;
       }
-      showUnit(unit, stations, stage);
+      location.replace(mapHref(stage,unitId));
     } catch (error) {
       main.innerHTML = '<p class="pr-empty" role="alert"></p><a class="pre4-button" href="./pre4.html">準4級のルートへ戻る</a>';
       main.querySelector('p').textContent = error.message;
