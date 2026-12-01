@@ -11,7 +11,7 @@
   // Keep the same native media element across the course. Safari grants media
   // permission per element; retaining dozens of preloaded decoders is wasteful.
   function audioFor(key,tone){var url=record(key,tone);return url?playerFor(url):null}
-  function playerFor(url){if(!player){player=new Audio();player.preload='none';player.playsInline=true;player.volume=1}var resolved=new URL(url,document.baseURI);if(resolved.pathname.includes('/assets/audio/'))resolved.searchParams.set('v',resolved.pathname.endsWith('/recorded/initial/m.wav')?'301.484':'301.483');var absolute=resolved.href;if(player.src!==absolute){player.src=absolute;player.load()}return player}
+  function playerFor(url){if(!player){player=new Audio();player.preload='none';player.playsInline=true;player.volume=1}var resolved=new URL(url,document.baseURI);if(resolved.pathname.includes('/assets/audio/'))resolved.searchParams.set('v',resolved.pathname.endsWith('/recorded/initial/m.wav')?'301.484':'301.483');var absolute=resolved.href;if(player.src!==absolute)player.src=absolute;return player}
   var microphoneStreams=new Set(),microphoneRequests=0;
   function audioMode(type){try{if(navigator.audioSession&&navigator.audioSession.type!==type)navigator.audioSession.type=type}catch(e){}}
   function restorePlayback(){if(!microphoneStreams.size&&!microphoneRequests){audioMode('playback');if(window.KP_AUDIO_SESSION)window.KP_AUDIO_SESSION.preparePlayback()}}
@@ -72,7 +72,7 @@
   })}
   function resetObserve(){if(observe&&observe.studio&&observe.studio.isConnected){var b=observe.studio.querySelector('[data-kp134-slow]');if(b){b.textContent='ゆっくり見る';b.setAttribute('aria-pressed','false')}}observe=null}
   function stop(){resetObserve();epoch++;cancelAnimationFrame(frame);frame=0;slowRoot=null;if(active){var a=active;active=null;clearTimeout(a.timer);activity(a.options.root||document,a.key,'idle',null,a.options.referenceVisual);if(a.options.button){a.options.button.removeAttribute('aria-busy');a.options.button.classList.remove('is-sounding')}a.audio.onended=a.audio.onerror=a.audio.onplaying=null;try{a.audio.pause();a.audio.currentTime=0}catch(e){}if(a.options.onCancel)a.options.onCancel();if(a.reject)a.reject(new DOMException('Cancelled','AbortError'))}}
-  function play(key,options){options=options||{};if(!data[key])return Promise.reject(new Error('Unknown model '+key));if(typeof window.stopStandardAudio==='function')window.stopStandardAudio();stop();if(window.KP135&&!options.clipUrl)window.KP135.prepare(options.root||document,key,options.button);var token=epoch,a=options.clipUrl?playerFor(options.clipUrl):audioFor(key,options.tone);a.playbackRate=options.rate||1;a.defaultPlaybackRate=a.playbackRate;a.preservesPitch=true;a.volume=1;a.muted=false;restorePlayback();var root=options.root||document,started=false,settled=false;
+  function play(key,options){options=options||{};if(!data[key])return Promise.reject(new Error('Unknown model '+key));if(typeof window.stopStandardAudio==='function')window.stopStandardAudio();stop();var token=epoch,a=options.clipUrl?playerFor(options.clipUrl):audioFor(key,options.tone);a.playbackRate=options.rate||1;a.defaultPlaybackRate=a.playbackRate;a.preservesPitch=true;a.volume=1;a.muted=false;restorePlayback();var root=options.root||document,started=false,settled=false;
     function finish(err){if(token!==epoch||!active||active.audio!==a)return;clearTimeout(active.timer);cancelAnimationFrame(frame);frame=0;active=null;if(options.button){options.button.removeAttribute('aria-busy');options.button.classList.remove('is-sounding')}activity(root,key,err?'error':'ended',options.tone,options.referenceVisual);if(err){setProgress(root,key,0,'音声を再生できませんでした。もう一度押してね。');if(options.onError)options.onError(err);if(!settled){settled=true;rejecter(err)}}else{if(options.referenceVisual!==false)setProgress(root,key,1,'収める');if(options.onEnded)options.onEnded(a);if(!settled){settled=true;resolver(a)}}}
     var resolver,rejecter;var promise=new Promise(function(resolve,reject){resolver=resolve;rejecter=reject});active={audio:a,key:key,options:options,reject:function(e){if(!settled){settled=true;rejecter(e)}},timer:setTimeout(function(){try{a.pause()}catch(e){}finish(new Error('Audio timeout'))},12000)};
     function tick(){if(token!==epoch||!active||active.audio!==a||a.paused||a.ended)return;var f=window.KP139.audioFraction(a);if(options.referenceVisual!==false&&!reduced.matches)setProgress(root,key,f);frame=requestAnimationFrame(tick)}
@@ -81,6 +81,7 @@
     // On a cold portrait the visual work can be slow on a phone.
     if(options.button)options.button.setAttribute('aria-busy','true');
     try{if(a.error)a.load();try{a.currentTime=0}catch(e){}var p=a.play();if(p&&p.catch)p.catch(finish)}catch(e){finish(e)}
+    if(token===epoch&&active&&window.KP135&&!options.clipUrl)window.KP135.prepare(root,key,options.button);
     if(token===epoch&&active){activity(root,key,'loading',options.tone,options.referenceVisual);setProgress(root,key,reduced.matches?1:0,'音声を準備しています…');}
     return promise;
   }
