@@ -1,5 +1,6 @@
 /* Shared press feedback for consonant and compound/nasal final model cards. */
-html body #kidsCourse#kidsCourse .is-roadmap-lesson-active :is(#initialsLetterGrid,#dtnlLetterGrid,#gkhLetterGrid,#jqxLetterGrid,#zhrLetterGrid,#zcsLetterGrid,#cpvLetterGrid,#cpoLetterGrid,#cpnLetterGrid,#nsvLetterGrid,#bnvLetterGrid)>button:not(:disabled):is(:active,.kp-model-pressed){
+html body #kidsCourse#kidsCourse .is-roadmap-lesson-active :is(#initialsLetterGrid,#dtnlLetterGrid,#gkhLetterGrid,#jqxLetterGrid,#zhrLetterGrid,#zcsLetterGrid,#cpvLetterGrid,#cpoLetterGrid,#cpnLetterGrid,#nsvLetterGrid,#bnvLetterGrid)>button:not(:disabled).kp-ui-pressed{
+ filter:none!important;
  transform:translateY(3px) scale(.985)!important;
  box-shadow:inset 0 0 0 2px #579171,0 2px 0 #c6d9ca,0 5px 12px rgba(49,90,67,.08)!important;
 }
