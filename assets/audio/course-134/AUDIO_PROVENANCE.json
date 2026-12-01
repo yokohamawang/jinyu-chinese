@@ -21,7 +21,7 @@
     },
     "a2": {
       "source": "Pinyin_Audio_Split_20261102/á.wav",
-      "sha256": "d09ee6513c5e2c8b321c9c26e8635e67489722a707e0d13a47ff52d8339641db",
+      "sha256": "8e0a76a590ebf1537f2d4b4db1cbbcdf2ca51e8de7209119bead8eb59d4fb157",
       "source_sha256": "d621fc7dd651401e49bdfabc54434281ed335314d58d999fc0981ee7bf80f650",
       "sample_rate": 16000,
       "channels": 1,
@@ -29,7 +29,7 @@
     },
     "a3": {
       "source": "Pinyin_Audio_Split_20261102/ǎ.wav",
-      "sha256": "a0bb58b896c6381d01371c7d724345ee78990f01b4b4ff6bb80e377a8d349719",
+      "sha256": "8089a2437640cd18260be71ad5982ab76a424860ba15bbf8d9310c9107de8c0c",
       "source_sha256": "a8c092651cd652d7f49d0cdde660bb7c32e24d6cfdb151ba158e6da3d3524c62",
       "sample_rate": 16000,
       "channels": 1,
@@ -445,7 +445,7 @@
     },
     "yi1": {
       "source": "Pinyin_Audio_Split_20261102/yi.wav",
-      "sha256": "26a896ca1b3c5200ef42a00e6abd11c76a4f5943afcfc3ad5488cf99eb41d21f",
+      "sha256": "c22bba4da862cbe7369605e5448c485e51c959e90089ea44d08f8f719dffd535",
       "source_sha256": "50b84bfdd349b82da0120df6590b8087b42edf477d313ab4431a88003b3a9efe",
       "sample_rate": 16000,
       "channels": 1,
@@ -453,7 +453,7 @@
     },
     "yi2": {
       "source": "Pinyin_Audio_Split_20261102/í.wav",
-      "sha256": "c51da36c48e4d20b60d33d93735effd795cf0cba09e73fee08c1d8a903957d90",
+      "sha256": "c84ed4886b2aa12299871b2820acc2550c7de2efde951ca731b0f15fec80053f",
       "source_sha256": "9de6f56734557a7a87bba1b67d335644bf1d75cc9684fb7a88d195e68327be53",
       "sample_rate": 16000,
       "channels": 1,
@@ -461,7 +461,7 @@
     },
     "yi3": {
       "source": "Pinyin_Audio_Split_20261102/ǐ.wav",
-      "sha256": "bc428e40d3ee56fbef5af5b9f58abfd6dbc8fa157a090c3875bb6ea85b88725f",
+      "sha256": "0833f795ccb5cd7366c70465905280376628dd628d29f37d38eeda030a2fb9db",
       "source_sha256": "0f72e49eca7702e3e95a4a48b7702a0789ccfa38e501537cd3494bca8154af70",
       "sample_rate": 16000,
       "channels": 1,
