@@ -3,7 +3,7 @@
 'use strict';
 var practiceBank=[
       {interaction:'listen',kind:'整体認読',prompt:'音声と同じ音節を選ぼう。',audio:'assets/audio/course-134/zhi1.wav',choices:['zhī','zī','chī','shī'],answer:'zhī',hint:'整体認読の音は、声母と韻母を一つずつ分けずに読みます。',explain:'zhī は整体認読の音です。舌を巻く zh の音をそのまま一つのまとまりで聞こう。'},
-      {interaction:'listen',kind:'二拼',prompt:'音声と同じ音節はどれ？',audio:'assets/audio/p16-sequence/bo.wav',choices:['mō','pō','bō','fō'],answer:'bō',hint:'声母の違いを聞き分けよう。二拼は声母と韻母をつなぎます。',explain:'音声は bō（b＋o）。mō・pō・fō も二拼ですが、音声と同じなのは bō です。'},
+      {interaction:'listen',kind:'二拼',prompt:'音声と同じ音節はどれ？',audio:'assets/audio/p16/bo1.wav',choices:['mō','pō','bō','fō'],answer:'bō',hint:'声母の違いを聞き分けよう。二拼は声母と韻母をつなぎます。',explain:'音声は bō（b＋o）。mō・pō・fō も二拼ですが、音声と同じなのは bō です。'},
       {interaction:'structure3',kind:'三拼',prompt:'声母・介音・韻母の三つでできている音節はどれ？',choices:['qiáo','bō','zhī','yī'],answer:'qiáo',hint:'三拼は「声母＋介音＋韻母」の三つでできています。',explain:'qiáo は q＋i＋ao。bō は二拼、zhī と yī は整体認読です。'},
       {interaction:'listen',kind:'声調',prompt:'音声と同じ声調の「wu」を選ぼう。',audio:'assets/audio/course-134/wu3.wav',choices:['wū','wú','wǔ','wù'],answer:'wǔ',hint:'一声は平ら、二声は上がる、三声は下がって上がる、四声は下がります。',explain:'これは第三声の wǔ。声調記号の位置と形も一緒に確認しよう。'},
       {interaction:'listen',kind:'整体認読',prompt:'音声と同じ音節を選ぼう。',audio:'assets/audio/course-134/yue1.wav',choices:['yuē','yē','yū','yuān'],answer:'yuē',hint:'音の最初と最後をよく聞いて比べましょう。',explain:'聞こえた音は yuē。整体認読のまとまりとして覚えます。'},
@@ -32,7 +32,7 @@ var finalBank=practiceBank.filter(function(q){return q.interaction==='listen'}).
 var comparisonGroups=[
   {labels:['zhī','zī','chī','shī'],files:['zhi1','zi1','chi1','shi1'],folder:'course-134',
    tips:['zh：舌先を少し反らせる。','z：舌先を前歯の裏に近づける。','ch：舌先を少し反らせ、息を強く出す。','sh：舌先を少し反らせ、息をすべらせる。']},
-  {labels:['bō','mō','pō','fō'],files:['bo','mo','po','fo'],folder:'p16-sequence',
+  {labels:['bō','mō','pō','fō'],files:['bo1','mo1','po1','fo1'],folder:'p16',
    tips:['b：唇を閉じてから、息を強く出さずに開く。','m：唇を閉じて、鼻に響かせる。','p：唇を閉じてから、息を強く出す。','f：上の歯を下唇に軽く当てて息を出す。']},
   {labels:['yuē','yē','yū','yuān'],files:['yue1','ye1','yu1','yuan1'],folder:'course-134',
    tips:['yuē：唇を丸めた音から e へつなぐ。','yē：唇を丸めず、i に近い音から e へつなぐ。','yū：丸めた唇のまま一つの母音を伸ばす。','yuān：最後に n の音が聞こえる。']},
@@ -81,7 +81,7 @@ function mount(root,isFinal){
  function stop(){generation++;if(audio){audio.pause();audio.onended=null;audio.onerror=null;audio=null}hear.disabled=false;hear.classList.remove('is-playing')}
  function playAudio(source){
   stop();if(!source)return;
-  var token=generation,clip=new Audio(new URL(source,document.baseURI).href);audio=clip;
+  var token=generation,clip=new Audio(new URL(source+(source.includes('?')?'&':'?')+'v=301.478',document.baseURI).href);audio=clip;
   hear.disabled=true;hear.classList.add('is-playing');
   function end(message){
    if(token!==generation)return;
@@ -95,7 +95,7 @@ function mount(root,isFinal){
  function play(){if(!finished)playAudio(session[index]?.audio)}
  function progress(value){track.setAttribute('aria-valuemax',session.length);track.setAttribute('aria-valuenow',value);bar.style.width=(value/session.length*100)+'%'}
  function draw(focus){stop();answered=false;finished=false;root.classList.remove('is-result');var q=session[index];results.hidden=true;results.replaceChildren();correction.replaceChildren();kind.textContent=q.kind;prompt.textContent=q.prompt;count.textContent=(index+1)+' / '+session.length+(retryOnly?' ・復習':'');progress(index);hear.hidden=!q.audio;hint.hidden=mode!=='practice';hint.open=false;hint.querySelector('p').textContent=q.hint||q.explain;parts.replaceChildren();parts.hidden=!/^structure/.test(q.interaction||'');if(!parts.hidden){(q.interaction==='structure3'?['声母','介音','韻母']:['声母','韻母']).forEach(function(label,i){if(i){var plus=document.createElement('b');plus.textContent='＋';parts.appendChild(plus)}var s=document.createElement('span');s.textContent=label;parts.appendChild(s)})}
- choices.hidden=false;choices.replaceChildren();choices.classList.toggle('has-long-text',q.choices.some(function(c){return c.length>13}));shuffle(q.choices.slice()).forEach(function(choice){var b=document.createElement('button');b.type='button';var label=document.createElement('span');label.textContent=choice;b.appendChild(label);b.setAttribute('aria-pressed','false');b.addEventListener('click',function(){if(answered)return;stop();var ok=choice===q.answer;b.setAttribute('aria-pressed','true');if(!ok&&listeningQuestions.includes(q)&&!dueReview&&!attemptedPairs.has(reviewKey(q,choice))){
+ choices.hidden=false;choices.replaceChildren();choices.classList.toggle('has-long-text',q.choices.some(function(c){return c.length>13}));shuffle(q.choices.slice()).forEach(function(choice){var b=document.createElement('button');b.type='button';var label=document.createElement('span');label.textContent=choice;b.appendChild(label);b.setAttribute('aria-pressed','false');b.addEventListener('click',function(){if(answered)return;stop();var ok=choice===q.answer;if(!ok)window.KP_WRONG_ANSWER_SOUND?.play();b.setAttribute('aria-pressed','true');if(!ok&&listeningQuestions.includes(q)&&!dueReview&&!attemptedPairs.has(reviewKey(q,choice))){
  attemptedPairs.add(reviewKey(q,choice));recordReview(q,choice,false);
  }if(mode==='practice'&&!ok){b.classList.add('is-wrong');b.setAttribute('aria-label',choice+'：もう一度');wrong.set(q,choice);
  correction.replaceChildren();

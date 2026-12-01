@@ -20,7 +20,7 @@
   const rounds=new Map();
   const vowels={i:'yi',u:'wu','ü':'yu'};
   const course=key=>'./assets/audio/course-134/'+key+'.wav';
-  const tone=(key,n,label)=>({label,tip:toneTips[n-1],url:course((vowels[key]||key)+n)});
+  const tone=(key,n,label)=>({label,tip:toneTips[n-1],url:window.KP_RECORDED_TONES?.[key+n]||course((vowels[key]||key)+n)});
   const model=(key,label=key,tip)=>({label,tip:tip||tips[key]||tips[key.replace(/i$/,'')]||'',url:window.KP134_DATA?.[key]?.audio});
   const sound=(label,url,tip)=>({label,url,tip});
   function stop(){
@@ -39,7 +39,7 @@
     }
     if(!url)return;
     try{
-      clip=new Audio(url);
+      const resolved=new URL(url,document.baseURI);if(resolved.pathname.includes('/assets/audio/'))resolved.searchParams.set('v','301.478');clip=new Audio(resolved.href);
       clip.playsInline=true;
       clip.onplaying=()=>{if(ticket===generation)onReady?.();};
       clip.onerror=fail;
@@ -86,6 +86,7 @@
       .catch(error=>console.warn('[Koepanda] chapter review sync unavailable:',error));
   }
   function wrong(key,owner,correct,selected,prompt){
+    window.KP_WRONG_ANSWER_SOUND?.play();
     if(!rounds.has(key))rounds.set(key,new Map());
     const pair={correct,wrong:selected,prompt};
     const signature=JSON.stringify([prompt,correct.label,selected.label]);
@@ -118,6 +119,7 @@
           options.querySelectorAll('button').forEach(option=>{option.disabled=true;});
           status.textContent='正解！';next.hidden=false;next.focus();return;
         }
+        window.KP_WRONG_ANSWER_SOUND?.play();
         status.textContent='もう一度、ちがいを確かめよう。';
         let comparison=box.querySelector('.kp-chapter-review-compare');
         if(!comparison){comparison=node('div');comparison.className='kp-chapter-review-compare';cue(comparison,pair,status);box.insertBefore(comparison,next);}
