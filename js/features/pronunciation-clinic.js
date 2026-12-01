@@ -18,7 +18,7 @@ const groups=[
 let audio=null,rec=null,g=null,index=0,questions=[],score=0,locked=false,heard=false,serial=0,writes=[];
 const $=id=>document.getElementById(id),button=(id,t,cls='fx-button')=>`<button type="button" id="${id}" class="${cls}">${t}</button>`;
 function stop(){if(audio){audio.pause();audio=null}serial++}function dispose(){stop();if(rec){rec.dispose();rec=null}}
-function play(path,done){stop();const token=serial;audio=new Audio('./assets/audio/'+path+'?v=301.482');audio.onended=()=>{if(token===serial)done?.()};audio.onerror=()=>{if($('clinicStatus'))$('clinicStatus').textContent='音声を再生できません。もう一度試してください。'};audio.play().catch(()=>{if(token===serial&&$('clinicStatus'))$('clinicStatus').textContent='音声を再生できません。もう一度試してください。'})}
+function play(path,done){stop();const token=serial;audio=new Audio('./assets/audio/'+path+'?v=301.483');audio.onended=()=>{if(token===serial)done?.()};audio.onerror=()=>{if($('clinicStatus'))$('clinicStatus').textContent='音声を再生できません。もう一度試してください。'};audio.play().catch(()=>{if(token===serial&&$('clinicStatus'))$('clinicStatus').textContent='音声を再生できません。もう一度試してください。'})}
 const titles=['息の強さ','舌の位置','舌と息の通り道','唇と舌の形','鼻にぬける音','声の上がり下がり'];
 const labels=['zh / ch ・ z / c ・ j / q','zh / z ・ ch / c ・ sh / s','n / l ・ x / sh','u / ü','an / ang ・ en / eng ・ in / ing','四声の聞き分け'];
 const drawings=[
