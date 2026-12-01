@@ -219,7 +219,7 @@
   function toggleRecord(){window.KP134.capture(el('kidsInitialsLesson'),el('initialsRecord'),el('initialsPlayback'),selected,el('initialsImitateFeedback'),function(key,url){if(recordings[key]&&recordings[key]!==url)URL.revokeObjectURL(recordings[key]);recordings[key]=url;recordingUrl=url})}
   async function playRecording(){var url=recordings[selected];if(!url)return;var btn=el('initialsPlayback');function clear(){btn.classList.remove('is-playing')}try{await window.KP134.play(selected,{root:el('kidsInitialsLesson'),clipUrl:url,rate:1,referenceVisual:false,button:btn,onPlaying:function(){btn.classList.add('is-playing')},onEnded:clear,onCancel:clear,onError:function(){clear();el('initialsImitateFeedback').textContent='録音を再生できませんでした。もう一度押してね。'}})}catch(e){clear()}}
   function init(){
-    if(!el('kidsInitialsLesson'))return;window.KP134.attach(el('kidsInitialsLesson'),letters);
+    if(!el('kidsInitialsLesson'))return;window.KP134.attach(el('kidsInitialsLesson'),letters);el('kidsInitialsLesson').kpPlayCurrentModel=function(){if(!window.KP134.isRecording(el('kidsInitialsLesson')))playGuide(selected)};
     var initialReward=el('initialsReward'),initialResult=el('initialsResult');
     if(initialReward)initialReward.hidden=true;
     if(initialResult)initialResult.hidden=true;

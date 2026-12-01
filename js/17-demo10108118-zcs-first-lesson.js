@@ -147,13 +147,13 @@
     if(quiz.active){quiz.active=false;el('zcsQuizPanel').hidden=true;el('zcsToQuiz').hidden=false;root.querySelector('.zcs-practice').hidden=false}
   }
   function init(){
-    root=el('kidsInitialsZCSLesson');if(!root)return;window.KP134.attach(root,letters);
+    root=el('kidsInitialsZCSLesson');if(!root)return;window.KP134.attach(root,letters);root.kpPlayCurrentModel=function(){playModel(selected,el('zcsModel'),false)};
     letters.forEach(function(letter){var item=guide[letter],button=document.createElement('button');button.type='button';button.className='zcs-letter-card';button.dataset.zcsLetter=letter;button.innerHTML='<strong>'+letter+'</strong><small>'+item.ipa+'</small><span class="initial-reading">'+window.KP134.data[letter].roman+'（1声・呼読音）</span><span class="initial-tip">'+item.tip+'</span>';button.onclick=function(){select(letter,true)};el('zcsLetterGrid').appendChild(button);
       var free=document.createElement('button');free.type='button';free.dataset.zcsLetter=letter;free.textContent=letter;free.onclick=function(){select(letter,true)};el('zcsFreeChoice').appendChild(free)});
     el('zcsModel').onclick=function(){playModel(selected,this,false)};el('zcsRecord').onclick=toggleRecord;el('zcsPlayback').onclick=playRecording;el('zcsToQuiz').onclick=startQuiz;el('zcsRetry').onclick=startQuiz;
     el('zcsQuizListen').onclick=function(){if(quiz.active)playModel(quiz.order[quiz.index],this,true)};el('zcsQuizNext').onclick=nextQuestion;
     el('zcsReturn').onclick=function(){cleanup();var back=el('pinyinLessonBack');if(back)back.click();window.dispatchEvent(new CustomEvent('koepandaInitialProgressChanged',{detail:{P8:complete()}}))};
-    root.addEventListener('click',function(e){var button=e.target.closest('button');if(!button)return;button.classList.add('is-pressed');setTimeout(function(){button.classList.remove('is-pressed')},160)});
+    root.addEventListener('click',function(e){var button=e.target.closest('button');if(!button||button.matches('[id$=LetterGrid]>button'))return;button.classList.add('is-pressed');setTimeout(function(){button.classList.remove('is-pressed')},160)});
     var wasActive=false,observer=new MutationObserver(function(){var active=!root.hidden&&root.classList.contains('is-roadmap-lesson-active')&&root.getClientRects().length>0;if(wasActive&&!active)cleanup();wasActive=active});observer.observe(root,{attributes:true,attributeFilter:['hidden','class']});
     if(el('kidsCourse'))observer.observe(el('kidsCourse'),{attributes:true,attributeFilter:['hidden','class','style']});observer.observe(document.body,{attributes:true,attributeFilter:['class']});
     window.addEventListener('pagehide',cleanup);el('zcsCompleteBadge').hidden=!complete();select('z',false);

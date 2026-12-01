@@ -147,13 +147,13 @@
     if(quiz.active){quiz.active=false;el('cpvQuizPanel').hidden=true;el('cpvToQuiz').hidden=false;root.querySelector('.cpv-practice').hidden=false}
   }
   function init(){
-    root=el('kidsCompoundAIEIUILesson');if(!root)return;window.KP134.attach(root,letters);
+    root=el('kidsCompoundAIEIUILesson');if(!root)return;window.KP134.attach(root,letters);root.kpPlayCurrentModel=function(){playModel(selected,el('cpvModel'),false)};
     letters.forEach(function(letter){var item=guide[letter],button=document.createElement('button');button.type='button';button.className='cpv-letter-card';button.dataset.cpvLetter=letter;button.innerHTML='<span class="compound-card-top"><span>音をつなぐ · タップしてお手本を聞く</span><span aria-hidden="true">🔊</span></span><span class="compound-main-row"><strong>'+letter+'</strong><small class="compound-ipa">'+item.ipa+'</small></span><span class="compound-model">'+item.hanzi+' '+item.pinyin+(item.pinyin.indexOf('声')<0?' · 1声':'')+'</span><span class="compound-cue">'+item.cue+'</span><span class="compound-tip">'+item.tip+'</span>';button.onclick=function(){select(letter,true)};el('cpvLetterGrid').appendChild(button);
       var free=document.createElement('button');free.type='button';free.dataset.cpvLetter=letter;free.textContent=letter;free.onclick=function(){select(letter,true)};el('cpvFreeChoice').appendChild(free)});
     el('cpvModel').onclick=function(){playModel(selected,this,false)};el('cpvRecord').onclick=toggleRecord;el('cpvPlayback').onclick=playRecording;el('cpvToQuiz').onclick=startQuiz;el('cpvRetry').onclick=startQuiz;
     el('cpvQuizListen').onclick=function(){if(quiz.active)playModel(quiz.order[quiz.index],this,true)};el('cpvQuizNext').onclick=nextQuestion;
     el('cpvReturn').onclick=function(){cleanup();var back=el('pinyinLessonBack');if(back)back.click();window.dispatchEvent(new CustomEvent('koepandaInitialProgressChanged',{detail:{P9:complete()}}))};
-    root.addEventListener('click',function(e){var button=e.target.closest('button');if(!button)return;button.classList.add('is-pressed');setTimeout(function(){button.classList.remove('is-pressed')},160)});
+    root.addEventListener('click',function(e){var button=e.target.closest('button');if(!button||button.matches('[id$=LetterGrid]>button'))return;button.classList.add('is-pressed');setTimeout(function(){button.classList.remove('is-pressed')},160)});
     var wasActive=false,observer=new MutationObserver(function(){var active=!root.hidden&&root.classList.contains('is-roadmap-lesson-active')&&root.getClientRects().length>0;if(wasActive&&!active)cleanup();else if(!wasActive&&active)resetArt();wasActive=active});observer.observe(root,{attributes:true,attributeFilter:['hidden','class']});
     if(el('kidsCourse'))observer.observe(el('kidsCourse'),{attributes:true,attributeFilter:['hidden','class','style']});observer.observe(document.body,{attributes:true,attributeFilter:['class']});
     window.addEventListener('pagehide',cleanup);el('cpvCompleteBadge').hidden=!complete();select('ai',false);

@@ -161,26 +161,26 @@
     var active=null,timer=0;
     function release(){if(active){active.classList.remove('dtnl-is-pressed');active=null}}
     root.addEventListener('pointerdown',function(event){
-      var button=event.target.closest('button');if(!button||!root.contains(button))return;
+      var button=event.target.closest('button');if(!button||!root.contains(button)||button.matches('[id$=LetterGrid]>button'))return;
       if(timer){clearTimeout(timer);timer=0}release();active=button;button.classList.add('dtnl-is-pressed');
     });
     root.addEventListener('pointerup',release);
     root.addEventListener('pointercancel',release);
     root.addEventListener('pointerleave',release);
     root.addEventListener('click',function(event){
-      var button=event.target.closest('button');if(!button||!root.contains(button))return;
+      var button=event.target.closest('button');if(!button||!root.contains(button)||button.matches('[id$=LetterGrid]>button'))return;
       if(timer)clearTimeout(timer);release();active=button;button.classList.add('dtnl-is-pressed');
       timer=setTimeout(function(){release();timer=0},220);
     });
     root.addEventListener('keydown',function(event){
       if(event.key!==' '&&event.key!=='Enter')return;
-      var button=event.target.closest('button');if(button){release();active=button;button.classList.add('dtnl-is-pressed')}
+      var button=event.target.closest('button');if(button&&!button.matches('[id$=LetterGrid]>button')){release();active=button;button.classList.add('dtnl-is-pressed')}
     });
     root.addEventListener('keyup',function(){release()});
     root.addEventListener('focusout',function(){release()});
   }
   function init(){
-    if(!el('kidsInitialsDTNLLesson'))return;window.KP134.attach(el('kidsInitialsDTNLLesson'),letters);
+    if(!el('kidsInitialsDTNLLesson'))return;window.KP134.attach(el('kidsInitialsDTNLLesson'),letters);el('kidsInitialsDTNLLesson').kpPlayCurrentModel=function(){if(!window.KP134.isRecording(el('kidsInitialsDTNLLesson')))playGuide(selected)};
     wireLessonButtonFeedback(el('kidsInitialsDTNLLesson'));
     renderLetters();
     var practice=document.querySelector('#kidsInitialsDTNLLesson .dtnl-practice-panel');
