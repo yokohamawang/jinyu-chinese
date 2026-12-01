@@ -60,6 +60,47 @@
       ],
       "duration": 0.6,
       "sha256": "e569b34bbbbe03c702bb9b764145212d7bf998c47913762ecb4a8a476cc69601"
+    },
+    "an1": {
+      "source": "Pinyin_Audio_Split_20261102/ān.wav",
+      "sha256": "b644b981366d20606e72ebf3c89af1dbc7d0e2695d6a0d2e639238a282d7fe2e",
+      "source_sha256": "ef100f2989892458cfa5c72555ff7f1a4774e2545384b6619e42c90e37ec2c45",
+      "sample_rate": 16000,
+      "channels": 1,
+      "processing": "edge trim, 20ms fades, level adjustment"
+    },
+    "vn1": {
+      "source": "Pinyin_Audio_Split_20261102/ǖn.wav",
+      "sha256": "ee473db8ede94946ccfa1a1896fa0300c9673fbed2d0d0291649e0c5af356118",
+      "source_sha256": "0172f1065c92026031359267cece5dbb2ebad815cd319884f3ea9bacb4965a40",
+      "sample_rate": 16000,
+      "channels": 1,
+      "processing": "edge trim, 20ms fades, level adjustment"
+    },
+    "in1": {
+      "source": "Pinyin_Audio_Split_20261102/īn.wav",
+      "sha256": "fb8b89ae8a114eeb38370375a95c3eda4b679ae2c48b399f968ac1b0dcb88bfe",
+      "source_sha256": "f8dce47e9a3c51a89250503853eb3db0d31bc0c248c73a4cb291e6e76d30f7f5",
+      "sample_rate": 16000,
+      "channels": 1,
+      "processing": "edge trim, 20ms fades, level adjustment"
+    },
+    "un1": {
+      "source": "Pinyin_Audio_Split_20261102/ūn.wav",
+      "sha256": "5245705cbeecb7254319dc18364cdb4b74409a16682feb4d2b33eed4d4b66c19",
+      "source_sha256": "7d2fc3687c4fcd24f7492e46bd5c00b6db24b9a501525214001d8362b2e8b420",
+      "sample_rate": 16000,
+      "channels": 1,
+      "processing": "edge trim, 20ms fades, level adjustment"
+    },
+    "en1": {
+      "source": "Pinyin_Audio_Split_20261102/ēn.wav",
+      "sha256": "127349f99d461a53e8afe9289400214cb0fd31b3c20131a5db0cb9fe92728d5c",
+      "source_sha256": "8de3f279e6ce46bb6a4cfde0d3e111f1741d99cf0eb92d54025dfe1749a78166",
+      "sample_rate": 16000,
+      "channels": 1,
+      "processing": "edge trim, 20ms fades, level adjustment"
     }
-  }
+  },
+  "replacement_source": "User-provided Pinyin_Audio_Split_20261102; processed user recordings for replaced files; original attribution applies only to unchanged records."
 }
