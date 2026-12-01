@@ -36,7 +36,7 @@ window.KP134_DATA={
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu2.html#02",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-10-01.php"
     ],
-    "audio": "./assets/audio/recorded/final/a.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/a.wav?v=301.482",
     "status": "reference-model",
     "roman": "ā",
     "audioSource": "Pinyin_Audio_Split_20261102/a.wav"
@@ -77,7 +77,7 @@ window.KP134_DATA={
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu2.html#02",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-10-01.php"
     ],
-    "audio": "./assets/audio/recorded/final/o.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/o.wav?v=301.482",
     "status": "reference-model",
     "roman": "ō",
     "audioSource": "Pinyin_Audio_Split_20261102/o.wav"
@@ -118,7 +118,7 @@ window.KP134_DATA={
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu2.html#02",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-10-01.php"
     ],
-    "audio": "./assets/audio/recorded/final/e.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/e.wav?v=301.482",
     "status": "reference-model",
     "roman": "ē",
     "audioSource": "Pinyin_Audio_Split_20261102/e.wav"
@@ -159,7 +159,7 @@ window.KP134_DATA={
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu2.html#02",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-10-01.php"
     ],
-    "audio": "./assets/audio/recorded/final/i.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/i.wav?v=301.482",
     "status": "reference-model",
     "roman": "yī",
     "audioSource": "Pinyin_Audio_Split_20261102/i.wav"
@@ -200,7 +200,7 @@ window.KP134_DATA={
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu2.html#02",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-09-01.php"
     ],
-    "audio": "./assets/audio/recorded/final/u.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/u.wav?v=301.482",
     "status": "reference-model",
     "roman": "wū",
     "audioSource": "Pinyin_Audio_Split_20261102/u.wav"
@@ -241,7 +241,7 @@ window.KP134_DATA={
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu2.html#02",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-10-01.php"
     ],
-    "audio": "./assets/audio/recorded/final/v.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/v.wav?v=301.482",
     "status": "reference-model",
     "roman": "yū",
     "audioSource": "Pinyin_Audio_Split_20261102/ü.wav"
@@ -282,7 +282,7 @@ window.KP134_DATA={
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu3.html#05",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-04-01.php"
     ],
-    "audio": "./assets/audio/recorded/initial/b.wav?v=301.481",
+    "audio": "./assets/audio/recorded/initial/b.wav?v=301.482",
     "status": "reference-model",
     "aspirated": false,
     "helperNote": "お手本は bō。声母から後ろの母音へ、一息でつなぎます。図は動きの順序を示す模式図です。",
@@ -326,7 +326,7 @@ window.KP134_DATA={
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu3.html#05",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-04-01.php"
     ],
-    "audio": "./assets/audio/recorded/initial/p.wav?v=301.481",
+    "audio": "./assets/audio/recorded/initial/p.wav?v=301.482",
     "status": "reference-model",
     "aspirated": true,
     "helperNote": "お手本は pō。声母から後ろの母音へ、一息でつなぎます。図は動きの順序を示す模式図です。",
@@ -370,7 +370,7 @@ window.KP134_DATA={
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu3.html#05",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-05-01.php"
     ],
-    "audio": "./assets/audio/recorded/initial/m.wav?v=301.481",
+    "audio": "./assets/audio/recorded/initial/m.wav?v=301.482",
     "status": "reference-model",
     "aspirated": false,
     "helperNote": "お手本は mō。声母から後ろの母音へ、一息でつなぎます。図は動きの順序を示す模式図です。",
@@ -414,7 +414,7 @@ window.KP134_DATA={
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu3.html#05",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-05-01.php"
     ],
-    "audio": "./assets/audio/recorded/initial/f.wav?v=301.481",
+    "audio": "./assets/audio/recorded/initial/f.wav?v=301.482",
     "status": "reference-model",
     "aspirated": false,
     "helperNote": "お手本は fō。声母から後ろの母音へ、一息でつなぎます。図は動きの順序を示す模式図です。",
@@ -458,7 +458,7 @@ window.KP134_DATA={
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu3.html#05",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-04-01.php"
     ],
-    "audio": "./assets/audio/recorded/initial/d.wav?v=301.481",
+    "audio": "./assets/audio/recorded/initial/d.wav?v=301.482",
     "status": "reference-model",
     "aspirated": false,
     "helperNote": "お手本は dē。声母から後ろの母音へ、一息でつなぎます。図は動きの順序を示す模式図です。",
@@ -502,7 +502,7 @@ window.KP134_DATA={
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu3.html#05",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-04-01.php"
     ],
-    "audio": "./assets/audio/recorded/initial/t.wav?v=301.481",
+    "audio": "./assets/audio/recorded/initial/t.wav?v=301.482",
     "status": "reference-model",
     "aspirated": true,
     "helperNote": "お手本は tē。声母から後ろの母音へ、一息でつなぎます。図は動きの順序を示す模式図です。",
@@ -547,7 +547,7 @@ window.KP134_DATA={
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu3.html#05",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-05-01.php"
     ],
-    "audio": "./assets/audio/recorded/initial/n.wav?v=301.481",
+    "audio": "./assets/audio/recorded/initial/n.wav?v=301.482",
     "status": "reference-model",
     "aspirated": false,
     "helperNote": "お手本は nē。声母から後ろの母音へ、一息でつなぎます。図は動きの順序を示す模式図です。",
@@ -592,7 +592,7 @@ window.KP134_DATA={
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu3.html#05",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-05-01.php"
     ],
-    "audio": "./assets/audio/recorded/initial/l.wav?v=301.481",
+    "audio": "./assets/audio/recorded/initial/l.wav?v=301.482",
     "status": "reference-model",
     "aspirated": false,
     "helperNote": "お手本は lē。声母から後ろの母音へ、一息でつなぎます。図は動きの順序を示す模式図です。",
@@ -636,7 +636,7 @@ window.KP134_DATA={
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu3.html#05",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-04-01.php"
     ],
-    "audio": "./assets/audio/recorded/initial/g.wav?v=301.481",
+    "audio": "./assets/audio/recorded/initial/g.wav?v=301.482",
     "status": "reference-model",
     "aspirated": false,
     "helperNote": "お手本は gē。声母から後ろの母音へ、一息でつなぎます。図は動きの順序を示す模式図です。",
@@ -680,7 +680,7 @@ window.KP134_DATA={
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu3.html#05",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-04-01.php"
     ],
-    "audio": "./assets/audio/recorded/initial/k.wav?v=301.481",
+    "audio": "./assets/audio/recorded/initial/k.wav?v=301.482",
     "status": "reference-model",
     "aspirated": true,
     "helperNote": "お手本は kē。声母から後ろの母音へ、一息でつなぎます。図は動きの順序を示す模式図です。",
@@ -724,7 +724,7 @@ window.KP134_DATA={
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu3.html#05",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-05-01.php"
     ],
-    "audio": "./assets/audio/recorded/initial/h.wav?v=301.481",
+    "audio": "./assets/audio/recorded/initial/h.wav?v=301.482",
     "status": "reference-model",
     "aspirated": false,
     "helperNote": "お手本は hē。声母から後ろの母音へ、一息でつなぎます。図は動きの順序を示す模式図です。",
@@ -769,7 +769,7 @@ window.KP134_DATA={
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-04-01.php",
       "https://www.sxftc.edu.cn/cjc/info/1228/2229.htm"
     ],
-    "audio": "./assets/audio/recorded/initial/j.wav?v=301.481",
+    "audio": "./assets/audio/recorded/initial/j.wav?v=301.482",
     "status": "reference-model",
     "aspirated": false,
     "helperNote": "お手本は jī。声母から後ろの母音へ、一息でつなぎます。図は動きの順序を示す模式図です。",
@@ -814,7 +814,7 @@ window.KP134_DATA={
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-04-01.php",
       "https://www.sxftc.edu.cn/cjc/info/1228/2229.htm"
     ],
-    "audio": "./assets/audio/recorded/initial/q.wav?v=301.481",
+    "audio": "./assets/audio/recorded/initial/q.wav?v=301.482",
     "status": "reference-model",
     "aspirated": true,
     "helperNote": "お手本は qī。声母から後ろの母音へ、一息でつなぎます。図は動きの順序を示す模式図です。",
@@ -859,7 +859,7 @@ window.KP134_DATA={
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-05-01.php",
       "https://www.sxftc.edu.cn/cjc/info/1228/2229.htm"
     ],
-    "audio": "./assets/audio/recorded/initial/x.wav?v=301.481",
+    "audio": "./assets/audio/recorded/initial/x.wav?v=301.482",
     "status": "reference-model",
     "aspirated": false,
     "helperNote": "お手本は xī。声母から後ろの母音へ、一息でつなぎます。図は動きの順序を示す模式図です。",
@@ -906,7 +906,7 @@ window.KP134_DATA={
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-11-01.php",
       "https://putonghua.szu.edu.cn/info/1014/2860.htm"
     ],
-    "audio": "./assets/audio/recorded/initial/zh.wav?v=301.481",
+    "audio": "./assets/audio/recorded/initial/zh.wav?v=301.482",
     "status": "reference-model",
     "aspirated": false,
     "helperNote": "お手本は zhī。声母から後ろの母音へ、一息でつなぎます。図は動きの順序を示す模式図です。",
@@ -953,7 +953,7 @@ window.KP134_DATA={
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-11-01.php",
       "https://putonghua.szu.edu.cn/info/1014/2860.htm"
     ],
-    "audio": "./assets/audio/recorded/initial/ch.wav?v=301.481",
+    "audio": "./assets/audio/recorded/initial/ch.wav?v=301.482",
     "status": "reference-model",
     "aspirated": true,
     "helperNote": "お手本は chī。声母から後ろの母音へ、一息でつなぎます。図は動きの順序を示す模式図です。",
@@ -1000,7 +1000,7 @@ window.KP134_DATA={
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-11-01.php",
       "https://putonghua.szu.edu.cn/info/1014/2860.htm"
     ],
-    "audio": "./assets/audio/recorded/initial/sh.wav?v=301.481",
+    "audio": "./assets/audio/recorded/initial/sh.wav?v=301.482",
     "status": "reference-model",
     "aspirated": false,
     "helperNote": "お手本は shī。声母から後ろの母音へ、一息でつなぎます。図は動きの順序を示す模式図です。",
@@ -1047,7 +1047,7 @@ window.KP134_DATA={
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-11-01.php",
       "https://putonghua.szu.edu.cn/info/1014/2860.htm"
     ],
-    "audio": "./assets/audio/recorded/initial/r.wav?v=301.481",
+    "audio": "./assets/audio/recorded/initial/r.wav?v=301.482",
     "status": "reference-model",
     "aspirated": false,
     "helperNote": "お手本は rī。声母から後ろの母音へ、一息でつなぎます。図は動きの順序を示す模式図です。",
@@ -1093,7 +1093,7 @@ window.KP134_DATA={
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-11-01.php",
       "https://jc.sdbi.edu.cn/info/1018/2009.htm"
     ],
-    "audio": "./assets/audio/recorded/initial/z.wav?v=301.481",
+    "audio": "./assets/audio/recorded/initial/z.wav?v=301.482",
     "status": "reference-model",
     "aspirated": false,
     "helperNote": "お手本は zī。声母から後ろの母音へ、一息でつなぎます。図は動きの順序を示す模式図です。",
@@ -1139,7 +1139,7 @@ window.KP134_DATA={
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-11-01.php",
       "https://jc.sdbi.edu.cn/info/1018/2009.htm"
     ],
-    "audio": "./assets/audio/recorded/initial/c.wav?v=301.481",
+    "audio": "./assets/audio/recorded/initial/c.wav?v=301.482",
     "status": "reference-model",
     "aspirated": true,
     "helperNote": "お手本は cī。声母から後ろの母音へ、一息でつなぎます。図は動きの順序を示す模式図です。",
@@ -1185,7 +1185,7 @@ window.KP134_DATA={
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-11-01.php",
       "https://jc.sdbi.edu.cn/info/1018/2009.htm"
     ],
-    "audio": "./assets/audio/recorded/initial/s.wav?v=301.481",
+    "audio": "./assets/audio/recorded/initial/s.wav?v=301.482",
     "status": "reference-model",
     "aspirated": false,
     "helperNote": "お手本は sī。声母から後ろの母音へ、一息でつなぎます。図は動きの順序を示す模式図です。",
@@ -1224,7 +1224,7 @@ window.KP134_DATA={
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu2.html#03",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/02-03-01-01.php"
     ],
-    "audio": "./assets/audio/recorded/final/ai.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/ai.wav?v=301.482",
     "status": "reference-model",
     "roman": "āi",
     "audioSource": "Pinyin_Audio_Split_20261102/ai.wav"
@@ -1260,7 +1260,7 @@ window.KP134_DATA={
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu2.html#03",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/02-04-01.php"
     ],
-    "audio": "./assets/audio/recorded/final/ei.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/ei.wav?v=301.482",
     "status": "reference-model",
     "roman": "ēi",
     "audioSource": "Pinyin_Audio_Split_20261102/ei.wav"
@@ -1300,7 +1300,7 @@ window.KP134_DATA={
     "sources": [
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/02-07-01.php"
     ],
-    "audio": "./assets/audio/recorded/final/ui.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/ui.wav?v=301.482",
     "status": "reference-model",
     "roman": "wēi",
     "helperNote": "音声は独立音節 wēi。声母が付く -ui では途中の e が弱くなります。",
@@ -1337,7 +1337,7 @@ window.KP134_DATA={
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu2.html#03",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/02-03-01-01.php"
     ],
-    "audio": "./assets/audio/recorded/final/ao.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/ao.wav?v=301.482",
     "status": "reference-model",
     "roman": "āo",
     "audioSource": "Pinyin_Audio_Split_20261102/ao.wav"
@@ -1372,7 +1372,7 @@ window.KP134_DATA={
     "sources": [
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu2.html#03"
     ],
-    "audio": "./assets/audio/recorded/final/ou.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/ou.wav?v=301.482",
     "status": "reference-model",
     "roman": "ōu",
     "audioSource": "Pinyin_Audio_Split_20261102/ou.wav"
@@ -1412,7 +1412,7 @@ window.KP134_DATA={
     "sources": [
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/02-07-01.php"
     ],
-    "audio": "./assets/audio/recorded/final/iu.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/iu.wav?v=301.482",
     "status": "reference-model",
     "roman": "yōu",
     "helperNote": "音声は独立音節 yōu。声母が付く -iu では途中の o が弱くなります。",
@@ -1448,7 +1448,7 @@ window.KP134_DATA={
     "sources": [
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/02-04-01.php"
     ],
-    "audio": "./assets/audio/recorded/final/ie.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/ie.wav?v=301.482",
     "status": "reference-model",
     "roman": "yē",
     "helperNote": "音声は独立音節 yē。声母が付くと ie と書きます。",
@@ -1485,7 +1485,7 @@ window.KP134_DATA={
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/02-04-01.php",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-10-01.php"
     ],
-    "audio": "./assets/audio/recorded/final/ve.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/ve.wav?v=301.482",
     "status": "reference-model",
     "roman": "yuē",
     "helperNote": "音声は独立音節 yuē。j・q・x の後では ü の点を省いて ue と書きます。",
@@ -1522,7 +1522,7 @@ window.KP134_DATA={
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/02-08-01.php",
       "https://www.gsjtxy.edu.cn/jcjxb/content/169/t202423-169-17079.html"
     ],
-    "audio": "./assets/audio/recorded/final/er.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/er.wav?v=301.482",
     "status": "reference-model",
     "roman": "ér",
     "audioSource": "Pinyin_Audio_Split_20261102/er.wav"
@@ -1559,7 +1559,7 @@ window.KP134_DATA={
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/03-02-01.php",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/02-03-01-01.php"
     ],
-    "audio": "./assets/audio/recorded/final/an.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/an.wav?v=301.482",
     "status": "reference-model",
     "roman": "ān",
     "audioSource": "Pinyin_Audio_Split_20261102/an.wav"
@@ -1596,7 +1596,7 @@ window.KP134_DATA={
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/03-02-01.php",
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu2.html#02"
     ],
-    "audio": "./assets/audio/recorded/final/en.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/en.wav?v=301.482",
     "status": "reference-model",
     "roman": "ēn",
     "audioSource": "Pinyin_Audio_Split_20261102/en.wav"
@@ -1633,7 +1633,7 @@ window.KP134_DATA={
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/03-02-01.php",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-10-01.php"
     ],
-    "audio": "./assets/audio/recorded/final/in.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/in.wav?v=301.482",
     "status": "reference-model",
     "roman": "yīn",
     "helperNote": "音声は独立音節 yīn。声母が付くと in と書きます。",
@@ -1671,7 +1671,7 @@ window.KP134_DATA={
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/03-02-01.php",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/02-07-01.php"
     ],
-    "audio": "./assets/audio/recorded/final/un.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/un.wav?v=301.482",
     "status": "reference-model",
     "roman": "wēn",
     "helperNote": "音声は独立音節 wēn。声母が付く -un では途中の e が弱くなります。",
@@ -1709,7 +1709,7 @@ window.KP134_DATA={
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/03-02-01.php",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-10-01.php"
     ],
-    "audio": "./assets/audio/recorded/final/vn.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/vn.wav?v=301.482",
     "status": "reference-model",
     "roman": "yūn",
     "helperNote": "音声は独立音節 yūn。j・q・x の後では ü の点を省いて un と書きます。",
@@ -1746,7 +1746,7 @@ window.KP134_DATA={
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-07-01.php",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/02-03-01-01.php"
     ],
-    "audio": "./assets/audio/recorded/final/ang.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/ang.wav?v=301.482",
     "status": "reference-model",
     "roman": "āng",
     "audioSource": "Pinyin_Audio_Split_20261102/ang.wav"
@@ -1783,7 +1783,7 @@ window.KP134_DATA={
       "https://www.isc.meiji.ac.jp/~katotoru/chinvu2.html#02",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-08-01.php"
     ],
-    "audio": "./assets/audio/recorded/final/eng.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/eng.wav?v=301.482",
     "status": "reference-model",
     "roman": "ēng",
     "audioSource": "Pinyin_Audio_Split_20261102/eng.wav"
@@ -1820,7 +1820,7 @@ window.KP134_DATA={
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-10-01.php",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/02-06-01.php"
     ],
-    "audio": "./assets/audio/recorded/final/ing.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/ing.wav?v=301.482",
     "status": "reference-model",
     "roman": "yīng",
     "helperNote": "音声は独立音節 yīng。声母が付くと ing と書きます。",
@@ -1857,7 +1857,7 @@ window.KP134_DATA={
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/01-07-01.php",
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/02-07-01.php"
     ],
-    "audio": "./assets/audio/recorded/final/ong.wav?v=301.481",
+    "audio": "./assets/audio/recorded/final/ong.wav?v=301.482",
     "status": "derived-audio-review-required",
     "helperNote": "韻母部分の編集音。独立した漢字音節の録音ではありません。",
     "roman": "ong",
@@ -1865,4 +1865,4 @@ window.KP134_DATA={
   }
 };
 
-window.KP_RECORDED_TONES={"a1": "./assets/audio/recorded/final/a1.wav?v=301.481", "a2": "./assets/audio/recorded/final/a2.wav?v=301.481", "a3": "./assets/audio/recorded/final/a3.wav?v=301.481", "a4": "./assets/audio/recorded/final/a4.wav?v=301.481", "o1": "./assets/audio/recorded/final/o1.wav?v=301.481", "o2": "./assets/audio/recorded/final/o2.wav?v=301.481", "o3": "./assets/audio/recorded/final/o3.wav?v=301.481", "o4": "./assets/audio/recorded/final/o4.wav?v=301.481", "e1": "./assets/audio/recorded/final/e1.wav?v=301.481", "e2": "./assets/audio/recorded/final/e2.wav?v=301.481", "e3": "./assets/audio/recorded/final/e3.wav?v=301.481", "e4": "./assets/audio/recorded/final/e4.wav?v=301.481", "i1": "./assets/audio/recorded/final/i1.wav?v=301.481", "i2": "./assets/audio/recorded/final/i2.wav?v=301.481", "i3": "./assets/audio/recorded/final/i3.wav?v=301.481", "i4": "./assets/audio/recorded/final/i4.wav?v=301.481", "u1": "./assets/audio/recorded/final/u1.wav?v=301.481", "u2": "./assets/audio/recorded/final/u2.wav?v=301.481", "u3": "./assets/audio/recorded/final/u3.wav?v=301.481", "u4": "./assets/audio/recorded/final/u4.wav?v=301.481", "ü1": "./assets/audio/recorded/final/v1.wav?v=301.481", "ü2": "./assets/audio/recorded/final/v2.wav?v=301.481", "ü3": "./assets/audio/recorded/final/v3.wav?v=301.481", "ü4": "./assets/audio/recorded/final/v4.wav?v=301.481", "ai1": "./assets/audio/recorded/final/ai1.wav?v=301.481", "ai2": "./assets/audio/recorded/final/ai2.wav?v=301.481", "ai3": "./assets/audio/recorded/final/ai3.wav?v=301.481", "ai4": "./assets/audio/recorded/final/ai4.wav?v=301.481", "ei1": "./assets/audio/recorded/final/ei1.wav?v=301.481", "ei2": "./assets/audio/recorded/final/ei2.wav?v=301.481", "ei3": "./assets/audio/recorded/final/ei3.wav?v=301.481", "ei4": "./assets/audio/recorded/final/ei4.wav?v=301.481", "ui1": "./assets/audio/recorded/final/ui1.wav?v=301.481", "ui2": "./assets/audio/recorded/final/ui2.wav?v=301.481", "ui3": "./assets/audio/recorded/final/ui3.wav?v=301.481", "ui4": "./assets/audio/recorded/final/ui4.wav?v=301.481", "ao1": "./assets/audio/recorded/final/ao1.wav?v=301.481", "ao2": "./assets/audio/recorded/final/ao2.wav?v=301.481", "ao3": "./assets/audio/recorded/final/ao3.wav?v=301.481", "ao4": "./assets/audio/recorded/final/ao4.wav?v=301.481", "ou1": "./assets/audio/recorded/final/ou1.wav?v=301.481", "ou2": "./assets/audio/recorded/final/ou2.wav?v=301.481", "ou3": "./assets/audio/recorded/final/ou3.wav?v=301.481", "ou4": "./assets/audio/recorded/final/ou4.wav?v=301.481", "iu1": "./assets/audio/recorded/final/iu1.wav?v=301.481", "iu2": "./assets/audio/recorded/final/iu2.wav?v=301.481", "iu3": "./assets/audio/recorded/final/iu3.wav?v=301.481", "iu4": "./assets/audio/recorded/final/iu4.wav?v=301.481", "ie1": "./assets/audio/recorded/final/ie1.wav?v=301.481", "ie2": "./assets/audio/recorded/final/ie2.wav?v=301.481", "ie3": "./assets/audio/recorded/final/ie3.wav?v=301.481", "ie4": "./assets/audio/recorded/final/ie4.wav?v=301.481", "üe2": "./assets/audio/recorded/final/ve2.wav?v=301.481", "üe3": "./assets/audio/recorded/final/ve3.wav?v=301.481", "üe4": "./assets/audio/recorded/final/ve4.wav?v=301.481", "er1": "./assets/audio/recorded/final/er1.wav?v=301.481", "er2": "./assets/audio/recorded/final/er2.wav?v=301.481", "er3": "./assets/audio/recorded/final/er3.wav?v=301.481", "er4": "./assets/audio/recorded/final/er4.wav?v=301.481", "an1": "./assets/audio/recorded/final/an1.wav?v=301.481", "an2": "./assets/audio/recorded/final/an2.wav?v=301.481", "an3": "./assets/audio/recorded/final/an3.wav?v=301.481", "an4": "./assets/audio/recorded/final/an4.wav?v=301.481", "en1": "./assets/audio/recorded/final/en1.wav?v=301.481", "en2": "./assets/audio/recorded/final/en2.wav?v=301.481", "en3": "./assets/audio/recorded/final/en3.wav?v=301.481", "en4": "./assets/audio/recorded/final/en4.wav?v=301.481", "in1": "./assets/audio/recorded/final/in1.wav?v=301.481", "in2": "./assets/audio/recorded/final/in2.wav?v=301.481", "in3": "./assets/audio/recorded/final/in3.wav?v=301.481", "in4": "./assets/audio/recorded/final/in4.wav?v=301.481", "un1": "./assets/audio/recorded/final/un1.wav?v=301.481", "un2": "./assets/audio/recorded/final/un2.wav?v=301.481", "un3": "./assets/audio/recorded/final/un3.wav?v=301.481", "un4": "./assets/audio/recorded/final/un4.wav?v=301.481", "ün1": "./assets/audio/recorded/final/vn1.wav?v=301.481", "ün2": "./assets/audio/recorded/final/vn2.wav?v=301.481", "ün3": "./assets/audio/recorded/final/vn3.wav?v=301.481", "ün4": "./assets/audio/recorded/final/vn4.wav?v=301.481", "ang1": "./assets/audio/recorded/final/ang1.wav?v=301.481", "ang2": "./assets/audio/recorded/final/ang2.wav?v=301.481", "ang3": "./assets/audio/recorded/final/ang3.wav?v=301.481", "ang4": "./assets/audio/recorded/final/ang4.wav?v=301.481", "eng1": "./assets/audio/recorded/final/eng1.wav?v=301.481", "eng2": "./assets/audio/recorded/final/eng2.wav?v=301.481", "eng3": "./assets/audio/recorded/final/eng3.wav?v=301.481", "eng4": "./assets/audio/recorded/final/eng4.wav?v=301.481", "ing1": "./assets/audio/recorded/final/ing1.wav?v=301.481", "ing2": "./assets/audio/recorded/final/ing2.wav?v=301.481", "ing3": "./assets/audio/recorded/final/ing3.wav?v=301.481", "ing4": "./assets/audio/recorded/final/ing4.wav?v=301.481", "ong1": "./assets/audio/recorded/final/ong1.wav?v=301.481", "ong2": "./assets/audio/recorded/final/ong2.wav?v=301.481", "ong3": "./assets/audio/recorded/final/ong3.wav?v=301.481", "ong4": "./assets/audio/recorded/final/ong4.wav?v=301.481", "üe1": "./assets/audio/recorded/final/ve.wav?v=301.481"};
+window.KP_RECORDED_TONES={"a1": "./assets/audio/recorded/final/a1.wav?v=301.482", "a2": "./assets/audio/recorded/final/a2.wav?v=301.482", "a3": "./assets/audio/recorded/final/a3.wav?v=301.482", "a4": "./assets/audio/recorded/final/a4.wav?v=301.482", "o1": "./assets/audio/recorded/final/o1.wav?v=301.482", "o2": "./assets/audio/recorded/final/o2.wav?v=301.482", "o3": "./assets/audio/recorded/final/o3.wav?v=301.482", "o4": "./assets/audio/recorded/final/o4.wav?v=301.482", "e1": "./assets/audio/recorded/final/e1.wav?v=301.482", "e2": "./assets/audio/recorded/final/e2.wav?v=301.482", "e3": "./assets/audio/recorded/final/e3.wav?v=301.482", "e4": "./assets/audio/recorded/final/e4.wav?v=301.482", "i1": "./assets/audio/recorded/final/i1.wav?v=301.482", "i2": "./assets/audio/recorded/final/i2.wav?v=301.482", "i3": "./assets/audio/recorded/final/i3.wav?v=301.482", "i4": "./assets/audio/recorded/final/i4.wav?v=301.482", "u1": "./assets/audio/recorded/final/u1.wav?v=301.482", "u2": "./assets/audio/recorded/final/u2.wav?v=301.482", "u3": "./assets/audio/recorded/final/u3.wav?v=301.482", "u4": "./assets/audio/recorded/final/u4.wav?v=301.482", "ü1": "./assets/audio/recorded/final/v1.wav?v=301.482", "ü2": "./assets/audio/recorded/final/v2.wav?v=301.482", "ü3": "./assets/audio/recorded/final/v3.wav?v=301.482", "ü4": "./assets/audio/recorded/final/v4.wav?v=301.482", "ai1": "./assets/audio/recorded/final/ai1.wav?v=301.482", "ai2": "./assets/audio/recorded/final/ai2.wav?v=301.482", "ai3": "./assets/audio/recorded/final/ai3.wav?v=301.482", "ai4": "./assets/audio/recorded/final/ai4.wav?v=301.482", "ei1": "./assets/audio/recorded/final/ei1.wav?v=301.482", "ei2": "./assets/audio/recorded/final/ei2.wav?v=301.482", "ei3": "./assets/audio/recorded/final/ei3.wav?v=301.482", "ei4": "./assets/audio/recorded/final/ei4.wav?v=301.482", "ui1": "./assets/audio/recorded/final/ui1.wav?v=301.482", "ui2": "./assets/audio/recorded/final/ui2.wav?v=301.482", "ui3": "./assets/audio/recorded/final/ui3.wav?v=301.482", "ui4": "./assets/audio/recorded/final/ui4.wav?v=301.482", "ao1": "./assets/audio/recorded/final/ao1.wav?v=301.482", "ao2": "./assets/audio/recorded/final/ao2.wav?v=301.482", "ao3": "./assets/audio/recorded/final/ao3.wav?v=301.482", "ao4": "./assets/audio/recorded/final/ao4.wav?v=301.482", "ou1": "./assets/audio/recorded/final/ou1.wav?v=301.482", "ou2": "./assets/audio/recorded/final/ou2.wav?v=301.482", "ou3": "./assets/audio/recorded/final/ou3.wav?v=301.482", "ou4": "./assets/audio/recorded/final/ou4.wav?v=301.482", "iu1": "./assets/audio/recorded/final/iu1.wav?v=301.482", "iu2": "./assets/audio/recorded/final/iu2.wav?v=301.482", "iu3": "./assets/audio/recorded/final/iu3.wav?v=301.482", "iu4": "./assets/audio/recorded/final/iu4.wav?v=301.482", "ie1": "./assets/audio/recorded/final/ie1.wav?v=301.482", "ie2": "./assets/audio/recorded/final/ie2.wav?v=301.482", "ie3": "./assets/audio/recorded/final/ie3.wav?v=301.482", "ie4": "./assets/audio/recorded/final/ie4.wav?v=301.482", "üe2": "./assets/audio/recorded/final/ve2.wav?v=301.482", "üe3": "./assets/audio/recorded/final/ve3.wav?v=301.482", "üe4": "./assets/audio/recorded/final/ve4.wav?v=301.482", "er1": "./assets/audio/recorded/final/er1.wav?v=301.482", "er2": "./assets/audio/recorded/final/er2.wav?v=301.482", "er3": "./assets/audio/recorded/final/er3.wav?v=301.482", "er4": "./assets/audio/recorded/final/er4.wav?v=301.482", "an1": "./assets/audio/recorded/final/an1.wav?v=301.482", "an2": "./assets/audio/recorded/final/an2.wav?v=301.482", "an3": "./assets/audio/recorded/final/an3.wav?v=301.482", "an4": "./assets/audio/recorded/final/an4.wav?v=301.482", "en1": "./assets/audio/recorded/final/en1.wav?v=301.482", "en2": "./assets/audio/recorded/final/en2.wav?v=301.482", "en3": "./assets/audio/recorded/final/en3.wav?v=301.482", "en4": "./assets/audio/recorded/final/en4.wav?v=301.482", "in1": "./assets/audio/recorded/final/in1.wav?v=301.482", "in2": "./assets/audio/recorded/final/in2.wav?v=301.482", "in3": "./assets/audio/recorded/final/in3.wav?v=301.482", "in4": "./assets/audio/recorded/final/in4.wav?v=301.482", "un1": "./assets/audio/recorded/final/un1.wav?v=301.482", "un2": "./assets/audio/recorded/final/un2.wav?v=301.482", "un3": "./assets/audio/recorded/final/un3.wav?v=301.482", "un4": "./assets/audio/recorded/final/un4.wav?v=301.482", "ün1": "./assets/audio/recorded/final/vn1.wav?v=301.482", "ün2": "./assets/audio/recorded/final/vn2.wav?v=301.482", "ün3": "./assets/audio/recorded/final/vn3.wav?v=301.482", "ün4": "./assets/audio/recorded/final/vn4.wav?v=301.482", "ang1": "./assets/audio/recorded/final/ang1.wav?v=301.482", "ang2": "./assets/audio/recorded/final/ang2.wav?v=301.482", "ang3": "./assets/audio/recorded/final/ang3.wav?v=301.482", "ang4": "./assets/audio/recorded/final/ang4.wav?v=301.482", "eng1": "./assets/audio/recorded/final/eng1.wav?v=301.482", "eng2": "./assets/audio/recorded/final/eng2.wav?v=301.482", "eng3": "./assets/audio/recorded/final/eng3.wav?v=301.482", "eng4": "./assets/audio/recorded/final/eng4.wav?v=301.482", "ing1": "./assets/audio/recorded/final/ing1.wav?v=301.482", "ing2": "./assets/audio/recorded/final/ing2.wav?v=301.482", "ing3": "./assets/audio/recorded/final/ing3.wav?v=301.482", "ing4": "./assets/audio/recorded/final/ing4.wav?v=301.482", "ong1": "./assets/audio/recorded/final/ong1.wav?v=301.482", "ong2": "./assets/audio/recorded/final/ong2.wav?v=301.482", "ong3": "./assets/audio/recorded/final/ong3.wav?v=301.482", "ong4": "./assets/audio/recorded/final/ong4.wav?v=301.482", "üe1": "./assets/audio/recorded/final/ve.wav?v=301.482"};
