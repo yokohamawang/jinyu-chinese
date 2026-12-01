@@ -62,11 +62,11 @@ window.KP139_AUDIO_WINDOWS={
     0.405
   ],
   "assets/audio/course-134/yi3.wav": [
-    0.12,
+    0.565,
     1.45
   ],
   "assets/audio/course-134/yi1.wav": [
-    0.105,
+    0.895,
     1.39
   ],
   "assets/audio/course-134/si1.wav": [
@@ -82,7 +82,7 @@ window.KP139_AUDIO_WINDOWS={
     0.45
   ],
   "assets/audio/course-134/a3.wav": [
-    0.125,
+    0.63,
     1.5
   ],
   "assets/audio/course-134/fo1.wav": [
@@ -106,7 +106,7 @@ window.KP139_AUDIO_WINDOWS={
     0.8
   ],
   "assets/audio/course-134/yi2.wav": [
-    0.125,
+    0.6,
     0.925
   ],
   "assets/audio/course-134/a4.wav": [
@@ -174,7 +174,7 @@ window.KP139_AUDIO_WINDOWS={
     0.7
   ],
   "assets/audio/course-134/a2.wav": [
-    0.125,
+    0.755,
     1.015
   ],
   "assets/audio/course-134/xi1.wav": [
@@ -398,11 +398,11 @@ window.KP139_AUDIO_WINDOWS={
     0.765
   ],
   "assets/audio/recorded/final/a2.wav": [
-    0.125,
+    0.755,
     1.015
   ],
   "assets/audio/recorded/final/a3.wav": [
-    0.125,
+    0.63,
     1.5
   ],
   "assets/audio/recorded/final/a4.wav": [
@@ -430,7 +430,7 @@ window.KP139_AUDIO_WINDOWS={
     0.375
   ],
   "assets/audio/recorded/final/e.wav": [
-    0.125,
+    0.595,
     1.23
   ],
   "assets/audio/recorded/final/e1.wav": [
@@ -454,15 +454,15 @@ window.KP139_AUDIO_WINDOWS={
     0.86
   ],
   "assets/audio/recorded/final/i1.wav": [
-    0.125,
+    0.6,
     1.37
   ],
   "assets/audio/recorded/final/i2.wav": [
-    0.125,
+    0.6,
     0.925
   ],
   "assets/audio/recorded/final/i3.wav": [
-    0.12,
+    0.565,
     1.45
   ],
   "assets/audio/recorded/final/i4.wav": [
@@ -775,7 +775,7 @@ window.KP139_AUDIO_WINDOWS={
   ],
   "assets/audio/recorded/final/vn2.wav": [
     0.025,
-    1.47
+    0.70
   ],
   "assets/audio/recorded/final/vn3.wav": [
     0.12,
@@ -894,7 +894,7 @@ window.KP139_AUDIO_WINDOWS={
     0.485
   ],
   "assets/audio/recorded/whole/yi.wav": [
-    0.105,
+    0.895,
     1.39
   ],
   "assets/audio/recorded/whole/wu.wav": [
@@ -958,7 +958,7 @@ window.KP139_AUDIO_WINDOWS={
     2.835
   ],
   "assets/audio/p15-staged-177/yi.wav": [
-    1.285,
+    2.075,
     2.57
   ],
   "assets/audio/p15-staged-177/wu.wav": [
