@@ -15,6 +15,10 @@
       {id:'scheduled',icon:'📅',title:'今日のおさらい',description:'忘れる前に、少しずつ',meta:'間隔復習',href:'./practice-session.html?reviewLesson=scheduled'},
       {id:'pinyin-review',icon:'🎧',title:'ピンインの今日の復習',description:'聞きまちがえた音をもう一度',meta:'発音の復習',action:'pinyin-due-review'},
       {id:'word-review',icon:'📒',title:'ことば・会話の復習',description:'まちがいノートをひらく',meta:'まちがい復習',action:'review'},
+      {id:'pre4-review',icon:'🌱',title:'準4級の復習',description:'まちがえた問題をもう一度',meta:'まちがい復習',href:'./practice-session.html?reviewLesson=pre4'},
+      {id:'grade4-review',icon:'🍀',title:'4級の復習',description:'まちがえた問題・今日のおさらい',meta:'まちがい復習',href:'./grade4.html?review=1'},
+      {id:'grade4-due',icon:'📅',title:'4級の今日のおさらい',description:'復習の時期が来た問題に挑戦',meta:'間隔復習',href:'./grade4.html?review=1&scheduled=1'},
+      {id:'saved-words',icon:'📖',title:'保存したことば',description:'保存したことばの意味を思い出そう',meta:'ことばの復習',href:'./practice-session.html?reviewLesson=words'},
       ...(catalog?[
       {id:'chapter',icon:'🗺️',title:'学習章の練習',description:'学習した章を、読み・意味・ことばのミッションで復習',meta:`${catalog.unit_summaries?.length||11}章`},
       {id:'daily',icon:'💬',title:'日常でよく使う中国語',description:'よく使うひとことを聞いて、声に出して練習',meta:'テーマ別'},

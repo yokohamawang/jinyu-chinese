@@ -287,7 +287,7 @@
       const tokens=line.map(w=>{const n=Array.from(w).length;const body=py.html(w,aligned.slice(offset,offset+n));offset+=n;return glosses.has(w)?'<button type="button" class="station-word" data-word="'+escape(w)+'">'+body+'</button>':body;}).join('');
       return '<div class="station-line"><p lang="zh-CN">'+tokens+py.html(endings[i] || '')+'</p><button type="button" class="pre4-button" data-play="'+i+'">🔊 聞く</button><details><summary>日本語</summary>'+escape(translations[i])+'</details><p class="station-gloss" role="status"></p></div>';
     });
-    const quizCount = item.sentences ? item.sentences.length*2 : 4;
+    const quizCount = item.sentences ? item.sentences.length*3 : 6;
     main.innerHTML=heading(item.title,'レッスン '+number+' ／ '+window.KP_PRE4_STATIONS[unit.unit_id].length+'　·　約5分')+'<section class="pre4-card station-card">'+sections.join('')+'<p class="station-instruction">文の中のことばを押すと、日本語の意味と読み方を確認できます。</p>'+
       '<label>再生速度 <select id="stationRate"><option value=".88">ふつう</option><option value=".65">ゆっくり</option></select></label>' +
       (item.tip?'<details><summary>ことばのヒント</summary>'+window.KP_PRE4_PINYIN.explanation(item.tip)+'</details>':'') +

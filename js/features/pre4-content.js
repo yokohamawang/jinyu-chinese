@@ -62,16 +62,16 @@
   function contextQuestion(item, unit, index, type, shuffle) {
     const [kind, offset] = type.split('-');
     const sentence = item.sentences[Number(offset)];
-    if (!sentence || !['context','cloze'].includes(kind)) return null;
+    if (!sentence || !['context','cloze','reading'].includes(kind)) return null;
     const [text, translation, focus] = sentence;
     const listening = kind === 'context';
-    const column = listening ? 1 : 2;
+    const column = kind === 'cloze' ? 2 : 1;
     const answer = sentence[column];
     const alternatives = item.sentences.filter(row => row !== sentence).map(row => row[column]);
     return {
       course, context:item.title, kind:'choice',
-      prompt:listening ? '文を聞いて日本語の意味を選ぼう' : '日本語に合うように文を完成させよう',
-      target:listening ? '' : translation+'　'+text.replace(focus,'＿＿'),
+      prompt:listening ? '文を聞いて日本語の意味を選ぼう' : kind==='reading' ? '文を読んで日本語の意味を選ぼう' : '日本語に合うように文を完成させよう',
+      target:listening ? '' : kind==='reading' ? text : translation+'　'+text.replace(focus,'＿＿'),
       audioText:listening ? text : '',
       answerId:answer, choices:stableChoices(answer,alternatives,shuffle),
       explain:text+'　'+translation,
@@ -83,8 +83,8 @@
     const index = lesson - 1;
     const item = window.KP_PRE4_STATIONS[unit]?.[index];
     if (!item) return [];
-    const types = item.sentences ? item.sentences.flatMap((_,i) => ['context-'+i, 'cloze-'+i]) :
-      ['sound', 'listen', 'gap', 'order'];
+    const types = item.sentences ? item.sentences.flatMap((_,i) => ['context-'+i, 'cloze-'+i, 'reading-'+i]) :
+      ['sound', 'listen', 'gap', 'order', 'read-transfer', 'listen-example'];
     return types.map(type => stationQuestion(unit,index,type,shuffle)).filter(Boolean);
   }
 
@@ -113,6 +113,10 @@
     }else if(type==='listen'){
       [audioText,...answers]=item.transfer;prompt='新しい文を聞いて意味を選ぼう';
       explain=audioText+'　'+answers[0];
+    }else if(type==='read-transfer'||type==='listen-example'){
+      const [text,...labels]=item.transfer;
+      if(type==='read-transfer'){target=text;answers=labels;prompt='新しい文を読んで意味を選ぼう';explain=text+'　'+labels[0];}
+      else {audioText=item.ask.join('');answers=[item.jaAsk,item.jaReply,labels[0],...labels.slice(1)];prompt='会話の最初の文を聞いて意味を選ぼう';explain=audioText+'　'+item.jaAsk;}
     }else if(type==='gap'){
       answers=item.options;prompt='日本語に合うことばを選ぼう';
       const useAsk=item.gapLine===0;
