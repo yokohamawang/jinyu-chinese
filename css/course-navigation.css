@@ -3,7 +3,29 @@
 :is(#kidsBackHome,#hanziBackHome,#backHome,.pr-back,.ps-back,button.kp-nav-back):active{transform:scale(.95)!important;background:#e5f2e9!important;}
 :is(#kidsBackHome,#hanziBackHome,#backHome,.pr-back,.ps-back,button.kp-nav-back):focus-visible{outline:3px solid #347e69!important;outline-offset:3px;}
 :is(#kidsBackHome,#hanziBackHome,#backHome,.pr-back,.ps-back,button.kp-nav-back) svg{display:block!important;width:23px!important;height:23px!important;margin:0!important;transform:none!important;}
-body.app-kids-mode #kidsCourse>.kids-course-head:not([hidden]){display:grid!important;grid-template-columns:44px minmax(0,1fr)!important;gap:12px!important;align-items:start!important;}
 body.app-kids-mode #kidsCourse #kidsBackHome{position:static!important;inset:auto!important;z-index:auto!important;margin:0!important;}
 body.app-kids-mode #kidsCourse #kidsBackHome svg{width:23px!important;height:23px!important;}
 @media(prefers-reduced-motion:reduce){:is(#kidsBackHome,#hanziBackHome,#backHome,.pr-back,.ps-back,button.kp-nav-back){transition:none!important;}}
+
+/* Shared structural navigation: one row, identical dimensions and icon semantics. */
+.kp-course-nav, .pr-top.kp-course-nav, .app > .top.kp-course-nav, #kidsCourse .kp-course-nav {
+ box-sizing:border-box!important;display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px!important;
+ align-items:center!important;justify-content:initial!important;gap:12px!important;
+ width:100%!important;min-height:64px!important;padding:10px 16px!important;margin:0 0 12px!important;
+ background:#eff5e9!important;border:0!important;border-bottom:1px solid #dfe8dc!important;
+ border-radius:0!important;box-shadow:none!important;color:#28574a!important;
+ position:relative!important;top:auto!important;
+}
+.kp-course-nav .kp-course-nav-title{font-size:18px!important;font-weight:850!important;line-height:1.3!important;text-align:left!important;min-width:0;letter-spacing:0!important}
+.kp-course-nav .kp-course-nav-mascot{width:44px!important;height:44px!important;object-fit:contain!important;margin:0!important;display:block!important}
+.kp-course-nav .kp-icon-home{display:none}
+.kp-course-nav .kp-icon-back{display:block}
+.kp-course-nav :is(#kidsBackHome,#hanziBackHome,a[href="./index.html?open=learn"]) .kp-icon-home{display:block}
+.kp-course-nav :is(#kidsBackHome,#hanziBackHome,a[href="./index.html?open=learn"]) .kp-icon-back{display:none}
+body.app-kids-mode #kidsCourse>.kids-course-head:not([hidden]){display:block!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;margin:0 0 14px!important;}
+body.app-kids-mode #kidsCourse>.kids-course-head[hidden]{display:none!important}
+body.app-kids-mode #kidsCourse .kids-plan-trigger{box-sizing:border-box;width:100%;padding:14px 15px 13px;border:1px solid #d8e6e3;border-radius:23px;background:linear-gradient(145deg,#edf6f3,#f7faf7);box-shadow:0 4px 13px #406e6810;}
+/* Existing page containers have horizontal insets; align the row at their edges. */
+body.pre4-map-mode .app>.top.kp-course-nav{width:calc(100% + 32px)!important;margin-left:-16px!important;margin-right:-16px!important;}
+body.pre4-map-mode:not(.focus-write) .app>.title-line{display:none!important;}
+body.focus-write .app>.top.kp-course-nav{min-height:44px!important;padding-top:0!important;padding-bottom:0!important;margin-bottom:0!important;}
