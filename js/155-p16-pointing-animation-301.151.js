@@ -32,7 +32,7 @@
   if(raf){cancelAnimationFrame(raf);raf=0}
   if(!activeAudio||activeAudio.paused||!activeItem)return;
   var t=activeItem.timings||[0,0,0],ms=activeAudio.currentTime*1000,onset=Math.max(0,Number(t[0])||0),vowel=Math.max(0,Number(t[1])||0),gap=220;
-  var vowelAt=onset+gap,syllableAt=vowelAt+vowel+gap,key;
+  var cues=activeItem.motionCues;var vowelAt=cues?cues[1]:onset+gap,syllableAt=cues?cues[2]:vowelAt+vowel+gap,key;
   if(ms<vowelAt)key='initial'+initialKey(activeItem);
   else if(ms<syllableAt)key='vowel'+vowelKey(activeItem);
   else key='syllable'+vowelKey(activeItem);
