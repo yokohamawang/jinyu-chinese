@@ -91,7 +91,7 @@ function placeList() {
   const list = topic.groups
     ? topic.groups.map(([heading, ids]) => `<section class="lesson-group"><h2>${heading}</h2>${lessonList(ids)}</section>`).join('')
     : lessonList(topic.places);
-  return `<button type="button" class="back" data-back>‹ テーマ一覧</button>
+  return `<button type="button" class="back kp-nav-back" data-back aria-label="テーマ一覧に戻る"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <header class="hero ${topic.id}">${bilingual(topic.title, 'h1')}${readingSpeed()}</header>
     ${list}`;
 }
@@ -256,7 +256,7 @@ function placePage() {
   const refs = [...(attractionGuides[id] || []), ...(place.refs || [place.source, place.booking,
     place === places.westlake && ['中国無形文化遺産網 · 白蛇伝','https://www.ihchina.cn/project_details/12185.html']
   ].filter(Boolean))];
-  return `<button type="button" class="back" data-back>‹ ${topic.title[2]}</button>
+  return `<button type="button" class="back kp-nav-back" data-back aria-label="${topic.title[2]}に戻る"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <header class="hero ${topic.id}">${bilingual(place.name, 'h1')}${readingSpeed()}<img data-kp-teacher src="../assets/hanzi/teacher-resting.webp" alt="小音先生"></header>
     <div class="feature-reading">
       ${chapters.length > 1 ? `<nav class="pane sight-overview" aria-label="この課の見どころ">
