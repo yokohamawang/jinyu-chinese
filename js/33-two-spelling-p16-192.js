@@ -22,7 +22,7 @@ function q(id){return root.querySelector('#'+id)}
 function stop(){token++;timers.forEach(clearTimeout);timers=[];if(window.KP_P16_POINTING_ANIM&&typeof window.KP_P16_POINTING_ANIM.stop==='function')window.KP_P16_POINTING_ANIM.stop();if(audio){audio.pause();audio.onended=null;audio.onerror=null;audio=null}var blend=q('kp192Blend');if(blend)blend.className='kp192-blend';var hear=q('kp192Hear');if(hear){hear.disabled=false;hear.textContent='▶';hear.classList.remove('is-playing')}}
 function timer(fn,ms){timers.push(setTimeout(fn,ms))}
 function source(it){return new URL('/assets/audio/p16-sequence/'+it.s+'.wav?v=301.493',window.location.origin).href}
-function play(it,animate){stop();var t=token,hear=q('kp192Hear');hear.disabled=true;hear.textContent='再生中…';hear.classList.add('is-playing');audio=new Audio(source(it));audio.preload='auto';audio.playsInline=true;
+function play(it,animate){stop();var t=token,hear=q('kp192Hear');hear.disabled=true;hear.textContent='再生中…';hear.classList.add('is-playing');audio=new Audio(source(it));audio.preservesPitch=true;audio.webkitPreservesPitch=true;audio.playbackRate=0.75;audio.preload='auto';audio.playsInline=true;
  var cues=it.motionCues,phase=-1;
  q('kp192Status').textContent='声母 → 韻母 → 拼合音';
  function sync(){if(t!==token||!audio||audio.ended)return;var now=audio.currentTime*1000,next=now>=cues[2]?2:now>=cues[1]?1:now>=cues[0]?0:-1;if(next!==phase){phase=next;var board=q('kp192Blend');board.className='kp192-blend'+(phase<0?'':phase===0?' is-onset':phase===1?' is-vowel':' is-complete');q('kp192Status').textContent=phase===0?'声母 '+it.a+' のお手本を聞こう。':phase===1?'韻母「'+it.f+'」の音を聞こう。':phase===2?'声母と韻母をつないだ音を聞こう。':'声母 → 韻母 → 拼合音';}requestAnimationFrame(sync)}
