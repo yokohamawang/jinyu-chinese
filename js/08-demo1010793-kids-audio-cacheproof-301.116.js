@@ -169,7 +169,7 @@
   function startImitateRecording(){
     if(!aFlow)return;cancelIntroTones();stopAudio();var session=aFlow,key=session.letter,button=el('kidsAImitateRecord'),playback=el('kidsAImitatePlayback'),fb=el('kidsAImitateFeedback');
     if(imitateAudioUrl){URL.revokeObjectURL(imitateAudioUrl);imitateAudioUrl=''}
-    window.KP134.capture(el('kidsVowelDrill'),button,playback,key,fb,function(letter,url){if(aFlow!==session||aFlow.letter!==letter){URL.revokeObjectURL(url);return}imitateAudioUrl=url;button.textContent='↻ もう一度録音';session.imitateDone=true;markAProgress()});
+    el('kidsVowelDrill').dataset.kpAssessmentTone=String(toneCursor);window.KP134.capture(el('kidsVowelDrill'),button,playback,key,fb,function(letter,url){if(aFlow!==session||aFlow.letter!==letter){URL.revokeObjectURL(url);return}imitateAudioUrl=url;button.textContent='↻ もう一度録音';session.imitateDone=true;markAProgress()});
   }
   function stopImitateRecording(){var root=el('kidsVowelDrill');if(window.KP134.isRecording(root))window.KP134.capture(root,el('kidsAImitateRecord'),el('kidsAImitatePlayback'),aFlow&&aFlow.letter,el('kidsAImitateFeedback'),function(){})}
   function toggleImitateRecording(){if(window.KP134.isRecording(el('kidsVowelDrill')))stopImitateRecording();else startImitateRecording()}
