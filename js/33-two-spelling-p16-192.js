@@ -1,27 +1,27 @@
 /* Koepanda 234 — targeted P16 articulation cue replacements. */
 (function(){'use strict';
 var items=[
- {s:'bo',tone:'bō',a:'b',f:'o',cue:'波の「波」',art:'bo',cell:[0,0],file:'bo1.wav',timings:[690, 860, 971],motionCues:[180, 480, 1090]},
- {s:'po',tone:'pō',a:'p',f:'o',cue:'坂道の「坡」',art:'po',cell:[1,0],file:'po1.wav',timings:[460, 860, 894],motionCues:[180, 670, 1380]},
- {s:'mo',tone:'mō',a:'m',f:'o',cue:'さわる「摸」',art:'mo',cell:[2,0],file:'mo1.wav',timings:[1550, 860, 550],motionCues:[180, 760, 1410]},
- {s:'fo',tone:'fō',a:'f',f:'o',cue:'仏さまの「仏」',art:'fo',file:'fo1.wav',timings:[530, 860, 1011],motionCues:[180, 580, 1340]},
- {s:'de',tone:'dē',a:'d',f:'e',cue:'馬のひづめの音',art:'de',file:'de1.wav',timings:[410, 1350, 965],motionCues:[180, 540, 1120]},
- {s:'te',tone:'tē',a:'t',f:'e',cue:'声母 t と韻母 e',art:'te',file:'te1.wav',timings:[450, 1350, 1185],motionCues:[180, 820, 1550]},
- {s:'ne',tone:'nē',a:'n',f:'e',cue:'声母 n と韻母 e',art:'ne',file:'ne1.wav',timings:[620, 1350, 900],motionCues:[180, 730, 1330]},
- {s:'le',tone:'lē',a:'l',f:'e',cue:'弥勒さまの笑顔',art:'le',file:'le1.wav',timings:[660, 1350, 720],motionCues:[180, 720, 1350]},
- {s:'ge',tone:'gē',a:'g',f:'e',cue:'お兄さんの「哥」',art:'ge',cell:[0,2],file:'ge1.wav',timings:[650, 1350, 1020],motionCues:[180, 580, 1160]},
- {s:'ke',tone:'kē',a:'k',f:'e',cue:'科学の「科」',art:'ke',cell:[1,2],file:'ke1.wav',timings:[450, 1350, 1120],motionCues:[180, 590, 1210]},
- {s:'he',tone:'hē',a:'h',f:'e',cue:'水を飲む「喝」',art:'he',cell:[2,2],file:'he1.wav',timings:[570, 1350, 1200],motionCues:[180, 580, 1080]},
- {s:'ji',tone:'jī',a:'j',f:'i',cue:'にわとりの「鶏」',art:'ji',cell:[3,2],file:'ji1.wav',timings:[450, 980, 1137],motionCues:[180, 610, 1080]},
- {s:'qi',tone:'qī',a:'q',f:'i',cue:'七つの「七」',art:'qi',cell:[0,3],file:'qi1.wav',timings:[710, 980, 1233],motionCues:[180, 730, 1330]},
- {s:'xi',tone:'xī',a:'x',f:'i',cue:'夕陽の「夕」',art:'xi',file:'xi1.wav',timings:[810, 980, 1120],motionCues:[180, 940, 1390]}
+ {s:'bo',tone:'bō',a:'b',f:'o',cue:'波の「波」',art:'bo',cell:[0,0],file:'bo1.wav',timings:[690, 860, 971],motionCues:[190, 1230, 2350]},
+ {s:'po',tone:'pō',a:'p',f:'o',cue:'坂道の「坡」',art:'po',cell:[1,0],file:'po1.wav',timings:[460, 860, 894],motionCues:[190, 1560, 3060]},
+ {s:'mo',tone:'mō',a:'m',f:'o',cue:'さわる「摸」',art:'mo',cell:[2,0],file:'mo1.wav',timings:[1550, 860, 550],motionCues:[190, 1760, 3120]},
+ {s:'fo',tone:'fō',a:'f',f:'o',cue:'仏さまの「仏」',art:'fo',file:'fo1.wav',timings:[530, 860, 1011],motionCues:[190, 1350, 2630]},
+ {s:'de',tone:'dē',a:'d',f:'e',cue:'馬のひづめの音',art:'de',file:'de1.wav',timings:[410, 1350, 965],motionCues:[190, 1070, 2180]},
+ {s:'te',tone:'tē',a:'t',f:'e',cue:'声母 t と韻母 e',art:'te',file:'te1.wav',timings:[450, 1350, 1185],motionCues:[190, 1560, 2760]},
+ {s:'ne',tone:'nē',a:'n',f:'e',cue:'声母 n と韻母 e',art:'ne',file:'ne1.wav',timings:[620, 1350, 900],motionCues:[190, 1640, 2980]},
+ {s:'le',tone:'lē',a:'l',f:'e',cue:'弥勒さまの笑顔',art:'le',file:'le1.wav',timings:[660, 1350, 720],motionCues:[190, 1630, 2910]},
+ {s:'ge',tone:'gē',a:'g',f:'e',cue:'お兄さんの「哥」',art:'ge',cell:[0,2],file:'ge1.wav',timings:[650, 1350, 1020],motionCues:[190, 1580, 2780]},
+ {s:'ke',tone:'kē',a:'k',f:'e',cue:'科学の「科」',art:'ke',cell:[1,2],file:'ke1.wav',timings:[450, 1350, 1120],motionCues:[190, 1460, 2800]},
+ {s:'he',tone:'hē',a:'h',f:'e',cue:'水を飲む「喝」',art:'he',cell:[2,2],file:'he1.wav',timings:[570, 1350, 1200],motionCues:[190, 1530, 2820]},
+ {s:'ji',tone:'jī',a:'j',f:'i',cue:'にわとりの「鶏」',art:'ji',cell:[3,2],file:'ji1.wav',timings:[450, 980, 1137],motionCues:[190, 1300, 2450]},
+ {s:'qi',tone:'qī',a:'q',f:'i',cue:'七つの「七」',art:'qi',cell:[0,3],file:'qi1.wav',timings:[710, 980, 1233],motionCues:[190, 1640, 3100]},
+ {s:'xi',tone:'xī',a:'x',f:'i',cue:'夕陽の「夕」',art:'xi',file:'xi1.wav',timings:[810, 980, 1120],motionCues:[190, 1540, 2570]}
 ],root=document.createElement('section');
 root.id='kidsTwoSpellingP16';root.className='kids-lesson-card kp192 kp205';root.hidden=true;
 var current=0,token=0,audio=null,timers=[],rec=null,stream=null,clips={},urlCache={},quiz=[],qi=0,score=0,answered=false;
 function q(id){return root.querySelector('#'+id)}
 function stop(){token++;timers.forEach(clearTimeout);timers=[];if(window.KP_P16_POINTING_ANIM&&typeof window.KP_P16_POINTING_ANIM.stop==='function')window.KP_P16_POINTING_ANIM.stop();if(audio){audio.pause();audio.onended=null;audio.onerror=null;audio=null}var blend=q('kp192Blend');if(blend)blend.className='kp192-blend';var hear=q('kp192Hear');if(hear){hear.disabled=false;hear.textContent='▶';hear.classList.remove('is-playing')}}
 function timer(fn,ms){timers.push(setTimeout(fn,ms))}
-function source(it){return new URL('/assets/audio/p16-sequence/'+it.s+'.wav?v=301.493',window.location.origin).href}
+function source(it){return new URL('/assets/audio/p16-sequence/'+it.s+'.wav?v=301.499',window.location.origin).href}
 function play(it,animate){stop();var t=token,hear=q('kp192Hear');hear.disabled=true;hear.textContent='再生中…';hear.classList.add('is-playing');audio=new Audio(source(it));audio.preservesPitch=true;audio.webkitPreservesPitch=true;audio.playbackRate=0.75;audio.preload='auto';audio.playsInline=true;
  var cues=it.motionCues,phase=-1;
  q('kp192Status').textContent='声母 → 韻母 → 拼合音';
@@ -43,7 +43,7 @@ var recordRequest=0,recordPending=false;
 q('kp192Record').addEventListener('click',async function(){if(recordPending)return;if(rec&&rec.state==='recording'){rec.stop();return}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){q('kp192RecordState').textContent='この環境では録音できません。';return}stop();var request=recordRequest;recordPending=true;q('kp192Record').disabled=true;try{stream=await window.KP_AUDIO_SESSION.getMicrophone({audio:true});if(request!==recordRequest){window.KP_AUDIO_SESSION.releaseMicrophone(stream);stream=null;return}var parts=[],key=items[current].s;rec=window.KP_AUDIO_SESSION.createRecorder(stream);rec.ondataavailable=function(e){if(e.data.size)parts.push(e.data)};rec.onstop=function(){var blob=new Blob(parts,{type:rec.mimeType||'audio/webm'});if(urlCache[key])URL.revokeObjectURL(urlCache[key]);urlCache[key]=URL.createObjectURL(blob);clips[key]=urlCache[key];q('kp192Replay').disabled=!clips[items[current].s];q('kp192Record').textContent='● 録音する';window.KP_PINYIN_ASSESS.run(blob,q('kp192RecordState'),{key:key,label:items.find(function(i){return i.s===key}).tone,current:function(){return request===recordRequest&&items[current].s===key&&!root.hidden}});stream.getTracks().forEach(function(t){t.stop()});stream=null};rec.start();q('kp192Record').textContent='■ 録音を止める';q('kp192RecordState').textContent='録音中…';setTimeout(function(){if(rec&&rec.state==='recording')rec.stop()},5000)}catch(e){window.KP_AUDIO_SESSION.releaseMicrophone(stream);stream=null;q('kp192RecordState').textContent=window.KP_AUDIO_SESSION.microphoneErrorMessage(e)}finally{recordPending=false;q('kp192Record').disabled=false}});
 q('kp192Replay').addEventListener('click',function(){var s=clips[items[current].s];if(!s)return;stop();audio=new Audio(s);audio.play().catch(function(){q('kp192RecordState').textContent='録音を再生できません。'})});
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
-function resultSource(item){return new URL('/assets/audio/p16/'+item.file+'?v=301.493',window.location.origin).href}
+function resultSource(item){return new URL('/assets/audio/p16/'+item.file+'?v=301.499',window.location.origin).href}
 function quizSound(item){return window.KP_CHAPTER_CORRECTION.sound(item.tone,resultSource(item),'声母 '+item.a+' → 韻母 '+item.f+'。'+window.KP_CHAPTER_CORRECTION.model(item.a).tip)}
 function quizListen(item){window.KP_CHAPTER_CORRECTION.listen(resultSource(item),q('kp192QuizStatus'),q('kp192Choices'),!answered)}
 function ask(){window.KP_CHAPTER_CORRECTION.clear(q('kp192Quiz'));answered=false;q('kp192QuizNext').hidden=true;q('kp192Question').textContent=(qi+1)+' / 5　聞こえた音はどれ？';q('kp192QuizStatus').textContent='';q('kp192Choices').replaceChildren();var truth=quiz[qi];var candidates=shuffle([truth].concat(shuffle(items.filter(function(x){return x!==truth})).slice(0,3)));candidates.forEach(function(it){var b=document.createElement('button');b.textContent=it.tone;b.type='button';b.addEventListener('click',function(){if(answered)return;answered=true;var ok=it===truth;if(ok)score++;else window.KP_CHAPTER_CORRECTION.wrong(q('kp192Quiz'),q('kp192Quiz'),quizSound(truth),quizSound(it));q('kp192QuizStatus').textContent=ok?'正解！ やった！':'正解は '+truth.tone;q('kp192QuizNext').hidden=false;q('kp192Choices').querySelectorAll('button').forEach(function(c){c.disabled=true;if(c.textContent===truth.tone)c.classList.add('is-correct')})});q('kp192Choices').appendChild(b)});quizListen(truth)}

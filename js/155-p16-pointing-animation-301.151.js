@@ -33,6 +33,12 @@
   if(!activeAudio||activeAudio.paused||!activeItem)return;
   var t=activeItem.timings||[0,0,0],ms=activeAudio.currentTime*1000,onset=Math.max(0,Number(t[0])||0),vowel=Math.max(0,Number(t[1])||0),gap=220;
   var cues=activeItem.motionCues;var vowelAt=cues?cues[1]:onset+gap,syllableAt=cues?cues[2]:vowelAt+vowel+gap,key;
+  if(cues&&ms<cues[0]){
+   raf=requestAnimationFrame(tick);
+   return;
+  }
+  hero.classList.add('kp151-animating');
+  image.style.visibility='hidden';
   if(ms<vowelAt)key='initial'+initialKey(activeItem);
   else if(ms<syllableAt)key='vowel'+vowelKey(activeItem);
   else key='syllable'+vowelKey(activeItem);
@@ -41,7 +47,7 @@
  function start(event){
   var detail=event.detail||{},audio=detail.audio,item=detail.item;
   if(failed||remaining||!audio||audio.ended||!item||root.hidden||practice.hidden)return;
-  stop();activeAudio=audio;activeItem=item;hero.classList.add('kp151-animating');image.style.visibility='hidden';
+  stop();activeAudio=audio;activeItem=item;
   activeAudio.addEventListener('playing',onResume);activeAudio.addEventListener('pause',onPause);activeAudio.addEventListener('ended',stop);activeAudio.addEventListener('error',stop);
   tick();
  }
