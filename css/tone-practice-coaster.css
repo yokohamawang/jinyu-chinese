@@ -4,10 +4,12 @@
   box-sizing: border-box;
   width: min(calc(100% - 24px), 520px);
   max-width: none;
-  max-height: calc(100dvh - 24px);
+  --practice-height: calc(100vh - 24px);
+  --practice-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+  max-height: var(--practice-height);
   margin: auto;
   padding: 0;
-  overflow: auto;
+  overflow: hidden;
   overscroll-behavior: contain;
   color: var(--practice-ink);
   background: #fff4db;
@@ -17,17 +19,35 @@
 }
 .p0-practice-dialog::backdrop { background: #17251ac2; }
 .p0-practice-dialog .p0-practice-panel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: calc(var(--practice-height) - 2px);
   margin: 0;
-  padding: clamp(8px, 2.7vw, 16px);
+  padding: clamp(8px, 2.4vw, 14px);
   background: linear-gradient(#fff7e8, #f8e6c4);
   border: 0;
+}
+.p0-practice-header,
+.p0-practice-panel > .p0-game-listen,
+.p0-practice-footer {
+  flex: 0 0 auto;
+}
+.p0-practice-scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.p0-practice-footer {
+  display: grid;
+  gap: 4px;
 }
 .p0-practice-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 6px;
-  margin-bottom: 5px;
 }
 .p0-practice-header h2 {
   margin: 0;
@@ -72,10 +92,11 @@
   border-color: #479154;
   background: #e7f5d8;
 }
-.p0-practice-dialog .p0-game-choice img {
+.p0-practice-dialog .p0-game-choice img,
+.p0-practice-dialog .p0-game-choice canvas {
   display: block;
   width: 100%;
-  height: clamp(58px, 11dvh, 96px);
+  height: clamp(43px, calc((100dvh - 258px) / 4), 88px);
   object-fit: fill;
   border-radius: 8px;
 }
@@ -89,11 +110,13 @@
 .p0-practice-dialog .p0-game-listen,
 .p0-practice-dialog .p0-game-next {
   min-height: 44px;
-  margin: 3px 0;
+  margin: 0;
 }
 .p0-practice-dialog .p0-game-feedback {
-  min-height: 24px;
-  margin: 4px 0;
+  min-height: 22px;
+  margin: 0;
+  line-height: 1.35;
 }
+.p0-practice-dialog .p0-game-next { width: 100%; }
 .p0-practice-dialog [hidden] { display: none !important; }
 .p0-practice-open { margin-top: 7px; }
