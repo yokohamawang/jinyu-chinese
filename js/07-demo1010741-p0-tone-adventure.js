@@ -9,6 +9,8 @@
     const lesson=get('p0ToneAdventure'), quiz=get('p0MiniGame');
     const listen=get('p0GameListen'), next=get('p0GameNext');
     const feedback=get('p0GameFeedback'), choices=get('p0GameChoices');
+    const dialog=get('p0PracticeDialog'), opener=get('p0PracticeOpen');
+    const close=get('p0PracticeClose');
     const questions=[
       {pair:[0,1],answer:0}, {pair:[2,3],answer:3},
       {pair:[0,2],answer:2}, {pair:[1,3],answer:1}
@@ -21,13 +23,13 @@
       choices.querySelectorAll('button').forEach(button=>{button.disabled=!enabled;});
     }
     async function playQuestion(){
-      if(answered||finished||lesson.hidden)return;
+      if(answered||finished||!dialog.open)return;
       const previouslyReady=ready;
       enableAnswers(false);
       listen.textContent='🔊 読み込み中…';
       const ticket=++request;
       const audio=await window.koepandaPlayToneIntro(tones[questions[round].answer].tone);
-      if(ticket!==request||lesson.hidden||answered||finished)return;
+      if(ticket!==request||!dialog.open||answered||finished)return;
       if(audio){
         // The shared player resolves on playing, before trailing silence.
         enableAnswers(true);
@@ -48,6 +50,7 @@
       feedback.textContent='四声のミニチェック終了！　初回で正解 '+score+' / 4';
       next.textContent='もう一度挑戦する';
       next.hidden=false;
+      dialog.close();
       window.KP_PINYIN_CHAPTER_STATE?.markComplete('P0-U1');
       const celebration={
         score:score,total:4,kicker:'四声の聞き分け',title:'ミニチェック終了！',
@@ -88,11 +91,22 @@
       next.textContent='つぎの音 →';
       feedback.className='p0-game-feedback';
       feedback.textContent='第'+(round+1)+'問 / 全4問 · 音を聞いて選ぼう';
-      questions[round].pair.forEach(index=>{
-        const tone=tones[index], button=document.createElement('button');
+      tones.forEach((tone,index)=>{
+        const button=document.createElement('button');
         button.type='button'; button.className='p0-game-choice'; button.disabled=true;
         button.dataset.tone=tone.tone;
-        button.innerHTML='<strong>'+tone.mark+'</strong><small>'+tone.label+'・'+tone.jp+'</small>';
+        const label=document.createElement('span');
+        label.className='p0-practice-tone';
+        label.append(tone.tone+'声');
+        const mark=document.createElement('strong');
+        mark.textContent=tone.mark;
+        label.append(mark);
+        const art=document.createElement('img');
+        art.src='./assets/images/tone-practice/tone-'+tone.tone+'.webp';
+        art.alt='';
+        art.width=585;
+        art.height=200;
+        button.append(label,art);
         button.addEventListener('click',()=>select(index,button));
         choices.appendChild(button);
       });
@@ -107,6 +121,20 @@
       render();
       playQuestion();
     });
+    opener.addEventListener('click',()=>{
+      dialog.showModal();
+      (listen.hidden ? next : listen).focus();
+    });
+    close.addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('close',()=>{
+      if(dialog.open)return;
+      ++request;
+      window.KP134?.stopFor(lesson);
+      if(!finished){
+        listen.textContent=ready||answered?'🔊 もういちど聞く':'🔊 問題の音を聞く';
+      }
+    });
+
     const cards=lesson.querySelectorAll('.p0-road-card[data-tone]');
     const labels=['高く平ら','低めから一気に上へ','低く下げてから上がる','高い所から一気に下へ'];
     cards.forEach(card=>card.addEventListener('click',()=>{
@@ -118,6 +146,7 @@
     }));
     render();
     window.addEventListener('koepandaToneGuideClose',()=>{
+      if(dialog.open)dialog.close();
       ++request;
       window.KP134?.stop();
       window.KP_CHAPTER_CORRECTION.reset(quiz,quiz);
