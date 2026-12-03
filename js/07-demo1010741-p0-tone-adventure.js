@@ -29,7 +29,7 @@
     if(!ctx)return;
     button.querySelector('canvas')?.remove();
     art.hidden=true;
-    button.append(canvas);
+    art.parentElement.append(canvas);
     const rail=rails[index];
     let start;
     function frame(now){
@@ -82,6 +82,11 @@
     let round=0, score=0, attempted=false, answered=false, finished=false;
     let request=0, ready=false;
 
+    function setNextAvailable(available){
+      next.classList.toggle('is-waiting', !available);
+      next.disabled=!available;
+      next.setAttribute('aria-hidden', String(!available));
+    }
     function enableAnswers(enabled){
       ready=enabled;
       choices.querySelectorAll('button').forEach(button=>{button.disabled=!enabled;});
@@ -114,7 +119,7 @@
       choices.replaceChildren();
       feedback.textContent='四声のミニチェック終了！　初回で正解 '+score+' / 4';
       next.textContent='もう一度挑戦する';
-      next.hidden=false;
+      setNextAvailable(true);
       window.KP134?.stopFor(lesson);
       window.KP_PINYIN_CHAPTER_STATE?.markComplete('P0-U1');
       const celebration={
@@ -150,7 +155,7 @@
       if(round===questions.length-1)next.textContent='結果を見る';
       feedback.textContent='✨ 正解！ '+tones[answer].label+'（'+tones[answer].jp+'）';
       feedback.classList.add('is-good');
-      next.hidden=false;
+      setNextAvailable(true);
     }
     function playAnswer(button,answer){
       window.koepandaPlayToneIntro(tones[answer].tone);
@@ -165,7 +170,7 @@
       content.scrollTop=0;
       listen.hidden=false;
       listen.textContent='🔊 問題の音を聞く';
-      next.hidden=true;
+      setNextAvailable(false);
       next.textContent='つぎの音 →';
       feedback.className='p0-game-feedback';
       feedback.textContent='第'+(round+1)+'問 / 全4問 · 音を聞いて選ぼう';
@@ -184,7 +189,10 @@
         art.alt='';
         art.width=585;
         art.height=200;
-        button.append(label,art);
+        const artSlot=document.createElement('span');
+        artSlot.className='p0-practice-art';
+        artSlot.append(art);
+        button.append(label,artSlot);
         button.addEventListener('click',()=>select(index,button));
         choices.appendChild(button);
       });
