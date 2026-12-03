@@ -12,8 +12,8 @@
     const dialog=get('p0PracticeDialog'), opener=get('p0PracticeOpen');
     const close=get('p0PracticeClose');
     const questions=[
-      {pair:[0,1],answer:0}, {pair:[2,3],answer:3},
-      {pair:[0,2],answer:2}, {pair:[1,3],answer:1}
+      {answer:0}, {answer:3},
+      {answer:2}, {answer:1}
     ];
     let round=0, score=0, attempted=false, answered=false, finished=false;
     let request=0, ready=false;
@@ -26,6 +26,7 @@
       if(answered||finished||!dialog.open)return;
       const previouslyReady=ready;
       enableAnswers(false);
+      feedback.textContent='第'+(round+1)+'問 / 全4問 · 音を聞いて選ぼう';
       listen.textContent='🔊 読み込み中…';
       const ticket=++request;
       const audio=await window.koepandaPlayToneIntro(tones[questions[round].answer].tone);
@@ -50,14 +51,17 @@
       feedback.textContent='四声のミニチェック終了！　初回で正解 '+score+' / 4';
       next.textContent='もう一度挑戦する';
       next.hidden=false;
-      dialog.close();
+      window.KP134?.stopFor(lesson);
       window.KP_PINYIN_CHAPTER_STATE?.markComplete('P0-U1');
       const celebration={
         score:score,total:4,kicker:'四声の聞き分け',title:'ミニチェック終了！',
         message:'4問できたね。スコアは最初に選んだ答えの正解数だよ。'
       };
       if(window.KP_CHAPTER_CORRECTION.finish(quiz,quiz))window.koepandaAttachResultReplay?.(quiz,celebration);
-      else window.koepandaShowResultCelebration?.(celebration);
+      else {
+        dialog.close();
+        window.koepandaShowResultCelebration?.(celebration);
+      }
     }
     function select(index,button){
       if(!ready||answered||finished)return;
