@@ -358,8 +358,8 @@ window.KP139_AUDIO_WINDOWS={
     0.59
   ],
   "assets/audio/recorded/initial/x.wav": [
-    0.125,
-    0.685
+    0.21,
+    1.06
   ],
   "assets/audio/recorded/initial/zh.wav": [
     0.12,
@@ -966,8 +966,8 @@ window.KP139_AUDIO_WINDOWS={
     1.95
   ],
   "assets/audio/p15-staged-177/yu.wav": [
-    1.3,
-    1.85
+    0.21,
+    0.66
   ],
   "assets/audio/p15-staged-177/ye.wav": [
     1.305,
@@ -994,91 +994,91 @@ window.KP139_AUDIO_WINDOWS={
     2.12
   ],
   "assets/audio/p16-sequence/bo.wav": [
-    0.105,
-    2.53
+    0.21,
+    2.81
   ],
   "assets/audio/p16-sequence/de.wav": [
-    0.12,
-    2.87
+    0.21,
+    2.77
   ],
   "assets/audio/p16-sequence/fo.wav": [
-    0.12,
-    2.395
+    0.21,
+    3.06
   ],
   "assets/audio/p16-sequence/ge.wav": [
-    0.12,
-    3.05
+    0.21,
+    3.28
   ],
   "assets/audio/p16-sequence/he.wav": [
-    0.125,
-    3.215
+    0.21,
+    3.46
   ],
   "assets/audio/p16-sequence/ji.wav": [
-    0.13,
-    2.56
+    0.21,
+    3.11
   ],
   "assets/audio/p16-sequence/ke.wav": [
-    0.12,
-    2.95
+    0.21,
+    3.49
   ],
   "assets/audio/p16-sequence/le.wav": [
-    0.125,
-    3.025
+    0.21,
+    3.59
   ],
   "assets/audio/p16-sequence/mo.wav": [
-    0.865,
-    3.26
+    0.21,
+    3.91
   ],
   "assets/audio/p16-sequence/ne.wav": [
-    0.12,
-    2.97
+    0.21,
+    3.71
   ],
   "assets/audio/p16-sequence/po.wav": [
-    0.13,
-    2.5
+    0.21,
+    3.73
   ],
   "assets/audio/p16-sequence/qi.wav": [
-    0.14,
-    2.915
+    0.21,
+    3.8
   ],
   "assets/audio/p16-sequence/te.wav": [
-    0.125,
-    2.995
+    0.21,
+    3.4
   ],
   "assets/audio/p16-sequence/xi.wav": [
-    0.14,
-    2.93
+    0.21,
+    3.44
   ],
   "assets/audio/p17-merged/gua.wav": [
-    0.245,
-    0.685
+    0.21,
+    0.68
   ],
   "assets/audio/p17-sequence/gua.wav": [
-    0.12,
-    3.67
+    0.21,
+    3.39
   ],
   "assets/audio/p17-merged/huo.wav": [
-    0.325,
-    0.905
+    0.21,
+    0.96
   ],
   "assets/audio/p17-sequence/huo.wav": [
-    0.125,
-    3.945
+    0.21,
+    4.7
   ],
   "assets/audio/p17-merged/jia.wav": [
-    0.315,
-    0.765
+    0.21,
+    0.74
   ],
   "assets/audio/p17-sequence/jia.wav": [
-    0.125,
-    3.585
+    0.21,
+    4.26
   ],
   "assets/audio/p17-merged/qiao.wav": [
-    0.33,
-    0.875
+    0.21,
+    0.68
   ],
   "assets/audio/p17-sequence/qiao.wav": [
-    0.13,
-    4.005
+    0.21,
+    4.47
   ]
 };
