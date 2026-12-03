@@ -91,7 +91,7 @@
     function setNextAvailable(available){
       next.classList.toggle('is-waiting', !available);
       next.disabled=!available;
-      next.setAttribute('aria-hidden', String(!available));
+      next.removeAttribute('aria-hidden');
     }
     function enableAnswers(enabled){
       ready=enabled;
@@ -231,6 +231,8 @@
       layoutWidth=document.documentElement.clientWidth;
       const height=dialog.getBoundingClientRect().height;
       if(height>0)dialog.style.setProperty('--practice-locked-height',height+'px');
+      const art=choices.querySelector('.p0-practice-art');
+      if(art && art.clientHeight>0)dialog.style.setProperty('--practice-card-art-height',art.clientHeight+'px');
     }
     window.addEventListener('resize',()=>{
       if(dialog.open && document.documentElement.clientWidth!==layoutWidth)lockPracticeHeight();
