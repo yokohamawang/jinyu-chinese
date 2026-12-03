@@ -1,222 +1,47 @@
-.p0-practice-dialog {
-  --practice-line: #e7c389;
-  --practice-ink: #603721;
-  box-sizing: border-box;
-  width: min(calc(100% - 24px), 520px);
-  max-width: none;
-  --practice-height: calc(100vh - 24px);
-  --practice-height: calc(100svh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
-  max-height: var(--practice-height);
-  margin: auto;
-  padding: 0;
-  overflow: hidden;
-  overscroll-behavior: contain;
-  color: var(--practice-ink);
-  background: #fff4db;
-  border: 1px solid var(--practice-line);
-  border-radius: 22px;
-  box-shadow: 0 18px 60px #301b1980;
-}
-.p0-practice-dialog::backdrop { background: #17251ac2; }
-.p0-practice-dialog .p0-practice-panel {
-  box-sizing: border-box;
-  display: grid;
-  grid-template-rows: 44px 44px minmax(0, auto) 78px;
-  gap: 5px;
-  height: auto;
-  max-height: calc(var(--practice-height) - 2px);
-  margin: 0;
-  padding: clamp(8px, 2.4vw, 14px);
-  background: linear-gradient(#fff7e8, #f8e6c4);
-  border: 0;
-}
-.p0-practice-panel:has(.p0-game-choices:empty) {
-  height: auto;
-  grid-template-rows: 44px auto auto 78px;
-}
-.p0-practice-header,
-.p0-practice-panel > .p0-game-listen,
-.p0-practice-footer {
-  flex: 0 0 auto;
-}
-.p0-practice-scroll {
-  min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-.p0-practice-footer {
-  display: grid;
-  grid-template-rows: 30px 44px;
-  gap: 4px;
-}
-.p0-practice-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-}
-.p0-practice-header h2 {
-  margin: 0;
-  font-size: clamp(16px, 4.8vw, 23px);
-  line-height: 1.2;
-}
-.p0-practice-close {
-  display: grid;
-  place-items: center;
-  flex: 0 0 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid var(--practice-line);
-  border-radius: 50%;
-  background: #fffaf0;
-  color: var(--practice-ink);
-  font-size: 24px;
-}
-.p0-practice-dialog .p0-game-choices {
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: repeat(4, auto);
-  gap: 5px;
-  margin: 0;
-}
-.p0-practice-dialog .p0-game-choices:not(:empty) {
-  height: auto;
-}
-.p0-practice-dialog .p0-game-choice {
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
-  grid-template-rows: auto;
-  align-items: center;
-  gap: 5px;
-  min-height: 0;
-  padding: 3px;
-  border: 2px solid #f3d9a5;
-  border-radius: 13px;
-  background: #fffbef;
-  color: var(--practice-ink);
-  overflow: hidden;
-}
-.p0-practice-dialog .p0-game-choice:disabled {
-  opacity: 1;
-  cursor: default;
-}
-.p0-practice-dialog .p0-game-choice.is-good {
-  border-color: #479154;
-  background: #e7f5d8;
-}
-.p0-practice-dialog .p0-game-choice img,
-.p0-practice-dialog .p0-game-choice canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: contain;
-  border-radius: 8px;
-}
-.p0-practice-tone { font-size: 12px; font-weight: 800; }
-.p0-practice-tone strong {
-  display: block;
-  color: #aa421e;
-  font-size: 25px;
-  line-height: 1.1;
-}
-.p0-practice-dialog .p0-game-listen,
-.p0-practice-dialog .p0-game-next {
-  min-height: 44px;
-  margin: 0;
-}
-.p0-practice-dialog .p0-game-feedback {
-  min-height: 0;
-  font-size: clamp(10px, 3.1vw, 12px);
-  display: grid;
-  align-items: center;
-  margin: 0;
-  padding: 0;
-  line-height: 1.35;
-}
-.p0-practice-dialog .p0-game-next { width: 100%; }
-.p0-practice-dialog [hidden] { display: none !important; }
-/* Keep the track rows steady when the next action becomes available. */
-#p0PracticeDialog #p0GameNext.is-waiting {
-  visibility: hidden;
-  pointer-events: none;
-}
-#p0PracticeDialog #p0GameNext, #p0PracticeDialog #p0GameListen {
-  box-sizing: border-box;
-  height: 44px;
-  min-height: 44px;
-  padding: 0 8px;
-}
-#p0PracticeDialog .p0-practice-art {
-  position: relative;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 585 / 200;
-  min-height: 0;
-  overflow: hidden;
-  border-radius: 8px;
-}
-#p0PracticeDialog .p0-practice-art > :is(img,canvas) {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  object-fit: contain;
-}
-#p0PracticeDialog .p0-practice-art > [hidden] { display: none !important; }
-.p0-practice-open { margin-top: 7px; }
-
-/* Allocate the whole dialog before sizing the artwork; the footer is fixed. */
+/* Four-tone game only: invariant question grid, shared action slot. */
 #p0PracticeDialog {
-  --practice-height: calc(100vh - 20px);
-  --practice-height: calc(100svh - max(10px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom)));
-  height: min(var(--practice-height), 860px);
-  max-height: var(--practice-height);
-  max-width: calc(100% - 20px);
+ --practice-line:#e7c389; --practice-ink:#603721;
+ --practice-height:calc(100vh - 16px);
+ --practice-height:calc(100dvh - max(8px, env(safe-area-inset-top)) - max(8px, env(safe-area-inset-bottom)));
+ box-sizing:border-box; width:min(calc(100% - 16px),520px); max-width:none;
+ height:min(var(--practice-height),860px); max-height:var(--practice-height);
+ padding:0; margin:auto; overflow:hidden; overscroll-behavior:contain;
+ color:var(--practice-ink); background:#fff4db; border:1px solid var(--practice-line);
+ border-radius:22px; box-shadow:0 18px 60px #301b1980;
 }
-#p0PracticeDialog .p0-practice-panel {
-  height: 100%;
-  max-height: 100%;
-  min-height: 0;
-  grid-template-rows: 44px 44px minmax(0, 1fr) 74px;
-  padding: 8px;
-  gap: 4px;
-  overflow: hidden;
-}
-#p0PracticeDialog .p0-practice-scroll {
-  min-height: 0;
-  min-width: 0;
-  overflow: auto;
-}
-#p0PracticeDialog .p0-game-choices:not(:empty) {
-  height: 100%;
-  min-height: 0;
-  grid-template-rows: repeat(4, minmax(44px, 1fr));
-  gap: 4px;
-}
-#p0PracticeDialog .p0-game-choice {
-  grid-template-columns: 36px minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  padding: 2px;
-  min-width: 0;
-  min-height: 0;
-}
-#p0PracticeDialog .p0-practice-art {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-  min-width: 0;
-  min-height: 0;
-}
-#p0PracticeDialog .p0-practice-footer {
-  min-height: 0;
-  grid-template-rows: 26px 44px;
-  gap: 4px;
-}
-#p0PracticeDialog:has(.p0-game-choices:empty) { height: auto; }
-#p0PracticeDialog .p0-practice-panel:has(.p0-game-choices:empty) {
-  height: auto;
-  grid-template-rows: 44px auto minmax(0, 1fr) 74px;
-}
+#p0PracticeDialog::backdrop {background:#17251ac2;}
+#p0PracticeDialog .p0-practice-panel {box-sizing:border-box; display:grid; grid-template-rows:44px 44px minmax(0,1fr) 84px; gap:4px; height:100%; max-height:100%; min-height:0; margin:0; padding:7px; border:0; overflow:hidden;}
+#p0PracticeDialog .p0-practice-header {display:flex; align-items:center; justify-content:space-between; gap:6px; min-width:0;}
+#p0PracticeDialog .p0-practice-header h2 {margin:0; font-size:clamp(16px,4.8vw,23px); line-height:1.2;}
+#p0PracticeDialog .p0-practice-close {display:grid; place-items:center; flex:0 0 44px; height:44px; padding:0; border:1px solid var(--practice-line); border-radius:50%; background:#fffaf0; color:var(--practice-ink); font-size:24px;}
+#p0PracticeDialog .p0-practice-scroll {min-height:0; min-width:0; overflow:hidden;}
+#p0PracticeDialog .p0-game-choices:not(:empty) {display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:repeat(4,minmax(0,1fr)); gap:4px; height:100%; min-height:0; margin:0;}
+#p0PracticeDialog .p0-game-choice {box-sizing:border-box; display:grid; grid-template-columns:36px minmax(0,1fr); grid-template-rows:minmax(0,1fr); align-items:center; gap:3px; padding:2px; min-width:0; min-height:0; margin:0; border:2px solid #f3d9a5; border-radius:13px; background:#fffbef; color:var(--practice-ink); overflow:hidden;}
+#p0PracticeDialog .p0-game-choice:disabled {opacity:1; cursor:default;}
+#p0PracticeDialog .p0-game-choice.is-good {border-color:#479154; background:#e7f5d8;}
+#p0PracticeDialog .p0-game-choice.is-wrong {border-color:#ce916e; background:#fff0e3;}
+#p0PracticeDialog .p0-practice-tone {font-size:12px; font-weight:800; line-height:1.1;}
+#p0PracticeDialog .p0-practice-tone strong {display:block; color:#aa421e; font-size:25px; line-height:1.1;}
+#p0PracticeDialog .p0-practice-art {position:relative; width:100%; height:100%; min-width:0; min-height:0; overflow:hidden; border-radius:8px;}
+#p0PracticeDialog .p0-practice-art > :is(img,canvas) {position:absolute; inset:0; display:block; width:100%; height:100%; min-height:0; max-width:none; max-height:none; object-fit:contain; border-radius:8px;}
+#p0PracticeDialog #p0GameListen,#p0PracticeDialog #p0GameNext {box-sizing:border-box; width:100%; height:100%; min-height:44px; margin:0; padding:0 8px;}
+#p0PracticeDialog .p0-practice-footer {position:relative; display:grid; grid-template-rows:24px 56px; gap:4px; min-height:0; min-width:0;}
+#p0PracticeDialog .p0-game-feedback {display:grid; align-items:center; min-height:0; margin:0; padding:0; font-size:clamp(10px,3.1vw,12px); line-height:1.2;}
+#p0PracticeDialog .p0-practice-actions {position:relative; min-width:0; min-height:0;}
+#p0PracticeDialog #p0GameNext.is-waiting {visibility:hidden; pointer-events:none;}
+#p0PracticeDialog #p0PracticeCompare {position:absolute; inset:0; min-width:0; min-height:0;}
+#kidsCourse #p0PracticeDialog #p0PracticeCompare > .kp-chapter-correction {box-sizing:border-box; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; height:100%; margin:0; padding:0; border:0; background:transparent;}
+#kidsCourse #p0PracticeDialog #p0PracticeCompare > .kp-chapter-correction > strong {display:none;}
+#kidsCourse #p0PracticeDialog #p0PracticeCompare > .kp-chapter-correction > div {display:block; min-width:0; height:100%; margin:0;}
+#kidsCourse #p0PracticeDialog #p0PracticeCompare button {box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:100%; height:100%; min-height:44px; margin:0; padding:2px 3px; font-size:clamp(11px,3.1vw,13px); line-height:1.15; background:#eef6e9;}
+#kidsCourse #p0PracticeDialog #p0PracticeCompare button span {font-size:clamp(9px,2.5vw,11px); line-height:1.15; font-weight:500;}
+#kidsCourse #p0PracticeDialog #p0PracticeCompare p {position:absolute; inset:auto 0 100%; margin:0; background:#fffaf0; text-align:center; font-size:11px;}
+#kidsCourse #p0PracticeDialog #p0PracticeCompare p:empty {display:none;}
+#p0PracticeDialog [hidden] {display:none !important;}
+#p0PracticeDialog.is-result .p0-practice-panel {grid-template-rows:44px minmax(0,1fr) 84px;}
+#p0PracticeDialog.is-result .p0-practice-scroll {overflow:auto; overscroll-behavior:contain;}
+#p0PracticeDialog.is-result .p0-game-choices {display:none;}
+.p0-practice-open {margin-top:7px;}
+/* Audio errors replace the hint visually, without adding a row. */
+#p0PracticeDialog .p0-practice-footer:has(#p0PracticeCompare p:not(:empty)) .p0-game-feedback {visibility:hidden;}
+#kidsCourse #p0PracticeDialog #p0PracticeCompare p:not(:empty) {bottom:calc(100% + 4px); height:24px; display:grid; align-items:center; line-height:1.1; background:transparent;}
