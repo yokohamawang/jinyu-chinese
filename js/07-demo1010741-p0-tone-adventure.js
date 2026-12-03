@@ -224,13 +224,27 @@
       render();
       playQuestion();
     });
+    // Lock the small viewport height, never the transient toolbar-hidden height.
+    let layoutWidth=0;
+    function lockPracticeHeight(){
+      dialog.style.removeProperty('--practice-locked-height');
+      layoutWidth=document.documentElement.clientWidth;
+      const height=dialog.getBoundingClientRect().height;
+      if(height>0)dialog.style.setProperty('--practice-locked-height',height+'px');
+    }
+    window.addEventListener('resize',()=>{
+      if(dialog.open && document.documentElement.clientWidth!==layoutWidth)lockPracticeHeight();
+    });
     opener.addEventListener('click',()=>{
+      dialog.style.removeProperty('--practice-locked-height');
       dialog.showModal();
-      (listen.hidden ? next : listen).focus();
+      lockPracticeHeight();
+      (listen.hidden ? next : listen).focus({preventScroll:true});
     });
     close.addEventListener('click',()=>dialog.close());
     dialog.addEventListener('close',()=>{
       if(dialog.open)return;
+      dialog.style.removeProperty('--practice-locked-height');
       ++request;
       choices.querySelectorAll('canvas').forEach(canvas=>{
         canvas.previousElementSibling.hidden=false;
