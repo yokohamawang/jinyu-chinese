@@ -1,0 +1,99 @@
+.p0-practice-dialog {
+  --practice-line: #e7c389;
+  --practice-ink: #603721;
+  box-sizing: border-box;
+  width: min(calc(100% - 24px), 520px);
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--practice-ink);
+  background: #fff4db;
+  border: 1px solid var(--practice-line);
+  border-radius: 22px;
+  box-shadow: 0 18px 60px #301b1980;
+}
+.p0-practice-dialog::backdrop { background: #17251ac2; }
+.p0-practice-dialog .p0-practice-panel {
+  margin: 0;
+  padding: clamp(8px, 2.7vw, 16px);
+  background: linear-gradient(#fff7e8, #f8e6c4);
+  border: 0;
+}
+.p0-practice-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+.p0-practice-header h2 {
+  margin: 0;
+  font-size: clamp(16px, 4.8vw, 23px);
+  line-height: 1.2;
+}
+.p0-practice-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--practice-line);
+  border-radius: 50%;
+  background: #fffaf0;
+  color: var(--practice-ink);
+  font-size: 24px;
+}
+.p0-practice-dialog .p0-game-choices {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+}
+.p0-practice-dialog .p0-game-choice {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+  min-height: 0;
+  padding: 4px;
+  border: 2px solid #f3d9a5;
+  border-radius: 13px;
+  background: #fffbef;
+  color: var(--practice-ink);
+  overflow: hidden;
+}
+.p0-practice-dialog .p0-game-choice:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.p0-practice-dialog .p0-game-choice.is-good {
+  border-color: #479154;
+  background: #e7f5d8;
+}
+.p0-practice-dialog .p0-game-choice img {
+  display: block;
+  width: 100%;
+  height: clamp(58px, 11dvh, 96px);
+  object-fit: fill;
+  border-radius: 8px;
+}
+.p0-practice-tone { font-size: 12px; font-weight: 800; }
+.p0-practice-tone strong {
+  display: block;
+  color: #aa421e;
+  font-size: 25px;
+  line-height: 1.1;
+}
+.p0-practice-dialog .p0-game-listen,
+.p0-practice-dialog .p0-game-next {
+  min-height: 44px;
+  margin: 3px 0;
+}
+.p0-practice-dialog .p0-game-feedback {
+  min-height: 24px;
+  margin: 4px 0;
+}
+.p0-practice-dialog [hidden] { display: none !important; }
+.p0-practice-open { margin-top: 7px; }
