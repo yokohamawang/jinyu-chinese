@@ -5,7 +5,7 @@
   width: min(calc(100% - 24px), 520px);
   max-width: none;
   --practice-height: calc(100vh - 24px);
-  --practice-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+  --practice-height: calc(100svh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
   max-height: var(--practice-height);
   margin: auto;
   padding: 0;
@@ -20,9 +20,9 @@
 .p0-practice-dialog::backdrop { background: #17251ac2; }
 .p0-practice-dialog .p0-practice-panel {
   box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-rows: 44px 44px minmax(0, 1fr) 78px;
+  gap: 5px;
   height: min(640px, calc(var(--practice-height) - 2px));
   max-height: calc(var(--practice-height) - 2px);
   margin: 0;
@@ -32,6 +32,7 @@
 }
 .p0-practice-panel:has(.p0-game-choices:empty) {
   height: auto;
+  grid-template-rows: 44px auto auto 78px;
 }
 .p0-practice-header,
 .p0-practice-panel > .p0-game-listen,
@@ -39,13 +40,13 @@
   flex: 0 0 auto;
 }
 .p0-practice-scroll {
-  flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
 }
 .p0-practice-footer {
   display: grid;
+  grid-template-rows: 30px 44px;
   gap: 4px;
 }
 .p0-practice-header {
@@ -74,7 +75,7 @@
 .p0-practice-dialog .p0-game-choices {
   display: grid;
   grid-template-columns: 1fr;
-  grid-auto-rows: minmax(44px, 1fr);
+  grid-template-rows: repeat(4, minmax(44px, 1fr));
   gap: 5px;
   margin: 0;
 }
@@ -125,7 +126,8 @@
   margin: 0;
 }
 .p0-practice-dialog .p0-game-feedback {
-  min-height: 2.7em;
+  min-height: 0;
+  font-size: clamp(10px, 3.1vw, 12px);
   display: grid;
   align-items: center;
   margin: 0;
@@ -135,8 +137,32 @@
 .p0-practice-dialog .p0-game-next { width: 100%; }
 .p0-practice-dialog [hidden] { display: none !important; }
 /* Keep the track rows steady when the next action becomes available. */
-.p0-practice-footer .p0-game-next[hidden] {
-  display: block !important;
+#p0PracticeDialog #p0GameNext.is-waiting {
   visibility: hidden;
+  pointer-events: none;
 }
+#p0PracticeDialog #p0GameNext, #p0PracticeDialog #p0GameListen {
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+}
+#p0PracticeDialog .p0-practice-art {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 8px;
+}
+#p0PracticeDialog .p0-practice-art > :is(img,canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+}
+#p0PracticeDialog .p0-practice-art > [hidden] { display: none !important; }
 .p0-practice-open { margin-top: 7px; }
