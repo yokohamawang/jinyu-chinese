@@ -75,6 +75,12 @@
     const feedback=get('p0GameFeedback'), choices=get('p0GameChoices');
     const dialog=get('p0PracticeDialog'), opener=get('p0PracticeOpen');
     const close=get('p0PracticeClose'), content=get('p0PracticeScroll');
+    const compare=get('p0PracticeCompare');
+    function clearComparison(){
+      window.KP_CHAPTER_CORRECTION.clear(compare);
+      compare.hidden=true;
+      choices.querySelectorAll('.is-wrong').forEach(b=>b.classList.remove('is-wrong'));
+    }
     const questions=[
       {answer:0}, {answer:3},
       {answer:2}, {answer:1}
@@ -95,7 +101,7 @@
       if(answered||finished||!dialog.open)return;
       const previouslyReady=ready;
       enableAnswers(false);
-      feedback.textContent='第'+(round+1)+'問 / 全4問 · 音を聞いて選ぼう';
+      if(compare.hidden)feedback.textContent='第'+(round+1)+'問 / 全4問 · 音を聞いて選ぼう';
       listen.textContent='🔊 読み込み中…';
       const ticket=++request;
       const audio=await window.koepandaPlayToneIntro(tones[questions[round].answer].tone);
@@ -114,6 +120,8 @@
     }
     function finish(){
       finished=true;
+      clearComparison();
+      dialog.classList.add('is-result');
       ++request;
       listen.hidden=true;
       choices.replaceChildren();
@@ -139,12 +147,18 @@
       const answer=questions[round].answer;
       if(index!==answer){
         attempted=true;
-        feedback.textContent='もう一度聞いて、選び直してね。';
-        window.KP_CHAPTER_CORRECTION.wrong(quiz,content,window.KP_CHAPTER_CORRECTION.tone('a',tones[answer].tone,tones[answer].mark),window.KP_CHAPTER_CORRECTION.tone('a',tones[index].tone,tones[index].mark));
-        content.scrollTop=content.scrollHeight;
+        clearComparison();
+        button.classList.add('is-wrong');
+        feedback.textContent='小音と聞きくらべ · 選び直してね。';
+        window.KP_CHAPTER_CORRECTION.wrong(quiz,compare,window.KP_CHAPTER_CORRECTION.tone('a',tones[answer].tone,tones[answer].mark),window.KP_CHAPTER_CORRECTION.tone('a',tones[index].tone,tones[index].mark));
+        compare.querySelectorAll('.kp-chapter-correction > div').forEach(row=>{
+          const control=row.querySelector('button'), tip=row.querySelector('span');
+          if(control&&tip)control.append(tip);
+        });
+        compare.hidden=false;
         return;
       }
-      window.KP_CHAPTER_CORRECTION.clear(content);
+      clearComparison();
       if(!attempted)score++;
       answered=true;
       listen.textContent='🔊 もういちど聞く';
@@ -164,6 +178,8 @@
     }
     function render(){
       ++request;
+      clearComparison();
+      dialog.classList.remove('is-result');
       attempted=false; answered=false; ready=false;
       choices.replaceChildren();
       content.querySelector('.koepanda-result-reopen')?.remove();
@@ -204,7 +220,7 @@
     next.addEventListener('click',()=>{
       if(!answered&&!finished)return;
       if(answered&&!finished&&round===questions.length-1){finish();return;}
-      if(finished){window.KP_CHAPTER_CORRECTION.reset(quiz,content);round=0; score=0; finished=false;}else{round++;}
+      if(finished){window.KP_CHAPTER_CORRECTION.reset(quiz,content,compare);round=0; score=0; finished=false;}else{round++;}
       render();
       playQuestion();
     });
@@ -240,7 +256,7 @@
       if(dialog.open)dialog.close();
       ++request;
       window.KP134?.stop();
-      window.KP_CHAPTER_CORRECTION.reset(quiz,content);
+      window.KP_CHAPTER_CORRECTION.reset(quiz,content,compare);
       round=0; score=0; finished=false;
       render();
     });
