@@ -76,6 +76,13 @@
     const dialog=get('p0PracticeDialog'), opener=get('p0PracticeOpen');
     const close=get('p0PracticeClose'), content=get('p0PracticeScroll');
     const compare=get('p0PracticeCompare');
+    // Shared correction audio reports errors in its own status node. Keep that
+    // message in the reserved feedback row instead of positioning it over controls.
+    const correctionObserver=new MutationObserver(()=>{
+      const message=compare.querySelector('p[role="status"]')?.textContent;
+      if(message && !compare.hidden)feedback.textContent=message;
+    });
+    correctionObserver.observe(compare,{subtree:true,childList:true,characterData:true});
     function clearComparison(){
       window.KP_CHAPTER_CORRECTION.clear(compare);
       compare.hidden=true;
@@ -224,29 +231,15 @@
       render();
       playQuestion();
     });
-    // Lock the small viewport height, never the transient toolbar-hidden height.
-    let layoutWidth=0;
-    function lockPracticeHeight(){
-      dialog.style.removeProperty('--practice-locked-height');
-      layoutWidth=document.documentElement.clientWidth;
-      const height=dialog.getBoundingClientRect().height;
-      if(height>0)dialog.style.setProperty('--practice-locked-height',height+'px');
-      const art=choices.querySelector('.p0-practice-art');
-      if(art && art.clientHeight>0)dialog.style.setProperty('--practice-card-art-height',art.clientHeight+'px');
-    }
-    window.addEventListener('resize',()=>{
-      if(dialog.open && document.documentElement.clientWidth!==layoutWidth)lockPracticeHeight();
-    });
+    // CSS uses the stable small viewport. No measuring or scaling card sizes
+    // based on question state or the previous question's rendered height.
     opener.addEventListener('click',()=>{
-      dialog.style.removeProperty('--practice-locked-height');
       dialog.showModal();
-      lockPracticeHeight();
       (listen.hidden ? next : listen).focus({preventScroll:true});
     });
     close.addEventListener('click',()=>dialog.close());
     dialog.addEventListener('close',()=>{
       if(dialog.open)return;
-      dialog.style.removeProperty('--practice-locked-height');
       ++request;
       choices.querySelectorAll('canvas').forEach(canvas=>{
         canvas.previousElementSibling.hidden=false;
