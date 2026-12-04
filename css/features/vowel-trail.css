@@ -23,3 +23,16 @@
 #kpVowelActivity.kv-arcade .kv-field.kv-finished{display:flex;justify-content:center;align-items:center;min-height:190px;background:radial-gradient(ellipse at center,#fff8cf,#e3f8ef 70%,#d2eefb)}
 #kpVowelActivity.kv-arcade .kv-finish-card{display:grid;justify-items:center;gap:8px;padding:16px;color:#315c4d;text-align:center}#kpVowelActivity.kv-arcade .kv-finish-card strong{font-size:30px}#kpVowelActivity.kv-arcade .kv-finish-star{font-size:64px;line-height:1;color:#e6a72d;text-shadow:0 3px 0 #a76d22,0 0 20px #ffdb73;animation:kvVictoryStar .65s ease-out both}@keyframes kvVictoryStar{0%{transform:scale(.3) rotate(-20deg);opacity:0}70%{transform:scale(1.15) rotate(8deg)}100%{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){#kpVowelActivity.kv-arcade .kv-finish-star{animation:none}}
+
+/* Chapter-specific victory choreography: slow, layered celebration. */
+#kpVowelActivity.kv-arcade .kv-particles i.kv-final-blossom{animation-name:kvBlossomDrift;animation-timing-function:linear}
+#kpVowelActivity.kv-arcade .kv-particles i.kv-final-gold{animation-name:kvGoldGlide;animation-timing-function:cubic-bezier(.15,.55,.35,1)}
+#kpVowelActivity.kv-arcade .kv-particles i.kv-final-ocean{animation-name:kvOceanRise;animation-timing-function:linear;background:radial-gradient(circle at 30% 25%,white,var(--particle) 55%,transparent 100%)}
+#kpVowelActivity.kv-arcade .kv-field[data-finale="blossom"]{background:radial-gradient(ellipse,#fff7ee,#fce0ed 70%,#f5d6e4)}
+#kpVowelActivity.kv-arcade .kv-field[data-finale="blossom"] .kv-finish-star{color:#ed76a1;text-shadow:0 3px 0 #c34e7b,0 0 22px #ffc6dc}
+#kpVowelActivity.kv-arcade .kv-field[data-finale="gold"]{background:radial-gradient(ellipse,#fffbea,#ffe7a0 75%,#f6d27a)}
+#kpVowelActivity.kv-arcade .kv-field[data-finale="ocean"]{background:radial-gradient(ellipse,#eafffa,#c4eafd 70%,#c8d9ff)}
+#kpVowelActivity.kv-arcade .kv-field[data-finale="ocean"] .kv-finish-star{color:#4bbadf;text-shadow:0 3px 0 #277eaa,0 0 22px #b8faff}
+@keyframes kvBlossomDrift{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:1}40%{transform:translate(calc(var(--dx)*.25 + 25px),calc(var(--dy)*.4)) rotate(calc(var(--spin)*.4));opacity:1}70%{transform:translate(calc(var(--dx)*.7 - 20px),calc(var(--dy)*.7)) rotate(calc(var(--spin)*.7));opacity:1}90%{opacity:.95}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--spin));opacity:0}}
+@keyframes kvGoldGlide{0%{transform:translate(0,0) scale(.4);opacity:0}10%{opacity:1}45%{transform:translate(calc(var(--dx)*.65),calc(var(--dy)*.3 - 70px)) rotate(calc(var(--spin)*.5)) scale(1);opacity:1}80%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--spin)) scale(.65);opacity:0}}
+@keyframes kvOceanRise{0%{transform:translate(0,0) scale(.5);opacity:0}10%{opacity:1}50%{transform:translate(calc(var(--dx)*.5 + 20px),calc(var(--dy)*.5)) rotate(calc(var(--spin)*.5)) scale(1);opacity:1}90%{opacity:.9}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--spin)) scale(.8);opacity:0}}
