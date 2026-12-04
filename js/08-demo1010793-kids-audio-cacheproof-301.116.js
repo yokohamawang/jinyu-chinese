@@ -5,7 +5,7 @@
 (function(){
   window.KOEPANDA_PINYIN_BUILD="10.108.159";
   var data=window.KOEPANDA_KIDS_FIRST_LESSON;if(!data)return;
-  var vowelIndex=0, localAudio=null, audioRequestId=0, audioPool={}, heard={}, completed={}, mastery={}, activeLetters=null, activeGroupTitle='';
+  var vowelIndex=0, localAudio=null, audioRequestId=0, audioPool={}, heard={}, completed={}, mastery={}, activeLetters=null, activeGroupTitle='', activeGroupId='';
   var introToneBusy=false, introTonePending=null, introToneLastEnd=0, introToneGuardMs=180;
   var STORE='koepandaVowelProgress54', MASTERY_STORE='koepandaVowelMastery69';
   var aFlow=null, introToneEpoch=0, audioCleanup=null, mouthRestTimer=null, toneCursor=1, activeDrillVowel=null;
@@ -106,13 +106,15 @@
   }
   window.koepandaIsVowelUnlocked=isUnlocked;
   window.koepandaIsUnitComplete=function(id){
-    if(id==='P1')return ['a','o','e'].every(function(x){return !!(mastery[x]&&mastery[x].passed)});
-    if(id==='P2')return ['i','u','ü'].every(function(x){return !!(mastery[x]&&mastery[x].passed)});
+    if(id==='P1')return ['a','o'].every(function(x){return !!(mastery[x]&&mastery[x].passed)});
+    if(id==='P2')return ['e','i'].every(function(x){return !!(mastery[x]&&mastery[x].passed)});
+    if(id==='P3V')return ['u','ü'].every(function(x){return !!(mastery[x]&&mastery[x].passed)});
+    if(id==='P4V')return ['a','o','e','i','u','ü'].every(function(x){return !!(mastery[x]&&mastery[x].passed)});
     return false;
   };
   function updateProgress(){
     var list=visibleVowels(),active=activeLetters&&activeLetters.length?activeLetters:list.map(function(v){return v.letter}),done=active.filter(function(letter){return !!completed[letter]}).length,total=active.length||6,p=el('kidsVowelOverviewProgress');
-    if(p){if(activeLetters&&activeLetters[0]==='a'&&!(mastery.a&&mastery.a.passed))p.textContent='まず a のレッスンをクリアすると、o が開くよ';else p.textContent=done===0?'最初の母音からはじめよう':(done<total?'できた母音 '+done+' / '+total:(activeGroupTitle?activeGroupTitle+'、ぜんぶできた！':'6つの母音、ぜんぶできた！'))}
+    if(p){var first=activeLetters&&activeLetters.length?activeLetters[0]:null;var second=activeLetters&&activeLetters.length>1?activeLetters[1]:null;if(activeGroupId==='P4V')p.textContent=done<total?'6つの単母音をまとめて見直そう '+done+' / '+total:'単母音チャレンジの準備OK！';else if(first&&second&&!(mastery[first]&&mastery[first].passed))p.textContent='まず '+first+' のレッスンをクリアすると、'+second+' が開くよ';else p.textContent=done===0?'最初の母音からはじめよう':(done<total?'できた母音 '+done+' / '+total:(activeGroupTitle?activeGroupTitle+'、ぜんぶできた！':'6つの母音、ぜんぶできた！'))}
     document.querySelectorAll('.kids-vowel-button').forEach(function(b){var letter=b.dataset.letter,unlocked=isUnlocked(letter);b.classList.toggle('is-complete',!!completed[letter]);b.classList.toggle('is-locked',!unlocked);b.disabled=!unlocked;b.setAttribute('aria-disabled',unlocked?'false':'true')});
     var note=el('kidsFinishNote');if(note){note.textContent='';note.classList.remove('is-visible')}
   }
@@ -304,12 +306,12 @@
   }
   function closeDrill(){var header=document.getElementById('kp148VowelHeader'),drill=el('kidsVowelDrill');if(header){if(drill&&header.firstElementChild)drill.prepend(header.firstElementChild);header.remove()}cancelIntroTones();stopAudio();clearImitateRecording();aFlow=null;var d=el('kidsVowelDrill');if(d)d.hidden=true;var grid=el('kidsVowelGrid');if(grid)grid.hidden=false;var title=document.querySelector('.kids-lesson-card:has(#kidsVowelGrid) .kids-lesson-title');if(title)title.hidden=false;var p=el('kidsVowelOverviewProgress');if(p)p.hidden=false;renderVowels();placeVowelEntry(grid)}
   function completeCurrent(){var v=data.vowels[vowelIndex];if(!(aFlow&&aFlow.passed&&aFlow.letter===v.letter))return;var list=activeLetters&&activeLetters.length?activeLetters.map(function(letter){return data.vowels.find(function(x){return x.letter===letter})}).filter(Boolean):visibleVowels(),pos=list.findIndex(function(x){return x.letter===v.letter}),nextVowel=(pos>=0&&pos+1<list.length)?list[pos+1]:null;closeDrill();if(nextVowel){var nextIndex=data.vowels.indexOf(nextVowel);if(nextIndex>=0)setTimeout(function(){renderDrill(nextIndex)},40)}}
-  function setVowelCardTitle(){var card=el('kidsVowelGrid');card=card?card.closest('.kids-lesson-card'):null;if(!card)return;var strong=card.querySelector('.kids-lesson-title strong'),small=card.querySelector('.kids-lesson-title small');if(strong)strong.textContent=activeGroupTitle?(activeGroupTitle+' の音あそび'):'6つの母音の音あそび';if(small)small.textContent='音・口の形・イメージをいっしょに覚えよう'}
+  function setVowelCardTitle(){var card=el('kidsVowelGrid');card=card?card.closest('.kids-lesson-card'):null;if(!card)return;var strong=card.querySelector('.kids-lesson-title strong'),small=card.querySelector('.kids-lesson-title small');if(strong)strong.textContent=activeGroupTitle?(activeGroupTitle+' の音あそび'):'6つの母音の音あそび';if(small)small.textContent=activeGroupId==='P4V'?'学んだ6つの音をまとめて見直そう。ゲーム本体は次の段階で追加予定。':'音・口の形・イメージをいっしょに覚えよう'}
   function renderVowels(){
     var box=el('kidsVowelGrid');if(!box)return;box.replaceChildren();visibleVowels().forEach(function(v){var i=data.vowels.indexOf(v),inGroup=!activeLetters||activeLetters.indexOf(v.letter)>=0,unlocked=isUnlocked(v.letter),b=document.createElement('button');b.type='button';b.className='kids-vowel-button';b.dataset.letter=v.letter;b.disabled=!unlocked;b.innerHTML='<img src="'+v.image+'" alt=""><span class="letter">'+v.letter+'</span><small class="hint">'+(unlocked?(v.buttonHint||''):(inGroup?'🔒 ひとつ前をクリア':'🔒 次のレッスンで学ぶ'))+'</small>';b.setAttribute('aria-label',unlocked?(v.letter+' の四声練習を開く'):(v.letter+' はまだロックされています'));if(unlocked)b.addEventListener('click',function(){renderDrill(i)});box.appendChild(b)});ensureDrill();setVowelCardTitle();updateProgress()
   }
-  window.koepandaOpenVowelGroup=function(letters,title){cancelIntroTones();stopAudio();clearImitateRecording();aFlow=null;activeLetters=Array.isArray(letters)?letters.slice():null;activeGroupTitle=title||'';var d=el('kidsVowelDrill');if(d)d.hidden=true;var grid=el('kidsVowelGrid');if(grid)grid.hidden=false;var card=grid?grid.closest('.kids-lesson-card'):null;var t=card?card.querySelector('.kids-lesson-title'):null;if(t)t.hidden=false;var p=el('kidsVowelOverviewProgress');if(p)p.hidden=false;renderVowels()};
-  window.koepandaResetVowelGroup=function(){activeLetters=null;activeGroupTitle='';setVowelCardTitle()};
+  window.koepandaOpenVowelGroup=function(letters,title,groupId){cancelIntroTones();stopAudio();clearImitateRecording();aFlow=null;activeLetters=Array.isArray(letters)?letters.slice():null;activeGroupTitle=title||'';activeGroupId=groupId||'';var d=el('kidsVowelDrill');if(d)d.hidden=true;var grid=el('kidsVowelGrid');if(grid)grid.hidden=false;var card=grid?grid.closest('.kids-lesson-card'):null;var t=card?card.querySelector('.kids-lesson-title'):null;if(t)t.hidden=false;var p=el('kidsVowelOverviewProgress');if(p)p.hidden=false;renderVowels()};
+  window.koepandaResetVowelGroup=function(){activeLetters=null;activeGroupTitle='';activeGroupId='';setVowelCardTitle()};
   window.addEventListener('koepandaDevModeChanged',function(){var grid=el('kidsVowelGrid');if(grid&&!grid.hidden&&activeLetters&&activeLetters.length)renderVowels()});
   function init(){loadProgress();renderTones();renderVowels();var entry=el('kidsEntryButton'),back=el('kidsBackHome');if(entry)entry.addEventListener('click',enterKids);if(back)back.addEventListener('click',leaveKids)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();

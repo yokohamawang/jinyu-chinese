@@ -14,7 +14,7 @@
   }
 
   function allSingleVowelsComplete(){
-    return chapterComplete('P1')&&chapterComplete('P2');
+    return chapterComplete('P1')&&chapterComplete('P2')&&chapterComplete('P3V');
   }
 
   function allInitialsComplete(){return ['P3','P4','P5','P6','P7','P8'].every(chapterComplete)}
@@ -49,14 +49,14 @@
   }
 
   function iconFor(id){
-    if(id==='P0-U1')return '🎵'; if(id==='P1')return '🌼'; if(id==='P2')return '🐟';
+    if(id==='P0-U1')return '🎵'; if(id==='P1')return '🌼'; if(id==='P2')return '🫧'; if(id==='P3V')return '🐟'; if(id==='P4V')return '🏆';
     if(/^P[3-8]$/.test(id))return '🌳'; if(/^P(9|10|11|12|13)$/.test(id))return '💧';
     if(/^P(14|15|16|17|18)$/.test(id))return '🏠'; if(/^P(19|20|21)$/.test(id))return '⭐'; return '●';
   }
 
   function targetForUnit(id){
     if(id==='P0-U1')return document.getElementById('p0ToneAdventure');
-    if(id==='P1'||id==='P2'){
+    if(id==='P1'||id==='P2'||id==='P3V'||id==='P4V'){
       var grid=document.getElementById('kidsVowelGrid');
       return grid?grid.closest('.kids-lesson-card'):null;
     }
@@ -189,9 +189,9 @@
       target.removeAttribute('aria-hidden');
       target.setAttribute('data-roadmap-open','true');
     }
-    if(unit.id==='P1'||unit.id==='P2'){
+    if(unit.id==='P1'||unit.id==='P2'||unit.id==='P3V'||unit.id==='P4V'){
       if(typeof window.koepandaOpenVowelGroup==='function'){
-        window.koepandaOpenVowelGroup(unit.lessons||[],unit.title);
+        window.koepandaOpenVowelGroup(unit.lessons||[],unit.title,unit.id);
       }
     }else if(typeof window.koepandaResetVowelGroup==='function'){
       window.koepandaResetVowelGroup();
@@ -208,7 +208,7 @@
     back.textContent=fromInitialsDirectory?'← 戻る　声母の森':fromFinalsDirectory?'← 戻る　韻母の湖':'← 戻る　学習ロード';
     back.addEventListener('click',closeLesson);
     var previousHeader=document.querySelector('.kp148-lesson-header');if(previousHeader)previousHeader.remove();var header=document.createElement('div');header.className='kp148-lesson-header';header.appendChild(back);var lessonName=document.createElement('span');lessonName.className='kp148-lesson-name';lessonName.textContent=unit.title;header.appendChild(lessonName);target.parentNode.insertBefore(header,target);
-    requestAnimationFrame(function(){if(unit.id==='P0-U1'){window.scrollTo({top:0,left:0,behavior:'auto'});return}if(unit.id==='P16'){var p16Anchor=target.querySelector('.kp192-title')||target;var p16Header=document.querySelector('.kp148-lesson-header');var p16HeaderBottom=p16Header&&getComputedStyle(p16Header).display!=='none'?p16Header.getBoundingClientRect().bottom:0;var p16Top=window.scrollY+p16Anchor.getBoundingClientRect().top-p16HeaderBottom-12;window.scrollTo({top:Math.max(0,p16Top),left:0,behavior:'auto'});return}if(unit.id==='P17'){var p17Anchor=target;var p17Header=document.querySelector('.kp148-lesson-header');var p17HeaderBottom=p17Header&&getComputedStyle(p17Header).display!=='none'?p17Header.getBoundingClientRect().bottom:0;var p17Top=window.scrollY+p17Anchor.getBoundingClientRect().top-p17HeaderBottom-12;window.scrollTo({top:Math.max(0,p17Top),left:0,behavior:'auto'});return}if(unit.id==='P14'){var p14Anchor=target.querySelector('.kp240-head')||target;var p14Header=document.querySelector('.kp148-lesson-header');var p14HeaderBottom=p14Header&&getComputedStyle(p14Header).display!=='none'?p14Header.getBoundingClientRect().bottom:0;var p14Top=window.scrollY+p14Anchor.getBoundingClientRect().top-p14HeaderBottom-12;window.scrollTo({top:Math.max(0,p14Top),left:0,behavior:'auto'});return}if(unit.id==='P18'){var p18Anchor=target.querySelector('h2')||target;var p18Header=document.querySelector('.kp148-lesson-header');var p18HeaderBottom=p18Header&&getComputedStyle(p18Header).display!=='none'?p18Header.getBoundingClientRect().bottom:0;var p18Top=window.scrollY+p18Anchor.getBoundingClientRect().top-p18HeaderBottom-12;window.scrollTo({top:Math.max(0,p18Top),left:0,behavior:'auto'});return}if(unit.id==='P19'){var p19Anchor=target.querySelector('h2'),p19Header=document.querySelector('.kp148-lesson-header');if(p19Anchor&&p19Header&&getComputedStyle(p19Header).display!=='none'){var p19Gap=12,p19HeaderBottom=p19Header.getBoundingClientRect().bottom,p19HeadingTop=p19Anchor.getBoundingClientRect().top,p19Shortfall=p19HeaderBottom+p19Gap-p19HeadingTop;if(p19Shortfall>0){var p19CurrentPadding=parseFloat(getComputedStyle(target).paddingTop)||0;target.style.paddingTop=(p19CurrentPadding+p19Shortfall)+'px'}}return}if(unit.id==='P1'||unit.id==='P2'){if(typeof window.koepandaPlaceVowelEntry==='function')window.koepandaPlaceVowelEntry(document.getElementById('kidsVowelGrid'));return}var grid=target.querySelector('[id$="LetterGrid"]');if(grid){var y=grid.getBoundingClientRect().top+window.scrollY-58;window.scrollTo({top:Math.max(0,y),left:0,behavior:'auto'})}else back.scrollIntoView({block:'start',behavior:'auto'})});
+    requestAnimationFrame(function(){if(unit.id==='P0-U1'){window.scrollTo({top:0,left:0,behavior:'auto'});return}if(unit.id==='P16'){var p16Anchor=target.querySelector('.kp192-title')||target;var p16Header=document.querySelector('.kp148-lesson-header');var p16HeaderBottom=p16Header&&getComputedStyle(p16Header).display!=='none'?p16Header.getBoundingClientRect().bottom:0;var p16Top=window.scrollY+p16Anchor.getBoundingClientRect().top-p16HeaderBottom-12;window.scrollTo({top:Math.max(0,p16Top),left:0,behavior:'auto'});return}if(unit.id==='P17'){var p17Anchor=target;var p17Header=document.querySelector('.kp148-lesson-header');var p17HeaderBottom=p17Header&&getComputedStyle(p17Header).display!=='none'?p17Header.getBoundingClientRect().bottom:0;var p17Top=window.scrollY+p17Anchor.getBoundingClientRect().top-p17HeaderBottom-12;window.scrollTo({top:Math.max(0,p17Top),left:0,behavior:'auto'});return}if(unit.id==='P14'){var p14Anchor=target.querySelector('.kp240-head')||target;var p14Header=document.querySelector('.kp148-lesson-header');var p14HeaderBottom=p14Header&&getComputedStyle(p14Header).display!=='none'?p14Header.getBoundingClientRect().bottom:0;var p14Top=window.scrollY+p14Anchor.getBoundingClientRect().top-p14HeaderBottom-12;window.scrollTo({top:Math.max(0,p14Top),left:0,behavior:'auto'});return}if(unit.id==='P18'){var p18Anchor=target.querySelector('h2')||target;var p18Header=document.querySelector('.kp148-lesson-header');var p18HeaderBottom=p18Header&&getComputedStyle(p18Header).display!=='none'?p18Header.getBoundingClientRect().bottom:0;var p18Top=window.scrollY+p18Anchor.getBoundingClientRect().top-p18HeaderBottom-12;window.scrollTo({top:Math.max(0,p18Top),left:0,behavior:'auto'});return}if(unit.id==='P19'){var p19Anchor=target.querySelector('h2'),p19Header=document.querySelector('.kp148-lesson-header');if(p19Anchor&&p19Header&&getComputedStyle(p19Header).display!=='none'){var p19Gap=12,p19HeaderBottom=p19Header.getBoundingClientRect().bottom,p19HeadingTop=p19Anchor.getBoundingClientRect().top,p19Shortfall=p19HeaderBottom+p19Gap-p19HeadingTop;if(p19Shortfall>0){var p19CurrentPadding=parseFloat(getComputedStyle(target).paddingTop)||0;target.style.paddingTop=(p19CurrentPadding+p19Shortfall)+'px'}}return}if(unit.id==='P1'||unit.id==='P2'||unit.id==='P3V'||unit.id==='P4V'){if(typeof window.koepandaPlaceVowelEntry==='function')window.koepandaPlaceVowelEntry(document.getElementById('kidsVowelGrid'));return}var grid=target.querySelector('[id$="LetterGrid"]');if(grid){var y=grid.getBoundingClientRect().top+window.scrollY-58;window.scrollTo({top:Math.max(0,y),left:0,behavior:'auto'})}else back.scrollIntoView({block:'start',behavior:'auto'})});
     // Like the single-vowel drill, play after the lesson is mounted, still in the original click.
     if(/^P(?:[3-9]|1[0-3])$/.test(unit.id)&&typeof target.kpPlayCurrentModel==='function')target.kpPlayCurrentModel();
     return true;
@@ -217,7 +217,7 @@
   function chapterComplete(id){
     if(window.KP_PINYIN_CHAPTER_STATE?.isComplete(id))return true;
     try{
-      if(id==='P1'||id==='P2')return !!window.koepandaIsUnitComplete?.(id);
+      if(id==='P1'||id==='P2'||id==='P3V'||id==='P4V')return !!window.koepandaIsUnitComplete?.(id);
       var n=Number(id.slice(1));
       var prefix=n<=8?'koepandaInitial':n<=13?'koepandaCompound':n<=15?'koepandaWhole':null;
       var other={P16:'koepandaCompoundP16Complete',P17:'koepandaThreeP17Complete',P19:'koepandaNeutralP19Complete',P21:'koepandaFinalP21Complete'};
@@ -228,7 +228,7 @@
     if(devUnlockEnabled())return false;
     if(unit.id==='P15'||unit.id==='P16')return false;
     if(stageStatus==='locked')return true;
-    var prerequisite={P2:'P1',P4:'P3',P5:'P4',P6:'P5',P7:'P6',P8:'P7',P10:'P9',P11:'P10',P12:'P11',P13:'P12'}[unit.id];
+    var prerequisite={P2:'P1',P3V:'P2',P4V:'P3V',P4:'P3',P5:'P4',P6:'P5',P7:'P6',P8:'P7',P10:'P9',P11:'P10',P12:'P11',P13:'P12'}[unit.id];
     if(prerequisite)return !chapterComplete(prerequisite);
     /* P14 completion belongs to unitButton, not unitLocked. */
     if(unit.id==='P15')return !chapterComplete('P14');
@@ -237,13 +237,13 @@
 
   function unitButton(unit,stageStatus){
     var b=document.createElement('button'); b.type='button'; b.className='pinyin-node'; b.dataset.unitId=unit.id; b.dataset.stageStatus=stageStatus||'';
-    var isCurrent=(unit.id==='P0-U1'||unit.id==='P1'||unit.id==='P2');
+    var isCurrent=(unit.id==='P0-U1'||unit.id==='P1');
     var locked=unitLocked(unit,stageStatus),hasBody=!!targetForUnit(unit.id);
     if(isCurrent)b.classList.add('is-current'); if(locked)b.classList.add('is-locked'); if(!locked&&!hasBody)b.classList.add('is-upcoming');
     b.disabled=locked||(!hasBody&&!isCurrent);
-    var note=locked&&unit.id==='P2'?'a・o・e をクリアすると開く':(locked&&unit.id==='P4'?'b・p・m・f をクリアすると開く':(locked&&unit.id==='P5'?'d・t・n・l をクリアすると開く':(locked&&unit.id==='P6'?'g・k・h をクリアすると開く':(locked&&unit.id==='P7'?'j・q・x をクリアすると開く':(locked&&unit.id==='P8'?'zh・ch・sh・r をクリアすると開く':(!locked&&!hasBody?'次に学ぶレッスン':(unit.reward?'クリアで「'+unit.reward+'」':'音・口・声調をいっしょに練習')))))));
-    var completedNotes={P5:'舌の奥と息の違いを復習しよう',P6:'舌の前面と息の違いを復習しよう',P7:'舌先と息・声の違いを復習しよう',P8:'歯の裏と息の違いを復習しよう',P9:'ai・ei・ui のつながりを復習しよう',P10:'ao・ou・iu のつながりを復習しよう',P11:'ie・üe・er の音色を復習しよう',P12:'前鼻韻母の音色を復習しよう',P13:'舌の後ろ側と鼻の響きを復習しよう',P14:'7つの音を聞き分けよう',P15:'9つの音を聞き分けよう'};
-    var lockedNotes={P10:'ai・ei・ui をクリアすると開く',P11:'ao・ou・iu をクリアすると開く',P12:'ie・üe・er をクリアすると開く',P13:'前鼻韻母をクリアすると開く',P15:'zhi〜si をクリアすると開く'};
+    var note=locked&&unit.id==='P2'?'a・o をクリアすると開く':(locked&&unit.id==='P3V'?'e・i をクリアすると開く':(locked&&unit.id==='P4V'?'u・ü をクリアすると開く':(locked&&unit.id==='P4'?'b・p・m・f をクリアすると開く':(locked&&unit.id==='P5'?'d・t・n・l をクリアすると開く':(locked&&unit.id==='P6'?'g・k・h をクリアすると開く':(locked&&unit.id==='P7'?'j・q・x をクリアすると開く':(locked&&unit.id==='P8'?'zh・ch・sh・r をクリアすると開く':(!locked&&!hasBody?'次に学ぶレッスン':(unit.reward?'クリアで「'+unit.reward+'」':'音・口・声調をいっしょに練習')))))))));
+    var completedNotes={P1:'a・o の音をもう一度遊ぼう',P2:'e・i の音をもう一度遊ぼう',P3V:'u・ü の聞き分けをもう一度遊ぼう',P4V:'6つの単母音をまとめて遊ぼう',P5:'舌の奥と息の違いを復習しよう',P6:'舌の前面と息の違いを復習しよう',P7:'舌先と息・声の違いを復習しよう',P8:'歯の裏と息の違いを復習しよう',P9:'ai・ei・ui のつながりを復習しよう',P10:'ao・ou・iu のつながりを復習しよう',P11:'ie・üe・er の音色を復習しよう',P12:'前鼻韻母の音色を復習しよう',P13:'舌の後ろ側と鼻の響きを復習しよう',P14:'7つの音を聞き分けよう',P15:'9つの音を聞き分けよう'};
+    var lockedNotes={P2:'a・o をクリアすると開く',P3V:'e・i をクリアすると開く',P4V:'u・ü をクリアすると開く',P10:'ai・ei・ui をクリアすると開く',P11:'ao・ou・iu をクリアすると開く',P12:'ie・üe・er をクリアすると開く',P13:'前鼻韻母をクリアすると開く',P15:'zhi〜si をクリアすると開く'};
     if(chapterComplete(unit.id)){b.classList.add('is-complete');if(completedNotes[unit.id])note='クリア！ '+completedNotes[unit.id]}
     else if(locked&&lockedNotes[unit.id])note=lockedNotes[unit.id];
     b.innerHTML='<span class="pinyin-node-icon" aria-hidden="true">'+iconFor(unit.id)+'</span><span class="pinyin-node-copy"><b>'+unit.title+'</b><small>'+note+'</small></span><span class="pinyin-node-go">'+(locked?'🔒':(!hasBody?'○':'›'))+'</span>';
