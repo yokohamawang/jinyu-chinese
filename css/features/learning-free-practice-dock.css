@@ -2,9 +2,9 @@
 @supports (position: sticky) {
   html body.app-kids-mode #kidsCourse .kids-lesson-card.is-roadmap-lesson-active .kp-practice .kp-practice-console,
   html body.app-kids-mode #kidsVowelDrill .kp-practice .kp-practice-console {
-    position: sticky;
-    bottom: calc(8px + env(safe-area-inset-bottom));
-    z-index: 8;
+    position: relative;
+    bottom: auto;
+    z-index: auto;
     box-sizing: border-box;
     padding: 12px;
     border: 1px solid #dbe9de;
