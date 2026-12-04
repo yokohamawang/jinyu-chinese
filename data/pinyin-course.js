@@ -3,7 +3,7 @@
    Tone learning is woven through every pronunciation lesson from the beginning. */
 window.KOEPANDA_PINYIN_COURSE = {
   id: 'pinyin-main-course',
-  version: '10.108.176',
+  version: '10.108.177',
   title: '音からはじめる中国語',
   principles: {
     toneFromFirstLesson: true,
@@ -17,10 +17,12 @@ window.KOEPANDA_PINYIN_COURSE = {
       ]
     },
     {
-      id:'P1-P2', world:'🌼 声のお花畑', title:'単母音', subtitle:'a・o・e・i・u・ü を音から覚えよう', status:'next',
+      id:'P1-P2', world:'🌼 声のお花畑', title:'単母音', subtitle:'2文字ずつ学んで、最後にまとめチャレンジ', status:'next',
       units:[
-        {id:'P1', title:'a・o・e', short:'a o e', lessons:['a','o','e'], reward:'はじめての音バッジ'},
-        {id:'P2', title:'i・u・ü', short:'i u ü', lessons:['i','u','ü'], reward:'単韻母クリア'}
+        {id:'P1', title:'a・o', short:'a o', lessons:['a','o'], reward:'はじめての音バッジ'},
+        {id:'P2', title:'e・i', short:'e i', lessons:['e','i'], reward:'音の花バッジ'},
+        {id:'P3V', title:'u・ü', short:'u ü', lessons:['u','ü'], reward:'単母音マスター'},
+        {id:'P4V', title:'単母音チャレンジ', short:'6つの音', lessons:['a','o','e','i','u','ü'], reward:'音あそびチャレンジ'}
       ]
     },
     {
