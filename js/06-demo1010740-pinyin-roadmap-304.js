@@ -130,6 +130,7 @@
     window.dispatchEvent(new Event('koepandaP16Close'));
     window.dispatchEvent(new Event('koepandaP17Close'));
     window.dispatchEvent(new Event('koepandaP18Stop'));
+    if(target?.id==='kidsNeutralToneLesson')window.dispatchEvent(new Event('koepandaP19Stop'));
     showRoadmapChrome(true);
     lessonState=null;
     if(window.KP_PINYIN_CHAPTER_STATE)window.KP_PINYIN_CHAPTER_STATE.refresh();
@@ -204,6 +205,7 @@
     if(unit.id==='P16')window.dispatchEvent(new Event('koepandaP16Open'));
     if(unit.id==='P17')window.dispatchEvent(new Event('koepandaP17Open'));
     if(unit.id==='P18')window.dispatchEvent(new Event('koepandaP18Reset'));
+    if(unit.id==='P19')window.dispatchEvent(new Event('koepandaP19Open'));
 
     var existing=document.getElementById('pinyinLessonBack');
     if(existing)existing.remove();
@@ -545,13 +547,9 @@
       window.addEventListener('koepandaP17Close',function(){recordRequest++;stopPlayback();stopRecording();test.hidden=true;picker.hidden=false;practice.hidden=false;testGo.hidden=false;testGo.setAttribute('aria-expanded','false');testNext.hidden=true;delete testNext.dataset.restart;testOptions.replaceChildren();testFeedback.textContent='';testSelected.textContent='選んだ音：？';testHear.hidden=false;hideOldTestReplay();quiz=[];quizIndex=0;quizScore=0;answered=false;selectPractice(0,false)});
       selectPractice(0,false);
     }
-    var neutral=make('kidsNeutralToneLesson','軽声のひみつ','軽声は「第五声」ではなく、前の音節に続く短く軽い音。音の高さは前の音節により変わるよ。');
-    question(neutral,[
-      {voice:'妈妈',q:'「妈妈（māma）」の二つ目の ma は？',a:['第一声','軽声','第四声'],ok:1,note:'短く、軽く発音するよ。'},
-      {voice:'爸爸',q:'「爸爸（bàba）」の二つ目の ba は？',a:['軽声','第二声','第三声'],ok:0,note:'bà のあとに自然に続けよう。'},
-      {q:'軽声の音の高さは？',a:['常に高い','前の音節によって変わる','必ず低い'],ok:1,note:'第五声として固定しないよ。'},
-      {voice:'好吗',q:'「好吗（hǎo ma）」の ma は？',a:['第三声','第四声','軽声'],ok:2,note:'疑問を表す ma は軽声。'}
-    ],'koepandaNeutralP19Complete');
+    var neutral=make('kidsNeutralToneLesson','軽声のひみつ','');
+    neutral.classList.add('kp-light-studio-host');
+    neutral.querySelectorAll(':scope > h2, :scope > p').forEach(function(el){el.remove()});
     var exam=make('kidsFinalPinyinExam','最終テスト','これまでの拼音、声調、拼読、軽声をまとめて確認しよう。');
     question(exam,[
       {q:'「xiě（写）」と同じ声調の音節は？',a:['jiě（姐）','jié（节）','jiē（街）','jiè（借）'],ok:0,note:'xiě と jiě はどちらも第三声。'},
