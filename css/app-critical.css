@@ -784,3 +784,8 @@ button.is-pressed,a[href].is-pressed{transform:translateY(4px) scale(.975)!impor
 
 /* Practice hub: shared route cards, category icon accents. */
 .kp-route-clinic .kp-route-icon{background:#e9f8f0}.kp-route-scheduled .kp-route-icon{background:#fff2d5}.kp-route-pinyin-review .kp-route-icon{background:#e9f3fa}.kp-route-word-review .kp-route-icon{background:#f6eaf8}
+
+/* Full illustrated Kinako cover: preserve the supplied artwork and avoid duplicate book ornaments. */
+.kp-book-cover.cover-kinako,.kp-cover-mini.cover-kinako{position:relative;overflow:hidden;padding:0;background:#fff4dd;aspect-ratio:1169/1279;min-height:0;height:auto;}
+.kp-book-cover.cover-kinako .kp-full-cover-image,.kp-cover-mini.cover-kinako .kp-full-cover-image{display:block;width:100%;height:auto;max-width:100%;max-height:none;object-fit:contain;margin:0;border-radius:inherit;}
+.kp-book-cover.cover-kinako::before,.kp-book-cover.cover-kinako::after,.kp-cover-mini.cover-kinako::before,.kp-cover-mini.cover-kinako::after{content:none;}

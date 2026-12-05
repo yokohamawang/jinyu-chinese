@@ -139,3 +139,8 @@
 /* Leave a clear margin between stickers while keeping each in its 4x5 cell. */
 .kp-placed-sticker{width:clamp(48px,13.5vw,64px);height:clamp(48px,13.5vw,64px)}
 .kp-sticker-drag-ghost{width:clamp(48px,13.5vw,64px);height:clamp(48px,13.5vw,64px)}
+
+/* Full illustrated Kinako cover: preserve the supplied artwork and avoid duplicate book ornaments. */
+.kp-book-cover.cover-kinako,.kp-cover-mini.cover-kinako{position:relative;overflow:hidden;padding:0;background:#fff4dd;aspect-ratio:1169/1279;min-height:0;height:auto;}
+.kp-book-cover.cover-kinako .kp-full-cover-image,.kp-cover-mini.cover-kinako .kp-full-cover-image{display:block;width:100%;height:auto;max-width:100%;max-height:none;object-fit:contain;margin:0;border-radius:inherit;}
+.kp-book-cover.cover-kinako::before,.kp-book-cover.cover-kinako::after,.kp-cover-mini.cover-kinako::before,.kp-cover-mini.cover-kinako::after{content:none;}
