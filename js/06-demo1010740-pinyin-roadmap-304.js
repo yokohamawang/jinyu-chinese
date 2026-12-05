@@ -384,6 +384,18 @@
     });
     mapRetry.addEventListener('click',function(){picture.dataset.recoveryAttempt='0';picture.src='./assets/pinyin/roadmap-ten-islands-unlocked.svg?v=301.307&kp_image_retry='+Date.now()});
     picture.src='./assets/pinyin/roadmap-ten-islands-unlocked.svg?v=301.307';artwork.appendChild(picture);artwork.appendChild(mapRetry);
+    // Island 8's title in the illustration is clipped. Use the exact lesson title as a vector label,
+    // leaving the printed subtitle, stars, and independently clickable island unchanged.
+    var title8=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    title8.setAttribute('viewBox','0 0 157 31');
+    title8.setAttribute('aria-hidden','true');
+    title8.setAttribute('focusable','false');
+    title8.style.cssText='position:absolute;left:'+506/749*100+'%;top:'+1563/2348*100+'%;width:'+157/749*100+'%;height:'+31/2348*100+'%;pointer-events:none;z-index:1;display:none;';
+    title8.innerHTML='<rect width="157" height="31" rx="2" fill="#fff"/><text x="5" y="23.5" fill="#151365" font-family="Hiragino Kaku Gothic ProN, Noto Sans CJK JP, sans-serif" font-size="23" font-weight="900">軽声のひみつ</text>';
+    picture.addEventListener('load',function(){title8.style.display='block'});
+    picture.addEventListener('error',function(){title8.style.display='none'});
+    artwork.appendChild(title8);
+
     var dock=document.createElement('button');
     dock.type='button';
     dock.className='kp197-tone-dock';
