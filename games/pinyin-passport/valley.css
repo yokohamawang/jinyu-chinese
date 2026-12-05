@@ -1,0 +1,33 @@
+.game[data-theme=valley]{--cyan:#9af9ec;--gold:#ffe0a4}
+.game[data-theme=valley] .sky-base{fill:url(#val-sky)}
+.game[data-theme=valley] .sky-glow,.game[data-theme=valley] .city-floor,.game[data-theme=valley] .moon{display:none}
+.game[data-theme=valley] .view{border-color:#609bad;box-shadow:0 0 26px #15394b,inset 0 0 12px #246075}
+.game[data-theme=valley] .cover{background:linear-gradient(90deg,#081e28f0,#102635df 25%,#0b223370 59%,#142c3400 90%)}
+.game[data-theme=valley][data-mode=done] .cover{background:linear-gradient(90deg,#081e28f6,#102635ce 31%,#0b223366 66%,#142c3410 91%)}
+.game[data-theme=valley] .panel h2{text-shadow:0 0 17px #9df9ff65;text-wrap:balance}
+.game[data-theme=valley] .sign small{font-size:.67rem;letter-spacing:.04em}
+.game[data-theme=valley] .road-base{stroke:#263346;stroke-width:29}
+.game[data-theme=valley] .road-line{stroke-width:31;stroke-opacity:.67}
+.game[data-theme=valley] .road-dash{stroke-opacity:.59}
+.game[data-theme=valley] .gate-frame{fill:#17333a;fill-opacity:.89;stroke-width:1.5}
+.game[data-theme=valley] .bridge-base{fill:#53513d}
+.game[data-theme=valley] .bridge-wire{stroke-opacity:.9;stroke-width:1.7}
+.game[data-theme=valley] .peak{fill:#315371}
+.game[data-theme=valley] .snowfall{fill:#c0f3ff;stroke-width:.7}
+.game[data-theme=valley] .tunnel-core{fill:#080e23;stroke-opacity:.87}
+.game[data-theme=valley] .tunnel-ring{stroke-opacity:.72}
+.game[data-theme=valley][data-mode=drive][data-lane="0"] .bridge-wire,.game[data-theme=valley][data-mode=drive][data-lane="2"] .tunnel-ring{stroke-width:2.2;filter:drop-shadow(0 0 5px var(--lane))}
+.game[data-theme=valley][data-mode=drive] .sign.chosen{animation:val-lift .4s ease-out both}
+@keyframes val-lift{0%{opacity:1}100%{opacity:.08;translate:0 -10px}}
+.game[data-theme=valley] .gate.on .tunnel-ring,.game[data-theme=valley] .gate.on .bridge-wire,.game[data-theme=valley] .gate.on .snowfall{filter:drop-shadow(0 0 7px var(--lane))}
+.game[data-theme=valley] .ripple{animation:ripple-glint 3s ease-in-out infinite alternate;animation-delay:calc(-.41s * var(--r))}
+@keyframes ripple-glint{from{stroke-opacity:.25}to{stroke-opacity:1}}
+.game[data-theme=valley] .firefly{animation:ripple-glint 2.1s ease-in-out infinite alternate;animation-delay:calc(-.38s * var(--r))}
+.game[data-theme=valley] .passport{grid-template-columns:repeat(9,minmax(0,1fr))}
+.game[data-theme=valley] .ticket.ink{font-size:.76rem}
+.game[data-theme=valley] .meter{border-color:#5c818d;background:#142939}
+.game[data-theme=valley] .back{background:#182d3b;border-color:#466777}
+@media(orientation:landscape) and (max-height:460px){.game[data-theme=valley] .passport{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.game[data-theme=valley] .ripple,.game[data-theme=valley] .firefly{animation:none}}
+.game[data-theme=valley][data-mode=drive][data-lane="0"] .bridge-wire{transform-box:fill-box;transform-origin:50% 100%;animation:bridge-set .29s ease-out both}
+@keyframes bridge-set{from{transform:scaleY(.66);opacity:.4}to{transform:scaleY(1);opacity:1}}

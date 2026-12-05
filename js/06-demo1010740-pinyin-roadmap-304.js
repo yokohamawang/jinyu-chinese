@@ -125,6 +125,7 @@
     var lessonBack=document.getElementById('pinyinLessonBack');
     if(lessonBack)lessonBack.remove();var header=document.querySelector('.kp148-lesson-header');if(header)header.remove();
     if(typeof window.koepandaResetVowelGroup==='function')window.koepandaResetVowelGroup();
+    window.dispatchEvent(new Event('koepandaP14Close'));
     window.dispatchEvent(new Event('koepandaP15Close'));
     window.dispatchEvent(new Event('koepandaP16Close'));
     window.dispatchEvent(new Event('koepandaP17Close'));
@@ -198,6 +199,7 @@
     }else if(typeof window.koepandaResetVowelGroup==='function'){
       window.koepandaResetVowelGroup();
     }
+    if(unit.id==='P14')window.dispatchEvent(new Event('koepandaP14Open'));
     if(unit.id==='P15')window.dispatchEvent(new Event('koepandaP15Open'));
     if(unit.id==='P16')window.dispatchEvent(new Event('koepandaP16Open'));
     if(unit.id==='P17')window.dispatchEvent(new Event('koepandaP17Open'));

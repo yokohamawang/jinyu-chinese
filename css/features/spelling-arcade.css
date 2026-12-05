@@ -10,3 +10,7 @@ body:has(.ksp-dialog[open]){overflow:hidden}
 @media(orientation:landscape) and (max-height:490px){.ksp-dialog[open]{width:100%;height:var(--kp-game-vh,100svh);margin:0 auto;border-radius:0}}
 html body dialog.ksp-dialog.kp-game-stable[open]{--kp-game-h:min(890px,calc(var(--kp-game-vh,100svh) - 20px));top:max(0px,calc((var(--kp-game-vh,100svh) - var(--kp-game-h))/2))!important}
 @media(max-width:650px),(orientation:landscape) and (max-height:490px){html body dialog.ksp-dialog.kp-game-stable[open]{--kp-game-h:var(--kp-game-vh,100svh)}}
+
+#kidsCourse .ksp-entry[data-game=p14]{--ksp-color:#b9fff6;--ksp-bg:#211832;background:linear-gradient(145deg,#393466,var(--ksp-bg) 75%);color:#f8f0ff}
+#kidsCourse .ksp-entry[data-game=p15]{--ksp-color:#b3fdf0;--ksp-bg:#162e3a;background:linear-gradient(145deg,#315c66,var(--ksp-bg) 75%);color:#effffa}
+#kidsCourse .ksp-entry:disabled{opacity:.6;cursor:default}

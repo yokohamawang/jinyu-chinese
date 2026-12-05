@@ -2,6 +2,8 @@
 (() => {
   'use strict';
   const games = [
+    {mode:'p14', lesson:'kidsWholeSyllableLesson', anchor:'#kp163Start', open:'koepandaP14Open', leave:'koepandaP14Close', page:'pinyin-passport', beforeQuiz:true, title:'ネオン街道', icon:'✦', summary:'7つの音をまるごと聞いて、光の街を走ろう。'},
+    {mode:'p15', lesson:'kidsWholeSyllableP15', anchor:'#kp175Start', open:'koepandaP15Open', leave:'koepandaP15Close', page:'pinyin-passport', beforeQuiz:true, route:'river', title:'山と川の道', icon:'◇', summary:'9つの音を聞き分けて、橋・山道・トンネルへ。'},
     {mode:'p16', lesson:'kidsTwoSpellingP16', anchor:'#kp192QuizGo', open:'koepandaP16Open', leave:'koepandaP16Close', page:'pinyin-rail', title:'ピンイン列車', icon:'🚆', summary:'音を聞いて、二つの駅に列車を届けよう。'},
     {mode:'p17', lesson:'kidsThreeSpellingLesson', anchor:'.kp223-test-entry', open:'koepandaP17Open', leave:'koepandaP17Close', page:'pinyin-starring', title:'星環フライト', icon:'✧', summary:'声母・介音・韻母のゲートを抜けて、星を集めよう。'}
   ];
@@ -25,7 +27,7 @@
     const frame=document.createElement('iframe');
     frame.title=game.title;
     frame.setAttribute('allow','autoplay');
-    frame.src='./games/'+game.page+'/index.html?v=301.544';
+    frame.src='./games/'+game.page+'/index.html?v=301.545'+(game.route?'&route='+encodeURIComponent(game.route):'');
     d.append(h,frame);
     let disposed=false;
     function dispose(restore=true) {
@@ -68,7 +70,12 @@
     const arrow=document.createElement('span');arrow.className='ksp-arrow';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');
     copy.append(small,title,sub);b.append(icon,copy,arrow);
     b.addEventListener('click',()=>start(game,b));
-    anchor.before(b);
+    if(game.beforeQuiz){
+      const refresh=()=>{b.disabled=anchor.disabled;};
+      refresh();
+      new MutationObserver(refresh).observe(anchor,{attributes:true,attributeFilter:['disabled']});
+      (anchor.closest('.kp192-quiz-entrance')||anchor).before(b);
+    }else anchor.before(b);
   }
   games.forEach(game=>window.addEventListener(game.open,()=>mount(game)));
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>games.forEach(mount),{once:true});
