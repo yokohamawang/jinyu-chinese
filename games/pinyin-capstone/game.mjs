@@ -6,7 +6,7 @@ const nodes=[],points=[[34,153],[108,103],[180,145],[249,90],[319,129],[391,73]]
 function svg(parent,type,attrs){const n=document.createElementNS(ns,type);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);$(parent).append(n);return n;}
 for(let k=0;k<43;k++)svg('#stars','circle',{cx:(k*71+4)%440,cy:(k*31+8)%112,r:k%7===0?1.3:.64,fill:k%3?'#c4e8f0':'#d4ccff',opacity:.32+k%5*.11});
 points.forEach(([x,y],i)=>{const g=svg('#nodes','circle',{cx:x,cy:y,r:9,class:'node'});nodes.push(g);const t=svg('#nodes','text',{x,y:y+3,'text-anchor':'middle',fill:'#081a2c','font-size':9,'font-weight':900,'pointer-events':'none'});t.textContent=i+1;});
-let historyRows=[],forced=[],legacyRows=[],personal=false, roundErrors=new Set(),actualOld=new Map(),persisting=false,roundNo=0,items=[],index=0,part=0,stage='home',busy=false,missed=false,assisted=false,safeResult=false,first=0,token=0,timers=new Set(),outcomes=new Map(),retryAdded=new Set(),taskChoices=[];
+let examSkills=[],historyRows=[],forced=[],legacyRows=[],personal=false, roundErrors=new Set(),actualOld=new Map(),persisting=false,roundNo=0,items=[],index=0,part=0,stage='home',busy=false,missed=false,assisted=false,safeResult=false,first=0,token=0,timers=new Set(),outcomes=new Map(),retryAdded=new Set(),taskChoices=[];
 const pad=n=>String(n).padStart(2,'0');
 const after=(ms,fn)=>{const id=setTimeout(()=>{timers.delete(id);fn()},ms);timers.add(id);return id;};
 function stop(){token++;for(const id of timers)clearTimeout(id);timers.clear();audio.pause();audio.onended=null;audio.onerror=null;busy=false;}
@@ -112,12 +112,23 @@ function finish(){
  $('#focusplay').hidden=!next.length;$('#sync').textContent='';sendResult();
 }
 function home(){stop();items=[];index=0;show('home');map.classList.remove('hit','clear');$('#burst').textContent='';nodes.forEach(n=>n.classList.remove('lit'));progress();animate(0);}
-$('#launch').addEventListener('click',()=>begin());$('#home').addEventListener('click',home);$('#restart').addEventListener('click',home);
+$('#launch').addEventListener('click',()=>begin());
+$('#exam-focus').addEventListener('click',()=>{
+ if(stage!=='home'||persisting)return;
+ const selections=examSkills.map(k=>bank.filter(q=>q.focus===k));
+ const practice=[...selections.map(list=>list[0]),...selections.map(list=>list[1])].filter(Boolean).slice(0,12);
+ if(practice.length)begin(practice.map(q=>({...q,review:true})));
+});$('#home').addEventListener('click',home);$('#restart').addEventListener('click',home);
 $('#replay').addEventListener('click',()=>{if(!busy&&stage==='play')hear();});
 $('#compare').addEventListener('click',()=>{if(!busy&&stage==='play')hear('二つの音を聞き比べよう。',true,true);});
 $('#focusplay').addEventListener('click',()=>{if(!safeResult||persisting)return;const ns=prioritized(),n=ns.flatMap(k=>bank.filter(p=>p.focus===k).slice(0,3)).slice(0,5);if(n.length)begin(n.map(q=>({...q,review:true})));});
 function historyMessage(data){
- if(data.type==='kp-capstone-history'){
+ if(data.type==='kp-capstone-exam-focus'){
+  examSkills=Array.isArray(data.skills)?[...new Set(data.skills)].filter(k=>Object.hasOwn(focusLabels,k)&&bank.some(q=>q.focus===k)).slice(0,12):[];
+  $('#exam-focus').hidden=!examSkills.length;
+  $('#exam-focus-label').hidden=!examSkills.length;
+  $('#exam-focus-label').textContent=examSkills.map(k=>focusLabels[k]).join('、');
+ }else if(data.type==='kp-capstone-history'){
   personal=!!data.signedIn&&data.available;historyRows=Array.isArray(data.rows)?data.rows:[];forced=Array.isArray(data.due)?data.due:[];legacyRows=Array.isArray(data.legacy)?data.legacy:[];
   const count=Object.keys(historyFor(historyRows,forced).weights).length;
   $('#history').textContent=personal?(count?'過去のまちがいから '+count+' 組を重点候補にしました。':'記録に合わせて出題します。いまは全分野をバランスよく。'):data.available?'ゲストモード：記録は保存しません。':'記録に接続できないため、この回は保存しません。';

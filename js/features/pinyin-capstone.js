@@ -1,15 +1,15 @@
 /* P18 game lifecycle. The final assessment and its results stay in the assessment module. */
 (function(){
   'use strict';
-  let frame=null, due=[], owner=null;
+  let frame=null, due=[], owner=null, examFocus=[];
   function send(payload){if(frame)frame.contentWindow?.postMessage(payload,location.origin);}
   function details(rows){return [...new Set([...rows.map(x=>x.item_key),...due])].filter(k=>typeof k==='string'&&k.startsWith('pinyin:')).slice(0,36).flatMap(key=>{const q=window.KP_PINYIN_REVIEW?.questionForKey?.(key);return q?[[key,q]]:[]});}
-  function close(){if(frame)frame.remove(); frame=null;due=[];owner=null;}
+  function close(){if(frame)frame.remove();frame=null;due=[];owner=null;examFocus=[];}
   function open(){
-    close();const host=document.getElementById('kidsIslandReviewLesson');if(!host)return;
+    const focus=examFocus;close();examFocus=focus;const host=document.getElementById('kidsIslandReviewLesson');if(!host)return;
     frame=document.createElement('iframe');
     frame.title='ピンイン総合ミッション';frame.className='kp-capstone-frame';
-    frame.setAttribute('allow','autoplay');frame.src='./games/pinyin-capstone/index.html?v=301.546';
+    frame.setAttribute('allow','autoplay');frame.src='./games/pinyin-capstone/index.html?v=301.550';
     host.appendChild(frame);
   }
   async function getSession(){
@@ -24,6 +24,7 @@
     const active=frame,data=event.data;
     if(!data||typeof data!=='object')return;
     if(data.type==='kp-capstone-ready'){
+      if(examFocus.length)send({type:'kp-capstone-exam-focus',skills:examFocus});
       try{
         const user=await getSession();
         const rows=user?await window.KP_ACCOUNT_API.getPracticeReviewQueue('pinyin-listening',{recentFirst:true}):[];
@@ -43,6 +44,11 @@
   });
   window.addEventListener('koepandaP18Reset',open);
   window.addEventListener('koepandaP18Stop',close);
+  window.addEventListener('koepandaP18ExamFocus',event=>{
+    if(!frame||!Array.isArray(event.detail))return;
+    examFocus=[...new Set(event.detail.filter(k=>typeof k==='string'&&/^[a-z][a-z0-9-]{1,30}$/.test(k)))].slice(0,12);
+    send({type:'kp-capstone-exam-focus',skills:examFocus});
+  });
   window.addEventListener('koepandaPinyinDueReview',function(event){
     if(!frame||!Array.isArray(event.detail))return;
     due=event.detail.slice(0,10).filter(x=>x?.question?.answer&&x.choice).map(x=>'pinyin:'+x.question.answer+':'+x.choice);

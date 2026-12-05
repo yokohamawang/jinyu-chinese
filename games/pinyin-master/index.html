@@ -1,0 +1,42 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111e31"><title>ピンインマスター | KoePanda</title><link rel="stylesheet" href="master.css?v=301.550"><script type="module" src="master.mjs?v=301.550"></script></head>
+<body><main id="app">
+<header><div><div class="brand">KOEPANDA / ISLAND 10</div><h1>ピンインマスター</h1></div><span id="header-tag">FINAL</span><button id="close-run" type="button" hidden>とじる</button></header>
+<section id="intro">
+<div class="ticket" aria-label="修了チャレンジの通行証">
+ <div class="border-tag"><span>SUMMIT PASS</span><span>No. 010</span></div>
+ <svg viewBox="0 0 380 135" aria-hidden="true" class="banner"><defs><linearGradient id="gold" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff4b9"/><stop offset=".50" stop-color="#edbc62"/><stop offset="1" stop-color="#b77c2c"/></linearGradient></defs><path fill="none" stroke="#828b9f" stroke-opacity=".42" d="M0 113l49-35 44 12 40-35 34 23m47 10 38-20 28 15 25-32 75 59M0 121h380"/><circle cx="190" cy="68" r="48" fill="#354050" fill-opacity=".55" stroke="#aa854e"/><circle cx="190" cy="68" r="40" fill="none" stroke="#e9c685" stroke-opacity=".51" stroke-dasharray="2 4"/><path d="M153 56l21 13 16-31 16 31 21-13-8 36h-58z" fill="url(#gold)" stroke="#fff2b3"/><path d="M162 98h56v5h-56z" fill="url(#gold)"/><g fill="#ffe8a4"><circle cx="151" cy="52" r="4"/><circle cx="190" cy="34" r="4"/><circle cx="229" cy="52" r="4"/></g><path d="M185 80l5-5 5 5-5 5z" fill="#fff5e6"/></svg>
+ <div class="ticket-title"><h2>最後のチャレンジ</h2><p>聴く。組み立てる。正しく書く。</p></div>
+</div>
+<div class="brief"><div><b>12 問</b><span>3つのステージ</span></div><div><b>時間制限なし</b><span>提出前は回答を変更可</span></div></div>
+<button class="gold" id="start">チャレンジをはじめる <span>›</span></button>
+<p class="meta">全問正解でピンインコース修了。</p>
+</section>
+<section id="run" hidden>
+ <nav id="stages" aria-label="三つのステージ"></nav>
+ <div class="meter"><span id="count"></span><div><i id="bar"></i></div><button id="see-check">見直す</button></div>
+ <article class="panel" id="question"><div class="row"><span id="kind"></span><button id="audio">▶ ことばを聞く</button></div><h2 id="prompt"></h2>
+ <div id="slots" role="group" aria-label="組み立てた音" hidden></div>
+ <div id="options" role="group" aria-label="音・つづりの選択肢"></div><p id="status" role="status"></p></article>
+ <div class="dock"><button id="undo" hidden>一つ戻す</button><button class="gold" id="confirm" disabled>回答を記録する <span>›</span></button></div>
+</section>
+<section id="check" hidden aria-labelledby="check-title">
+ <article class="panel check-panel">
+  <div class="row"><span class="brand">BEFORE SUBMITTING</span><span id="check-count"></span></div>
+  <h2 id="check-title">回答の見直し</h2>
+  <p>番号を選んで、回答を確認・変更できます。正解は提出後に表示します。</p>
+  <div id="check-grid" aria-label="問題一覧"></div>
+ </article>
+ <div class="dock"><button id="resume">問題に戻る</button><button class="gold" id="submit-exam" disabled>提出して結果を見る <span>›</span></button></div>
+ <p id="check-note" class="meta" role="status"></p>
+</section>
+<section id="record" hidden>
+ <article class="result-ticket"><div aria-hidden="true" class="result-icon"><svg viewBox="0 0 60 46"><path d="M5 15l14 9L30 6l11 18 14-9-6 23H11z" fill="#edbd68" stroke="#9e6827"/><path d="M11 41h38v3H11z" fill="#c48a36"/></svg></div><span class="brand" id="seal">MISSION COMPLETE</span><h2 id="result-title"></h2><p id="score"></p><p class="meta" id="result-note"></p></article>
+ <div id="stats"></div>
+ <div id="weak-wrap" hidden><h3>つぎに練習する音</h3><div id="mistakes"></div></div>
+ <button class="gold" id="retry">別の問題で再チャレンジ <span>›</span></button>
+ <button id="reward" hidden>ごほうびを見る</button><button id="back">通行証へ戻る</button>
+</section>
+<footer><span>普通話 / 真人音声</span><a href="../light-tone-studio/credits.html" target="_blank" rel="noopener">音声クレジット</a></footer>
+</main><audio id="voice" preload="none" playsinline></audio>
+<dialog id="exit" aria-labelledby="exit-title"><h2 id="exit-title">ここでチャレンジをやめますか？</h2><p>この回の回答は残りません。</p><div class="row"><button id="leave">やめる</button><button id="stay" autofocus>続ける</button></div></dialog>
+</body></html>

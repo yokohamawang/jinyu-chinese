@@ -130,6 +130,7 @@
     window.dispatchEvent(new Event('koepandaP17Close'));
     window.dispatchEvent(new Event('koepandaP18Stop'));
     if(target?.id==='kidsNeutralToneLesson')window.dispatchEvent(new Event('koepandaP19Stop'));
+    if(target?.id==='kidsFinalPinyinExam')window.dispatchEvent(new Event('koepandaP21Stop'));
     showRoadmapChrome(true);
     lessonState=null;
     if(window.KP_PINYIN_CHAPTER_STATE)window.KP_PINYIN_CHAPTER_STATE.refresh();
@@ -167,7 +168,7 @@
     var fromFinalsDirectory=!!(detail&&!detail.hidden&&lastStageId==='P9-P13'&&/^P(9|1[0-3])$/.test(unit.id));
     var fromVowelDirectory=!!(detail&&!detail.hidden&&lastStageId==='P1-P2');
     var returnToOwnDirectory=fromInitialsDirectory||fromFinalsDirectory||fromVowelDirectory;
-    lessonState={target:target,returnY:window.scrollY,returnOffset:rect.top,returnToDock:button&&button.classList.contains('kp197-tone-dock')?button:null,returnToOwnDirectory:returnToOwnDirectory,returnUnitId:unit.id};
+    lessonState={target:target,returnY:window.scrollY,returnOffset:rect.top,returnToDock:button&&(unit.id==='P21'||button.classList.contains('kp197-tone-dock'))?button:null,returnToOwnDirectory:returnToOwnDirectory,returnUnitId:unit.id};
     showRoadmapChrome(false);
     setLessonBodiesHidden();
 
@@ -205,15 +206,16 @@
     if(unit.id==='P17')window.dispatchEvent(new Event('koepandaP17Open'));
     if(unit.id==='P18')window.dispatchEvent(new Event('koepandaP18Reset'));
     if(unit.id==='P19')window.dispatchEvent(new Event('koepandaP19Open'));
+    if(unit.id==='P21')window.dispatchEvent(new Event('koepandaP21Open'));
 
     var existing=document.getElementById('pinyinLessonBack');
     if(existing)existing.remove();
     var back=document.createElement('button');
     back.type='button'; back.id='pinyinLessonBack'; back.className='pinyin-lesson-back';
     back.textContent=fromVowelDirectory?'← 戻る　声のお花畑':fromInitialsDirectory?'← 戻る　声母の森':fromFinalsDirectory?'← 戻る　韻母の湖':'← 戻る　学習ロード';
-    back.addEventListener('click',closeLesson);
+    back.addEventListener('click',function(){if(unit.id==='P21')window.dispatchEvent(new Event('koepandaP21Back'));else closeLesson()});
     var previousHeader=document.querySelector('.kp148-lesson-header');if(previousHeader)previousHeader.remove();var header=document.createElement('div');header.className='kp148-lesson-header';header.appendChild(back);var lessonName=document.createElement('span');lessonName.className='kp148-lesson-name';lessonName.textContent=unit.title;header.appendChild(lessonName);target.parentNode.insertBefore(header,target);
-    requestAnimationFrame(function(){if(unit.id==='P0-U1'){window.scrollTo({top:0,left:0,behavior:'auto'});return}if(unit.id==='P16'){var p16Anchor=target.querySelector('.kp192-title')||target;var p16Header=document.querySelector('.kp148-lesson-header');var p16HeaderBottom=p16Header&&getComputedStyle(p16Header).display!=='none'?p16Header.getBoundingClientRect().bottom:0;var p16Top=window.scrollY+p16Anchor.getBoundingClientRect().top-p16HeaderBottom-12;window.scrollTo({top:Math.max(0,p16Top),left:0,behavior:'auto'});return}if(unit.id==='P17'){var p17Anchor=target;var p17Header=document.querySelector('.kp148-lesson-header');var p17HeaderBottom=p17Header&&getComputedStyle(p17Header).display!=='none'?p17Header.getBoundingClientRect().bottom:0;var p17Top=window.scrollY+p17Anchor.getBoundingClientRect().top-p17HeaderBottom-12;window.scrollTo({top:Math.max(0,p17Top),left:0,behavior:'auto'});return}if(unit.id==='P14'){var p14Anchor=target.querySelector('.kp240-head')||target;var p14Header=document.querySelector('.kp148-lesson-header');var p14HeaderBottom=p14Header&&getComputedStyle(p14Header).display!=='none'?p14Header.getBoundingClientRect().bottom:0;var p14Top=window.scrollY+p14Anchor.getBoundingClientRect().top-p14HeaderBottom-12;window.scrollTo({top:Math.max(0,p14Top),left:0,behavior:'auto'});return}if(unit.id==='P18'){var p18Anchor=target.querySelector('h2')||target;var p18Header=document.querySelector('.kp148-lesson-header');var p18HeaderBottom=p18Header&&getComputedStyle(p18Header).display!=='none'?p18Header.getBoundingClientRect().bottom:0;var p18Top=window.scrollY+p18Anchor.getBoundingClientRect().top-p18HeaderBottom-12;window.scrollTo({top:Math.max(0,p18Top),left:0,behavior:'auto'});return}if(unit.id==='P19'){if(!target.hidden&&target.classList.contains('is-roadmap-lesson-active'))window.scrollTo({top:0,left:0,behavior:'instant'});return}if(unit.id==='P1'||unit.id==='P2'||unit.id==='P3V'||unit.id==='P4V'){if(typeof window.koepandaPlaceVowelEntry==='function')window.koepandaPlaceVowelEntry(document.getElementById('kidsVowelGrid'));return}var grid=target.querySelector('[id$="LetterGrid"]');if(grid){var y=grid.getBoundingClientRect().top+window.scrollY-58;window.scrollTo({top:Math.max(0,y),left:0,behavior:'auto'})}else back.scrollIntoView({block:'start',behavior:'auto'})});
+    requestAnimationFrame(function(){if(unit.id==='P0-U1'){window.scrollTo({top:0,left:0,behavior:'auto'});return}if(unit.id==='P16'){var p16Anchor=target.querySelector('.kp192-title')||target;var p16Header=document.querySelector('.kp148-lesson-header');var p16HeaderBottom=p16Header&&getComputedStyle(p16Header).display!=='none'?p16Header.getBoundingClientRect().bottom:0;var p16Top=window.scrollY+p16Anchor.getBoundingClientRect().top-p16HeaderBottom-12;window.scrollTo({top:Math.max(0,p16Top),left:0,behavior:'auto'});return}if(unit.id==='P17'){var p17Anchor=target;var p17Header=document.querySelector('.kp148-lesson-header');var p17HeaderBottom=p17Header&&getComputedStyle(p17Header).display!=='none'?p17Header.getBoundingClientRect().bottom:0;var p17Top=window.scrollY+p17Anchor.getBoundingClientRect().top-p17HeaderBottom-12;window.scrollTo({top:Math.max(0,p17Top),left:0,behavior:'auto'});return}if(unit.id==='P14'){var p14Anchor=target.querySelector('.kp240-head')||target;var p14Header=document.querySelector('.kp148-lesson-header');var p14HeaderBottom=p14Header&&getComputedStyle(p14Header).display!=='none'?p14Header.getBoundingClientRect().bottom:0;var p14Top=window.scrollY+p14Anchor.getBoundingClientRect().top-p14HeaderBottom-12;window.scrollTo({top:Math.max(0,p14Top),left:0,behavior:'auto'});return}if(unit.id==='P18'){var p18Anchor=target.querySelector('h2')||target;var p18Header=document.querySelector('.kp148-lesson-header');var p18HeaderBottom=p18Header&&getComputedStyle(p18Header).display!=='none'?p18Header.getBoundingClientRect().bottom:0;var p18Top=window.scrollY+p18Anchor.getBoundingClientRect().top-p18HeaderBottom-12;window.scrollTo({top:Math.max(0,p18Top),left:0,behavior:'auto'});return}if(unit.id==='P19'||unit.id==='P21'){if(!target.hidden&&target.classList.contains('is-roadmap-lesson-active'))window.scrollTo({top:0,left:0,behavior:'instant'});return}if(unit.id==='P1'||unit.id==='P2'||unit.id==='P3V'||unit.id==='P4V'){if(typeof window.koepandaPlaceVowelEntry==='function')window.koepandaPlaceVowelEntry(document.getElementById('kidsVowelGrid'));return}var grid=target.querySelector('[id$="LetterGrid"]');if(grid){var y=grid.getBoundingClientRect().top+window.scrollY-58;window.scrollTo({top:Math.max(0,y),left:0,behavior:'auto'})}else back.scrollIntoView({block:'start',behavior:'auto'})});
     // Like the single-vowel drill, play after the lesson is mounted, still in the original click.
     if(/^P(?:[3-9]|1[0-3])$/.test(unit.id)&&typeof target.kpPlayCurrentModel==='function')target.kpPlayCurrentModel();
     return true;
@@ -469,46 +471,6 @@
       var p=document.createElement('p');p.textContent=lead;el.appendChild(p);
       courseRoot.appendChild(el);return el;
     }
-    function question(el,questions,storageKey){
-      if(el.querySelector('.kp198-quiz'))return;
-      var wrap=document.createElement('div');wrap.className='kp198-quiz';el.appendChild(wrap);
-      var prompt=document.createElement('div');prompt.className='kp198-question';wrap.appendChild(prompt);
-      var answers=document.createElement('div');answers.className='kp198-answers';wrap.appendChild(answers);
-      var feedback=document.createElement('p');feedback.className='kp198-feedback';feedback.setAttribute('aria-live','polite');wrap.appendChild(feedback);
-      var score=document.createElement('p');score.className='kp198-score';wrap.appendChild(score);if(el.id==='kidsFinalPinyinExam'){var examHeading=el.querySelector(':scope > h2');if(examHeading){var examTitleRow=document.createElement('div');examTitleRow.className='kp198-exam-title-row';examHeading.parentNode.insertBefore(examTitleRow,examHeading);examTitleRow.appendChild(examHeading);examTitleRow.appendChild(score)}}
-      var next=document.createElement('button');next.type='button';next.className='kp198-next';next.textContent='次へ →';next.hidden=true;wrap.appendChild(next);
-      var index=0,correct=0,answered=false,chapterReview=el.id==='kidsNeutralToneLesson';
-      if(chapterReview)window.KP_CHAPTER_CORRECTION.reset(wrap,wrap);
-      function draw(){
-        var q=questions[index];answered=false;if(chapterReview)window.KP_CHAPTER_CORRECTION.clear(wrap);var oldReplay=wrap.querySelector('.koepanda-result-reopen');if(oldReplay)oldReplay.remove();prompt.textContent=q.q;feedback.textContent='';next.hidden=true;
-        score.textContent=(index+1)+' / '+questions.length;answers.replaceChildren();
-        if(chapterReview&&q.voice){
-          var listen=document.createElement('button');listen.type='button';
-          listen.textContent='▶ '+q.voice+' を聞く';listen.setAttribute('class','kp198-next');listen.style.marginBottom='8px';
-          listen.onclick=function(){window.KP_CHAPTER_CORRECTION.example(q.voice,feedback)};
-          answers.appendChild(listen);
-        }
-        q.a.forEach(function(val,i){var b=document.createElement('button');b.type='button';b.textContent=val;b.dataset.choice='';
-          b.addEventListener('click',function(){if(answered)return;answered=true;
-            if(i===q.ok){correct++;feedback.textContent='正解！ '+(q.note||'')}else{feedback.textContent='もう一度覚えよう。正解：'+q.a[q.ok]+'。 '+(q.note||'')}
-            Array.prototype.forEach.call(answers.querySelectorAll('[data-choice]'),function(x,j){x.disabled=true;if(j===q.ok)x.classList.add('is-answer')});
-            if(chapterReview&&i!==q.ok)window.KP_CHAPTER_CORRECTION.wrong(wrap,wrap,{label:q.a[q.ok],tip:q.note,voice:q.voice},{label:val},q.q);
-            next.hidden=false;next.textContent=index===questions.length-1?'結果を見る':'次へ →';
-          });answers.appendChild(b)});
-      }
-      next.addEventListener('click',function(){if(next.dataset.restart==='1'){delete next.dataset.restart;index=0;correct=0;if(chapterReview)window.KP_CHAPTER_CORRECTION.reset(wrap,wrap);draw();return}if(index<questions.length-1){index++;draw();return}
-        var isFinalExam=el.id==='kidsFinalPinyinExam',perfect=correct===questions.length;
-        prompt.textContent=isFinalExam&&perfect?'ピンインマスター認定！':'結果：'+correct+' / '+questions.length;answers.replaceChildren();feedback.textContent=isFinalExam?(perfect?'全問正解おめでとう！拼音・声調・拼読・軽声をすべてマスターしたね。':'よくがんばりました！ 間違えた問題を確認して、もう一度挑戦しよう。'):(perfect?'やった！ 全問正解！':'間違えたところをもう一度練習しよう。');score.textContent=isFinalExam?'結果':'';next.textContent='もう一度チャレンジ';next.hidden=false;
-        try{if(perfect&&storageKey)localStorage.setItem(storageKey,'1')}catch(e){}
-        next.dataset.restart='1';
-        if(chapterReview)window.KP_CHAPTER_CORRECTION.finish(wrap,wrap);
-        if(isFinalExam&&typeof window.koepandaQueueResultCelebration==='function'){
-          var resultConfig={score:correct,total:questions.length,title:perfect?'ピンインマスター！':'あと一歩！',kicker:perfect?'全問正解！ おめでとう！':correct>=questions.length-1?'あと1問！ おしい！':'最後までよくがんばったね！',message:perfect?'拼音・声調・拼読・軽声を全部クリア。小音と一緒にピンインマスターになったよ！':correct>=questions.length-1?'あと少しで満点。もう一度チャレンジして、ピンインマスターを目指そう！':'間違えた問題を見直して、もう一度挑戦しよう。'};
-          if(typeof window.koepandaAttachResultReplay==='function')window.koepandaAttachResultReplay(wrap,resultConfig);
-          window.koepandaQueueResultCelebration(resultConfig,120);
-        }
-      });draw();
-    }
     var three=make('kidsThreeSpellingLesson','三拼 · 音をつなごう','声母・介音・韻母を順につなげて、一つの音節を作ろう。');
     three.classList.add('kp223-three-spelling');
     three.querySelectorAll(':scope > h2, :scope > p').forEach(function(el){el.remove()});
@@ -561,19 +523,9 @@
     var neutral=make('kidsNeutralToneLesson','軽声のひみつ','');
     neutral.classList.add('kp-light-studio-host');
     neutral.querySelectorAll(':scope > h2, :scope > p').forEach(function(el){el.remove()});
-    var exam=make('kidsFinalPinyinExam','最終テスト','これまでの拼音、声調、拼読、軽声をまとめて確認しよう。');
-    question(exam,[
-      {q:'「xiě（写）」と同じ声調の音節は？',a:['jiě（姐）','jié（节）','jiē（街）','jiè（借）'],ok:0,note:'xiě と jiě はどちらも第三声。'},
-      {q:'「nǐ hǎo」を続けて発音すると、自然な声調の組み合わせは？',a:['nǐ hǎo','ní hǎo','nì hǎo','nǐ hào'],ok:1,note:'第三声が続くと、前の音節は第二声に変わるよ。'},
-      {q:'「q ＋ ü ＋ an」を拼読した正しい書き方は？',a:['quān','qüān','qiān','qǖan'],ok:0,note:'j・q・x の後では ü の点を省くよ。'},
-      {q:'「guā（瓜）」と声調だけが違う音節は？',a:['guǎ','kuā','guō','guāng'],ok:0,note:'guā は第一声、guǎ は第三声。ほかは韻母や声母も違うよ。'},
-      {q:'「sh + u + ang」を第一声でつないだ音節は？',a:['shuāng','suāng','shāng','shuǎng'],ok:0,note:'声母 sh、介音 u、韻母 ang をつなぎ、第一声を付けるよ。'},
-      {q:'「b」と「p」の違いを正しく説明しているのは？',a:['b は無気音、p は有気音','b は有気音、p は無気音','どちらも有気音','どちらも同じ音'],ok:0,note:'口の形は似ているけれど、p は息を強く出すよ。'},
-      {q:'「māma（妈妈）」の二つ目の ma は？',a:['第一声','第二声','第三声','軽声'],ok:3,note:'軽声は固定した第五声ではなく、短く軽く発音するよ。'},
-      {q:'「jué（觉）」のつづりについて正しいのは？',a:['j の後の ü は点を省く','j の後も ü の点を書く','j の後では u を ü と読む'],ok:0,note:'j・q・x の後の ü は、点を省いて u と書くよ。'},
-      {q:'「xué（学）」を声母・韻母に分けると？',a:['x ＋ üe','x ＋ ue（別々の母音）','sh ＋ uei','s ＋ ü'],ok:0,note:'x の後の üe は、点を省いて xue と書くよ。'},
-      {q:'「zhōng（中）」の声母はどれ？',a:['z','zh','j','ch'],ok:1,note:'zh はそり舌音。z・j・ch とは舌の位置と息の出し方が違うよ。'}
-    ],'koepandaFinalP21Complete');
+    var exam=make('kidsFinalPinyinExam','最終テスト','');
+    exam.classList.add('kp-master-host');
+    exam.querySelectorAll(':scope > h2, :scope > p').forEach(function(el){el.remove()});
   }
 
   function refreshRoadmapLocks(){
@@ -617,6 +569,7 @@
     if(!lessonState)refreshStageStations();
   });
 
+  window.addEventListener('koepandaP21Leave',function(){if(lessonState?.target.id==='kidsFinalPinyinExam')closeLesson()});
   window.koepandaOpenPinyinUnit=function(id){
     if(id==='P18')return openLesson({id:'P18',title:'総合練習'},null)===true;
     var stage=null,unit=null;
