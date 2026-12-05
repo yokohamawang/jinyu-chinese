@@ -22,3 +22,6 @@ body.kp-first-active #pre4Learning,body.kp-first-active main.app > .lesson,body.
 @media(max-width:600px){body.kp-first-active.kp316-active main.app > header.top.kp-course-nav{display:none!important}}
 .kp-first-status{margin:0 8px;color:#6e452b;font-size:13px}.kp-first-status:empty{display:none}
 .kp-first-test{gap:5px;flex-wrap:wrap}.kp-first-test [hidden]{display:none!important}
+
+/* Keep legacy controls available only after leaving the new station view. */
+body.kp-first-active .kp316-shell,body.kp-first-active #kp350UnitProgress{display:none!important}
