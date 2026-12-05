@@ -21,3 +21,9 @@
 .embedded .instrument{min-height:clamp(145px,42vw,194px)}
 .embedded #examples button,.embedded #answers button,.embedded .mode button{min-height:44px}
 .embedded #correction{max-height:calc(100% - 14px)}
+
+@media(max-width:310px){
+ .embedded #studio{gap:4px}
+ .embedded .instrument{min-height:130px}
+ .embedded .info{gap:4px}
+}
