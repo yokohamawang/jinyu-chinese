@@ -140,14 +140,16 @@
       detail.hidden=false;
       refreshStageStations();
       requestAnimationFrame(function(){
-        window.scrollTo({top:returnY,left:0,behavior:'auto'});
+        if(lessonState)return;
+        window.scrollTo({top:returnY,left:0,behavior:'instant'});
         detail.querySelector('[data-unit-id="'+returnUnitId+'"]')?.focus({preventScroll:true});
       });
     }else{
-      restoreRoadmap();
+      restoreRoadmap(returnToDock);
       if(returnToDock){
         requestAnimationFrame(function(){
-          window.scrollTo({top:returnY,left:0,behavior:'auto'});
+          if(lessonState||!returnToDock.isConnected)return;
+          window.scrollTo({top:returnY,left:0,behavior:'instant'});
           returnToDock.focus({preventScroll:true});
         });
       }
@@ -161,6 +163,7 @@
       if(unit.id==='P15')window.alert('整体認読②の読み込みに失敗しました。ページを再読み込みしてください。');
       return false;
     }
+    var origin=lessonState&&!button?lessonState:null;
     if(lessonState)closeLesson();
     if(window.KP_PINYIN_CHAPTER_STATE)window.KP_PINYIN_CHAPTER_STATE.enter(unit.id);
     var rect=(button||detail||root).getBoundingClientRect();
@@ -168,7 +171,9 @@
     var fromFinalsDirectory=!!(detail&&!detail.hidden&&lastStageId==='P9-P13'&&/^P(9|1[0-3])$/.test(unit.id));
     var fromVowelDirectory=!!(detail&&!detail.hidden&&lastStageId==='P1-P2');
     var returnToOwnDirectory=fromInitialsDirectory||fromFinalsDirectory||fromVowelDirectory;
-    lessonState={target:target,returnY:window.scrollY,returnOffset:rect.top,returnToDock:button&&(unit.id==='P21'||button.classList.contains('kp197-tone-dock'))?button:null,returnToOwnDirectory:returnToOwnDirectory,returnUnitId:unit.id};
+    var mapEntry=button?.closest('.kp197-artwork')?button:null;
+    var opened={target:target,returnY:origin?.returnY??window.scrollY,returnOffset:rect.top,returnToDock:mapEntry||origin?.returnToDock||null,returnToOwnDirectory:returnToOwnDirectory,returnUnitId:unit.id};
+    lessonState=opened;
     showRoadmapChrome(false);
     setLessonBodiesHidden();
 
@@ -215,7 +220,7 @@
     back.textContent=fromVowelDirectory?'← 戻る　声のお花畑':fromInitialsDirectory?'← 戻る　声母の森':fromFinalsDirectory?'← 戻る　韻母の湖':'← 戻る　学習ロード';
     back.addEventListener('click',function(){if(unit.id==='P21')window.dispatchEvent(new Event('koepandaP21Back'));else closeLesson()});
     var previousHeader=document.querySelector('.kp148-lesson-header');if(previousHeader)previousHeader.remove();var header=document.createElement('div');header.className='kp148-lesson-header';header.appendChild(back);var lessonName=document.createElement('span');lessonName.className='kp148-lesson-name';lessonName.textContent=unit.title;header.appendChild(lessonName);target.parentNode.insertBefore(header,target);
-    requestAnimationFrame(function(){if(unit.id==='P0-U1'){window.scrollTo({top:0,left:0,behavior:'auto'});return}if(unit.id==='P16'){var p16Anchor=target.querySelector('.kp192-title')||target;var p16Header=document.querySelector('.kp148-lesson-header');var p16HeaderBottom=p16Header&&getComputedStyle(p16Header).display!=='none'?p16Header.getBoundingClientRect().bottom:0;var p16Top=window.scrollY+p16Anchor.getBoundingClientRect().top-p16HeaderBottom-12;window.scrollTo({top:Math.max(0,p16Top),left:0,behavior:'auto'});return}if(unit.id==='P17'){var p17Anchor=target;var p17Header=document.querySelector('.kp148-lesson-header');var p17HeaderBottom=p17Header&&getComputedStyle(p17Header).display!=='none'?p17Header.getBoundingClientRect().bottom:0;var p17Top=window.scrollY+p17Anchor.getBoundingClientRect().top-p17HeaderBottom-12;window.scrollTo({top:Math.max(0,p17Top),left:0,behavior:'auto'});return}if(unit.id==='P14'){var p14Anchor=target.querySelector('.kp240-head')||target;var p14Header=document.querySelector('.kp148-lesson-header');var p14HeaderBottom=p14Header&&getComputedStyle(p14Header).display!=='none'?p14Header.getBoundingClientRect().bottom:0;var p14Top=window.scrollY+p14Anchor.getBoundingClientRect().top-p14HeaderBottom-12;window.scrollTo({top:Math.max(0,p14Top),left:0,behavior:'auto'});return}if(unit.id==='P18'){var p18Anchor=target.querySelector('h2')||target;var p18Header=document.querySelector('.kp148-lesson-header');var p18HeaderBottom=p18Header&&getComputedStyle(p18Header).display!=='none'?p18Header.getBoundingClientRect().bottom:0;var p18Top=window.scrollY+p18Anchor.getBoundingClientRect().top-p18HeaderBottom-12;window.scrollTo({top:Math.max(0,p18Top),left:0,behavior:'auto'});return}if(unit.id==='P19'||unit.id==='P21'){if(!target.hidden&&target.classList.contains('is-roadmap-lesson-active'))window.scrollTo({top:0,left:0,behavior:'instant'});return}if(unit.id==='P1'||unit.id==='P2'||unit.id==='P3V'||unit.id==='P4V'){if(typeof window.koepandaPlaceVowelEntry==='function')window.koepandaPlaceVowelEntry(document.getElementById('kidsVowelGrid'));return}var grid=target.querySelector('[id$="LetterGrid"]');if(grid){var y=grid.getBoundingClientRect().top+window.scrollY-58;window.scrollTo({top:Math.max(0,y),left:0,behavior:'auto'})}else back.scrollIntoView({block:'start',behavior:'auto'})});
+    requestAnimationFrame(function(){if(lessonState!==opened)return;if(unit.id==='P0-U1'){window.scrollTo({top:0,left:0,behavior:'auto'});return}if(unit.id==='P16'){var p16Anchor=target.querySelector('.kp192-title')||target;var p16Header=document.querySelector('.kp148-lesson-header');var p16HeaderBottom=p16Header&&getComputedStyle(p16Header).display!=='none'?p16Header.getBoundingClientRect().bottom:0;var p16Top=window.scrollY+p16Anchor.getBoundingClientRect().top-p16HeaderBottom-12;window.scrollTo({top:Math.max(0,p16Top),left:0,behavior:'auto'});return}if(unit.id==='P17'){var p17Anchor=target;var p17Header=document.querySelector('.kp148-lesson-header');var p17HeaderBottom=p17Header&&getComputedStyle(p17Header).display!=='none'?p17Header.getBoundingClientRect().bottom:0;var p17Top=window.scrollY+p17Anchor.getBoundingClientRect().top-p17HeaderBottom-12;window.scrollTo({top:Math.max(0,p17Top),left:0,behavior:'auto'});return}if(unit.id==='P14'){var p14Anchor=target.querySelector('.kp240-head')||target;var p14Header=document.querySelector('.kp148-lesson-header');var p14HeaderBottom=p14Header&&getComputedStyle(p14Header).display!=='none'?p14Header.getBoundingClientRect().bottom:0;var p14Top=window.scrollY+p14Anchor.getBoundingClientRect().top-p14HeaderBottom-12;window.scrollTo({top:Math.max(0,p14Top),left:0,behavior:'auto'});return}if(unit.id==='P18'||unit.id==='P19'||unit.id==='P21'){if(!target.hidden&&target.classList.contains('is-roadmap-lesson-active'))window.scrollTo({top:0,left:0,behavior:'instant'});return}if(unit.id==='P1'||unit.id==='P2'||unit.id==='P3V'||unit.id==='P4V'){if(typeof window.koepandaPlaceVowelEntry==='function')window.koepandaPlaceVowelEntry(document.getElementById('kidsVowelGrid'));return}var grid=target.querySelector('[id$="LetterGrid"]');if(grid){var y=grid.getBoundingClientRect().top+window.scrollY-58;window.scrollTo({top:Math.max(0,y),left:0,behavior:'auto'})}else back.scrollIntoView({block:'start',behavior:'auto'})});
     // Like the single-vowel drill, play after the lesson is mounted, still in the original click.
     if(/^P(?:[3-9]|1[0-3])$/.test(unit.id)&&typeof target.kpPlayCurrentModel==='function')target.kpPlayCurrentModel();
     return true;
@@ -259,14 +264,15 @@
     return b;
   }
 
-  function restoreRoadmap(){
+  function restoreRoadmap(skipOldAnchor){
     if(!root)return;
     root.classList.remove('is-stage-detail-open');
     detail.hidden=true;
     root.querySelectorAll('.pinyin-world').forEach(function(w){w.hidden=false});
+    if(skipOldAnchor===true||skipOldAnchor?.nodeType===1)return;
     var target=lastStageEntry;
     requestAnimationFrame(function(){
-      if(target){
+      if(!lessonState&&target?.isConnected){
         var y=target.getBoundingClientRect().top+window.scrollY-lastStageTop;
         window.scrollTo({top:Math.max(0,y),left:0,behavior:'auto'});
         target.focus({preventScroll:true});
@@ -378,13 +384,15 @@
     var picture=document.createElement('img');picture.alt='';picture.className='kp197-map-image';picture.width=749;picture.height=2348;picture.loading='eager';picture.decoding='async';picture.fetchPriority='high';
     var mapRetry=document.createElement('button');mapRetry.type='button';mapRetry.className='kp197-map-retry';mapRetry.textContent='マップをもう一度読み込む';mapRetry.hidden=true;
     picture.addEventListener('load',function(){artwork.classList.remove('is-image-failed');mapRetry.hidden=true});
+    const fastMap='./assets/pinyin/ten-island-map.webp?v=301.551';
+    const backupMap='./assets/pinyin/roadmap-ten-islands-unlocked.svg?v=301.307';
+    let usingBackup=false;
     picture.addEventListener('error',function(){
-      if(picture.dataset.recoveryAttempt==='1'){artwork.classList.add('is-image-failed');mapRetry.hidden=false;return;}
-      picture.dataset.recoveryAttempt='1';
-      picture.src='./assets/pinyin/roadmap-ten-islands-unlocked.svg?v=301.307&kp_image_retry='+Date.now();
+      if(usingBackup){artwork.classList.add('is-image-failed');mapRetry.hidden=false;return;}
+      usingBackup=true;picture.src=backupMap;
     });
-    mapRetry.addEventListener('click',function(){picture.dataset.recoveryAttempt='0';picture.src='./assets/pinyin/roadmap-ten-islands-unlocked.svg?v=301.307&kp_image_retry='+Date.now()});
-    picture.src='./assets/pinyin/roadmap-ten-islands-unlocked.svg?v=301.307';artwork.appendChild(picture);artwork.appendChild(mapRetry);
+    mapRetry.addEventListener('click',function(){usingBackup=false;picture.src=fastMap+'&retry='+Date.now()});
+    picture.src=fastMap;artwork.appendChild(picture);artwork.appendChild(mapRetry);
     // Island 8's title in the illustration is clipped. Use the exact lesson title as a vector label,
     // leaving the printed subtitle, stars, and independently clickable island unchanged.
     var title8=document.createElementNS('http://www.w3.org/2000/svg','svg');

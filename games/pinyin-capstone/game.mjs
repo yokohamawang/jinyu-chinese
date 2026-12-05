@@ -1,15 +1,17 @@
 import {bank,kinds,titles,focusLabels,historyFor,keyToFocus,draft} from './adventure.mjs?v=301.546';
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+const embedded=window.parent!==window;
+if(embedded)document.documentElement.classList.add('embedded');
 const map=$('#map'),audio=new Audio(),slots=$('#slots'),choices=$('#choices'),live=$('#live');
 audio.playsInline=true;
 const nodes=[],points=[[34,153],[108,103],[180,145],[249,90],[319,129],[391,73]],ns='http://www.w3.org/2000/svg';
 function svg(parent,type,attrs){const n=document.createElementNS(ns,type);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);$(parent).append(n);return n;}
 for(let k=0;k<43;k++)svg('#stars','circle',{cx:(k*71+4)%440,cy:(k*31+8)%112,r:k%7===0?1.3:.64,fill:k%3?'#c4e8f0':'#d4ccff',opacity:.32+k%5*.11});
 points.forEach(([x,y],i)=>{const g=svg('#nodes','circle',{cx:x,cy:y,r:9,class:'node'});nodes.push(g);const t=svg('#nodes','text',{x,y:y+3,'text-anchor':'middle',fill:'#081a2c','font-size':9,'font-weight':900,'pointer-events':'none'});t.textContent=i+1;});
-let examSkills=[],historyRows=[],forced=[],legacyRows=[],personal=false, roundErrors=new Set(),actualOld=new Map(),persisting=false,roundNo=0,items=[],index=0,part=0,stage='home',busy=false,missed=false,assisted=false,safeResult=false,first=0,token=0,timers=new Set(),outcomes=new Map(),retryAdded=new Set(),taskChoices=[];
+let examSkills=[],historyRows=[],forced=[],legacyRows=[],personal=false, roundErrors=new Set(),actualOld=new Map(),persisting=false,roundNo=0,items=[],index=0,part=0,stage='home',busy=false,missed=false,assisted=false,safeResult=false,first=0,token=0,mediaTimer=0,timers=new Set(),outcomes=new Map(),retryAdded=new Set(),taskChoices=[];
 const pad=n=>String(n).padStart(2,'0');
 const after=(ms,fn)=>{const id=setTimeout(()=>{timers.delete(id);fn()},ms);timers.add(id);return id;};
-function stop(){token++;for(const id of timers)clearTimeout(id);timers.clear();audio.pause();audio.onended=null;audio.onerror=null;busy=false;}
+function stop(){token++;clearTimeout(mediaTimer);for(const id of timers)clearTimeout(id);timers.clear();audio.pause();audio.onended=null;audio.onerror=null;busy=false;}
 function show(which){stage=which;$('#start').hidden=which!=='home';$('#play').hidden=which!=='play';$('#result').hidden=which!=='result';$('#home').hidden=which==='home';}
 function progress(){ $('#progress').textContent=pad(index)+' / '+pad(items.length||12); }
 function animate(i){const [x,y]=points[i];$('#craft').style.transform='translate('+x+'px,'+y+'px)';nodes.forEach((n,j)=>n.classList.toggle('active',j===i));}
@@ -18,9 +20,11 @@ function playList(urls,done,failed=done){
  const rev=++token;audio.pause();let n=0;
  function one(){
   if(rev!==token)return;
-  const finish=()=>{if(rev!==token)return;if(++n<urls.length)after(350,one);else done();};
-  const fail=()=>{if(rev===token){token++;failed();}};
-  audio.onerror=fail;audio.onended=finish;audio.src=urls[n];audio.play().catch(fail);
+  const finish=()=>{if(rev!==token)return;clearTimeout(mediaTimer);if(++n<urls.length)after(350,one);else done();};
+  const fail=()=>{if(rev===token){token++;clearTimeout(mediaTimer);audio.pause();failed();}};
+  audio.onerror=fail;audio.onended=finish;mediaTimer=setTimeout(fail,6500);audio.src=urls[n];
+  try{audio.play().catch(fail)}catch(_){fail();}
+
  }
  one();
 }
@@ -80,7 +84,8 @@ function pick(value){
  setBusy(true);$('#compare').hidden=true;
  nodes[kinds.indexOf(q.kind)].classList.add('lit');$('#burst').textContent=q.target||value;map.classList.add('hit');
  live.textContent=q.note||'信号がつながった！';
- const advance=()=>after(1050,()=>{index++;if(index>=items.length)finish();else render();});
+ const hitAt=performance.now();
+ const advance=()=>after(Math.max(180,720-(performance.now()-hitAt)),()=>{index++;if(index>=items.length)finish();else render();});
  if(q.parts)playList([q.audio],advance);else advance();
 }
 function begin(custom=null){
@@ -141,3 +146,9 @@ if(window.parent!==window){window.parent.postMessage({type:'kp-capstone-ready'},
 else $('#history').textContent='ゲストモード：記録は保存しません。';
 
 addEventListener('pagehide',home);home();
+if(embedded){
+ const shell=document.querySelector('main');let lastHeight=0,raf=0;
+ const size=()=>{raf=0;const height=Math.ceil(shell.getBoundingClientRect().height);if(height!==lastHeight){lastHeight=height;window.parent.postMessage({type:'kp-capstone-height',height},location.origin);}};
+ new ResizeObserver(()=>{if(!raf)raf=requestAnimationFrame(size);}).observe(shell);
+ size();
+}

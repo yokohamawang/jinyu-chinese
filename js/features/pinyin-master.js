@@ -12,7 +12,7 @@
  function open(){
   stop();const host=document.getElementById('kidsFinalPinyinExam');if(!host)return;
   frame=document.createElement('iframe');frame.className='kp-master-frame';frame.title='ピンインマスター：最終テスト';
-  frame.allow='autoplay';frame.src='./games/pinyin-master/index.html?v=301.550';
+  frame.allow='autoplay';frame.src='./games/pinyin-master/index.html?v=301.551';
   host.appendChild(frame);
  }
  function trigger(name,detail){window.dispatchEvent(new CustomEvent(name,{detail}));}

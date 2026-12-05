@@ -6,7 +6,7 @@
  function open(){
   stop();const host=document.getElementById('kidsNeutralToneLesson');if(!host)return;
   frame=document.createElement('iframe');frame.className='kp-light-studio-frame';frame.title='音のスタジオ：軽声のひみつ';
-  frame.setAttribute('allow','autoplay');frame.src='./games/light-tone-studio/index.html?v=301.549';
+  frame.setAttribute('allow','autoplay');frame.src='./games/light-tone-studio/index.html?v=301.551';
   host.appendChild(frame);
  }
  window.addEventListener('koepandaP19Open',open);window.addEventListener('koepandaP19Stop',stop);

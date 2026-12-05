@@ -1,9 +1,9 @@
 import {deck,groups,sections,sameAnswer} from './bank.mjs?v=301.550';
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)], audio=$('#voice'),confirm=$('#confirm'),exit=$('#exit');
 const embedded=window.parent!==window;
-let runNo=-1,index=0,session=[],attempts=[],selected=null,heard=false,playing=false,epoch=0,review=false,mode='intro',locked=false,saved=new Map(),editing=false,options=[],leavingRoad=false;
+let runNo=-1,index=0,session=[],attempts=[],selected=null,heard=false,playing=false,epoch=0,mediaTimer=0,review=false,mode='intro',locked=false,saved=new Map(),editing=false,options=[],leavingRoad=false;
 const fmt=n=>String(n).padStart(2,'0');
-function stop(){epoch++;audio.pause();audio.onended=null;audio.onerror=null;playing=false;}
+function stop(){epoch++;clearTimeout(mediaTimer);audio.pause();audio.onended=null;audio.onerror=null;playing=false;}
 function tell(data){if(embedded)window.parent.postMessage(data,location.origin);}
 function scrollTop(){if(embedded)tell({type:'kp-master-top'});else window.scrollTo(0,0);}
 function say(x){$('#status').textContent=x;}
@@ -12,12 +12,12 @@ function play(url,{finished=null,replay=false}={}){
  stop();const ticket=epoch;playing=true;
  if(!replay){$('#audio').textContent='再生中…';$('#audio').disabled=true;sync();}
  audio.onended=()=>{
-  if(ticket!==epoch)return;playing=false;
+  if(ticket!==epoch)return;clearTimeout(mediaTimer);playing=false;
   if(!replay){heard=true;$('#audio').textContent='▶ もう一度聞く';$('#audio').disabled=false;sync();}
   if(finished)finished();
  };
  const fail=()=>{if(ticket!==epoch)return;stop();if(!replay){$('#audio').textContent='▶ もう一度聞く';$('#audio').disabled=false;say('音が再生されませんでした。もう一度押してください。');sync();}else if(finished)finished();};
- audio.onerror=fail;audio.src=url;
+ audio.onerror=fail;mediaTimer=setTimeout(fail,6500);audio.src=url;
  try{audio.play().catch(fail)}catch(_){fail();}
 }
 function fmtStage(q){

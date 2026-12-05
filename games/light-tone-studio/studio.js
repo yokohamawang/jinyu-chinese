@@ -16,10 +16,10 @@ for(const cx of [105,315])for(const r of [36,52,68])art('#loops','circle',{cx,cy
 const bars=Array.from({length:50},(_,i)=>{const x=12+i*8.04,len=3+Math.abs(Math.sin(i*.71)*Math.cos(i*.21))*25;return art('#bars','line',{x1:x,x2:x,y1:90-len,y2:90+len,class:'bar'});});
 const examples=['mama','baba','xuexi'];
 const embedded=window.parent!==window;if(embedded)document.documentElement.classList.add('embedded');
-let fullAttempt=false, view='learn', phase='idle',key=examples[0],round=[],index=0,mistakes=new Set(),lastMistakes=[],first=0,wrongThis=false,serial=0,frame=0,timer=0,revealed=false;
+let fullAttempt=false, view='learn', phase='idle',key=examples[0],round=[],index=0,mistakes=new Set(),lastMistakes=[],first=0,wrongThis=false,serial=0,frame=0,timer=0,mediaTimer=0,revealed=false;
 function setPhase(p){phase=p;root.dataset.phase=p;const locked=['playing','correct'].includes(p);$('#listen').disabled=locked;answers.forEach(b=>b.disabled=p!=='pick');}
 function stop(){
- serial++;clearTimeout(timer);cancelAnimationFrame(frame);audio.pause();audio.onended=null;audio.onerror=null;gear.classList.remove('on');
+ serial++;clearTimeout(timer);clearTimeout(mediaTimer);cancelAnimationFrame(frame);audio.pause();audio.onended=null;audio.onerror=null;gear.classList.remove('on');
  syl.forEach(x=>x.classList.remove('current'));bars.forEach(b=>b.classList.remove('played'));
 }
 function count(){const l=n=>String(n).padStart(2,'0');return view==='learn'?l(examples.indexOf(key)+1)+' / 03':l(index+(phase==='done'?0:1))+' / '+l(round.length);}
@@ -66,7 +66,7 @@ function play({afterPlay=null,again=false}={}){
   if(rev!==serial)return;stop();setPhase(view==='learn'?'idle':'retry');$('#listen-label').textContent='もう一度聞く';
   $('#status').textContent='音声を再生できませんでした。もう一度押してください。';
  }
- audio.onended=ended;audio.onerror=fail;
+ audio.onended=ended;audio.onerror=fail;mediaTimer=setTimeout(fail,6500);
  audio.src='audio/'+key+'.mp3';try{audio.play().then(()=>{if(rev===serial)paint();}).catch(fail);}catch(_){fail();}
 }
 function select(k){
@@ -131,9 +131,9 @@ correctionListen.addEventListener('click',()=>{
  if(!correction.open||correctionListen.disabled)return;
  stop();const rev=serial;
  correctionListen.disabled=true;$('#correction-status').textContent='再生中…';
- const done=(failure)=>{if(rev!==serial||!correction.open)return;correctionListen.disabled=false;$('#correction-status').textContent=failure?'音声を再生できませんでした。':'';
+ const done=(failure)=>{if(rev!==serial||!correction.open)return;stop();correctionListen.disabled=false;$('#correction-status').textContent=failure?'音声を再生できませんでした。':'';
  };
- audio.onended=()=>done(false);audio.onerror=()=>done(true);audio.src='audio/'+key+'.mp3';
+ audio.onended=()=>done(false);audio.onerror=()=>done(true);mediaTimer=setTimeout(()=>done(true),6500);audio.src='audio/'+key+'.mp3';
  try{audio.play().catch(()=>done(true));}catch(_){done(true);}
 });
 $('#correction-next').addEventListener('click',keepGoing);

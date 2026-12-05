@@ -9,7 +9,7 @@
     const focus=examFocus;close();examFocus=focus;const host=document.getElementById('kidsIslandReviewLesson');if(!host)return;
     frame=document.createElement('iframe');
     frame.title='ピンイン総合ミッション';frame.className='kp-capstone-frame';
-    frame.setAttribute('allow','autoplay');frame.src='./games/pinyin-capstone/index.html?v=301.550';
+    frame.setAttribute('allow','autoplay');frame.src='./games/pinyin-capstone/index.html?v=301.551';
     host.appendChild(frame);
   }
   async function getSession(){
@@ -23,7 +23,10 @@
     if(event.origin!==location.origin||!frame||event.source!==frame.contentWindow)return;
     const active=frame,data=event.data;
     if(!data||typeof data!=='object')return;
-    if(data.type==='kp-capstone-ready'){
+    if(data.type==='kp-capstone-height'&&Number.isFinite(data.height)&&data.height>=160&&data.height<=1800){
+      const height=(Math.ceil(data.height)+1)+'px';
+      if(frame.style.height!==height)frame.style.height=height;
+    }else if(data.type==='kp-capstone-ready'){
       if(examFocus.length)send({type:'kp-capstone-exam-focus',skills:examFocus});
       try{
         const user=await getSession();
