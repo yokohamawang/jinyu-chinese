@@ -14,3 +14,7 @@ html body dialog.kca-dialog>.kca-start{display:block!important;box-sizing:border
 html body dialog.kca-dialog>.kca-start[hidden]{visibility:hidden!important;pointer-events:none!important}
 html body dialog.kca-dialog>.kca-fx{position:absolute!important;inset:0!important;pointer-events:none!important}
 @media(max-height:550px){html body dialog.kca-dialog[open]{grid-template-rows:auto auto minmax(0,1fr) 32px 40px!important;gap:4px!important;padding:7px!important}html body dialog.kca-dialog>.kca-board{gap:4px!important;padding:4px 4px 8px!important}html body dialog.kca-dialog .kca-tile strong{font-size:clamp(12px,4dvh,23px)!important}}
+
+/* Stable small viewport; reserve the action row even during play. */
+html body dialog.kca-dialog[open]{height:min(620px,calc(var(--kca-vh,100svh) - 32px))!important;max-height:calc(var(--kca-vh,100svh) - 32px)!important;overscroll-behavior:contain!important}
+html body dialog.kca-dialog>.kca-start{touch-action:manipulation!important}
