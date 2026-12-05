@@ -1,2 +1,1 @@
-Existing initial/final recordings + eSpeak Mandarin synthetic syllable, not human recording. Temporary pending native recording review.
-ba, bu, pa, pu, ma, mu, fa, fu, da, di, du, ta, ti, tu, na, ni, nu, la, li, lu, ga, gu, ka, ku, ha, hu, ju, jie, qu, qie, xu, xie, zha, zhu, zhe, cha, chu, che, sha, shu, she, ru, re, za, zu, ze, ca, cu, ce, sa, su, se
+52 temporary sequences: existing initial/final recordings, 350 ms gaps, eSpeak Mandarin female variant f3, speed 105, short syllables slowed with pitch-preserving atempo, RMS matched. Not natural neural TTS; pronunciation requires native listening review.
