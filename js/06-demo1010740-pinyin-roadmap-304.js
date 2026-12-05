@@ -383,37 +383,38 @@
     var artwork=document.createElement('div');artwork.className='kp197-artwork';
     var picture=document.createElement('img');picture.alt='';picture.className='kp197-map-image';picture.width=749;picture.height=2348;picture.loading='eager';picture.decoding='async';picture.fetchPriority='high';
     var mapRetry=document.createElement('button');mapRetry.type='button';mapRetry.className='kp197-map-retry';mapRetry.textContent='マップをもう一度読み込む';mapRetry.hidden=true;
-    picture.addEventListener('load',function(){artwork.classList.remove('is-image-failed');mapRetry.hidden=true});
-    const fastMap='./assets/pinyin/ten-island-map.webp?v=301.551';
-    const backupMap='./assets/pinyin/roadmap-ten-islands-unlocked.svg?v=301.307';
-    let usingBackup=false;
-    picture.addEventListener('error',function(){
-      if(usingBackup){artwork.classList.add('is-image-failed');mapRetry.hidden=false;return;}
-      usingBackup=true;picture.src=backupMap;
-    });
-    mapRetry.addEventListener('click',function(){usingBackup=false;picture.src=fastMap+'&retry='+Date.now()});
-    picture.src=fastMap;artwork.appendChild(picture);artwork.appendChild(mapRetry);
-    // Island 8's title in the illustration is clipped. Use the exact lesson title as a vector label,
-    // leaving the printed subtitle, stars, and independently clickable island unchanged.
-    var title8=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    title8.setAttribute('viewBox','0 0 157 31');
-    title8.setAttribute('aria-hidden','true');
-    title8.setAttribute('focusable','false');
-    title8.style.cssText='position:absolute;left:'+506/749*100+'%;top:'+1563/2348*100+'%;width:'+157/749*100+'%;height:'+31/2348*100+'%;pointer-events:none;z-index:1;display:none;';
-    title8.innerHTML='<rect width="157" height="31" rx="2" fill="#fff"/><text x="5" y="23.5" fill="#151365" font-family="Hiragino Kaku Gothic ProN, Noto Sans CJK JP, sans-serif" font-size="23" font-weight="900">軽声のひみつ</text>';
-    picture.addEventListener('load',function(){title8.style.display='block'});
-    picture.addEventListener('error',function(){title8.style.display='none'});
-    artwork.appendChild(title8);
-
+    // Both signs are painted in the optimized image. The normal dock contains no visual text.
+    const fastMap='./assets/pinyin/ten-island-map.webp?v=301.552';
     var dock=document.createElement('button');
     dock.type='button';
     dock.className='kp197-tone-dock';
     dock.setAttribute('aria-label','出発の桟橋：四声のしくみを学ぶ');
-    dock.innerHTML='<span>出発の桟橋<br>四声を聞く ›</span>';
+    dock.hidden=true;
+    artwork.setAttribute('aria-busy','true');
+    let retried=false;
+    function requestMap(retry){picture.src=retry?fastMap+'&retry='+Date.now():fastMap;}
+    picture.addEventListener('load',function(){
+      dock.textContent='';
+      artwork.classList.remove('is-image-failed');
+      artwork.removeAttribute('aria-busy');
+      mapRetry.hidden=true;
+      dock.hidden=false;
+    });
+    picture.addEventListener('error',function(){
+      if(!retried){retried=true;requestMap(true);return;}
+      artwork.classList.add('is-image-failed');
+      artwork.removeAttribute('aria-busy');
+      mapRetry.hidden=false;
+      dock.textContent='出発の桟橋：四声を聞く ›';
+      dock.hidden=false;
+    });
+    mapRetry.addEventListener('click',function(){retried=false;artwork.setAttribute('aria-busy','true');requestMap(true)});
+    artwork.appendChild(picture);artwork.appendChild(mapRetry);
     dock.addEventListener('click',function(){
       openLesson(getUnit('P0-U1'),dock);
     });
     artwork.appendChild(dock);
+    requestMap(false);
     /* Hitboxes follow artwork island centers. Keep targets inside each island, never on connecting bridges. */
     var positions=[{x:6,y:6,w:60,h:5.5},{x:35,y:13,w:60,h:5.5},{x:5,y:21.5,w:60,h:5.5},{x:35,y:29.5,w:60,h:5.5},{x:5,y:37.5,w:60,h:5.5},{x:35,y:46,w:60,h:5.5},{x:5,y:54.5,w:60,h:5.5},{x:35,y:64,w:60,h:5.5},{x:5,y:74,w:60,h:5.5},{x:30,y:86,w:60,h:5.5}];
     islandSpecs.forEach(function(spec,index){

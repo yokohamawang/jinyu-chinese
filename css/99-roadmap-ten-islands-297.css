@@ -13,39 +13,17 @@
 #pinyinRoadmap .kp197-island-lock-cover{position:absolute;z-index:1;display:block;width:3.85%;height:1.58%;pointer-events:none;border-radius:5px;background:linear-gradient(110deg,#fffdfa,#f9fbf9);box-shadow:0 0 2px 1px #fafbf9}
 #pinyinRoadmap .is-image-failed>.kp197-island-lock-cover{display:none}
 
-/* The pier and boat are part of the map. Its transparent hit area also includes the label. */
+/* The artwork carries the label. This button supplies only the touch and keyboard target. */
 #pinyinRoadmap .kp197-tone-dock {
-  position: absolute;
-  top: 4.3%;
-  left: 12%;
-  width: 84%;
-  height: 9.3%;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
+  position:absolute;top:4.3%;left:12%;width:84%;height:9.3%;
+  padding:0;border:0;background:transparent;box-shadow:none;
+  cursor:pointer;touch-action:manipulation;
 }
-#pinyinRoadmap .kp197-tone-dock span {
-  position: absolute;
-  left: 30%;
-  transform: translateX(-50%);
-  padding: 5px 9px;
-  border-radius: 10px;
-  background: #fffdf3;
-  box-shadow: 0 2px 3px #13597755;
-  color: #165575;
-  font: 700 clamp(12px,3vw,16px)/1.3 system-ui;
-}
-#pinyinRoadmap .kp197-tone-dock:active span { transform: translate(-50%, 2px); }
+#pinyinRoadmap .kp197-tone-dock[hidden]{display:none!important}
+#pinyinRoadmap .kp197-tone-dock:focus-visible{outline:2px solid #2478a0;outline-offset:2px}
 #pinyinRoadmap .is-image-failed > .kp197-tone-dock {
-  position: static;
-  justify-content: center;
-  width: 100%;
-  height: auto;
-  min-height: 48px;
+  position:static;width:100%;height:auto;min-height:56px;
+  padding:12px;border:1px solid #bcdccb;border-radius:15px;
+  background:#fffdf3;color:#15526a;text-align:left;
+  font:750 16px/1.3 system-ui;
 }
-
-#pinyinRoadmap .is-image-failed > .kp197-tone-dock span { position: static; transform: none; }
