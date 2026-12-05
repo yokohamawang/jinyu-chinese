@@ -65,7 +65,7 @@ function open(c){
   function renderCatchLike(){ready=false;miss=false; field.classList.add('kh-free'); stopLoop();field.replaceChildren();hud();}
   function render(){ if(c.mode==='pick') renderPick(); else renderCatchLike(); }
 
-  d.showModal();
+  window.KPGameViewport.open(d,control);
   attachBasketControls(c.mode!=='pick');
   render();
   status.textContent=c.note;
