@@ -1,0 +1,24 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b1425"><title>ピンイン総合ミッション | KoePanda</title><link rel="stylesheet" href="game.css?v=301.546"><script type="module" src="game.mjs?v=301.546"></script></head>
+<body><main>
+<header><div><p>KOEPANDA / ISLAND 09</p><h1>ピンイン総合ミッション</h1></div><button id="home" hidden>地図へ</button></header>
+<section id="map" aria-label="六つの拠点">
+<svg viewBox="0 0 440 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="g" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#101b36"/><stop offset="1" stop-color="#285458"/></linearGradient><linearGradient id="track"><stop stop-color="#70eacb"/><stop offset="1" stop-color="#ecc083"/></linearGradient></defs>
+<path fill="url(#g)" d="M0 0h440v200H0z"/><g id="stars"></g>
+<circle cx="320" cy="46" r="18" fill="#dacaf9" opacity=".85"/>
+<path fill="#21345d" d="M0 107L70 45l56 44 43-29 62 63 42-33 42 19 54-41 71 64v68H0z"/>
+<path fill="#172b46" d="M0 157l67-37 48 19 65-31 73 38 87-29 100 46v37H0z"/>
+<path fill="none" d="M34 153L108 103 180 145 249 90 319 129 391 73" stroke="#bad0ec" stroke-opacity=".48" stroke-width="3"/>
+<path id="luminous" fill="none" d="M34 153L108 103 180 145 249 90 319 129 391 73" stroke="url(#track)" stroke-width="4"/>
+<g id="nodes"></g><circle id="craft" r="5" fill="#fff4cf"/></svg>
+<div id="map-label"><span>総復習 / SIGNAL MAP</span><span id="progress">00 / 12</span></div>
+<div id="burst" aria-hidden="true"></div>
+</section>
+<section id="start" class="panel">
+<h2>六つの拠点に、音を届けよう。</h2><p>四声・声母と韻母・二拼・三拼・整体認読・軽声と連読。</p>
+<button id="launch" class="action">ミッション開始 ↗</button>
+<p id="history" class="footnote" role="status">復習データを確認しています…</p>
+<a class="clinic" href="../../pronunciation-clinic.html" target="_top">聞き分けクリニック ›</a></section>
+<section id="play" class="panel" hidden><div class="row"><h2 id="mode"></h2><span id="tag" hidden>重点復習</span><button id="replay" class="replay">もう一度聞く</button></div><p id="prompt"></p><div id="slots" hidden></div><div id="choices"></div><p id="live" aria-live="polite"></p><button id="compare" hidden>二つの音を聞き比べる</button></section>
+<section id="result" class="panel" hidden><h2>交信完了！</h2><p id="score"></p><p id="passed"></p><p id="focus"></p><p id="sync" class="footnote" role="status"></p><button id="focusplay" class="action">重点だけもう一周 ↗</button><button id="restart">ミッションを選ぶ</button></section>
+</main></body></html>

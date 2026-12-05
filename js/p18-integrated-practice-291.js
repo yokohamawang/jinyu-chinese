@@ -171,6 +171,6 @@ window.KP_PINYIN_REVIEW={
   window.dispatchEvent(new CustomEvent('koepandaPinyinDueReview',{detail:items}));return true;
  }
 };
-function init(){mount(document.getElementById('kidsIslandReviewLesson'),false);mount(document.getElementById('kidsFinalPinyinExam'),true);return !!document.querySelector('#kidsIslandReviewLesson[data-large-cards]')&&!!document.querySelector('#kidsFinalPinyinExam[data-large-cards]')}
+function init(){mount(document.getElementById('kidsFinalPinyinExam'),true);return !!document.querySelector('#kidsFinalPinyinExam[data-large-cards]')}
 if(document.getElementById('kidsCourse')){var observer=new MutationObserver(function(){if(init())observer.disconnect()});if(!init())observer.observe(document.documentElement,{childList:true,subtree:true});}
 })();

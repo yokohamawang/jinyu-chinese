@@ -436,59 +436,8 @@
     /* P18 is an independent mixed review, not a shortcut back into completed lessons. */
     var review=document.getElementById('kidsIslandReviewLesson');
     if(!review){
-      review=document.createElement('section');review.id='kidsIslandReviewLesson';review.className='kids-lesson-card kp198-review kp240-whole';review.hidden=true;
-      review.innerHTML='<header class="kp240-head"><span class="kp240-kicker">総合練習 · MIX</span><h2>いろいろな音をまとめて練習</h2><p>整体認読・二拼・三拼・声調・軽声をまぜて聞き分けよう。</p></header><a class="kp240-action" href="./pronunciation-clinic.html" style="display:block;text-align:center;text-decoration:none;margin:8px 0">聞き分けクリニック ›</a><div class="kp18-modes" role="group" aria-label="練習方法"><button type="button" class="kp240-action primary" data-mode="practice" aria-pressed="true">自由練習</button><button type="button" class="kp240-action" data-mode="test" aria-pressed="false">小テスト</button></div><div class="kp240-progress"><span class="kp18-count">1 / 10</span><div class="kp240-track"><i class="kp18-progress"></i></div></div><section class="kp18-question" aria-live="polite"><span class="kp18-category">整体認読</span><p class="kp18-prompt">聞こえた音はどれ？</p><button type="button" class="kp240-action primary kp18-hear">▶ 音を聞く</button></section><div class="kp240-options kp18-options"></div><p class="kp240-status kp18-feedback" role="status" aria-live="polite">音を聞いて、答えを選ぼう。</p><button type="button" class="kp240-action primary kp18-next" disabled>次の問題 →</button>';
-      var style=document.createElement('style');style.id='kp198-review-style';style.textContent=`
-#kidsCourse > #kidsIslandReviewLesson{box-sizing:border-box;width:min(100%,760px);max-width:760px;margin:0 auto;padding:clamp(16px,4vw,26px) clamp(14px,4vw,24px) 80px!important;color:#385f53;background:#fffdf8;border:1px solid #e2e9dd;border-radius:26px;box-shadow:0 8px 24px rgba(54,91,72,.08);overflow:hidden}
-#kidsIslandReviewLesson .kp240-head{margin:0 0 16px}#kidsIslandReviewLesson .kp240-head h2{margin:8px 0 4px;color:#345b50;font-size:clamp(24px,6vw,32px);line-height:1.25;font-weight:900}#kidsIslandReviewLesson .kp240-head p{margin:0;color:#78867e;font-size:14px;line-height:1.6;font-weight:650}
-#kidsIslandReviewLesson .kp18-modes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 16px}#kidsIslandReviewLesson .kp18-modes button,#kidsIslandReviewLesson .kp18-next,#kidsIslandReviewLesson .kp18-hear{min-height:50px;border-radius:16px;transition:transform .12s ease,box-shadow .12s ease}#kidsIslandReviewLesson button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #dce4d8}
-#kidsIslandReviewLesson .kp18-question{display:grid;justify-items:center;gap:10px;margin:12px 0;padding:20px 15px;border:1px solid #e2e9dd;border-radius:22px;background:radial-gradient(ellipse at 50% 15%,#fff 0,#fffdf8 68%,#f7f8ef 100%);box-shadow:0 5px 0 #e8e9dd;text-align:center}
-#kidsIslandReviewLesson .kp18-category{display:inline-flex;padding:5px 11px;border-radius:99px;background:#edf3e8;color:#627d65;font-size:13px;font-weight:850}.kp18-prompt{margin:0;color:#345b50;font-size:clamp(19px,5vw,25px);font-weight:900;line-height:1.45}.kp18-hear[hidden]{display:none!important}
-#kidsIslandReviewLesson .kp18-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0 6px}#kidsIslandReviewLesson .kp18-options button{min-height:60px;padding:10px 8px;border:1.5px solid #dce5d8;border-radius:17px;background:#fffefa;color:#456b5a;font-size:clamp(17px,4.5vw,22px);font-weight:900;box-shadow:0 4px 0 #e3e8df;touch-action:manipulation;transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease}#kidsIslandReviewLesson .kp18-options button:disabled{opacity:1}#kidsIslandReviewLesson .kp18-options button.is-correct{border-color:#79b49a;background:#eaf6ee;color:#376d55}#kidsIslandReviewLesson .kp18-options button.is-wrong{border-color:#e4b7bd;background:#fff0f1;color:#9a5964}
-#kidsIslandReviewLesson .kp18-feedback{min-height:28px;margin:10px 2px 12px;text-align:center;font-size:15px}#kidsIslandReviewLesson .kp18-next{display:block;width:100%;margin:5px 0 0}#kidsIslandReviewLesson .kp18-next:disabled{opacity:.48;box-shadow:none}
-#kidsIslandReviewLesson .kp18-next{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 5px 12px #203c2a24}#kidsIslandReviewLesson{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
-@media(max-width:390px){#kidsIslandReviewLesson .kp18-question{padding:17px 12px}#kidsIslandReviewLesson .kp18-options{gap:8px}#kidsIslandReviewLesson .kp18-options button{min-height:56px}}
-@media(prefers-reduced-motion:reduce){#kidsIslandReviewLesson button{transition:none!important}}
-`;
-      document.head.appendChild(style);
+      review=document.createElement('section');review.id='kidsIslandReviewLesson';review.className='kids-lesson-card kp-capstone-host';review.hidden=true;
       document.getElementById('kidsCourse').appendChild(review);
-      (function initMixedReview(card){
-        var bank=[
-          {type:'整体認読①',prompt:'聞こえた音はどれ？',audio:'p14-sequence-177/zhi.wav',answer:'zhī',choices:['zhī','chī','shī','rì'],hint:'「zhi」は声母と韻母に分けず、ひとまとまりで聞こう。'},
-          {type:'整体認読②',prompt:'聞こえた音はどれ？',audio:'p15-staged-177/yu.wav',answer:'yú',choices:['yī','wǔ','yú','yuè'],hint:'「yu」は整体認読音節。ü の点は y の後で省略するよ。'},
-          {type:'二拼',prompt:'声母と韻母がつながった音はどれ？',audio:'p16-sequence/qi.wav',answer:'qī',choices:['qī','bō','jī','xī'],hint:'声母 q と韻母 i をつなげて「qi」。'},
-          {type:'二拼',prompt:'声母と韻母がつながった音はどれ？',audio:'p16-sequence/bo.wav',answer:'bō',choices:['pō','bō','mō','fō'],hint:'声母 b と韻母 o をつなげて「bo」。'},
-          {type:'三拼',prompt:'三つの音がつながった音節はどれ？',audio:'p17-merged/gua.wav',answer:'guā',choices:['guā','guǒ','gāo','guó'],hint:'声母 g ＋介音 u ＋韻母 a がつながって「guā」。'},
-          {type:'三拼',prompt:'三つの音がつながった音節はどれ？',audio:'p17-merged/qiao.wav',answer:'qiáo',choices:['qiāo','qiáo','qiǎo','jiāo'],hint:'声母 q ＋介音 i ＋韻母 ao がつながって「qiáo」。'},
-          {type:'四声',prompt:'聞こえた声調は？',audio:'course-134/a1.wav',answer:'第一声',choices:['第一声','第二声','第三声','第四声'],hint:'第一声は高く平らに伸びる音。'},
-          {type:'四声',prompt:'聞こえた声調は？',audio:'course-134/a3.wav',answer:'第三声',choices:['第一声','第二声','第三声','第四声'],hint:'第三声は低く下がってから上がる音。'},
-          {type:'軽声',prompt:'「妈妈（māma）」の二つ目の ma は？',answer:'軽声',choices:['第一声','第三声','第四声','軽声'],hint:'後ろの ma は短く軽く続く軽声。'},
-          {type:'軽声',prompt:'「好吗（hǎo ma）」の ma は？',answer:'軽声',choices:['第二声','第三声','第四声','軽声'],hint:'疑問を表す ma は短く軽い軽声。'}
-        ];
-        var practice=card.querySelector('[data-mode="practice"]'),test=card.querySelector('[data-mode="test"]'),count=card.querySelector('.kp18-count'),bar=card.querySelector('.kp18-progress'),category=card.querySelector('.kp18-category'),prompt=card.querySelector('.kp18-prompt'),hear=card.querySelector('.kp18-hear'),answers=card.querySelector('.kp18-options'),feedback=card.querySelector('.kp18-feedback'),next=card.querySelector('.kp18-next');
-        var mode='practice',session=[],index=0,score=0,answered=false,finished=false,audio=null,token=0;
-        function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
-        function stop(){token++;if(audio){audio.pause();audio.currentTime=0;audio=null}}
-        function play(q){if(!q.audio)return;stop();var t=token;var hasNewRecording=/^(?:p16-sequence\/|p17-merged\/|p15-staged-177\/yu\.wav$)/.test(q.audio);audio=new Audio('./assets/audio/'+q.audio+'?v='+(hasNewRecording?'301.499':'301.290'));audio.preload='auto';audio.playsInline=true;hear.textContent='再生中…';audio.onended=function(){if(t===token){audio=null;hear.textContent='▶ もう一度聞く'}};audio.onerror=function(){if(t===token){audio=null;hear.textContent='▶ 音声をもう一度聞く';feedback.textContent='音声を読み込めませんでした。通信状態を確認してください。'}};var result;try{result=audio.play()}catch(e){result=Promise.reject(e)}if(result&&result.catch)result.catch(function(){if(t===token){audio=null;hear.textContent='▶ タップして音を聞く';feedback.textContent='音声を再生できませんでした。もう一度押してください。'}})}
-        function render(){stop();answered=false;finished=false;var q=session[index];count.textContent=(index+1)+' / '+session.length+(mode==='test'?'　正解 '+score+'問':'');bar.style.width=((index+1)/session.length*100)+'%';category.textContent=q.type;prompt.textContent=q.prompt;hear.hidden=!q.audio;hear.textContent='▶ 音を聞く';answers.replaceChildren();shuffle(q.choices.slice()).forEach(function(choice){var b=document.createElement('button');b.type='button';b.textContent=choice;b.addEventListener('click',function(){if(answered)return;answered=true;var correct=choice===q.answer;if(correct)score++;answers.querySelectorAll('button').forEach(function(x){x.disabled=true;if(x.textContent===q.answer)x.classList.add('is-correct');else if(x===b)x.classList.add('is-wrong')});feedback.textContent=correct?'正解！ '+q.hint:'選んだ答えは「'+choice+'」。正解は「'+q.answer+'」。'+q.hint;next.disabled=false;if(mode==='test')count.textContent=(index+1)+' / '+session.length+'　正解 '+score+'問'});answers.appendChild(b)});feedback.textContent=q.audio?'音を聞いて、答えを選ぼう。':'問題を読んで、答えを選ぼう。';next.disabled=true;next.textContent=index===session.length-1?(mode==='test'?'結果を見る →':'練習を終える →'):'次の問題 →'}
-        function begin(newMode){stop();mode=newMode;practice.classList.toggle('primary',mode==='practice');practice.setAttribute('aria-pressed',String(mode==='practice'));test.classList.toggle('primary',mode==='test');test.setAttribute('aria-pressed',String(mode==='test'));session=shuffle(bank.slice());index=0;score=0;render()}
-        practice.addEventListener('click',function(){begin('practice')});test.addEventListener('click',function(){begin('test')});hear.addEventListener('click',function(){if(session[index]&&session[index].audio)play(session[index])});next.addEventListener('click',function(){if(finished){begin(mode);return}if(next.disabled)return;if(index<session.length-1){index++;render();return}stop();finished=true;answers.replaceChildren();hear.hidden=true;bar.style.width='100%';count.textContent=mode==='test'?'テスト結果　'+score+' / '+session.length:'練習完了　10問';category.textContent=mode==='test'?'小テスト結果':'自由練習';prompt.textContent=mode==='test'?(score===session.length?'全問正解！':'よくがんばりました！'):'いろいろな音を練習できたね！';feedback.textContent=mode==='test'?'正解 '+score+' / '+session.length+'問。もう一度挑戦してみよう。':'おつかれさま！小テストで聞き分けを確認しよう。';next.textContent=mode==='test'?'もう一度テスト':'もう一度練習';next.disabled=false});
-        // The test uses the same celebration -> reward hook as the other course tests.
-        // Only the first result action can issue a claim; restarting is a new attempt.
-        var awardedThisAttempt=false;
-        next.addEventListener('click',function(){
-          if(mode!=='test'||!finished||awardedThisAttempt)return;
-          awardedThisAttempt=true;
-          if(typeof window.koepandaShowResultCelebration==='function'){
-            window.koepandaShowResultCelebration({score:score,total:session.length,
-              title:'総合テスト完了！',kicker:'学習の成果',
-              __kpRewardActivityKey:'pinyin.integrated-test'});
-          }
-        });
-        var originalBegin=begin;
-        begin=function(newMode){awardedThisAttempt=false;originalBegin(newMode)};
-        window.addEventListener('koepandaP18Reset',function(){begin('practice')});window.addEventListener('koepandaP18Stop',stop);begin('practice');
-      })(review);
     }
     root.insertBefore(map,root.firstChild);
     detail=document.createElement('section'); detail.id='pinyinStageDetail'; detail.className='pinyin-stage-detail'; detail.hidden=true; root.appendChild(detail);
