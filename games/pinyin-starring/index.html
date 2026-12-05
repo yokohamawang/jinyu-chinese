@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja" class="kp-embedded">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#121628"><meta name="description" content="三つの音のゲートを抜けて星図を完成させるKoePandaの三拼ゲーム"><link rel="icon" href="data:,"><link rel="stylesheet" href="star.css?v=301.544"><script src="star.js?v=301.544" defer></script><title>星環フライト | KoePanda</title></head>
+<body>
+<main class="flight" data-state="ready">
+<header><div><div class="brand">✧ KOEPANDA / 三拼</div><h1>星環フライト</h1></div><div class="tally"><span>航路スコア</span><strong id="score">0</strong></div></header>
+<nav class="legs" aria-label="航路の進行"><span>出航</span><span>星環分岐</span><span>声調の宙域</span></nav>
+<section class="field" aria-label="飛行エリア">
+ <svg class="lines" id="lines" aria-hidden="true"><defs><filter id="shine" x="-75%" y="-75%" width="250%" height="250%"><feGaussianBlur stdDeviation="4"/></filter></defs><g id="links"></g><path id="beam-shadow" filter="url(#shine)"></path><path id="beam"></path></svg>
+ <div class="map" id="map"></div>
+ <div class="flight-ship" id="ship" aria-hidden="true"><svg viewBox="0 0 54 58"><defs><linearGradient id="hull" x2="0" y2="1"><stop stop-color="#f8faff"/><stop offset="1" stop-color="#4e7fa6"/></linearGradient></defs><path d="M27 4Q34 8 38 26L51 43l-14-4-4 9H21l-4-9-14 4 13-17Q20 8 27 4Z" fill="url(#hull)" stroke="#e4faff" stroke-width="1.2"/><path d="M27 12q7 9 7 19H20q0-10 7-19Z" fill="#155770" stroke="#93f9ff"/><path d="M14 34h6M34 34h6M24 43h6" stroke="#b2f6ff" stroke-linecap="round" stroke-width="1.6"/><path class="thrust" d="M22 47h10l-5 10Z" fill="#c8feff"/></svg></div>
+ <div id="result" class="result" role="status" hidden><span>航路確定</span><strong></strong></div>
+ <div id="particles" class="particles" aria-hidden="true"></div>
+</section>
+<div class="cockpit">
+ <div class="command"><div><p id="brief">航法システム待機中</p><strong id="instruction" aria-live="polite">聞こえた音のゲートを通ろう</strong></div>
+ <button id="replay" type="button" aria-label="もう一度聞く" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9c2 1 2 5 0 6m2-9c4 3 4 9 0 12"/></svg>もう一度聞く</button></div>
+ <div class="telemetry"><div class="parts" aria-label="通過した音"><b>?</b><b>?</b><b>?</b></div><div class="stars" id="stars" aria-label="星図 0 / 9"></div></div>
+</div>
+<section class="overlay" id="overlay" aria-label="ゲームメニュー"><div class="card"><div class="eyebrow" id="overline">ORBITAL NAVIGATION</div><h2 id="title">星環の向こうへ。</h2><p id="intro">声母、介音、韻母のゲートを順に通って、<br>三つの宙域に星を灯そう。</p><div id="constellation"></div><div id="summary" hidden></div><button type="button" id="start">フライトをはじめる</button><button type="button" id="quiet" aria-pressed="false">演出を控えめに</button></div></section>
+<audio id="voice" preload="none" playsinline></audio>
+</main>
+</body></html>

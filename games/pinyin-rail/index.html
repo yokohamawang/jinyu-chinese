@@ -1,0 +1,20 @@
+<!doctype html><html lang="ja" class="kp-embedded"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="description" content="音を聴き分けて列車を送り出す、KoePanda の二拼ゲーム。"><meta name="theme-color" content="#101e2a"><link rel="icon" href="data:,"><title>ピンイン列車 | KoePanda</title><link rel="stylesheet" href="style.css?v=301.544"><script src="rail.js?v=301.544" defer></script></head>
+<body><main class="cab" data-state="ready" data-dest="0">
+<header><div><div class="identity"><i></i> KOEPANDA <span>拼音 ARCADE</span></div><h1>ピンイン列車</h1></div><div class="score"><span>スコア</span><strong id="score">0</strong></div></header>
+<nav class="journey" aria-label="路線の進行"><span>双駅区間</span><span>入換区間</span><span>夜の急行</span></nav>
+<section class="world" aria-label="夜の鉄道" id="world">
+  <div class="vignette"></div>
+  <div class="platforms"><button type="button" class="station west" data-station="0"><span class="signal"></span><span>灯の駅<small id="left-status">待機中</small></span><b id="left-count">0</b></button><button type="button" class="station east" data-station="1"><span class="signal"></span><span>川の駅<small id="right-status">待機中</small></span><b id="right-count">0</b></button></div>
+  <svg class="railmap" viewBox="0 0 420 250" preserveAspectRatio="none" aria-hidden="true"><defs><g id="track-shape"><path d="M 210 233 L 210 177 Q 210 145 176 112 Q 143 81 94 50"/><path d="M 210 233 L 210 177 Q 210 145 244 112 Q 277 81 326 50"/></g></defs><use href="#track-shape" class="bed"/><use href="#track-shape" class="ties"/><use href="#track-shape" class="rails"/><use href="#track-shape" class="groove"/><path id="route0" class="live" d="M 210 233 L 210 177 Q 210 145 176 112 Q 143 81 94 50"/><path id="route1" class="live" d="M 210 233 L 210 177 Q 210 145 244 112 Q 277 81 326 50"/></svg>
+  <div id="runner" class="train-run" aria-hidden="true" hidden></div>
+  <div class="couple" aria-label="連結中"><span id="joint-engine">？</span><i></i><span id="joint-car">？</span></div>
+  <div class="burst" id="burst" aria-hidden="true"></div>
+  <div class="stage-note" id="stage-note"></div>
+  <div id="arrival" class="arrival" role="status" hidden><span>到着</span><strong></strong></div>
+</section>
+<section class="controls" aria-label="運転台">
+<div class="orders"><div class="instruction"><span id="dispatch">DISPATCH</span><strong id="instruction" aria-live="polite">音を聞いて列車をつなごう</strong></div><button id="listen" type="button" title="音を聞く" aria-label="もう一度聞く" disabled><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9c2 1 2 5 0 6m2-9c4 3 4 9 0 12"/></svg>もう一度聞く</button></div>
+<div class="yard" id="yard"></div></section>
+<section class="overlay" id="overlay" aria-label="ゲームメニュー"><div class="card"><div class="eyebrow" id="card-label">NIGHT LINE / 二拼</div><h2 id="card-title">夜の駅へ、出発。</h2><p id="card-copy">音を聞いて、機関車と客車を連結。<br>二つの駅に列車を届けよう。</p><div class="record" id="record" hidden></div><button type="button" id="start">運転をはじめる</button><button type="button" id="reduced" aria-pressed="false">演出を控えめに</button></div></section>
+<audio id="voice" preload="none"></audio>
+</main></body></html>
