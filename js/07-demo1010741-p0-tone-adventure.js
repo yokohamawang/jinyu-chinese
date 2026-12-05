@@ -234,8 +234,8 @@
     // CSS uses the stable small viewport. No measuring or scaling card sizes
     // based on question state or the previous question's rendered height.
     opener.addEventListener('click',()=>{
-      dialog.showModal();
-      (listen.hidden ? next : listen).focus({preventScroll:true});
+      window.KPGameViewport.open(dialog,listen);
+      window.KPGameViewport.bind(next);
     });
     close.addEventListener('click',()=>dialog.close());
     dialog.addEventListener('close',()=>{
