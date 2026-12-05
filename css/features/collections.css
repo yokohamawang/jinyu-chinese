@@ -142,3 +142,8 @@
 
 /* Keep selection feedback for tapping; dragging itself gets the temporary ghost only. */
 .kp-placed-sticker.is-dragging.selected{outline:0}
+
+/* Full illustrated Kinako cover: preserve the supplied artwork and avoid duplicate book ornaments. */
+.kp-book-cover.cover-kinako,.kp-cover-mini.cover-kinako{position:relative;overflow:hidden;padding:0;background:#fff4dd;aspect-ratio:1169/1279;min-height:0;height:auto;}
+.kp-book-cover.cover-kinako .kp-full-cover-image,.kp-cover-mini.cover-kinako .kp-full-cover-image{display:block;width:100%;height:auto;max-width:100%;max-height:none;object-fit:contain;margin:0;border-radius:inherit;}
+.kp-book-cover.cover-kinako::before,.kp-book-cover.cover-kinako::after,.kp-cover-mini.cover-kinako::before,.kp-cover-mini.cover-kinako::after{content:none;}
