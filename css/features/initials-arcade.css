@@ -1,0 +1,74 @@
+.kia-entry,.kia-dialog { --kia-accent:#347445;--kia-soft:#e1f4d1;--kia-sky:#b9e4ed;--kia-ground:#5eaa78 }
+[data-kia-mode="boxes"]{--kia-accent:#874624;--kia-soft:#ffedd1;--kia-sky:#ffd782;--kia-ground:#ca7848}
+[data-kia-mode="moles"]{--kia-accent:#466335;--kia-soft:#edf7bd;--kia-sky:#bfe6b0;--kia-ground:#7dad54}
+[data-kia-mode="race"]{--kia-accent:#245895;--kia-soft:#d8edff;--kia-sky:#9ad2fb;--kia-ground:#5d829f}
+[data-kia-mode="claw"]{--kia-accent:#853b78;--kia-soft:#ffe2f4;--kia-sky:#fcd0ea;--kia-ground:#bf7db9}
+[data-kia-mode="space"]{--kia-accent:#514298;--kia-soft:#eee9ff;--kia-sky:#817add;--kia-ground:#2b225f}
+.kia-entry{width:100%;margin:.6rem 0;display:flex;align-items:center;gap:12px;padding:10px 13px;border:2px solid color-mix(in srgb,var(--kia-accent) 32%,white);border-radius:18px;text-align:left;color:var(--kia-accent);background:linear-gradient(125deg,var(--kia-soft),white);box-shadow:0 4px 0 color-mix(in srgb,var(--kia-accent) 20%,white);cursor:pointer;min-height:63px}
+.kia-entry:active{transform:translateY(2px);box-shadow:0 2px 0 color-mix(in srgb,var(--kia-accent) 20%,white)}
+.kia-entry>span{font-size:26px;border-radius:14px;background:#fff;padding:6px}
+.kia-entry small,.kia-entry strong{display:block}.kia-entry small{font-size:.69rem;letter-spacing:.08em}.kia-entry strong{font-size:1rem}.kia-entry>b{margin-left:auto;font-size:1.5rem}
+.kia-dialog{box-sizing:border-box;position:fixed;inset:0;width:min(94vw,540px);height:min(calc(var(--kp-game-vh, 100svh) - 20px),560px);max-width:none;max-height:none;margin:auto;padding:clamp(8px,2.5vw,15px);background:#fffdf8;color:#252b38;border:2px solid var(--kia-soft);border-radius:22px;box-shadow:0 14px 55px #211a3645;overflow:hidden;overscroll-behavior:contain}
+.kia-dialog[open]{display:grid;grid-template-rows:auto auto 7px minmax(0,1fr) auto auto;gap:7px}
+.kia-dialog::backdrop{background:#141632a6}
+.kia-dialog [hidden]{display:none!important}
+.kia-dialog header,.kia-dialog footer,.kia-hud{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kia-dialog h2{font-size:clamp(16px,4.7vw,24px);line-height:1.15;margin:0;color:var(--kia-accent)}
+.kia-dialog header small{font-size:10px;font-weight:900;letter-spacing:.15em;color:var(--kia-accent)}
+.kia-hud{font-size:.8rem;font-weight:800;color:var(--kia-accent)}
+.kia-meter{border-radius:10px;background:var(--kia-soft);overflow:hidden}.kia-meter i{display:block;height:100%;background:var(--kia-accent);width:0;transition:width .25s ease}
+.kia-dialog button{font:inherit;cursor:pointer;touch-action:manipulation;font-weight:800}
+.kia-dialog button:focus-visible,.kia-entry:focus-visible{outline:3px solid #006ec4;outline-offset:2px}
+.kia-dialog .kia-close{flex:none;border:0;background:var(--kia-soft);border-radius:50%;color:var(--kia-accent);width:44px;height:44px;font-size:24px}
+.kia-dialog footer button,.kia-start{min-height:44px;border:0;border-radius:11px;color:#fff;background:var(--kia-accent);padding:6px 12px;font-size:clamp(12px,3.3vw,15px)}
+.kia-dialog footer button:disabled{opacity:.45;cursor:default}
+.kia-scene{isolation:isolate;position:relative;overflow:hidden;border-radius:15px;display:flex;align-items:end;padding:9px;background:radial-gradient(ellipse at 19% 18%,#ffffff70 0 8%,transparent 9%),linear-gradient(to bottom,var(--kia-sky) 55%,var(--kia-ground) 55%)}
+.kia-scene::before{content:"";position:absolute;z-index:-1;inset:0;opacity:.65;background:repeating-linear-gradient(115deg,transparent 0 34px,#ffffff19 35px 39px)}
+.kia-board{display:grid;grid-template-columns:repeat(var(--kia-cols, 3),minmax(0,1fr));gap:clamp(4px,2vw,10px);width:100%;z-index:1;margin-bottom:9px}
+.kia-tile{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0;min-height:60px;padding:3px 1px;border:2px solid #fff9;border-radius:15px;background:linear-gradient(145deg,#ffffffef,var(--kia-soft));color:#242332;box-shadow:0 6px 0 #24183e47;transition:transform .15s,box-shadow .15s}
+.kia-tile:active,.kia-tile.is-selected{transform:translateY(3px);box-shadow:0 3px 0 #24183e47,0 0 0 3px #ffbf37}
+.kia-tile span{font-size:clamp(16px,6vw,34px);line-height:1.2}.kia-tile b{font-size:clamp(17px,5vw,30px);line-height:1.05}
+.kia-actors{position:absolute;z-index:2;pointer-events:none;left:var(--kia-pos,50%);top:28%;translate:-50% -50%;font-size:clamp(24px,9vw,52px);filter:drop-shadow(0 4px 3px #2e183a70);transition:left .18s ease}
+.kia-result{min-height:2.25em;font-size:.8rem;font-weight:800;color:var(--kia-accent);display:flex;align-items:center}
+.kia-overlay{position:absolute;z-index:4;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:clamp(4px,2vh,13px);padding:8px;text-align:center;background:linear-gradient(155deg,color-mix(in srgb,var(--kia-soft) 88%,transparent),#fffffff4);color:var(--kia-accent);font-weight:800}
+.kia-overlay strong{font-size:clamp(22px,11vw,72px);line-height:1}.kia-overlay span{font-size:.9rem}.kia-overlay button{min-width:110px}
+[data-kia-mode="boxes"] .kia-tile{border-color:#f9c876;box-shadow:0 6px 0 #9a532c}
+[data-kia-mode="moles"] .kia-tile{border-color:#eef69c;border-radius:20px;background:linear-gradient(180deg,#ffffffdc,#eff5b8 70%,#a87c59 71%,#674528);animation:kia-rise .28s both;animation-delay:calc(var(--n) * 24ms)}
+[data-kia-mode="race"] .kia-scene{touch-action:pan-y;background:linear-gradient(var(--kia-sky) 22%,#31536d 22%,#526d82 94%,var(--kia-ground) 94%)}
+[data-kia-mode="race"] .kia-scene::before{background:repeating-linear-gradient(90deg,transparent 0 22%,#fff6 22% 23%,transparent 23% 25%);clip-path:polygon(15% 23%,85% 23%,100% 100%,0 100%)}
+[data-kia-mode="race"] .kia-tile{border-radius:8px;background:linear-gradient(white,#dae8f7);border-top:5px solid #269487}
+[data-kia-mode="claw"] .kia-scene{background:repeating-linear-gradient(90deg,#fff4 0 15%,transparent 15% 25%),linear-gradient(var(--kia-sky) 76%,var(--kia-ground) 76%);border:4px solid #e39fca}
+[data-kia-mode="claw"] .kia-actors::before{content:"";position:absolute;border-left:2px solid #795a86;bottom:65%;height:120px;left:50%}
+[data-kia-mode="space"] .kia-scene{background:radial-gradient(circle at 27% 24%,#fff 0 1px,transparent 2px),radial-gradient(circle at 65% 28%,#fdf1a4 0 2px,transparent 3px),radial-gradient(circle at 92% 21%,#fff 0 1px,transparent 2px),linear-gradient(var(--kia-ground),var(--kia-sky))}
+[data-kia-mode="space"] .kia-tile{border-radius:45% 53% 40% 45%;border-color:#adb4ff}
+[data-kia-mode="trail"] .kia-scene{background:radial-gradient(ellipse at 22% 125%,#43875f 0 43%,transparent 44%),radial-gradient(ellipse at 81% 127%,#2a7751 0 42%,transparent 43%),linear-gradient(#b8e6ed 57%,#81c38c 57%)}
+[data-kia-mode="trail"] .kia-tile{border-radius:16px 23px 18px 20px;border-color:#f1cc9e}
+.kia-scene[data-reply="retry"] .kia-board{animation:kia-shake .22s ease}
+.kia-scene[data-reply="hit"] .is-selected{animation:kia-hit .38s ease both;z-index:3}
+.kia-scene[data-reply="hit"] .is-selected::after{content:"✦";position:absolute;top:0;right:10%;color:#ffb017;text-shadow:0 1px white;font-size:21px;animation:kia-spark .36s ease-out both}
+[data-kia-mode="claw"] .kia-scene[data-reply="hit"] .kia-actors{animation:kia-grab .37s ease both}
+[data-kia-mode="race"] .kia-scene[data-reply="hit"] .kia-actors,[data-kia-mode="trail"] .kia-scene[data-reply="hit"] .kia-actors{animation:kia-slide .37s ease both}
+[data-kia-mode="space"] .kia-scene[data-reply="hit"] .kia-actors::after{content:"";position:absolute;top:85%;left:44%;width:6px;height:clamp(7px,10vh,52px);border-radius:20px;background:#fcfaaa;box-shadow:0 0 12px 4px #ff755e;animation:kia-spark .36s ease-out both}
+@keyframes kia-rise{from{opacity:.3;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes kia-shake{30%{transform:translateX(-4px)}70%{transform:translateX(4px)}}
+@keyframes kia-hit{30%{transform:translateY(-5px) scale(1.07)}85%{transform:translateY(4px) scale(.94)}}
+@keyframes kia-spark{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(25px)}}
+@keyframes kia-grab{50%{transform:translateY(42px)}}
+@keyframes kia-slide{50%{transform:translateY(25px)}}
+@media(max-height:420px){.kia-dialog{padding:7px;gap:3px}.kia-dialog h2{font-size:17px}.kia-scene{padding:5px}.kia-board{margin-bottom:4px}.kia-tile{min-height:43px}.kia-tile span{font-size:17px}.kia-tile b{font-size:19px}.kia-overlay strong{font-size:25px}.kia-overlay span{font-size:.8rem}.kia-dialog footer button{min-height:36px}}
+@media(prefers-reduced-motion:reduce){.kia-dialog *,.kia-dialog *::after{animation:none!important;transition:none!important}}
+html body dialog.kp-game-stable.kia-dialog[open]{--kp-game-cap:560px}
+.kia-dialog .kia-start{touch-action:none}
+.kia-result{height:2.6em;min-height:0;line-height:1.2;overflow:hidden}
+#kidsCourse .kia-entry{width:calc(100% - 24px);margin-inline:12px}
+[data-kia-mode="moles"] .kia-tile span{animation:kia-peek 2s ease-in-out infinite;animation-delay:calc(var(--n) * -330ms)}
+[data-kia-mode="trail"] .kia-scene::before{content:"🌲　　⛺　　🌲　　🏕️　　🌲　　🗺️　　🎁";color:#3b6946;font-size:25px;white-space:nowrap;background:none;inset:12px auto auto 12px;transform:translateX(calc(var(--kia-distance,0px) * -1));transition:transform .35s ease}
+[data-kia-mode="space"] .kia-tile span{animation:kia-peek 2.5s ease-in-out infinite;animation-delay:calc(var(--n) * -360ms)}
+@keyframes kia-peek{50%{transform:translateY(-4px) rotate(-5deg)}}
+[data-kia-mode="boxes"] .kia-scene,[data-kia-mode="moles"] .kia-scene{align-items:center;justify-content:center}
+[data-kia-mode="boxes"] .kia-board,[data-kia-mode="moles"] .kia-board{grid-template-columns:repeat(2,minmax(0,1fr));max-width:340px;gap:clamp(7px,2vh,14px);margin:0}
+[data-kia-mode="boxes"] .kia-tile,[data-kia-mode="moles"] .kia-tile{min-height:clamp(60px,14vh,104px);font-size:clamp(18px,6vw,34px)}
+[data-kia-mode="boxes"] .kia-tile{border-width:3px;background:repeating-linear-gradient(90deg,#fff1cf 0 42%,#f3ac65 42% 57%,#fff1cf 57% 100%)}
+[data-kia-mode="moles"] .kia-tile{background:radial-gradient(ellipse at 50% 127%,#583a28 0 43%,#a87c59 44% 55%,transparent 56%),linear-gradient(#ecf5c0,#bdd285);box-shadow:0 5px 0 #60412c}
+[data-kia-mode="moles"] .kia-tile b{color:#302657;background:#fffef4e8;border-radius:8px;padding:1px 8px;margin-top:2px}
+@media(max-height:420px){[data-kia-mode="boxes"] .kia-tile,[data-kia-mode="moles"] .kia-tile{min-height:47px}}
