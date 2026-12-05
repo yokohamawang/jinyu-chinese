@@ -7,7 +7,7 @@
     ['kidsInitialsGKHLesson',  'g k h',       'race',  '🏎️', 'ピンイン・レース', '車を音のレーンへ。スワイプでも動かせるよ。', '🚦'],
     ['kidsInitialsJQXLesson',  'j q x',       'claw',  '🧸', 'ぬいぐるみキャッチ', '聞こえた音のぬいぐるみをタップ！', '🧸'],
     ['kidsInitialsZHRLesson',  'zh ch sh r',  'space', '🚀', 'スター・パトロール', '聞こえた音の隕石をタップ！', '☄️'],
-    ['kidsInitialsZCSLesson',  'z c s',       'trail', '🌲', '森のたからもの', '聞こえた音の足場を選んで、宝箱まで進もう！', '🪵']
+    ['kidsInitialsZCSLesson',  'z c s',       'trail', '🌲', '森のたからもの', '音を聞いて丸太を選ぼう。9歩進んで宝箱を開けよう！', '🪵']
   ];
   const challenge = {moles:['p','m'],race:['d','t'],claw:['g','k'],space:['z','c','s'],trail:['zh','ch','sh']};
   const shuffle = values => {
@@ -26,6 +26,48 @@
     space: ['ミッションコンプリート！', '🚀', ['✦','🪐','⭐','☄️']],
     trail: ['たからもの発見！', '💎', ['✨','💎','🍃','🌼']]
   };
+  const moleArt = `
+    <span class="kia-mole-hole" aria-hidden="true"></span>
+    <span class="kia-mole-window" aria-hidden="true">
+      <svg class="kia-mole" viewBox="0 0 84 72" focusable="false">
+        <path d="M17 42C9 41 4 33 8 26c3-6 10-8 16-5l3 12M65 42c8-1 12-9 8-16-3-6-10-8-16-5l-3 12" fill="#a47457" stroke="#56392d" stroke-width="3"/>
+        <path d="M15 33c-3-4 0-7 4-6m45 6c3-4 0-7-4-6" fill="none" stroke="#e4a190" stroke-width="4" stroke-linecap="round"/>
+        <path d="M8 71c2-10 9-18 14-22-4-7-3-13 0-21C26 18 33 13 42 13s16 5 20 15c3 8 4 14 0 21 5 4 12 12 14 22z" fill="#987058" stroke="#56392d" stroke-width="3"/>
+        <path d="M34 15c-1-4-3-7-6-8m14 6c0-5 1-9 5-11" fill="none" stroke="#56392d" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M25 72c0-12 7-20 17-20s17 8 17 20" fill="#bd8d6d"/>
+        <path d="M24 51c-2-7 5-12 12-13 4-1 8-1 12 0 7 1 14 6 12 13-2 7-9 10-18 10-9 0-16-3-18-10z" fill="#e7b58f"/>
+        <g class="kia-mole-eyes" fill="#31241e"><circle cx="32" cy="32" r="3.4"/><circle cx="52" cy="32" r="3.4"/></g>
+        <g class="kia-mole-eyes" fill="#f8e6cc"><circle cx="33" cy="31" r="1"/><circle cx="53" cy="31" r="1"/></g>
+        <path d="M35 42c0-3 3-4 7-4s7 1 7 4c0 3-4 6-7 6s-7-3-7-6" fill="#624239"/>
+        <path d="M38 52q4 4 8 0M25 44l-5-1m5 5-5 2m39-6 5-1m-5 5 5 2" fill="none" stroke="#714e3d" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <span class="kia-mole-lip" aria-hidden="true"></span>`;
+  const clawToys = ['🧸','🐰','🐼','🐱','🐶','🐥','🐨','🦊','🐧'];
+  const clawRig = `<svg class="kia-claw-rig" viewBox="0 0 64 58" focusable="false">
+      <path d="M31 0v17" stroke="#51365f" stroke-width="5"/>
+      <rect x="23" y="12" width="18" height="14" rx="5" fill="#ffda83" stroke="#7b4a63" stroke-width="3"/>
+      <path class="kia-claw-jaw-left" d="M28 24 15 33l-2 10 7 7" fill="none" stroke="#d38374" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="kia-claw-jaw-right" d="M36 24 49 33l2 10-7 7" fill="none" stroke="#d38374" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M25 18h14" stroke="#fff5b6" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="32" cy="26" r="4" fill="#fff2b7" stroke="#80506d" stroke-width="2"/>
+    </svg>`;
+  const raceArt = `
+    <i class="kia-race-dust"></i><i class="kia-race-flame"></i>
+    <svg class="kia-race-car" viewBox="0 0 76 106" focusable="false">
+      <g fill="#162330" stroke="#101b26" stroke-width="2.5">
+        <rect x="8" y="27" width="15" height="23" rx="5"/><rect x="53" y="27" width="15" height="23" rx="5"/>
+        <rect x="5" y="68" width="18" height="28" rx="6"/><rect x="53" y="68" width="18" height="28" rx="6"/>
+      </g>
+      <path d="M9 19 23 15h30l14 4-2 11-22-2H33l-22 2z" fill="#f86d4b" stroke="#833945" stroke-width="2.4"/>
+      <path d="M38 9c8 0 11 11 12 24l2 15 8 16-5 20-6 9H27l-6-9-5-20 8-16 2-15C27 20 30 9 38 9z" fill="#f27345" stroke="#813840" stroke-width="3"/>
+      <path d="M38 12c4 3 7 12 8 24l3 15-22-1 3-15c1-12 4-21 8-23z" fill="#ffdf83"/>
+      <path d="M27 52c4-9 18-9 22 0l-1 14c-3 8-17 8-20 0z" fill="#29384f" stroke="#783849" stroke-width="2.6"/>
+      <path d="M30 53c5-6 10-6 16 0l-3 5H33z" fill="#66dbf5"/>
+      <path d="M16 77c7 2 12 2 15 0l5-8h4l5 8c4 2 9 2 15 0l1 11H15z" fill="#ff9a56"/>
+      <path d="m13 86 15 2h20l15-2-1 12-13 3H27l-13-3z" fill="#ef5255" stroke="#7e3a47" stroke-width="2.6"/>
+      <path d="M19 92h9m20 0h9" stroke="#fff6ad" stroke-width="3.4" stroke-linecap="round"/>
+    </svg>`;
   const treasureRooms = [
     ['おやつの部屋', '🍓','🍩','🧁','🍬'],
     ['おもちゃの部屋', '🧸','🪁','🪀','🎲'],
@@ -38,7 +80,7 @@
     endActiveGame?.();
     const [, letters, mode, icon, title, instruction, piece] = game;
     const targets = letters.split(' ');
-    const treasure = mode === 'boxes';
+    const treasure = mode === 'boxes', claw = mode === 'claw', forest = mode === 'trail';
     let rounds, chestOrder, collected, totalTreasure;
     const deal = () => {
       rounds = [0,1,2].flatMap(() => shuffle(targets));
@@ -60,6 +102,8 @@
         <div class="kia-effect" aria-hidden="true"></div>
         <div class="kia-stage-badge" aria-hidden="true" hidden></div>
         ${treasure ? '<div class="kia-inventory"><b></b><div class="kia-pockets"></div></div>' : ''}
+        ${claw ? '<div class="kia-claw-rack"><b></b><div class="kia-claw-slots"></div></div>' : ''}
+        ${forest ? '<div class="kia-forest-map"><div><b>宝箱への道</b><strong></strong></div><ol aria-hidden="true"><li>🐾</li><li>🌿</li><li>🌉</li><li class="kia-forest-chest">🎁</li></ol><i aria-hidden="true"></i></div>' : ''}
         <div class="kia-board"></div>
         <div class="kia-overlay"><strong>${icon}</strong><span>${instruction}</span><button type="button" class="kia-start">スタート</button></div>
       </div>
@@ -78,25 +122,62 @@
     const replay = $('.kia-replay'), result = $('.kia-result'), actors = $('.kia-actors');
     const effect = $('.kia-effect'), badge = $('.kia-stage-badge'), celebration = $('.kia-celebration');
     const again = $('.kia-again'), [victory, award, pieces] = themes[mode];
+    if (mode === 'race') actors.innerHTML = raceArt;
+    if (claw) actors.innerHTML = clawRig;
+    let clawStock = [];
+    function paintClawRack(last = false) {
+      $('.kia-claw-rack>b').textContent = 'コレクション　' + clawStock.length + '/' + rounds.length;
+      $('.kia-claw-slots').replaceChildren(...rounds.map((_, i) => {
+        const slot = document.createElement('span');
+        slot.textContent = clawStock[i] || '·';
+        if (clawStock[i]) slot.classList.add('has-toy');
+        if (last && i === clawStock.length - 1) slot.classList.add('new-toy');
+        return slot;
+      }));
+    }
     const player = new Audio();
     player.preload = 'auto';
     player.playsInline = true;
     let index = 0, score = 0, run = 0, bestRun = 0, choices = [], selected = -1, inputToken = 0, timer, badgeTimer, audio, chime;
-    let phase = 'ready', ignoreRaceClick = false, heard = false;
+    let phase = 'ready', ignoreRaceClick = false, heard = false, raceLane = .5, racePreview = null, forestLane = .5;
     replay.disabled = true;
     const stagedChoices = () => {
       if (treasure) return chestOrder[Math.floor(index / targets.length)];
       const distractors = index < targets.length ? targets : index < targets.length * 2 ? targets : [...targets, ...(challenge[mode] || [])];
       return shuffle([rounds[index], ...shuffle([...new Set(distractors)].filter(x => x !== rounds[index])).slice(0, 3)]);
     };
-    const character = {race:'🏎️',claw:'🪝',space:'🚀',trail:'🐼'};
+    const character = {space:'🚀',trail:'🐼'};
     function paintActor(i = -1, preview = false) {
-      actors.textContent = character[mode] || '';
+      if (mode !== 'race' && !claw) actors.textContent = character[mode] || '';
       const bounds = scene.getBoundingClientRect(), tile = board.children[i]?.getBoundingClientRect();
-      const fromX = bounds.width * (mode === 'space' ? .17 : .5);
-      const fromY = bounds.height * (mode === 'race' ? .28 : .22);
+      if (mode === 'race') {
+        const lane = tile && bounds.width ? (.07 + .86 * (tile.left - bounds.left + tile.width / 2) / bounds.width) : raceLane;
+        const from = racePreview ?? raceLane;
+        const y = bounds.height * .55;
+        const turn = Math.sign(lane - from);
+        const props = {'from-x': (preview ? lane : from) * bounds.width + 'px','from-y': y+'px',
+          'to-x':lane * bounds.width+'px','to-y':y+'px','race-turn':(turn*26)+'deg',
+          'slip-x':(-turn*32)+'px','lane-dx':(lane - from) * bounds.width+'px',
+          'boost-dx':(.77*lane+.115-from)*bounds.width+'px','boost-dy':(-.19*bounds.height)+'px'};
+        Object.entries(props).forEach(([key,value])=>scene.style.setProperty('--kia-'+key,value));
+        racePreview = preview ? lane : null;
+        if (!preview && tile) raceLane = lane;
+        return;
+      }
+      const fromX = bounds.width * (mode === 'space' ? .17 : forest ? forestLane : .5);
+      const fromY = claw ? Math.max(62,bounds.height * .29) : bounds.height * (forest ? .49 : .22);
       const toX = tile ? tile.left - bounds.left + tile.width / 2 : fromX;
       const toY = tile ? tile.top - bounds.top + tile.height * .33 : fromY;
+      if (forest && tile && bounds.width) {
+        forestLane = toX / bounds.width;
+      }
+      if (claw && tile) {
+        const slot = $('.kia-claw-slots').children[clawStock.length]?.getBoundingClientRect();
+        if (slot) {
+          scene.style.setProperty('--kia-rack-x', (slot.left - bounds.left + slot.width/2) + 'px');
+          scene.style.setProperty('--kia-rack-y', (slot.top - bounds.top + slot.height/2) + 'px');
+        }
+      }
       [['from-x',preview ? toX : fromX],['from-y',fromY],['to-x',toX],['to-y',toY]].forEach(([key,v]) => scene.style.setProperty('--kia-'+key, v+'px'));
       scene.style.setProperty('--kia-shot-length', Math.hypot(toX-fromX,toY-fromY)+'px');
       scene.style.setProperty('--kia-shot-angle', Math.atan2(toY-fromY,toX-fromX)+'rad');
@@ -131,6 +212,16 @@
         if (token === inputToken && phase === 'play' && !heard) result.textContent = '🔊 もう一度聞くボタンで音を再生してね';
       });
     }
+    function paintForest() {
+      const map = $('.kia-forest-map');
+      map.querySelector('strong').textContent = index + ' / ' + rounds.length + ' 歩';
+      map.style.setProperty('--kia-map-progress', (index / rounds.length * 100) + '%');
+      map.querySelectorAll('li').forEach((node,i)=>node.classList.toggle('is-visited',index >= i * targets.length));
+      if (index === rounds.length) {
+        map.classList.add('is-unlocked');
+        map.querySelector('.kia-forest-chest').textContent = '💎';
+      }
+    }
     function paintHud() {
       $('.kia-stage').textContent = 'ステージ ' + (scene.dataset.stage || '1') + '/3';
       $('.kia-score').textContent = '★ ' + score + (run > 1 ? ' · ' + run + ' COMBO' : '');
@@ -156,14 +247,24 @@
         if (treasure) {
           tile.innerHTML = '<span class="kia-chest" aria-hidden="true"><i></i><em></em></span><b>' + letter + '</b>';
           if (collected.has(letter)) paintChest(tile, collected.get(letter), false);
+        } else if (mode === 'moles') {
+          tile.innerHTML = moleArt + '<b>' + letter + '</b>';
         } else {
-          tile.innerHTML = `<span aria-hidden="true">${mode === 'claw' ? pieces[i % pieces.length] : piece}</span><b>${letter}</b>`;
+          tile.innerHTML = `<span aria-hidden="true">${claw ? clawToys[(index * 3 + i) % clawToys.length] : piece}</span><b>${letter}</b>`;
         }
         tile.addEventListener('click', () => { if (!ignoreRaceClick) pick(i); });
         return tile;
       }));
       const stage = 1 + Math.floor(index / targets.length);
       scene.dataset.stage = stage;
+      if (mode === 'race') {
+        delete scene.dataset.raceEnter;
+        if (index % targets.length === 0) {
+          raceLane = .5;
+          void actors.offsetWidth; // Restart the entrance only on a new stage.
+          scene.dataset.raceEnter = 'yes';
+        }
+      }
       if (treasure) paintInventory();
       if (index && index % targets.length === 0 && !treasure) {
         badge.textContent = stage === 3 ? '★ ファイナルステージ！' : '★ ステージ 2 スタート！';
@@ -217,10 +318,25 @@
       }
       phase = 'feedback';
       paintActor(selected);
+      if (mode === 'race') delete scene.dataset.raceEnter;
       scene.dataset.reply = 'hit';
       const item = tile.firstElementChild.textContent;
-      const spark = mode === 'claw' ? item : {boxes:'🎊',moles:'💫',race:'⚡',space:'✷',trail:'✨'}[mode];
-      effect.innerHTML = '<i></i><strong>' + spark + '</strong>';
+      const spark = {boxes:'🎊',race:'⚡',space:'✷',trail:'✨'}[mode];
+      const gain = 10 + Math.min(5, run);
+      if (forest) {
+        effect.innerHTML = '<div class="kia-trail-step"><i>✦</i><strong>＋1 歩</strong></div>';
+      } else if (mode === 'race') {
+        effect.innerHTML = '<div class="kia-race-gate"><i></i><strong>BOOST!</strong></div>';
+      } else if (mode === 'space') {
+        const shards = Array.from({length:8}, (_, i) => `<i style="--turn:${i * 45}deg;--reach:${32 + (i * 13) % 29}px"></i>`).join('');
+        effect.innerHTML = `<div class="kia-plasma-path"><i></i><b></b></div><div class="kia-space-impact"><i class="kia-impact-ring"></i><i class="kia-impact-flare"></i><div class="kia-impact-shards">${shards}</div><strong>+${gain}</strong></div>`;
+      } else if (claw) {
+        effect.innerHTML = `<span class="kia-claw-loot">${item}</span><strong class="kia-claw-score">+${gain}</strong><i class="kia-claw-glint">✦　✦　✦</i>`;
+      } else if (mode === 'moles') {
+        tile.insertAdjacentHTML('beforeend', `<span class="kia-mole-hit" aria-hidden="true"><i class="kia-mole-hammer"></i><i class="kia-mole-burst"></i><i class="kia-mole-stars">★　✦　★</i><strong>+${gain}</strong></span>`);
+      } else {
+        effect.innerHTML = '<i></i><strong>' + spark + '</strong>';
+      }
       if (treasure) {
         const [, ...roomPrizes] = treasureRooms[Math.floor(index / targets.length)];
         const prize = roomPrizes[selected];
@@ -228,17 +344,20 @@
         totalTreasure++;
         paintChest(tile, prize, true);
       }
-      if (mode === 'moles') tile.firstElementChild.textContent = '💫';
-      const gain = 10 + Math.min(5, run);
       run++;
       bestRun = Math.max(bestRun, run);
       score += gain;
       index++;
       paintHud();
       if (treasure) paintInventory();
+      if (forest) paintForest();
       const roomClear = treasure && collected.size === targets.length;
-      result.textContent = roomClear ? '🎉 4つそろった！' : (treasure ? 'たからものゲット！' : (run > 1 ? run + ' コンボ！' : 'せいかい！')) + '　＋' + gain;
+      result.textContent = forest ? (index === rounds.length ? '🎉 宝箱がひらいた！' : index % targets.length === 0 ? '🚩 一本道クリア！ 宝箱に近づいたよ' : '🐾 宝箱へ 1 歩すすんだ！') : roomClear ? '🎉 4つそろった！' : (treasure ? 'たからものゲット！' : (run > 1 ? run + ' コンボ！' : 'せいかい！')) + '　＋' + gain;
       timer = setTimeout(() => {
+        if (claw) {
+          clawStock.push(item);
+          paintClawRack(true);
+        }
         if (index === rounds.length) return finish();
         if (roomClear) {
           collected.clear();
@@ -247,7 +366,7 @@
           result.textContent = '🔔 次の音を聞いて開けよう！';
         }
         render();
-      }, reduced.matches ? (roomClear ? 500 : 210) : (treasure ? (roomClear ? 1040 : 620) : mode === 'claw' ? 660 : mode === 'space' ? 540 : 420));
+      }, reduced.matches ? (roomClear ? 500 : 210) : (treasure ? (roomClear ? 1040 : 620) : mode === 'race' ? 690 : mode === 'moles' ? 690 : mode === 'claw' ? 1290 : mode === 'space' ? 840 : forest ? (index === rounds.length ? 1060 : 630) : 420));
     }
     function finish() {
       phase = 'done';
@@ -259,7 +378,7 @@
       $('.kia-finale-art').textContent = award;
       $('.kia-finale-copy h3').textContent = victory;
       $('.kia-totals strong').textContent = score + ' 点';
-      $('.kia-totals span').textContent = treasure ? 'たからもの ' + totalTreasure + '/12' : '最大 ' + bestRun + ' コンボ';
+      $('.kia-totals span').textContent = treasure ? 'たからもの ' + totalTreasure + '/12' : claw ? 'コレクション ' + clawStock.length + '/' + rounds.length : forest ? '宝箱に到着！ ' + index + '/' + rounds.length + ' 歩' : '最大 ' + bestRun + ' コンボ';
       const confetti = $('.kia-confetti');
       confetti.replaceChildren(...Array.from({length:38}, (_,i) => {
         const bit = document.createElement('i');
@@ -281,7 +400,20 @@
       }
       if (audio?.state === 'suspended') audio.resume().catch(() => {});
       index = score = run = bestRun = 0;
+      raceLane = .5;
+      racePreview = null;
+      forestLane = .5;
       deal();
+      if (claw) {
+        clawStock = [];
+        paintClawRack();
+      }
+      if (forest) {
+        const map = $('.kia-forest-map');
+        map.classList.remove('is-unlocked');
+        map.querySelector('.kia-forest-chest').textContent = '🎁';
+        paintForest();
+      }
       delete dialog.dataset.state;
       celebration.hidden = true;
       overlay.hidden = true;
@@ -334,6 +466,8 @@
     $('.kia-close').onclick = close;
     dialog.addEventListener('cancel', e => {e.preventDefault(); close();});
     endActiveGame = close;
+    if (claw) paintClawRack();
+    if (forest) paintForest();
     paintHud();
     window.KPGameViewport.open(dialog, start);
   }
