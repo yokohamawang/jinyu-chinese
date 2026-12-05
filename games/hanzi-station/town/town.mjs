@@ -1,0 +1,230 @@
+import {voiceParts,playTownVoice} from './voice-sequence.mjs?v=station3';
+import {judge} from './geometry.mjs';
+import {strokes} from './writing-data.mjs';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+export const words={
+ ni:{label:'你',meaning:'あなた',py:'nǐ',character:'你',x:23,course:'pre4-001',lines:[['','好！','こんにちは、とあいさつ。'],['','好！欢迎你。','相手に声をかけます。']]},
+ hao:{label:'好',meaning:'よい・元気',py:'hǎo',character:'好',x:49,course:'pre4-001',lines:[['你','！','「你好」の後ろの字。'],['你','，很高兴见到你！','会えてうれしい、と続けます。']]},
+ xie:{label:'谢',meaning:'お礼を言う字',py:'xiè',character:'谢',x:74.5,course:'pre4-002',fill:'谢谢',lines:[['','你！','「ありがとう」とお礼を言います。'],['','你帮我。','助けてくれたことにお礼。']]}
+};
+const houses=$$('.house'),sound=$('#audio'),board=$('#board'),app=$('#app'),ns='http://www.w3.org/2000/svg';
+const order=['ni','hao','xie'];
+let mode='home',queue=[],idx=0,locked=false,errors=new Map(),results=[],serial=0,voiceTimeout=0,nextId=0,landId=0,run=-1;
+let stopSpeech=null,reviewRows=null;
+const waitReview=new URLSearchParams(location.search).has('review')&&window.parent!==window;
+const emit=(type,detail={})=>{if(window.parent!==window)window.parent.postMessage({type,...detail},location.origin);};
+function reviewEvent(q,action,wrong){
+ emit('kp-first-practice',{event:{action,word:q.key,kind:q.type,variant:q.type==='context'?q.variant:0,wrong}});
+}
+let writing=null,lines=[],draw=null,ghost=true;
+function randomize(items){const a=[...items];for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a;}
+const key=()=>queue[idx]?.key, current=()=>words[key()], phrase=()=>current().lines[queue[idx]?.variant??run%2];
+function state(which){
+ mode=which;app.dataset.mode=which;
+ for(const el of ['home','round','done','write'])$('#'+el).hidden=which!==el;
+ $('#back').hidden=which==='home';$('#caption').hidden=which!=='home';
+ $('#back').textContent=which==='write'?'結果へ戻る':'町へ戻る';
+ window.scrollTo({top:0,left:0,behavior:'instant'});
+}
+function stopAudio(){
+ serial++;clearTimeout(voiceTimeout);stopSpeech?.();stopSpeech=null;
+ $('#hear').removeAttribute('aria-busy');$('#hint').removeAttribute('aria-busy');
+}
+const isContext=()=>queue[idx]?.type==='context';
+function playCue(done){
+ let alive=true;
+ const win=()=>{if(!alive)return;stop();done()};
+ const timer=setTimeout(win,340);
+ function stop(){alive=false;clearTimeout(timer);sound.onended=null;sound.onerror=null;sound.pause();}
+ sound.src='assets/blank-cue.mp3';sound.onended=win;sound.onerror=win;
+ try{sound.play().catch(win);}catch(_){win();}
+ return stop;
+}
+const readLabel=(type)=>type==='word'?'ことばを聞く':type==='full'?'全文を聞く':'文を聞く';
+function buttonHear(label){$('#hear').textContent='♪ '+label;}
+function resetReadControls(){
+ buttonHear(isContext()&&locked?'読み上げをとばす':readLabel(isContext()?'gap':'word'));
+ $('#hint').textContent=isContext()?'ヒントを聞く':'ヒント';
+}
+function speak(type,{automatic=false,after=null}={}){
+ stopAudio();if(!key()||mode!=='round')return;
+ const my=serial, btn=type==='hint'?$('#hint'):$('#hear');
+ resetReadControls();btn.setAttribute('aria-busy','true');
+ if(btn.id==='hint')btn.textContent='単語を再生中…';else if(type!=='full')buttonHear('再生中…');
+ function end(failure=false){
+  if(my!==serial)return;stopAudio();resetReadControls();
+  if(failure&&!locked)$('#hinttext').textContent=automatic?'音声ボタンか、ヒントを使えます。':'中国語音声を再生できません。ヒントで続けられます。';
+  after?.();
+ }
+ const parts=voiceParts(type,current(),phrase()), short=type==='word'||type==='hint';
+ voiceTimeout=setTimeout(()=>end(true),short?6500:11000);
+ stopSpeech=playTownVoice(parts,{
+  speak:(text,options)=>{
+   const speak=window.KP_AUDIO_SESSION?.speakMandarin;
+   const voices=window.speechSynthesis?.getVoices?.();
+   if(!speak||(voices?.length&&!voices.some(v=>/^zh([-_]|$)/i.test(v.lang))))throw new Error('mandarin_unavailable');
+   return speak(text,options);
+  },
+  cue:playCue,rate:short?0.82:0.66,onEnd:()=>end(),onError:()=>end(true)
+ });
+}
+function advance(expected){
+ if(mode!=='round'||!locked||idx!==expected)return;
+ stampArrival(queue[idx]);idx++;render();
+}
+function clearStep(){stopAudio();clearTimeout(landId);clearTimeout(nextId);locked=false;$('#flight').classList.remove('run');for(const h of houses)h.classList.remove('hit','active');}
+function start(){
+ clearStep();run++;idx=0;errors=new Map();results=[];
+ const r=order.map((_,i)=>order[(i+run)%3]),s=[r[2],r[0],r[1]];
+ queue=reviewRows?reviewRows.map(x=>({...x})): [...r.map(key=>({key,type:'listen',variant:0})),...s.map(key=>({key,type:'context',variant:run%2}))];
+ houses.forEach(h=>h.classList.remove('lit','read'));$('#town').classList.remove('win');
+ state('round');render();
+}
+function visibleProgress(){
+ $('#progress').textContent=(idx+1)+' / '+queue.length;
+ const strip=$('#pips');strip.replaceChildren();strip.style.gridTemplateColumns='repeat('+queue.length+',1fr)';
+ for(let i=0;i<queue.length;i++){const e=document.createElement('i');e.className= i<idx?'done':i===idx?'active':'';strip.append(e);}
+}
+function render(){
+ clearStep();
+ if(idx>=queue.length){finish();return;}
+ const q=queue[idx],d=current(),listen=q.type==='listen',pic=$('#clue'),hear=$('#hear');
+ $('#prompt').dataset.type=q.type;$('#stage').textContent=reviewRows?'まちがい復習':listen?'絵と音':'会話で届ける';
+ $('#round-title').textContent=listen?'聞こえた漢字を選ぼう。':'ことばを入れて、カードを届けよう。';
+ $('#delivery').textContent='';$('#delivery').classList.remove('good');
+ $('#hinttext').textContent=listen?'ことばを一つ選んでね。':'音が鳴る場所に入る、ことばを選ぼう。';
+ $('#hint').disabled=false;$('#hint').hidden=false;hear.hidden=false;hear.disabled=false;resetReadControls();
+ pic.hidden=!listen;
+ if(listen)pic.src='assets/'+q.key+'.webp';
+ $('#sentence').hidden=listen;
+ if(!listen){const [a,b]=phrase();$('#before').textContent=a;$('#blank').textContent='　';$('#after').textContent=b;}
+ visibleProgress();const list=$('#choices');list.replaceChildren();
+ for(const k of randomize(order)){const b=document.createElement('button');b.type='button';b.lang='zh-Hans';b.dataset.word=k;b.textContent=listen?words[k].label:(k==='xie'?words[k].fill:words[k].label);b.onclick=()=>choose(k,b);list.append(b);}
+ const h=houses.find(e=>e.dataset.stop===q.key);h?.classList.add('active');
+ speak(listen?'word':'gap',{automatic:true});
+}
+function stampArrival(q){
+ const h=houses.find(x=>x.dataset.stop===q?.key);h?.classList.add('lit','hit');if(q?.type==='context')h?.classList.add('read');
+}
+function choose(picked,button){
+ if(locked||mode!=='round')return;
+ if(picked!==key()){
+  errors.set(key(),1+(errors.get(key())||0));
+  queue[idx].missed=true;reviewEvent(queue[idx],'miss',picked);
+  $('#delivery').textContent='おしい。手がかりを見直そう。';
+  button.classList.remove('miss');requestAnimationFrame(()=>button.classList.add('miss'));
+  return;
+ }
+ const q=queue[idx],d=current();
+ locked=true;stopAudio();$('#hear').disabled=q.type==='listen';$('#hint').disabled=true;resetReadControls();
+ $$('#choices button').forEach(b=>b.disabled=true);button.classList.add('hit');
+ results.push(q);
+ if(reviewRows){if(!q.missed)reviewEvent(q,'retry');}
+ else if(q.type==='listen')emit('kp-first-stage',{stage:1,char:d.character});
+ if(q.type==='context')$('#blank').textContent=d.fill||d.label;
+ $('#delivery').textContent='✓ '+(q.type==='context'&&d.fill?'谢谢 xièxie':d.label+' '+d.py);$('#delivery').classList.add('good');
+ const flight=$('#flight');flight.style.setProperty('--to',d.x+'%');flight.classList.add('run');
+ landId=setTimeout(()=>stampArrival(q),430);
+ const expected=idx;
+ if(q.type==='context'){
+  $('#hint').hidden=true;
+  $('#hinttext').textContent='聞き終わると、次の手紙へ進みます。';
+  speak('full',{after:()=>{nextId=setTimeout(()=>advance(expected),300);}});
+ }else nextId=setTimeout(()=>advance(expected),1240);
+}
+function finish(){
+ clearStep();state('done');$('#town').classList.add('win');
+ if(reviewRows){
+  $('#result-title').textContent='復習できた！';
+  $('#result-copy').textContent=queue.some(q=>q.missed)?'まちがえた問題は、復習に残ります。':'できた問題は、訂正済みになります。';
+  $('#tickets').replaceChildren();return;
+ }
+ $('#result-copy').textContent='三軒に手紙が届きました。絵と音、会話、どちらでもことばを使えたね。';
+ const t=$('#tickets');t.replaceChildren();
+ for(const k of order){const d=words[k],x=document.createElement('div'),b=document.createElement('b'),p=document.createElement('span');b.lang='zh-Hans';b.textContent=d.label;p.textContent=d.py+' · '+d.meaning;x.append(b,p);t.append(x);}
+ writing=[...order].sort((a,b)=>(errors.get(b)||0)-(errors.get(a)||0))[0];
+ $('#write-go').textContent=window.parent!==window?'漢字工房へ':errors.has(writing)?'迷った字を一字だけ書く（自由）':'一字だけ書く（自由）';
+}
+$('#start').onclick=start;$('#restart').onclick=()=>reviewRows?emit('kp-first-lesson-open',{mode:'route'}):start();
+$('#hint').onclick=()=>{
+ if(locked||mode!=='round')return;
+ if(isContext()){
+  $('#hinttext').textContent='文のヒント：'+phrase()[2];
+  speak('hint');
+ }else $('#hinttext').textContent='絵の意味：'+current().meaning;
+};
+$('#hear').onclick=()=>{
+ if(mode!=='round')return;
+ if(isContext()&&locked){advance(idx);return;}
+ if(!locked)speak(isContext()?'gap':'word');
+};
+$('#back').onclick=()=>{if(mode==='write'){draw=null;$('#live').replaceChildren();finish();return;}if(mode==='round'&&!window.confirm('今回の配達をやめて、町へ戻りますか？'))return;clearStep();houses.forEach(h=>h.classList.remove('lit','read'));$('#town').classList.remove('win');state('home');};
+function svg(tag,attrs){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;}
+const path=p=>p.map(([x,y],i)=>(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)).join(' ');
+const line=(points,live=false)=>svg('path',{d:path(points),class:'ink'+(live?' live':'')});
+function wanted(){return strokes[words[writing].character];}
+function drawPaper(){
+ const d=wanted();
+ $('#model').replaceChildren(...(ghost?d.strokes.map(s=>svg('path',{d:s})):[]));$('#ink').replaceChildren(...lines.map(x=>line(x)));
+ $('#count').textContent=lines.length+' / '+d.strokes.length+' 画';
+ $('#undo').disabled=!lines.length;
+ $('#guide').setAttribute('aria-pressed',String(ghost));$('#guide').textContent=ghost?'下書きあり':'下書きなし';
+ $('#stamp').hidden=lines.length<d.strokes.length;
+}
+$('#write-go').onclick=()=>{
+ if(window.parent!==window){window.parent.postMessage({type:'kp-first-lesson-open',mode:'workshop'},location.origin);return;}
+ draw=null;lines=[];ghost=true;state('write');
+ $('#drawtitle').textContent='配達印 · '+words[writing].character;
+ $('#write-status').textContent='指で一画ずつ書こう。下書きは消せます。';drawPaper();
+};
+$('#guide').onclick=()=>{ghost=!ghost;drawPaper();};
+$('#undo').onclick=()=>{if(!draw&&lines.length){lines.pop();drawPaper();$('#write-status').textContent='一画戻しました。';}};
+function pos(e,r){return [(e.clientX-r.left)*1024/r.width,(e.clientY-r.top)*1024/r.height];}
+board.onpointerdown=e=>{
+ if(mode!=='write'||e.button!==0||draw||lines.length===wanted().medians.length)return;
+ e.preventDefault();const r=board.getBoundingClientRect();if(!r.width||!r.height)return;
+ board.setPointerCapture(e.pointerId);const points=[pos(e,r)],el=line(points,true);$('#live').replaceChildren(el);draw={el,r,points,id:e.pointerId};
+};
+board.onpointermove=e=>{
+ if(draw?.id!==e.pointerId)return;
+ const events=e.getCoalescedEvents?.()||[e];
+ for(const z of events.length?events:[e]){const p=pos(z,draw.r),last=draw.points.at(-1);if(Math.hypot(p[0]-last[0],p[1]-last[1])>3)draw.points.push(p);}
+ draw.el.setAttribute('d',path(draw.points));
+};
+function cancel(e){if(draw?.id===e.pointerId){draw=null;$('#live').replaceChildren();}}
+board.onpointercancel=cancel;board.onlostpointercapture=cancel;
+board.onpointerup=e=>{
+ if(draw?.id!==e.pointerId)return;
+ const {r,points}=draw;points.push(pos(e,r));draw=null;$('#live').replaceChildren();
+ const target=wanted().medians,i=lines.length,g=judge(points,target,i);
+ const feedback={direction:'線の向きが逆です。',order:'順番を確かめよう。',short:'もう少し長く。',start:'始める位置をもう一度。',shape:'この一画の形をもう一度。'};
+ if(g!=='ok'){$('#write-status').textContent=(i+1)+'画目：'+feedback[g];return;}
+ lines.push(points);drawPaper();
+ $('#write-status').textContent=lines.length===target.length?'配達印ができました！':'✓ '+lines.length+'画目。';
+};
+addEventListener('pagehide',stopAudio);
+for(const k of order){const im=new Image();im.src='assets/'+k+'.webp';}
+
+if(window.parent!==window){
+ document.documentElement.classList.add('embedded');
+ addEventListener('message',e=>{
+  if(e.source!==window.parent||e.origin!==location.origin)return;
+  if(e.data?.type==='kp-first-lesson-review'&&waitReview&&!reviewRows&&Array.isArray(e.data.rows)){
+   reviewRows=e.data.rows.filter(r=>Object.hasOwn(words,r.word)&&['listen','context'].includes(r.kind)&&[0,1].includes(r.variant)).slice(0,9)
+    .map(({word,kind,variant})=>({key:word,type:kind,variant}));
+   if(!reviewRows.length)return;
+   document.documentElement.classList.add('kp-town-review');
+   $('#restart').textContent='学習ロードへ戻る';start();return;
+  }
+  if(e.data?.type!=='kp-first-lesson-viewport')return;
+  const h=e.data.height;if(!Number.isInteger(h)||h<245||h>2500)return;
+  document.documentElement.style.setProperty('--lesson-height',h+'px');
+  document.documentElement.classList.toggle('lesson-short',h<485);
+  document.documentElement.classList.toggle('lesson-tiny',h<385);
+ });
+
+ const toss=document.getElementById('arcade-go');toss.hidden=false;toss.onclick=()=>window.parent.postMessage({type:'kp-first-lesson-open',mode:'sort'},location.origin);
+ const measure=()=>window.parent.postMessage({type:'kp-first-lesson-size',height:Math.ceil(app.getBoundingClientRect().height)},location.origin);
+ new ResizeObserver(measure).observe(app);
+ if(waitReview)emit('kp-first-lesson-ready');else start();
+}

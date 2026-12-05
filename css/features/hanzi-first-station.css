@@ -1,0 +1,24 @@
+.kp-first-banner{margin:0 0 9px;padding:6px 8px;border:1px solid #bfded5;background:#effaf4;color:#2e665e;border-radius:7px;font:650 12px system-ui}
+.kp-first{margin:0 auto;width:100%;max-width:550px;background:#f5fbf5;border:1px solid #bfded5;border-radius:15px;overflow:hidden}
+.kp-first[hidden]{display:none!important}.kp-first header{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;gap:6px;background:#fdfcf3;border-bottom:1px solid #d5e1d8}.kp-first header strong{font-size:16px}.kp-first header small{display:block;color:#58746f;font-size:11px}.kp-first button{min-height:44px;cursor:pointer;border-radius:9px;background:#e3f2e9;border:1px solid #bad8cb;color:#215d54;font:750 13px system-ui;padding:4px 9px;touch-action:manipulation}.kp-first button:focus-visible{outline:2px solid #387568;outline-offset:2px}.kp-first-modes{display:flex;gap:5px;padding:5px 8px 0}.kp-first-modes button{flex:1}.kp-first button[aria-pressed=true]{background:#286d64;color:#fff6dc}.kp-first-frame{display:block;border:0;width:100%;height:465px;min-height:275px;background:transparent}
+
+.kp-first-test{display:flex;justify-content:center;padding:0 6px 6px}.kp-first-test button{background:transparent;border-color:transparent;color:#436d68;text-decoration:underline;font-size:12px}
+
+/* In the lesson, retain the station navigation and give the exercise the screen. */
+body.kp-first-active .kp-first{overflow:visible}
+.kp-first .kp-first-toolbar{display:flex;align-items:center;gap:4px;padding:4px 6px;background:#f9fcf4;border-bottom:1px solid #d5e1d8}
+.kp-first .kp-first-toolbar .kp-first-modes{flex:1;min-width:0;padding:0;gap:4px}
+.kp-first .kp-first-toolbar button{white-space:nowrap;padding:4px 6px}
+.kp-first .kp-first-toolbar #kpFirstBack{flex:0 0 auto}
+.kp-first .kp-first-title{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 9px;line-height:1.2;background:#fdfcf3}
+.kp-first .kp-first-title strong{font-size:14px}.kp-first .kp-first-title small{color:#58746f;font-size:11px}
+.kp-first-test button{min-height:44px}
+@media(max-width:600px){
+ body.pre4-map-mode.kp-first-active main.app > header.top.kp-course-nav{display:none!important}
+ body.kp-first-active main.app{padding:4px 6px 0!important;margin:0 auto!important;width:100%!important;min-height:0!important}
+ .kp-first{border-radius:10px}
+}
+body.kp-first-active #pre4Learning,body.kp-first-active main.app > .lesson,body.kp-first-active main.app > .board,body.kp-first-active main.app > .controls,body.kp-first-active main.app > .progress,body.kp-first-active main.app > .tip,body.kp-first-active #characterNav{display:none!important}
+@media(max-width:600px){body.kp-first-active.kp316-active main.app > header.top.kp-course-nav{display:none!important}}
+.kp-first-status{margin:0 8px;color:#6e452b;font-size:13px}.kp-first-status:empty{display:none}
+.kp-first-test{gap:5px;flex-wrap:wrap}.kp-first-test [hidden]{display:none!important}

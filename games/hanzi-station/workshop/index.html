@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101a27"><meta name="description" content="音を聞き、筆順をたどり、自分の字で三枚の看板を修復する KoePanda の体験版。"><title>漢字工房 | KoePanda</title><link rel="stylesheet" href="workshop.css?v=station2"><script type="module" src="workshop.mjs?v=station2"></script></head>
+<body><main id="app" data-phase="lobby">
+<header><div class="brand"><span class="monogram" aria-hidden="true">工</span><div><span class="caps">KOEPANDA</span><b>漢字工房</b></div></div><button id="quit" class="quiet" hidden>工房に戻る</button><span id="edition" class="caps">試作一号</span></header>
+<section id="lobby" aria-labelledby="workshop-title">
+ <div class="front"><div class="beam"></div><div class="front-copy"><div class="caps gold-label">あいさつの看板</div><h1 id="workshop-title">看板に、<br>ことばを灯そう。</h1><p>音を手がかりに、三枚の看板を直そう。<br>最後に刻むのは、あなたが書いた字。</p></div><div class="front-signs" aria-hidden="true"><span lang="zh-Hans">你</span><span lang="zh-Hans">好</span><span lang="zh-Hans">谢</span></div></div>
+ <button id="start" class="primary">工房に入る</button><p class="fine">時間制限なし</p>
+</section>
+<section id="game" hidden aria-label="看板の修復">
+ <div id="ledger" aria-label="修復した看板"></div>
+ <div class="steps" aria-label="修復の工程"><span data-step="find">字を探す</span><span data-step="trace">筆順をたどる</span><span data-step="write">自分で書く</span></div>
+ <div id="find">
+  <div class="scene"><img id="scene" alt=""><div class="scene-name"><span class="caps">ことばの手がかり</span><button id="replay" class="quiet"><span aria-hidden="true">◖))</span> ことばを聞く</button></div><div class="sign" lang="zh-Hans"><span id="socket" class="socket" aria-label="字牌を置く場所">?</span><span id="tail"></span></div></div>
+  <div id="tiles" class="tiles" aria-label="看板に入れる字"></div><div class="find-foot"><p id="find-status" role="status"></p><button id="hint" class="quiet">ヒント</button></div>
+ </div>
+ <section id="write" hidden aria-labelledby="write-title">
+  <div class="draw-head"><div><h2 id="write-title"></h2><p id="draw-instruction"></p></div><span id="counter"></span></div>
+  <div class="paper">
+   <svg id="board" viewBox="0 0 1024 1024" role="img" aria-labelledby="board-label"><title id="board-label">指やペンで書く枠</title><path class="grid" d="M512 0V1024M0 512H1024M0 0L1024 1024M0 1024L1024 0"/><g id="model" transform="translate(0 900) scale(1 -1)"></g><g id="guide"></g><g id="ink"></g><g id="live-ink"></g></svg>
+   <div id="stamp" class="stamp" hidden>修復</div>
+  </div>
+  <div class="draw-actions"><button id="undo" class="quiet" disabled>一画戻す</button><button id="guide-toggle" class="quiet" aria-pressed="true" hidden>下書きあり</button></div>
+  <p id="writing-status" role="status"></p>
+ </section>
+</section>
+<section id="done" hidden aria-labelledby="finish-title">
+ <div class="finish-sign"><div class="caps">K O E P A N D A</div><h2 id="finish-title">三枚の看板、修復完了。</h2><p>あなたの字で、ことばが灯りました。</p><div id="display" aria-label="自分の字で完成した看板"></div><b class="seal">工房印</b></div>
+ <button class="quiet" id="try-test" hidden>ミニテストへ</button><button class="primary" id="restart">もう一度あそぶ</button>
+</section>
+<footer><span>KoePanda · 漢字工房 体験版</span><a href="credits.html">素材クレジット</a></footer>
+</main>
+<dialog id="leave"><h2>工房に戻りますか？</h2><p>この回の書きかけは残りません。</p><div><button class="quiet" id="stay" autofocus>続ける</button><button class="primary" id="discard">工房に戻る</button></div></dialog>
+<audio id="voice" preload="none" playsinline></audio>
+</body></html>

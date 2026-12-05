@@ -378,6 +378,7 @@
     if(!chosen||chosen.disabled)return;
 
     if(id!==selectedMeaning.id){
+      window.KP_WRONG_ANSWER_SOUND?.play();
       chosen.disabled=true;
       chosen.classList.add('wrong');
       wrongChoices++;
@@ -529,12 +530,59 @@
   window.KP_HANZI_LESSON_FLUSH=async()=>{
     try{
       await saves;
+      if(pendingTown.length&&!await savePendingTown())return false;
       // Reconcile all locally verified stages before the route reads progress.
       // This also repairs an earlier individual stage upsert that failed.
       const synced=await syncVerifiedFirstUnit();
       if(synced)lastSaveError=null;
       return !!synced;
     }catch(error){console.warn('[Koepanda] pending lesson progress',error);return false}
+  };
+  const pendingTown=[];let pendingTownOwner;
+  function savePendingTown(){
+    return saves=saves.catch(()=>{}).then(async()=>{
+      if(!pendingTown.length)return true;
+      const api=window.KP_ACCOUNT_API,unit='pre4-u01';
+      const client=await api?.getClient?.();
+      const auth=client?await client.auth.getUser():null;
+      if(auth?.error&&auth.error.name!=='AuthSessionMissingError')throw auth.error;
+      const user=auth?.data?.user,owner=user?.id||null;
+      if(pendingTownOwner!==undefined&&pendingTownOwner!==owner){
+        // Never move queued account-specific attempts into a different session.
+        pendingTown.length=0;pendingTownOwner=undefined;return false;
+      }
+      pendingTownOwner=owner;
+      const batch=pendingTown.slice();
+      const merge=checks=>batch.forEach(event=>window.KP_HANZI_TOWN_REVIEW.apply(checks,event));
+      if(!user)window.KP_HANZI_GUEST.update(unit,merge);
+      else{
+        const {data,error}=await client.from('course_progress').select('status,completed_at,review_checks')
+          .eq('user_id',user.id).eq('course_id','hanzi-pre4-course').eq('unit_id',unit).maybeSingle();
+        if(error)throw error;
+        const checks={...(data?.review_checks||{})};merge(checks);
+        const now=nowIso(),payload={user_id:user.id,course_id:'hanzi-pre4-course',unit_id:unit,
+          status:data?.status||'started',review_checks:checks,last_visited_at:now,updated_at:now};
+        if(data?.completed_at)payload.completed_at=data.completed_at;
+        const {error:saveError}=await client.from('course_progress').upsert(payload,{onConflict:'user_id,course_id,unit_id'});
+        if(saveError)throw saveError;
+      }
+      pendingTown.splice(0,batch.length);if(!pendingTown.length)pendingTownOwner=undefined;return true;
+    }).catch(error=>{console.warn('[Koepanda] town review not saved',error);return false;});
+  }
+  window.KP_HANZI_FIRST_STUDY={
+    ready:()=>window.KP_HANZI_SCOPE?.lessonId==='pre4-u01-l01'&&unitIsReady(),
+    stage(char,n){
+      const scope=window.KP_HANZI_SCOPE;
+      if(scope?.lessonId!=='pre4-u01-l01'||scope.testUnlocked||scope.townReviews||!scoped().includes(char)||![1,2,3].includes(n))return;
+      markStage(n,char);
+    },
+    review(event){
+      const scope=window.KP_HANZI_SCOPE;
+      if(scope?.lessonId!=='pre4-u01-l01'||scope.testUnlocked||!window.KP_HANZI_TOWN_REVIEW?.validate(event))return Promise.resolve(false);
+      if(event.action==='retry'&&!scope.townReviews)return Promise.resolve(false);
+      pendingTown.push(event);return savePendingTown();
+    },
+    save:savePendingTown
   };
   function nowIso(){return new Date().toISOString()}
   function offerUnitTest(){
@@ -551,9 +599,9 @@
     updateUnitProgress();
     void completeFirstUnit();
   });
-  function markStage(n){
-    if(!window.KP_HANZI_SCOPE?.unitId||!state.character)return;
-    const unit=window.KP_HANZI_SCOPE.unitId,char=state.character;
+  function markStage(n,char=state.character){
+    if(!window.KP_HANZI_SCOPE?.unitId||!char)return;
+    const unit=window.KP_HANZI_SCOPE.unitId;
     const existing=state.completed.get(char)||new Set();
     const isNewStage=!existing.has(n);
     if(isNewStage){existing.add(n);state.completed.set(char,existing);}
@@ -566,6 +614,7 @@
     if(!isNewStage&&steps.has(n))return;
     steps.add(n);dailySteps.set(char,steps);
     updateUnitProgress();
+    window.dispatchEvent(new Event('kp:hanzi-stage-updated'));
     // Unregistered visitors can unlock immediately using volatile verified stages.
     // The guest session is never written to cookies, storage or Supabase.
     const api=window.KP_ACCOUNT_API;
@@ -635,6 +684,7 @@
         state.completed.set(ch,existing);
       });
       updateUnitProgress();
+      window.dispatchEvent(new Event('kp:hanzi-stage-updated'));
       if(unitIsReady()&&unitTestPassed&&!finishedHere)setTimeout(completeFirstUnit,700);
     }catch(e){console.warn('[Koepanda] stage restore unavailable',e)}
   }

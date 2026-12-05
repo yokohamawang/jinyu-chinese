@@ -83,6 +83,14 @@
          review.onclick=()=>onSelect({...theme,...g,lessonTitle:station,lessonIndex:i,lessonCount:groups.length,launchTest:true,reviewRows:mistakes,resumeCorrected:canRecover});
          stop.append(review);
        }
+       const townReviews=g.lessonId==='pre4-u01-l01'&&!theme.testUnlocked&&lessonUnlocked?
+         window.KP_HANZI_TOWN_REVIEW?.pending(checks)||[]:[];
+       if(townReviews.length){
+         const review=document.createElement('button');review.type='button';review.className='kp354-branch-review';
+         review.textContent='↳ まちがい復習（ことばの町） · '+townReviews.length+'件';
+         review.onclick=()=>onSelect({...theme,...g,lessonTitle:station,lessonIndex:i,lessonCount:groups.length,townReviews});
+         stop.append(review);
+       }
        slots.append(stop);
      });
      if(theme.previewOnly)return;
