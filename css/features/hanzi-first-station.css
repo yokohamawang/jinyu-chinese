@@ -25,3 +25,6 @@ body.kp-first-active #pre4Learning,body.kp-first-active main.app > .lesson,body.
 
 /* Keep legacy controls available only after leaving the new station view. */
 body.kp-first-active .kp316-shell,body.kp-first-active #kp350UnitProgress{display:none!important}
+
+/* Scroll changes the visible area, not the exercise size. Reserve a stable gutter on desktop. */
+@supports(selector(html:has(body))) { html:has(body.kp-first-active) { scrollbar-gutter:stable both-edges; } }

@@ -9,12 +9,6 @@
  const back=panel.querySelector('#kpFirstBack'),testButton=panel.querySelector('#kpFirstTest'),nav=panel.querySelector('nav'),retry=panel.querySelector('#kpFirstRetry'),old=panel.querySelector('#kpFirstLegacy'),msg=panel.querySelector('.kp-first-status');
  const flow=()=>window.KP_HANZI_FIRST_STUDY;
  let scope=null,reviews=null,test=null,frame=null,mode='',returning=false;
- function fitFrame(){
-  if(!frame||panel.hidden||mode==='sort')return;
-  const chrome=slot.getBoundingClientRect().top+window.scrollY;
-  const height=Math.max(245,Math.floor((window.visualViewport?.height||window.innerHeight)-chrome-12));
-  frame.contentWindow?.postMessage({type:'kp-first-lesson-viewport',height},location.origin);
- }
  function setMode(which){
   if(panel.hidden||mode===which||!['town','workshop','sort'].includes(which)||reviews&&which!=='town')return;
   mode=which;
@@ -22,8 +16,8 @@
   if(frame)frame.remove();
   frame=document.createElement('iframe');frame.className='kp-first-frame';frame.title={town:'ことばの町',workshop:'漢字工房',sort:'郵便分けゲーム'}[which];
   frame.setAttribute('allow','autoplay');
-  frame.src='./games/hanzi-station/'+which+'/index.html'+(reviews?'?review=1':'');
-  frame.addEventListener('load',fitFrame);slot.append(frame);
+  frame.src='./games/hanzi-station/'+which+'/index.html?v=301.555'+(reviews?'&review=1':'');
+  slot.append(frame);
   window.scrollTo({top:0,left:0,behavior:'instant'});
  }
  function close(){
@@ -55,8 +49,6 @@
  testButton.onclick=()=>{if(flow()?.ready()&&test)leave(test);};
  old.onclick=()=>close();
  btns.forEach(b=>b.onclick=()=>setMode(b.dataset.newMode));
- window.addEventListener('resize',fitFrame);
- window.visualViewport?.addEventListener('resize',fitFrame);
  window.addEventListener('kp:leave-hanzi-lesson',close);
  window.addEventListener('kp:hanzi-stage-updated',showReady);
  window.addEventListener('message',e=>{

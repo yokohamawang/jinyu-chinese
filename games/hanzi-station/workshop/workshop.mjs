@@ -160,14 +160,7 @@ $('#stay').onclick=()=>dialog.close();$('#discard').onclick=()=>{dialog.close();
 addEventListener('pagehide',stopAudio);
 if(embedded){
  document.documentElement.classList.add('embedded');
- addEventListener('message',e=>{
-  if(e.source!==window.parent||e.origin!==location.origin||e.data?.type!=='kp-first-lesson-viewport')return;
-  const h=e.data.height;if(!Number.isInteger(h)||h<245||h>2500)return;
-  document.documentElement.style.setProperty('--lesson-height',h+'px');
-  document.documentElement.classList.toggle('lesson-short',h<485);
-  document.documentElement.classList.toggle('lesson-tiny',h<385);
- });
-start();
+ start();
  const measure=()=>window.parent.postMessage({type:'kp-first-lesson-size',height:Math.ceil(app.getBoundingClientRect().height)},location.origin);
  new ResizeObserver(measure).observe(app);
  // The parent shows the original quiz entry when all three verified stages are ready.

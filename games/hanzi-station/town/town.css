@@ -5,8 +5,8 @@
 
 .embedded .top,.embedded footer{display:none}.embedded .town{height:145px}.embedded main{padding:8px 9px}.embedded #app[data-mode=done] .town{height:121px}
 
-.embedded #app{--town-max:146px;gap:5px;padding:6px}
-.embedded #app[data-mode=round] .town{height:clamp(56px,calc(var(--lesson-height, 510px) - 293px),var(--town-max))}
+.embedded #app{gap:5px;padding:6px}
+.embedded #app[data-mode=round] .town{height:clamp(84px,34vw,146px)}
 .embedded #app[data-mode=round] .town>svg{object-fit:cover}
 .embedded #app[data-mode=round] .post{width:clamp(36px,11vw,60px);bottom:3px}
 .embedded #round{gap:5px}
@@ -17,10 +17,6 @@
 .embedded #delivery:empty{display:none}
 .embedded .help{min-height:44px}
 .embedded .choices button{min-height:50px}
-.embedded.lesson-tiny .prompt img{height:52px}
-.embedded.lesson-tiny .prompt,.embedded.lesson-tiny .prompt[data-type=context]{min-height:57px}
-.embedded.lesson-tiny #app[data-mode=round] .town{height:52px}
-.embedded.lesson-tiny #app[data-mode=done] .town{height:72px}
 
 .kp-town-review .town{filter:saturate(.85)}
 .kp-town-review #write-go,.kp-town-review #arcade-go{display:none!important}

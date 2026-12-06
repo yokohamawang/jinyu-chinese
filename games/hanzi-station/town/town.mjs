@@ -216,11 +216,7 @@ if(window.parent!==window){
    document.documentElement.classList.add('kp-town-review');
    $('#restart').textContent='学習ロードへ戻る';start();return;
   }
-  if(e.data?.type!=='kp-first-lesson-viewport')return;
-  const h=e.data.height;if(!Number.isInteger(h)||h<245||h>2500)return;
-  document.documentElement.style.setProperty('--lesson-height',h+'px');
-  document.documentElement.classList.toggle('lesson-short',h<485);
-  document.documentElement.classList.toggle('lesson-tiny',h<385);
+
  });
 
  const toss=document.getElementById('arcade-go');toss.hidden=false;toss.onclick=()=>window.parent.postMessage({type:'kp-first-lesson-open',mode:'sort'},location.origin);
