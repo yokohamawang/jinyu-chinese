@@ -43,9 +43,24 @@ if(second){
  $('#scene').setAttribute('aria-label','灯りがともる案内所');
  ['不','客','气'].forEach((ch,i)=>{const house=houses[i];house.dataset.letter=ch;house.querySelector('b').textContent=ch;house.setAttribute('aria-label',ch+' のポスト');});
 }
-$('#intro p').textContent=third?'一字ずつ道を直そう。完成したら小音と橋を渡れます。':second?'お手本を見て、同じ字を押そう。小音が窓口に届けるよ。':'手紙の空欄に、上の字の切手を貼って届けよう。';
-$('#post-start').textContent=third?'橋をつなぐ':second?'字さがしをはじめる':'切手を貼りに行く';
-if(second)$('#round-count').textContent='0 / 3 字';
+$('#intro p').textContent=third?'一字ずつ道を直そう。完成したら小音と橋を渡れます。':second?'看板を直すと、窓に明かりがつくよ。':'手紙の空欄に、上の字の切手を貼って届けよう。';
+$('#post-start').textContent=third?'橋をつなぐ':second?'看板を直しに行く':'切手を貼りに行く';
+function signWindows(){
+ const group=$('#sign-windows');
+ group.hidden=!recognition;
+ $('#sign-mission').hidden=!recognition||count===3;
+ if(!recognition)return;
+ group.replaceChildren(...recognitionDeck.map((q,i)=>{
+  const win=document.createElement('div'),sign=document.createElement('span');
+  win.className='sign-window';win.setAttribute('role','img');
+  sign.className='sign-slot';sign.lang='zh-Hans';
+  if(i<count){win.classList.add('repaired');sign.textContent=q.fill;win.setAttribute('aria-label',q.fill+' の看板は取り付け済み');}
+  else if(i===count&&index===count){win.classList.add('active');win.setAttribute('aria-label',(i+1)+'番目の看板を直す');}
+  else win.setAttribute('aria-label',(i+1)+'番目の看板はまだ空いている');
+  win.append(sign);return win;
+ }));
+}
+if(second)$('#round-count').textContent='0 / 3 枚';
 function presentTargets(firstPhase=false){
  const n=recognition?(round-1)%letters.length:second&&!firstPhase?(index+1)%letters.length:0;
  houses.forEach((h,i)=>{
@@ -66,8 +81,7 @@ function bridgeTiles(pop=false){
   return s;
  }));
 }
-function flyGlyph(h,ch){
- const dest=$('#blank');if(!dest||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+function flyGlyph(h,ch,dest=$('#blank')){if(!dest||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const a=h.getBoundingClientRect(),b=dest.getBoundingClientRect();
  const token=document.createElement('span');token.className='post-fly-glyph';token.textContent=ch;token.setAttribute('aria-hidden','true');
  token.style.left=(a.left+a.width/2)+'px';token.style.top=(a.top+a.height/2)+'px';document.body.append(token);
@@ -139,17 +153,17 @@ function start(which){
  $('#scene').classList.remove('win','crossed','served');$('.courier').classList.remove('move');$('#walk-bridge').hidden=true;
  const regular=round===1?[2,0,4,3,5]:round%2?[0,5,6,1,2]:[3,1,5,6,2]; const fast=[6,1,5,0,4,2,3];
  queue=(recognition?recognitionDeck: (which==='express'?fast:regular).map(i=>deck[i])).map(q=>({...q}));$('#intro').hidden=true;$('#letter').hidden=false;$('#done').hidden=true;
- $('#job-board').hidden=false;$('#post-ink').hidden=false;
+ $('#job-board').hidden=false;$('#post-ink').hidden=recognition;
  render();
 }
 function render(){
  reset();unlocked=false;atDesk=!second||recognition;
  if(index===queue.length){finish();return;}
- const q=queue[index];answerVisible=recognition;paintLetter(q);presentTargets(second&&!recognition);bridgeTiles();
+ const q=queue[index];answerVisible=recognition;paintLetter(q);presentTargets(second&&!recognition);bridgeTiles();signWindows();
  $('#scene').classList.remove('served');
  $('#post-ink').textContent=third?'道 '+count+' / '+queue.length:recognition?'とどけた字 '+stamps.size+' / 3':second?'窓口 '+count+' 件':'切手 '+stamps.size+' / 3';
- $('#context').textContent=q.cue;$('#round-count').textContent=count+' / '+queue.length+(recognition?' 字':' 通');$('#listen').disabled=false;
- $('#feedback').textContent=recognition?'同じ字を見つけよう。':second?'案内先を決めてから、ひとことを完成させよう。':third?'空欄に合う字で、道を一つつなごう。':'空欄に合う字の切手をタップ。';
+ $('#context').hidden=recognition;$('#context').textContent=q.cue;$('#round-count').textContent=count+' / '+queue.length+(recognition?' 枚':' 通');$('#listen').disabled=false;
+ $('#feedback').textContent=recognition?'':second?'案内先を決めてから、ひとことを完成させよう。':third?'空欄に合う字で、道を一つつなごう。':'空欄に合う字の切手をタップ。';
  houses.forEach(h=>h.disabled=false);
  read(true);
 }
@@ -163,34 +177,35 @@ function deliver(h){
  reset();
  if(h.dataset.letter!==q.ship){
   if(!recognition&&!q.recheck)misses.set(q.ship,line(q));
-  h.classList.add('miss');$('#flight').className='bounce';
-  $('#feedback').textContent=third?'その石は合わないみたい。':recognition?'お手本と見くらべてみよう。':second?'応対のことばをもう一度。':'その切手は手紙の空欄と合わないよ。';
+  h.classList.add('miss');if(!recognition)$('#flight').className='bounce';
+  $('#feedback').textContent=third?'その石は合わないみたい。':recognition?'上のお手本と見くらべてみよう。':second?'応対のことばをもう一度。':'その切手は手紙の空欄と合わないよ。';
   if(!recognition)rebound=setTimeout(()=>read(true),420);return;
  }
  unlocked=true;houses.forEach(b=>b.disabled=true);$('#listen').disabled=true;
- const scene=$('#scene').getBoundingClientRect(),box=h.getBoundingClientRect();
+ const target=recognition?$('#sign-windows .active .sign-slot'):null;
+ const scene=$('#scene').getBoundingClientRect(),box=(target||h).getBoundingClientRect();
  const x=box.left+box.width/2-scene.left;
  $('.courier').style.setProperty('--distance',(x-scene.width*.07-25)+'px');
  $('.courier').classList.remove('move'); void $('.courier').offsetWidth;$('.courier').classList.add('move');
- $('#flight').style.setProperty('--target',(x-scene.width/2)+'px');$('#flight').className='fly';
- if(!third)flyGlyph(h,q.fill);
+ if(!recognition){$('#flight').style.setProperty('--target',(x-scene.width/2)+'px');$('#flight').className='fly';}
+ if(!third)flyGlyph(h,q.fill,target||$('#blank'));
  answerVisible=true;paintLetter(q);
  const seen=new Set(queue.filter(x=>x.recheck).map(x=>x.ship));
  if(index===queue.length-1){for(const [ch,missedLine] of misses){if(!seen.has(ch)){const alt=deck.find(o=>o.ship===ch&&line(o)!==missedLine);if(alt)queue.push({...alt,recheck:true});}}misses.clear();}
  const began=performance.now(),pace=recognition?1050:mode==='express'?1150:1740;
- land=setTimeout(()=>{h.classList.add('lit','land');count++;stamps.add(q.fill);bridgeTiles(true);
- $('#round-count').textContent=count+' / '+queue.length+(third?' 本':recognition?' 字':second?' 件':' 通');
- $('#feedback').textContent=third?'道がつながった！':recognition?'ぴったり、とどいた！':second?'ことばが伝わった！':'切手がぴったり。とどいた！';
- $('#post-ink').textContent=third?'道 '+count+' / '+queue.length:recognition?'とどけた字 '+stamps.size+' / 3':second?'窓口 '+count+' 件':'切手 '+stamps.size+' / 3';},720);
+ land=setTimeout(()=>{if(!recognition)h.classList.add('lit','land');count++;stamps.add(q.fill);bridgeTiles(true);signWindows();
+ $('#round-count').textContent=count+' / '+queue.length+(third?' 本':recognition?' 枚':second?' 件':' 通');
+ $('#feedback').textContent=third?'道がつながった！':recognition?'看板がついた！':second?'ことばが伝わった！':'切手がぴったり。とどいた！';
+ $('#post-ink').textContent=third?'道 '+count+' / '+queue.length:recognition?'とどけた字 '+stamps.size+' / 3':second?'窓口 '+count+' 件':'切手 '+stamps.size+' / 3';},recognition?330:720);
  if(recognition){rebound=setTimeout(()=>{index++;render();},pace);return;}
  say(line(q),.73,()=>{rebound=setTimeout(()=>{index++;render();},Math.max(160,pace-(performance.now()-began)));});
 }
 function finish(){
  unlocked=true;$('#letter').hidden=true;$('#feedback').textContent='';
  $('#scene').classList.add('win');$('#done').hidden=false;
- $('#job-board').hidden=true;$('#scene').classList.remove('lanes');
- $('#done-title').textContent=third?'橋がつながった！':recognition?'三つの字をとどけた！':second?'みんな案内できた！':'切手の手紙がとどいた！';
- $('#close-copy').textContent=third?'ことばの石を '+count+' 個つないだよ。小音と向こう岸へ。':recognition?'不・客・气。同じ字を見つけられたね。':second?count+' 件の用件に、ことばで答えました。':count+' 通の手紙をとどけました。集めた切手は '+stamps.size+' 種類。';
+ $('#job-board').hidden=true;$('#scene').classList.remove('lanes');signWindows();
+ $('#done-title').textContent=third?'橋がつながった！':recognition?'案内所に明かりがついた！':second?'みんな案内できた！':'切手の手紙がとどいた！';
+ $('#close-copy').textContent=third?'ことばの石を '+count+' 個つないだよ。小音と向こう岸へ。':recognition?'不・客・气。3つの看板を直せたね。':second?count+' 件の用件に、ことばで答えました。':count+' 通の手紙をとどけました。集めた切手は '+stamps.size+' 種類。';
  if(second){$('#again').textContent=recognition?'もう一度あそぶ':'字さがしに戻る';$('#express').textContent=recognition?'場面にチャレンジ':'場面でもう一度';}
  $('#walk-bridge').hidden=!third;
 }
@@ -203,4 +218,5 @@ houses.forEach(h=>h.addEventListener('click',()=>deliver(h)));
 $('#listen').onclick=()=>read();$('#again').onclick=()=>start('normal');$('#express').onclick=()=>start('express');
 addEventListener('pagehide',reset);
 if(embedded)new ResizeObserver(()=>{cancelAnimationFrame(measureTimer);measureTimer=requestAnimationFrame(()=>tell('kp-post-size',{height:Math.ceil($('#post-office').getBoundingClientRect().height)}));}).observe($('#post-office'));
+if(second)signWindows();
 $('#post-start').onclick=()=>start('normal');

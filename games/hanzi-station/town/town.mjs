@@ -358,7 +358,7 @@ if(window.parent!==window){
   game.href='../post/index.html?v=301.577';
   if(fourth){game.href='../lantern/index.html?v=301.584';game.textContent='灯り舟のゲームへ';}
   else if(third){game.href='../post/index.html?station=03&v=301.577';game.textContent='広場の配達ゲームへ';}
-  else if(second){game.href='../post/index.html?station=02&v=301.580';game.textContent='案内所の配達ゲームへ';}
+  else if(second){game.href='../post/index.html?station=02&v=301.585';game.textContent='案内所の看板ゲームへ';}
  }
  const measure=()=>window.parent.postMessage({type:'kp-first-lesson-size',height:Math.ceil(app.getBoundingClientRect().height)},location.origin);
  new ResizeObserver(measure).observe(app);

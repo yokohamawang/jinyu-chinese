@@ -56,3 +56,27 @@
 .post-recognition .context,.post-recognition .status,.post-recognition .note,.post-recognition .post-return,.post-recognition .done h2{color:#234638}
 .post-recognition .letter-head>span{display:none}
 .post-recognition .letter-tools{width:100%;justify-content:space-between}
+
+/* Repair three illustrated window signs, rather than tap a row of anonymous answers. */
+#sign-mission{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 9px;padding:5px 8px}
+#sign-mission strong{font-size:clamp(.97rem,4vw,1.12rem)}
+#sign-mission p{font-size:.82rem;color:#305c51}
+.post-desk.post-recognition #scene{height:clamp(242px,69vw,326px)}
+.post-recognition #job-board{top:5%;left:26%;right:26%;min-height:64px;padding:3px 8px}
+.post-recognition #job-board .task{font-size:clamp(1.76rem,8vw,2.5rem)}
+.post-recognition .street{bottom:7%;inset-inline:6%}
+.post-recognition .street .wall{min-height:48px;background:linear-gradient(#fff7d7,#efc779);border:1px solid #f9e5b5;box-shadow:0 4px 0 #8e6340,0 8px 10px #18303f65}
+.post-recognition .street .wall b{min-width:initial;height:auto;border:0;background:none}
+.post-recognition .courier{width:auto;bottom:33%;inset-inline-start:1%;opacity:1}
+.post-recognition .courier img{width:clamp(29px,9vw,53px)}
+.post-recognition #status,.post-recognition #feedback{margin:0}
+.post-recognition #sign-windows{position:absolute;inset-inline:16%;top:44%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;z-index:2}
+.sign-window{display:grid;place-items:center start;justify-items:center;position:relative;height:clamp(49px,16vw,70px);padding-top:2px;border:3px solid #936547;border-radius:13px 13px 5px 5px;box-shadow:0 3px 8px #1833449b;background:linear-gradient(90deg,transparent 47%,#b1875f 47% 54%,transparent 54%),linear-gradient(transparent 58%,#b1875f 58% 64%,transparent 64%),linear-gradient(#537a78,#254956)}
+.sign-window .sign-slot{display:grid;place-items:center;width:76%;height:65%;min-height:27px;border:1px dashed #efdcab;line-height:1;align-self:start;border-radius:4px;background:#273f42ad;color:#493224;font-size:clamp(1.13rem,5vw,1.8rem);font-weight:850}
+.sign-window.active .sign-slot{border:2px dashed #ffffcb;background:#f7dca0bf;box-shadow:0 0 10px #ffe598}
+.sign-window.repaired{background:linear-gradient(90deg,transparent 46%,#bb8446 46% 55%,transparent 55%),linear-gradient(transparent 58%,#bb8446 58% 64%,transparent 64%),linear-gradient(#ffea9e,#f7b955);border-color:#af7851;box-shadow:0 0 12px #ffd179c0}
+.sign-window.repaired .sign-slot{background:#fff2c6;border:1px solid #ac784a}
+.post-recognition #scene.win #sign-windows{top:34%;scale:1.08}
+.post-recognition #scene.win .street{display:none}
+.post-recognition #scene.win .courier{bottom:18%}
+@media(max-width:360px){#sign-mission{padding-block:3px}.post-recognition #sign-windows{top:43%}}
