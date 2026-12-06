@@ -135,3 +135,6 @@
 @keyframes story-sun{from{transform:translateY(18px);opacity:.3}to{transform:none;opacity:1}}
 @keyframes story-spark{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.curtain-l{transform:scaleX(.24)}.curtain-r{transform:scaleX(.24)}}
+
+/* The pier is an unlabeled destination until the cargo arrives. */
+.guided #destination b[lang="ja"]{font-size:clamp(.68rem,2.8vw,.9rem);letter-spacing:.04em}

@@ -112,6 +112,11 @@ function drawSlots(count,removable,landed=-1){
   b.setAttribute('aria-label',value?(removable?value+' を戻す':value):(i+1)+' 番目の空欄');wrap.append(b);
  }
 }
+function paintPier(arrived=false){
+ const sign=$('destination').querySelector('b');
+ sign.textContent=dock?(guided?(arrived?phrases[dock].word.join(''):'おとどけ先'):phrases[dock].name):'';
+ sign.lang=guided&&arrived?'zh-Hans':'ja';
+}
 function sail(key){
  busy=true;stopTiles();$('sky-tiles').hidden=true;
  finalPhrase=picked.join('')+(dock==='morning'?'。':'！');finalAudio=key;
@@ -123,7 +128,7 @@ function sail(key){
  timeout=setTimeout(()=>{
   game.dataset.voyage='sailing';status('出航！');
   timeout=setTimeout(()=>{
-   game.dataset.voyage='docked';game.classList.add('word-magic');
+   game.dataset.voyage='docked';paintPier(true);game.classList.add('word-magic');
    $('harbor-reply').hidden=false;$('reply-text').textContent=phrases[dock].reply;
    if(!guided){visits.add(dock);try{sessionStorage.setItem('kp-lantern-map-576',JSON.stringify([...visits]));}catch{}}
    status(guided?easyHints[dock][3]:phrases[dock].spark);
@@ -201,7 +206,7 @@ function render(){
  $('game').dataset.guide=String(guided);document.documentElement.classList.toggle('guided',guided);
  $('guide-step').hidden=!guided||phase===3;$('guide-step').textContent=(leg+1)+' / '+tour.length;
  $('open-map').hidden=!guided||phase!==3;
- $('destination').hidden=phase<1;const sign=$('destination').querySelector('b');sign.textContent=dock?(guided?phrases[dock].word.join(''):phrases[dock].name):'';sign.lang=guided?'zh-Hans':'ja';
+ $('destination').hidden=phase<1;paintPier(phase===3);
  $('game').dataset.step=phase;$('game').dataset.route=dock||'map';$('game').classList.remove('sailing');
  const map=phase===-1,first=map&&!mapOpen;
  $('game').dataset.tour=String(first);
@@ -236,7 +241,7 @@ function render(){
  if(phase===0){if(dock==='morning')drawClocks();else if(dock==='bridge')drawScenes();else drawListen();return;}
  const d=phrases[dock];
  if(phase===1){loadBoat('');if(guided)$('stage').textContent='ことばの荷物';
-  $('task').textContent=guided?'港と同じ字をのせよう':'舟の空欄に、一字落とそう。';
+  $('task').textContent=guided?'空いている場所に、字をのせよう':'舟の空欄に、一字落とそう。';
   $('clue').textContent=guided?'「'+easyHints[dock][0]+'」。字がそろうと出発！':d.meaning+' 上の字をタップして荷台に落とそう。';
   if(guided){const data=easyHints[dock],img=document.createElement('img');img.className='story-picture';img.src=sceneBase+data[2];img.alt=data[1];$('task').prepend(img);}
   drawWord();return;}

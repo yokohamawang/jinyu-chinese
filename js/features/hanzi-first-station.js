@@ -20,7 +20,7 @@
   if(frame)frame.remove();
   frame=document.createElement('iframe');frame.className='kp-first-frame';frame.title={town:'ことばの町',workshop:'漢字工房',sort:'小音の郵便局'}[which];
   frame.setAttribute('allow','autoplay');
-  frame.src='./games/hanzi-station/'+(which==='sort'?'post':which)+'/index.html?v='+(which==='town'?(fourth()?'301.582':second()?'301.580':'301.579'):which==='workshop'?'301.575':'301.577')+(which==='sort'?'':fourth()?'&station=04':third()?'&station=03':second()?'&station=02':'')+(reviews?'&review=1':'');
+  frame.src='./games/hanzi-station/'+(which==='sort'?'post':which)+'/index.html?v='+(which==='town'?(fourth()?'301.583':second()?'301.580':'301.579'):which==='workshop'?'301.575':'301.577')+(which==='sort'?'':fourth()?'&station=04':third()?'&station=03':second()?'&station=02':'')+(reviews?'&review=1':'');
   slot.append(frame);
   window.scrollTo({top:0,left:0,behavior:'instant'});
  }
