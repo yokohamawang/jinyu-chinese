@@ -120,7 +120,7 @@ function resetReadControls(){
  buttonHear(readLabel(isContext()?'gap':'word'));
  $('#hint').textContent=isContext()?'ヒントを聞く':'ヒント';
 }
-function speak(type,{automatic=false,after=null,last=null,deadline=2200}={}){
+function speak(type,{automatic=false,after=null,last=null,deadline=2200,finishLimit=null}={}){
  const q=last||queue[idx];
  if(!q||(last?mode!=='done':mode!=='round'))return;
  stopAudio();
@@ -131,7 +131,7 @@ function speak(type,{automatic=false,after=null,last=null,deadline=2200}={}){
  function onStart(){
   if(my!==serial||started)return;
   started=true;voiceReady=true;clearTimeout(voiceTimeout);
-  voiceTimeout=setTimeout(()=>end(true),short?6500:11000);
+  voiceTimeout=setTimeout(()=>end(true),finishLimit??(short?6500:11000));
   btn.setAttribute('aria-busy','true');
   if(last)btn.textContent='♪ 再生中…';
   else if(btn.id==='hint')btn.textContent='単語を再生中…';
@@ -215,7 +215,11 @@ function choose(picked,button){
  // rendering the answer or launching delivery effects. Last and other replies
  // follow the same speech path.
  if(q.type==='context'){
-  speak('full',{after:({failure,started})=>{
+  // Only bound an unresponsive final narration. Start request and spoken voice are unchanged.
+  const finalText=final?voiceParts('full',d,d.lines[q.variant??0])[0]:'';
+  const finishLimit=final?Math.max(3800,1900+[...finalText.matchAll(/\p{Script=Han}/gu)].length*500):null;
+  speak('full',{finishLimit,after:({failure,started})=>{
+   if(final&&failure)q.narrationFailed=true;
    const ms=performance.now()-revealStarted;
    const remaining=final?Math.max(125,(failure&&!started?850:700)-ms):Math.max(330,2400-ms);
    nextId=setTimeout(()=>advance(expected),remaining);
@@ -242,7 +246,7 @@ function finish(){
  clearStep();state('done');$('#town').classList.add('win');
  const final=results.at(-1);
  $('#final-replay').hidden=final?.type!=='context';
- $('#final-voice-status').textContent='';
+ $('#final-voice-status').textContent=final?.narrationFailed?'音声を最後まで再生できませんでした。ここから聞き直せます。':'';
  $('#final-hear').textContent='♪ さいごの文を聞く';
  if(final?.type==='context')paintPinyin(final);
  if(reviewRows){
