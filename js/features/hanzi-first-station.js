@@ -14,9 +14,9 @@
   mode=which;
   for(const b of btns)b.setAttribute('aria-pressed',String(b.dataset.newMode===which));
   if(frame)frame.remove();
-  frame=document.createElement('iframe');frame.className='kp-first-frame';frame.title={town:'ことばの町',workshop:'漢字工房',sort:'郵便分けゲーム'}[which];
+  frame=document.createElement('iframe');frame.className='kp-first-frame';frame.title={town:'ことばの町',workshop:'漢字工房',sort:'小音の郵便局'}[which];
   frame.setAttribute('allow','autoplay');
-  frame.src='./games/hanzi-station/'+which+'/index.html?v=301.555'+(reviews?'&review=1':'');
+  frame.src='./games/hanzi-station/'+(which==='sort'?'post':which)+'/index.html?v=301.557'+(reviews?'&review=1':'');
   slot.append(frame);
   window.scrollTo({top:0,left:0,behavior:'instant'});
  }
@@ -53,7 +53,7 @@
  window.addEventListener('message',e=>{
   if(!frame||panel.hidden||e.source!==frame.contentWindow||e.origin!==location.origin||scope!==window.KP_HANZI_SCOPE)return;
   const m=e.data;
-  if(m?.type==='kp-first-lesson-size'&&Number.isFinite(m.height)&&m.height>=100&&m.height<=1200){
+  if((m?.type==='kp-first-lesson-size'||mode==='sort'&&m?.type==='kp-post-size')&&Number.isFinite(m.height)&&m.height>=100&&m.height<=1200){
    const h=(Math.ceil(m.height)+2)+'px';if(frame.style.height!==h)frame.style.height=h;
   }else if(m?.type==='kp-first-lesson-ready'&&mode==='town'&&reviews){
    frame.contentWindow.postMessage({type:'kp-first-lesson-review',rows:reviews},location.origin);

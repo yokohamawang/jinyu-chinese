@@ -1,0 +1,82 @@
+const $=s=>document.querySelector(s),houses=[...document.querySelectorAll('.house')];
+const deck=[
+ {before:'',fill:'你',after:'好！',ship:'你',cue:'会った人に「こんにちは」。'},
+ {before:'你',fill:'好',after:'！',ship:'好',cue:'「你好」の二文字目。'},
+ {before:'',fill:'谢',after:'谢你！',ship:'谢',cue:'プレゼントをもらって「ありがとう」。'},
+ {before:'欢迎',fill:'你',after:'！',ship:'你',cue:'「ようこそ、あなたを歓迎します」。'},
+ {before:'今天真',fill:'好',after:'！',ship:'好',cue:'「今日は本当にいい日だね！」'},
+ {before:'谢',fill:'谢',after:'你的帮助！',ship:'谢',cue:'助けてくれた人にお礼をとどけよう。'},
+ {before:'',fill:'你',after:'来了！',ship:'你',cue:'友だちに「来てくれたんだ！」。'}
+];
+const line=q=>q.before+q.fill+q.after;
+let queue=[],index=0,misses=new Set(),unlocked=false,mode='normal',count=0,round=0;
+let voice=null,serial=0,measureTimer=0,wait=0,land=0,rebound=0;
+const embedded=parent!==window;
+const back=document.querySelector('.post-return');if(back)back.hidden=embedded;
+function tell(type,body={}){if(embedded)parent.postMessage({type,...body},location.origin);}
+function stopVoice(){clearTimeout(wait);serial++;voice?.();voice=null;$('#listen').removeAttribute('aria-busy');}
+function say(txt,rate=.76,cb=()=>{}){
+ stopVoice();let ticket=serial;$('#listen').setAttribute('aria-busy','true');
+ const end=(bad=false)=>{if(ticket!==serial)return;stopVoice();cb(bad);};
+ wait=setTimeout(()=>end(true),3200);
+ try{const go=window.KP_AUDIO_SESSION?.speakMandarin;if(!go)end(true);else {const v=go(txt,{rate,onEnd:()=>end(),onError:()=>end(true)});if(ticket===serial)voice=v;}}
+ catch{end(true);}
+}
+function read(){
+ const q=queue[index];if(!q||unlocked)return;
+ // Read the surrounding words, not the answer.
+ const bits=[q.before,q.after].map(s=>s.replace(/^[！，。]+/,'' )).filter(s=>/\p{Script=Han}/u.test(s));
+ if(bits.length)say(bits.join('，'),.68,bad=>{if(bad)$('#feedback').textContent='音声を再生できません。手紙のヒントで続けられます。';});
+}
+function reset(){
+ clearTimeout(land);clearTimeout(rebound);stopVoice();
+ houses.forEach(h=>h.classList.remove('miss','land'));$('#flight').className='';
+}
+function start(which){
+ reset();mode=which;index=count=0;round++;misses.clear();houses.forEach(h=>h.classList.remove('lit'));
+ $('#scene').classList.remove('win');$('.courier').classList.remove('move');
+ const regular=round===1?[2,0,4,3,5]:round%2?[0,5,6,1,2]:[3,1,5,6,2]; const fast=[6,1,5,0,4,2,3];
+ queue=(which==='express'?fast:regular).map(i=>({...deck[i]}));$('#letter').hidden=false;$('#done').hidden=true;
+ render();
+}
+function render(){
+ reset();unlocked=false;
+ if(index===queue.length){finish();return;}
+ const q=queue[index];$('#before').textContent=q.before;$('#after').textContent=q.after;
+ $('#blank').textContent='　';$('#blank').setAttribute('aria-label','空欄');$('#blank').classList.remove('filled');
+ $('#context').textContent=q.cue;$('#round-count').textContent=count+' / '+queue.length+' 通';$('#listen').disabled=false;
+ $('#feedback').textContent=count===0?'空欄に入る字のポストをタップ。':'つぎの手紙が来たよ。';
+ houses.forEach(h=>h.disabled=false);
+}
+function deliver(h){
+ if(unlocked||index>=queue.length)return;
+ const q=queue[index];reset();
+ if(h.dataset.letter!==q.ship){
+  if(!q.recheck)misses.add(q.ship);
+  h.classList.add('miss');$('#flight').className='bounce';
+  $('#feedback').textContent='手紙が戻ってきた。もう一度とどけよう。';
+  rebound=setTimeout(read,420);return;
+ }
+ unlocked=true;houses.forEach(b=>b.disabled=true);$('#listen').disabled=true;
+ const scene=$('#scene').getBoundingClientRect(),box=h.getBoundingClientRect();
+ const x=box.left+box.width/2-scene.left;
+ $('.courier').style.setProperty('--distance',(x-scene.width*.07-25)+'px');
+ $('.courier').classList.remove('move'); void $('.courier').offsetWidth;$('.courier').classList.add('move');
+ $('#flight').style.setProperty('--target',(x-scene.width/2)+'px');$('#flight').className='fly';
+ $('#blank').textContent=q.fill;$('#blank').setAttribute('aria-label',q.fill);$('#blank').classList.add('filled');
+ const seen=new Set(queue.filter(x=>x.recheck).map(x=>x.ship));
+ if(index===queue.length-1){for(const ch of misses){if(!seen.has(ch)){const alt=deck.find(o=>o.ship===ch&&line(o)!==line(q));if(alt)queue.push({...alt,recheck:true});}}misses.clear();}
+ const began=performance.now(),pace=mode==='express'?1150:1740;
+ land=setTimeout(()=>{h.classList.add('lit','land');count++;$('#round-count').textContent=count+' / '+queue.length+' 通';$('#feedback').textContent='✦ とどいた！';},720);
+ say(line(q),.73,()=>{rebound=setTimeout(()=>{index++;render();},Math.max(160,pace-(performance.now()-began)));});
+}
+function finish(){
+ unlocked=true;$('#letter').hidden=true;$('#feedback').textContent='';
+ $('#scene').classList.add('win');$('#done').hidden=false;
+ $('#close-copy').textContent=count+' 通の手紙をとどけました。窓の灯りがきれいだね。';
+}
+houses.forEach(h=>h.addEventListener('click',()=>deliver(h)));
+$('#listen').onclick=read;$('#again').onclick=()=>start('normal');$('#express').onclick=()=>start('express');
+addEventListener('pagehide',reset);
+if(embedded)new ResizeObserver(()=>{cancelAnimationFrame(measureTimer);measureTimer=requestAnimationFrame(()=>tell('kp-post-size',{height:Math.ceil($('#post-office').getBoundingClientRect().height)}));}).observe($('#post-office'));
+start('normal');

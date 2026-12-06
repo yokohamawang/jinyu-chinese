@@ -55,6 +55,13 @@
        content.append(title,hint);item.append(content);
        item.onclick=()=>onSelect({...theme,...g,lessonTitle:station,lessonIndex:i,lessonCount:groups.length});
        stop.append(item);
+       if(g.lessonId==='pre4-u01-l01'&&!theme.previewOnly){
+         const play=document.createElement('a');
+         play.className='kp354-branch-review kp557-post-link';
+         play.href='./games/hanzi-station/post/index.html?v=301.557';
+         play.textContent='✉ 小音の郵便局 · 自由にあそぶ';
+         stop.append(play);
+       }
        if(theme.previewOnly){slots.append(stop);return;}
        // The challenge stays accessible at the same station.
        const test=document.createElement('button');test.type='button';

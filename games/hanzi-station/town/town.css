@@ -20,3 +20,24 @@
 
 .kp-town-review .town{filter:saturate(.85)}
 .kp-town-review #write-go,.kp-town-review #arcade-go{display:none!important}
+
+#pinyin-switch{font-size:11px;min-height:44px;padding-inline:6px;white-space:nowrap;margin-left:auto}
+#pinyin-switch+button{margin-left:0}
+#pinyin-switch[hidden]+button{margin-left:auto}
+#pinyin-switch[aria-pressed=true]{background:#d4ece6}
+@media(max-width:365px){.taskline:has(#pinyin-switch:not([hidden])){display:grid;grid-template-columns:auto 1fr auto;gap:4px}.taskline:has(#pinyin-switch:not([hidden])) #hear{grid-column:1/-1;justify-self:stretch}}
+
+
+/* A unit is never split across lines: its tone stays centred above its own glyph. */
+#sentence{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px .08em;font:780 clamp(23px,6.2vw,31px)/1.16 system-ui}
+.sentence-unit{display:inline-flex;align-items:flex-end;white-space:nowrap}
+.sentence-ruby{display:inline-grid;grid-template-rows:19px auto;text-align:center;justify-items:center;min-width:1.12em}
+.sentence-ruby rt{display:block;grid-row:1;grid-column:1;align-self:end;padding:0 1px 3px;color:#4b625e;font:650 clamp(12px,3.65vw,15px)/1 system-ui;white-space:nowrap}
+.sentence-ruby .sentence-base{grid-row:2;grid-column:1;min-width:100%;display:block;border-bottom:2px solid transparent}
+.sentence-ruby:is(.blank,.answer){border-radius:4px;min-width:1.25em}
+.sentence-ruby.blank .sentence-base{border-bottom-color:#ad7a57;border-bottom-style:dashed}
+.sentence-ruby.answer{background:#ffe4a2;color:#773c2d}
+.sentence-ruby.answer rt{color:#773c2d}
+#sentence.no-pinyin .sentence-ruby{grid-template-rows:auto}
+#sentence.no-pinyin .sentence-base{grid-row:1}
+.sentence-punct{margin-inline-start:-.085em;line-height:1.24}

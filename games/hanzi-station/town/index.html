@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#eaf7f6"><meta name="description" content="中国語のことばを選んで、小音と手紙を届けよう。"><title>小音のことば町 | KoePanda</title><link rel="stylesheet" href="town.css?v=301.555"><script src="../../../js/audio-session.js?v=10.108.301.386"></script><script type="module" src="town.mjs?v=301.555"></script></head><body>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#eaf7f6"><meta name="description" content="中国語のことばを選んで、小音と手紙を届けよう。"><title>小音のことば町 | KoePanda</title><link rel="stylesheet" href="town.css?v=post2"><script src="../../../js/audio-session.js?v=10.108.301.386"></script><script type="module" src="town.mjs?v=post3"></script></head><body>
 <main id="app" data-mode="home">
 <header class="top"><div class="brand"><b>KoePanda</b><span>小音のことば町</span></div><span id="caption" class="ribbon">準4級 · あいさつ</span><button id="back" class="quiet" type="button" hidden>町へ戻る</button></header>
 <div class="town" id="town" aria-label="三軒のあることば町">
@@ -30,11 +30,11 @@
  <button id="start" class="primary">配達をはじめる</button><p class="fine">6問・時間制限なし</p>
 </section>
 <section id="round" hidden aria-labelledby="round-title">
- <div class="taskline"><span id="stage" class="label"></span><span id="progress" aria-live="polite"></span><button id="hear" class="quiet" type="button"><span aria-hidden="true">♪</span> ことばを聞く</button></div>
+ <div class="taskline"><span id="stage" class="label"></span><span id="progress" aria-live="polite"></span><button id="pinyin-switch" type="button" class="quiet" aria-pressed="true" title="例文のピンイン表示">ピンイン：入</button><button id="hear" class="quiet" type="button"><span aria-hidden="true">♪</span> ことばを聞く</button></div>
  <div class="pips" id="pips" aria-hidden="true"></div>
  <div class="prompt" id="prompt" data-type="listen">
   <img id="clue" alt="" hidden>
-  <div class="prompt-copy"><h2 id="round-title"></h2><p id="sentence" lang="zh-Hans" hidden><span id="before"></span><strong id="blank"></strong><span id="after"></span></p><p id="delivery" role="status"></p></div>
+  <div class="prompt-copy"><h2 id="round-title"></h2><p id="sentence" aria-live="polite" lang="zh-Hans" hidden></p><p id="delivery" role="status"></p></div>
  </div>
  <div id="choices" class="choices" aria-label="届けることば"></div>
  <div class="help"><p id="hinttext" aria-live="polite"></p><button id="hint" class="quiet" type="button">ヒント</button></div>
@@ -42,7 +42,7 @@
 <section id="done" class="home result" hidden aria-labelledby="result-title">
  <p class="eyebrow">配達完了</p><h2 id="result-title">三つの字を届けた！</h2>
  <p id="result-copy"></p><div id="tickets" class="tickets"></div>
- <button class="primary" id="restart">もう一度あそぶ</button><button class="quiet" id="write-go">漢字工房へ</button><button class="quiet" id="arcade-go" hidden>ゲームで遊ぶ</button>
+ <button class="primary" id="restart">もう一度あそぶ</button><button class="quiet" id="write-go">漢字工房へ</button><button class="quiet" id="arcade-go" hidden>小音の郵便局へ</button>
 </section>
 <section id="write" hidden aria-labelledby="drawtitle">
  <div class="taskline"><p id="drawtitle"></p><span id="count"></span></div>

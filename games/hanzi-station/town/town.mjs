@@ -7,10 +7,48 @@ export const words={
  hao:{label:'好',meaning:'よい・元気',py:'hǎo',character:'好',x:49,course:'pre4-001',lines:[['你','！','「你好」の後ろの字。'],['你','，很高兴见到你！','会えてうれしい、と続けます。']]},
  xie:{label:'谢',meaning:'お礼を言う字',py:'xiè',character:'谢',x:74.5,course:'pre4-002',fill:'谢谢',lines:[['','你！','「ありがとう」とお礼を言います。'],['','你帮我。','助けてくれたことにお礼。']]}
 };
+const reading={
+ ni:[[[],['Nǐ'],['hǎo']],[[],['Nǐ'],['hǎo','Huān','yíng','nǐ']]],
+ hao:[[['Nǐ'],['hǎo'],[]],[['Nǐ'],['hǎo'],['hěn','gāo','xìng','jiàn','dào','nǐ']]],
+ xie:[[[],['Xiè','xie'],['nǐ']],[[],['Xiè','xie'],['nǐ','bāng','wǒ']]]
+};
+let pinyin=true,shownAnswer=false;
+try{pinyin=localStorage.getItem('kp-hanzi-town-pinyin')!=='off';}catch{}
+function paintPinyin(){
+ const btn=$('#pinyin-switch'),sentence=$('#sentence'),q=queue[idx];
+ btn.setAttribute('aria-pressed',String(pinyin));btn.textContent=pinyin?'ピンイン：入':'ピンイン：切';
+ btn.hidden=q?.type!=='context';
+ sentence.hidden=btn.hidden;
+ sentence.classList.toggle('no-pinyin',!pinyin);
+ sentence.replaceChildren();
+ if(sentence.hidden)return;
+ const item=words[q.key],v=q.variant??0,[a,b]=item.lines[v],[pa,pfill,pb]=reading[q.key][v];
+ const fill=item.fill||item.label;
+ let prev=null;
+ function append(text,syllables,kind){
+  let n=0;
+  for(const char of text){
+   if(!/\p{Script=Han}/u.test(char)){
+    const mark=document.createElement('span');mark.className='sentence-punct';mark.textContent=char;
+    (prev||sentence).append(mark);continue;
+   }
+   const unit=document.createElement('span');unit.className='sentence-unit';
+   const ruby=document.createElement('ruby');ruby.className='sentence-ruby'+(kind?' '+kind:'');
+   const base=document.createElement('span');base.className='sentence-base';
+   const rt=document.createElement('rt');rt.lang='zh-Latn';
+   const hide=kind==='blank';
+   base.textContent=hide?'　':char;
+   if(hide)base.setAttribute('aria-label','空欄');
+   rt.textContent=hide?'':(syllables[n]||'');rt.hidden=!pinyin;
+   ruby.append(base,rt);unit.append(ruby);sentence.append(unit);prev=unit;n++;
+  }
+ }
+ append(a,pa,'');append(fill,pfill,shownAnswer?'answer':'blank');append(b,pb,'');
+}
 const houses=$$('.house'),sound=$('#audio'),board=$('#board'),app=$('#app'),ns='http://www.w3.org/2000/svg';
 const order=['ni','hao','xie'];
 let mode='home',queue=[],idx=0,locked=false,errors=new Map(),results=[],serial=0,voiceTimeout=0,nextId=0,landId=0,run=-1;
-let stopSpeech=null,reviewRows=null;
+let stopSpeech=null,reviewRows=null,voiceReady=false;
 const waitReview=new URLSearchParams(location.search).has('review')&&window.parent!==window;
 const emit=(type,detail={})=>{if(window.parent!==window)window.parent.postMessage({type,...detail},location.origin);};
 function reviewEvent(q,action,wrong){
@@ -43,30 +81,41 @@ function playCue(done){
 const readLabel=(type)=>type==='word'?'ことばを聞く':type==='full'?'全文を聞く':'文を聞く';
 function buttonHear(label){$('#hear').textContent='♪ '+label;}
 function resetReadControls(){
- buttonHear(isContext()&&locked?'読み上げをとばす':readLabel(isContext()?'gap':'word'));
+ buttonHear(isContext()&&locked?'つぎへ':readLabel(isContext()?'gap':'word'));
  $('#hint').textContent=isContext()?'ヒントを聞く':'ヒント';
 }
 function speak(type,{automatic=false,after=null}={}){
  stopAudio();if(!key()||mode!=='round')return;
  const my=serial, btn=type==='hint'?$('#hint'):$('#hear');
- resetReadControls();btn.setAttribute('aria-busy','true');
- if(btn.id==='hint')btn.textContent='単語を再生中…';else if(type!=='full')buttonHear('再生中…');
+ resetReadControls();
+ let started=false;
+ function onStart(){
+  if(my!==serial||started)return;
+  started=true;voiceReady=true;clearTimeout(voiceTimeout);
+  voiceTimeout=setTimeout(()=>end(true),short?6500:11000);
+  btn.setAttribute('aria-busy','true');
+  if(btn.id==='hint')btn.textContent='単語を再生中…';
+  else buttonHear(type==='full'?'読み上げをとばす':'再生中…');
+ }
  function end(failure=false){
-  if(my!==serial)return;stopAudio();resetReadControls();
+  if(my!==serial)return;
+  if(failure)voiceReady=false;
+  stopAudio();resetReadControls();
   if(failure&&!locked)$('#hinttext').textContent=automatic?'音声ボタンか、ヒントを使えます。':'中国語音声を再生できません。ヒントで続けられます。';
   after?.();
  }
  const parts=voiceParts(type,current(),phrase()), short=type==='word'||type==='hint';
- voiceTimeout=setTimeout(()=>end(true),short?6500:11000);
- stopSpeech=playTownVoice(parts,{
+ voiceTimeout=setTimeout(()=>end(true),2200);
+ const cancel=playTownVoice(parts,{
   speak:(text,options)=>{
    const speak=window.KP_AUDIO_SESSION?.speakMandarin;
    const voices=window.speechSynthesis?.getVoices?.();
    if(!speak||(voices?.length&&!voices.some(v=>/^zh([-_]|$)/i.test(v.lang))))throw new Error('mandarin_unavailable');
-   return speak(text,options);
+   return speak(text,{...options,onStart});
   },
   cue:playCue,rate:short?0.82:0.66,onEnd:()=>end(),onError:()=>end(true)
  });
+ if(my===serial)stopSpeech=cancel;
 }
 function advance(expected){
  if(mode!=='round'||!locked||idx!==expected)return;
@@ -89,6 +138,7 @@ function render(){
  clearStep();
  if(idx>=queue.length){finish();return;}
  const q=queue[idx],d=current(),listen=q.type==='listen',pic=$('#clue'),hear=$('#hear');
+ shownAnswer=false;paintPinyin();
  $('#prompt').dataset.type=q.type;$('#stage').textContent=reviewRows?'まちがい復習':listen?'絵と音':'会話で届ける';
  $('#round-title').textContent=listen?'聞こえた漢字を選ぼう。':'ことばを入れて、カードを届けよう。';
  $('#delivery').textContent='';$('#delivery').classList.remove('good');
@@ -96,12 +146,11 @@ function render(){
  $('#hint').disabled=false;$('#hint').hidden=false;hear.hidden=false;hear.disabled=false;resetReadControls();
  pic.hidden=!listen;
  if(listen)pic.src='assets/'+q.key+'.webp';
- $('#sentence').hidden=listen;
- if(!listen){const [a,b]=phrase();$('#before').textContent=a;$('#blank').textContent='　';$('#after').textContent=b;}
  visibleProgress();const list=$('#choices');list.replaceChildren();
  for(const k of randomize(order)){const b=document.createElement('button');b.type='button';b.lang='zh-Hans';b.dataset.word=k;b.textContent=listen?words[k].label:(k==='xie'?words[k].fill:words[k].label);b.onclick=()=>choose(k,b);list.append(b);}
  const h=houses.find(e=>e.dataset.stop===q.key);h?.classList.add('active');
- speak(listen?'word':'gap',{automatic:true});
+ if(voiceReady)speak(listen?'word':'gap',{automatic:true});
+ else if(idx===0)$('#hinttext').textContent=listen?'まず「ことばを聞く」を押してね。':'まず「文を聞く」を押してね。';
 }
 function stampArrival(q){
  const h=houses.find(x=>x.dataset.stop===q?.key);h?.classList.add('lit','hit');if(q?.type==='context')h?.classList.add('read');
@@ -121,15 +170,16 @@ function choose(picked,button){
  results.push(q);
  if(reviewRows){if(!q.missed)reviewEvent(q,'retry');}
  else if(q.type==='listen')emit('kp-first-stage',{stage:1,char:d.character});
- if(q.type==='context')$('#blank').textContent=d.fill||d.label;
- $('#delivery').textContent='✓ '+(q.type==='context'&&d.fill?'谢谢 xièxie':d.label+' '+d.py);$('#delivery').classList.add('good');
+ if(q.type==='context'){shownAnswer=true;paintPinyin();}
+ $('#delivery').textContent=q.type==='context'?'✓ とどいた！':'✓ '+d.label+' '+d.py;$('#delivery').classList.add('good');
  const flight=$('#flight');flight.style.setProperty('--to',d.x+'%');flight.classList.add('run');
  landId=setTimeout(()=>stampArrival(q),430);
  const expected=idx;
  if(q.type==='context'){
   $('#hint').hidden=true;
-  $('#hinttext').textContent='聞き終わると、次の手紙へ進みます。';
-  speak('full',{after:()=>{nextId=setTimeout(()=>advance(expected),300);}});
+  $('#hinttext').textContent='配達が終わると、次の手紙へ進みます。';
+  const revealStarted=performance.now();
+  speak('full',{after:()=>{nextId=setTimeout(()=>advance(expected),Math.max(330,2400-(performance.now()-revealStarted)));}});
  }else nextId=setTimeout(()=>advance(expected),1240);
 }
 function finish(){
@@ -145,6 +195,7 @@ function finish(){
  writing=[...order].sort((a,b)=>(errors.get(b)||0)-(errors.get(a)||0))[0];
  $('#write-go').textContent=window.parent!==window?'漢字工房へ':errors.has(writing)?'迷った字を一字だけ書く（自由）':'一字だけ書く（自由）';
 }
+$('#pinyin-switch').onclick=()=>{pinyin=!pinyin;try{localStorage.setItem('kp-hanzi-town-pinyin',pinyin?'on':'off');}catch{}paintPinyin();};
 $('#start').onclick=start;$('#restart').onclick=()=>reviewRows?emit('kp-first-lesson-open',{mode:'route'}):start();
 $('#hint').onclick=()=>{
  if(locked||mode!=='round')return;

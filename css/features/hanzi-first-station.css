@@ -28,3 +28,5 @@ body.kp-first-active .kp316-shell,body.kp-first-active #kp350UnitProgress{displa
 
 /* Scroll changes the visible area, not the exercise size. Reserve a stable gutter on desktop. */
 @supports(selector(html:has(body))) { html:has(body.kp-first-active) { scrollbar-gutter:stable both-edges; } }
+
+.kp557-post-link{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:#214f55;background:#ffefd0} .kp557-post-link:focus-visible{outline:2px solid #246b64}
