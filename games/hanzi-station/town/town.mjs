@@ -296,7 +296,7 @@ if(window.parent!==window){
 
  });
 
- const toss=document.getElementById('arcade-go');toss.hidden=false;toss.onclick=()=>window.parent.postMessage({type:'kp-first-lesson-open',mode:'sort'},location.origin);
+ if(!waitReview)$('#arcade-go').hidden=false;
  const measure=()=>window.parent.postMessage({type:'kp-first-lesson-size',height:Math.ceil(app.getBoundingClientRect().height)},location.origin);
  new ResizeObserver(measure).observe(app);
  if(waitReview)emit('kp-first-lesson-ready');else start();
