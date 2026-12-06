@@ -553,7 +553,7 @@
       }
       pendingTownOwner=owner;
       const batch=pendingTown.slice();
-      const merge=checks=>batch.forEach(event=>window.KP_HANZI_TOWN_REVIEW.apply(checks,event));
+      const merge=checks=>batch.forEach(({event,lessonId})=>window.KP_HANZI_TOWN_REVIEW.apply(checks,event,nowIso(),lessonId));
       if(!user)window.KP_HANZI_GUEST.update(unit,merge);
       else{
         const {data,error}=await client.from('course_progress').select('status,completed_at,review_checks')
@@ -570,17 +570,17 @@
     }).catch(error=>{console.warn('[Koepanda] town review not saved',error);return false;});
   }
   window.KP_HANZI_FIRST_STUDY={
-    ready:()=>window.KP_HANZI_SCOPE?.lessonId==='pre4-u01-l01'&&unitIsReady(),
+    ready:()=>window.KP_HANZI_TOWN_REVIEW?.supports(window.KP_HANZI_SCOPE?.lessonId)&&unitIsReady(),
     stage(char,n){
       const scope=window.KP_HANZI_SCOPE;
-      if(scope?.lessonId!=='pre4-u01-l01'||scope.testUnlocked||scope.townReviews||!scoped().includes(char)||![1,2,3].includes(n))return;
+      if(!window.KP_HANZI_TOWN_REVIEW?.supports(scope?.lessonId)||scope.testUnlocked||scope.townReviews||!scoped().includes(char)||![1,2,3].includes(n))return;
       markStage(n,char);
     },
     review(event){
       const scope=window.KP_HANZI_SCOPE;
-      if(scope?.lessonId!=='pre4-u01-l01'||scope.testUnlocked||!window.KP_HANZI_TOWN_REVIEW?.validate(event))return Promise.resolve(false);
+      if(!window.KP_HANZI_TOWN_REVIEW?.validate(event,scope?.lessonId)||!scope||scope.testUnlocked)return Promise.resolve(false);
       if(event.action==='retry'&&!scope.townReviews)return Promise.resolve(false);
-      pendingTown.push(event);return savePendingTown();
+      pendingTown.push({event,lessonId:scope.lessonId});return savePendingTown();
     },
     save:savePendingTown
   };

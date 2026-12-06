@@ -8,6 +8,8 @@
  const btns=[...panel.querySelectorAll('[data-new-mode]')],slot=panel.querySelector('.kp-first-slot');
  const back=panel.querySelector('#kpFirstBack'),testButton=panel.querySelector('#kpFirstTest'),nav=panel.querySelector('nav'),retry=panel.querySelector('#kpFirstRetry'),msg=panel.querySelector('.kp-first-status');
  const flow=()=>window.KP_HANZI_FIRST_STUDY;
+ const names={'pre4-u01-l01':'你・好・谢の駅','pre4-u01-l02':'不・客・气の駅'};
+ const second=()=>scope?.lessonId==='pre4-u01-l02';
  let scope=null,reviews=null,test=null,frame=null,mode='',returning=false;
  function setMode(which){
   if(panel.hidden||mode===which||!['town','workshop','sort'].includes(which)||reviews&&which!=='town')return;
@@ -16,7 +18,7 @@
   if(frame)frame.remove();
   frame=document.createElement('iframe');frame.className='kp-first-frame';frame.title={town:'ことばの町',workshop:'漢字工房',sort:'小音の郵便局'}[which];
   frame.setAttribute('allow','autoplay');
-  frame.src='./games/hanzi-station/'+(which==='sort'?'post':which)+'/index.html?v=301.564'+(reviews?'&review=1':'');
+  frame.src='./games/hanzi-station/'+(which==='sort'?'post':which)+'/index.html?v=301.565'+(which!=='sort'&&second()?'&station=02':'')+(reviews?'&review=1':'');
   slot.append(frame);
   window.scrollTo({top:0,left:0,behavior:'instant'});
  }
@@ -73,11 +75,14 @@
  window.KP_HANZI_FIRST_STATION={
   open({onTest,townReviews}){
    scope=window.KP_HANZI_SCOPE;
-   if(scope?.lessonId!=='pre4-u01-l01'||scope.testUnlocked||!flow())return false;
+   if(!Object.hasOwn(names,scope?.lessonId)||scope.testUnlocked||!flow())return false;
+   panel.querySelector('.kp-first-title strong').textContent=names[scope.lessonId];
+   const townButton=btns.find(b=>b.dataset.newMode==='town');
+   townButton.textContent=second()?'ことばの案内所':'ことばの町';
    reviews=townReviews?.length?townReviews:null;
    test=onTest;
    nav.hidden=!!reviews;msg.textContent='';retry.hidden=true;
-   panel.querySelector('#kpFirstMode').textContent=reviews?'まちがい復習':'あいさつ広場';
+   panel.querySelector('#kpFirstMode').textContent=reviews?'まちがい復習':second()?'お客さんを迎えよう':'あいさつ広場';
    panel.hidden=false;document.body.classList.add('kp-first-active');setMode('town');showReady();return true;
   }
  };

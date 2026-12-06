@@ -45,3 +45,11 @@
 #final-replay{display:grid;justify-items:start;gap:5px;border:1px solid #c1d9c9;border-radius:8px;background:#fff8e6;padding:7px} #final-voice-status:empty{display:none}
 
 #arcade-go{display:grid;place-items:center;text-decoration:none;font-size:13px}
+
+/* A warmer reception-desk palette for Station 2, without changing board sizing. */
+.station-two body{background:radial-gradient(ellipse at 62% 0%,#fff0d8 0%,transparent 47%),#f2f5ee}
+.station-two #town{border-color:#819e9c;background:#e0eee6}
+.station-two #stage{background:#eaf2d9;color:#275a53}
+.station-two #pips .active{background:#ba713f}
+
+.reception-sign{display:none}.station-two .reception-sign{display:inline}

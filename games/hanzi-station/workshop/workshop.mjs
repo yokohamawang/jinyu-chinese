@@ -1,7 +1,14 @@
-import {bank} from './bank.mjs';
+import {bank as firstBank} from './bank.mjs';
+import {bank as secondBank} from './bank-station-two.mjs?v=301.565';
+const second=new URLSearchParams(location.search).get('station')==='02';
+const bank=second?secondBank:firstBank;
 import {judge} from './geometry.mjs';
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
-const chars=[
+const chars=second?[
+ {char:'不',tail:'客气',pinyin:'bù',hint:'〜しない',key:'bu'},
+ {char:'客',tail:'人',pinyin:'kè',hint:'お客さん',key:'ke'},
+ {char:'气',tail:'',pinyin:'qì',hint:'空気・息',key:'qi'}
+]:[
  {char:'你',tail:'好',pinyin:'nǐ',hint:'あなた',key:'ni'},
  {char:'好',tail:'!',pinyin:'hǎo',hint:'よい',key:'hao'},
  {char:'谢',tail:'谢',pinyin:'xiè',hint:'お礼',key:'xie'}
@@ -164,4 +171,5 @@ if(embedded){
  const measure=()=>window.parent.postMessage({type:'kp-first-lesson-size',height:Math.ceil(app.getBoundingClientRect().height)},location.origin);
  new ResizeObserver(measure).observe(app);
  // The parent shows the original quiz entry when all three verified stages are ready.
+ if(second){document.title='不・客・气の漢字工房 | KoePanda';$('.gold-label').textContent='案内所の看板';all('.front-signs span').forEach((el,i)=>el.textContent=chars[i].char);}
 }

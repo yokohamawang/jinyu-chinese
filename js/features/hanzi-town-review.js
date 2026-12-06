@@ -2,16 +2,19 @@
  * Its practice rows are separate from graded test mistakes and test recovery. */
 (()=>{
  'use strict';
- const key='townMistakes:pre4-u01-l01';
- const chars={ni:'你',hao:'好',xie:'谢'};
- function validate(e){
-   return !!e&&Object.hasOwn(chars,e.word)&&['listen','context'].includes(e.kind)&&
+ const first='pre4-u01-l01';
+ const lessons={[first]:{ni:'你',hao:'好',xie:'谢'},'pre4-u01-l02':{bu:'不',ke:'客',qi:'气'}};
+ const supports=id=>Object.hasOwn(lessons,id);
+ function validate(e,id=first){
+   const chars=supports(id)?lessons[id]:null;
+   return !!chars&&!!e&&Object.hasOwn(chars,e.word)&&['listen','context'].includes(e.kind)&&
      (e.variant===0||e.kind==='context'&&e.variant===1)&&
      (e.action==='retry'||e.action==='miss'&&Object.hasOwn(chars,e.wrong)&&e.wrong!==e.word);
  }
  const same=(a,b)=>a.word===b.word&&a.kind===b.kind&&a.variant===b.variant;
- function apply(checks,e,now=new Date().toISOString()){
-   if(!validate(e))return;
+ function apply(checks,e,now=new Date().toISOString(),id=first){
+   if(!validate(e,id))return;
+   const key='townMistakes:'+id,chars=lessons[id];
    const rows=Array.isArray(checks[key])?checks[key].map(row=>({...row})):[];
    let row=rows.find(r=>same(r,e));
    if(e.action==='miss'){
@@ -20,9 +23,11 @@
    }else if(row&&!row.reviewed_at){row.reviewed_at=now;}
    if(row)checks[key]=rows;
  }
- function pending(checks){
-   return (Array.isArray(checks[key])?checks[key]:[]).filter(r=>!r.reviewed_at&&validate({...r,action:'retry'}))
+ function pending(checks,id=first){
+   if(!supports(id))return [];
+   const key='townMistakes:'+id;
+   return (Array.isArray(checks[key])?checks[key]:[]).filter(r=>!r.reviewed_at&&validate({...r,action:'retry'},id))
      .map(({word,kind,variant})=>({word,kind,variant}));
  }
- window.KP_HANZI_TOWN_REVIEW={validate,apply,pending};
+ window.KP_HANZI_TOWN_REVIEW={supports,validate,apply,pending};
 })();
