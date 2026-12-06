@@ -121,7 +121,7 @@ function resetReadControls(){
  buttonHear(readLabel(isContext()?'gap':'word'));
  $('#hint').textContent=isContext()?'ヒントを聞く':'ヒント';
 }
-function speak(type,{automatic=false,after=null,last=null,deadline=2200,answer=false}={}){
+function speak(type,{automatic=false,after=null,last=null,answer=false}={}){
  const q=last||queue[idx];
  if(!q||(last?mode!=='done':mode!=='round'))return;
  const draining=stopAudio(answer?{drain:true}:undefined);
@@ -132,7 +132,7 @@ function speak(type,{automatic=false,after=null,last=null,deadline=2200,answer=f
  function onStart(){
   if(my!==serial||started)return;
   started=true;voiceReady=true;clearTimeout(voiceTimeout);
-  voiceTimeout=setTimeout(()=>end(true),short?6500:11000);
+  if(!answer&&!last)voiceTimeout=setTimeout(()=>end(true),short?6500:11000);
   btn.setAttribute('aria-busy','true');
   if(last)btn.textContent='♪ 再生中…';
   else if(btn.id==='hint')btn.textContent='単語を再生中…';
@@ -150,8 +150,15 @@ function speak(type,{automatic=false,after=null,last=null,deadline=2200,answer=f
   after?.({failure,started});
  }
  const word=words[q.key],parts=voiceParts(type,word,word.lines[q.variant??0]),short=type==='word'||type==='hint';
- // The queued-fragment case needs startup room, not different rules for the last question.
- voiceTimeout=setTimeout(()=>end(true),answer?(draining?5000:3500):deadline);
+ if(answer||last){
+  const session=window.KP_AUDIO_SESSION;
+  const voices=window.speechSynthesis?.getVoices?.();
+  if(!session?.speakMandarinWithRecovery||(voices?.length&&!voices.some(v=>/^zh([-_]|$)/i.test(v.lang)))){end(true);return;}
+  const cancel=session.speakMandarinWithRecovery(parts[0],{rate:0.66,queued:draining,onStart,onResult:({failure})=>end(failure)});
+  if(my===serial)stopSpeech=cancel;
+  return;
+ }
+ voiceTimeout=setTimeout(()=>end(true),2200);
  const cancel=playTownVoice(parts,{
   speak:(text,options)=>{
    const speak=window.KP_AUDIO_SESSION?.speakMandarin;
@@ -259,7 +266,7 @@ function finish(){
  $('#write-go').textContent=window.parent!==window?'漢字工房へ':errors.has(writing)?'迷った字を一字だけ書く（自由）':'一字だけ書く（自由）';
 }
 $('#pinyin-switch').onclick=()=>{pinyin=!pinyin;try{localStorage.setItem('kp-hanzi-town-pinyin',pinyin?'on':'off');}catch{}paintPinyin();};
-$('#final-hear').onclick=()=>{const last=results.at(-1);if(last?.type==='context')speak('full',{last,deadline:1700});};
+$('#final-hear').onclick=()=>{const last=results.at(-1);if(last?.type==='context')speak('full',{last});};
 $('#start').onclick=start;$('#restart').onclick=()=>reviewRows?emit('kp-first-lesson-open',{mode:'route'}):start();
 $('#hint').onclick=()=>{
  if(locked||mode!=='round')return;

@@ -152,6 +152,79 @@
     }
     return stop;
   }
+  // Around the existing one-utterance player. Used by flows that must advance
+  // even if the platform loses a start/end callback. Never replay after start.
+  function speakMandarinWithRecovery(text, options) {
+    var synth = window.speechSynthesis;
+    var nativeStop = null, timer = null, probe = null;
+    var attempt = 0, generation = 0, playing = false, closed = false;
+    var size = Array.from(text).filter(function (c) { return /\p{Script=Han}/u.test(c); }).length;
+    var finishLimit = Math.min(10000, Math.max(6500, 4900 + size * 350));
+    function clean(cancel) {
+      generation++;
+      clearTimeout(timer);
+      clearTimeout(probe);
+      var old = nativeStop;
+      nativeStop = null;
+      if (cancel && old) old();
+      return Boolean(old);
+    }
+    function done(failed, cancel) {
+      if (closed) return;
+      closed = true;
+      clean(cancel);
+      options.onResult({failure: failed, started: playing});
+    }
+    function begin() {
+      if (closed) return;
+      var mine = ++generation;
+      attempt++;
+      var current = function () { return !closed && mine === generation; };
+      function fail() {
+        if (!current()) return;
+        if (!playing && attempt === 1) {
+          // A wedged prompt can strand a queued utterance. Reset once and give
+          // the platform a turn before starting a fresh utterance.
+          var cancelled = clean(true);
+          if (!cancelled && (synth?.speaking || synth?.pending)) synth.cancel();
+          needsReconnect = true;
+          timer = setTimeout(begin, 140);
+        } else done(true, true);
+      }
+      timer = setTimeout(fail, attempt === 1 && options.queued ? 1750 : 2150);
+      try {
+        var stop = speakMandarin(text, {
+          immediate: true, rate: options.rate,
+          onStart: function () {
+            if (!current() || playing) return;
+            playing = true;
+            clearTimeout(timer);
+            timer = setTimeout(fail, finishLimit);
+            options.onStart();
+            var idle = 0;
+            function check() {
+              if (!current()) return;
+              idle = !synth.speaking && !synth.pending && !synth.paused ? idle + 1 : 0;
+              // Do not cancel output that the engine still reports as active.
+              // Two idle samples cover a lost end event without a long pause.
+              if (idle >= 2) done(false, true);
+              else probe = setTimeout(check, 220);
+            }
+            probe = setTimeout(check, Math.max(750, size * 190));
+          },
+          onEnd: function () { if (current()) done(!playing, false); },
+          onError: fail
+        });
+        if (current()) nativeStop = stop;
+      } catch (_) { fail(); }
+    }
+    begin();
+    return function () {
+      if (closed) return;
+      closed = true;
+      clean(true);
+    };
+  }
   var feedbackContext;
   function playCorrectAnswer() {
     var Audio = window.AudioContext || window.webkitAudioContext;
@@ -195,5 +268,5 @@
     Array.from(externalCaptures).forEach(function (release) { release(); });
     Array.from(microphoneStreams).forEach(releaseMicrophone);
   });
-  window.KP_AUDIO_SESSION = { playCorrectAnswer: playCorrectAnswer, speakMandarin: speakMandarin, preparePlayback: preparePlayback, getMicrophone: getMicrophone, releaseMicrophone: releaseMicrophone, createRecorder: createRecorder, microphoneErrorMessage: microphoneErrorMessage, beginCapture: beginCapture };
+  window.KP_AUDIO_SESSION = { playCorrectAnswer: playCorrectAnswer, speakMandarin: speakMandarin, speakMandarinWithRecovery: speakMandarinWithRecovery, preparePlayback: preparePlayback, getMicrophone: getMicrophone, releaseMicrophone: releaseMicrophone, createRecorder: createRecorder, microphoneErrorMessage: microphoneErrorMessage, beginCapture: beginCapture };
 })();
