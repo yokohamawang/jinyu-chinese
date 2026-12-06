@@ -52,4 +52,10 @@
 .station-two #stage{background:#eaf2d9;color:#275a53}
 .station-two #pips .active{background:#ba713f}
 
-.reception-sign{display:none}.station-two .reception-sign{display:inline}
+.reception-sign,.plaza-sign{display:none}.station-two .reception-sign,.station-three .plaza-sign{display:inline}
+.station-three body{background:radial-gradient(ellipse at 60% 0%,#fbebfb 0%,transparent 53%),#f3f5ef}
+.station-three #town{border-color:#99829d}
+.station-three #stage{background:#f3e1f1;color:#553b65}
+.station-three #pips .active{background:#99619f}
+
+.station-three #clue{object-fit:contain;background:#fff2da}

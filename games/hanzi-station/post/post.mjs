@@ -1,5 +1,7 @@
 import {secondDeck} from './station-two.mjs?v=301.567';
-const second=new URLSearchParams(location.search).get('station')==='02';
+import {thirdDeck} from './station-three.mjs?v=301.568';
+const station=new URLSearchParams(location.search).get('station');
+const second=station==='02',third=station==='03';
 const $=s=>document.querySelector(s),houses=[...document.querySelectorAll('.house')];
 const firstDeck=[
  {before:'',fill:'你',after:'好！',ship:'你',cue:'会った人に「こんにちは」。'},
@@ -20,7 +22,15 @@ const reading=[
  [[],['Nǐ'],['lái','le']]
 ];
 firstDeck.forEach((q,i)=>q.reading=reading[i]);
-const deck=second?secondDeck:firstDeck;
+const deck=third?thirdDeck:second?secondDeck:firstDeck;
+if(third){
+ document.documentElement.classList.add('post-station-three');
+ document.title='広場の配達ゲーム | KoePanda';
+ $('#post-office h1').textContent='広場の配達ゲーム';
+ $('#post-office header .eyebrow').textContent='KOEPANDA · 広場の夕便';
+ $('#scene').setAttribute('aria-label','夕暮れのことば広場');
+ ['对','起','再'].forEach((ch,i)=>{const house=houses[i];house.dataset.letter=ch;house.querySelector('b').textContent=ch;house.setAttribute('aria-label',ch+' のポスト');});
+}
 if(second){
  document.documentElement.classList.add('post-station-two');
  document.title='案内所の配達ゲーム | KoePanda';
@@ -63,10 +73,10 @@ $('#post-pinyin').onclick=()=>{
  const q=queue[index];if(q)paintLetter(q);
 };
 const line=q=>q.before+q.fill+q.after;
-let queue=[],index=0,misses=new Set(),unlocked=false,mode='normal',count=0,round=0;
+let queue=[],index=0,misses=new Map(),unlocked=false,mode='normal',count=0,round=0;
 let voice=null,serial=0,measureTimer=0,wait=0,land=0,rebound=0;
 const embedded=parent!==window;
-const back=document.querySelector('.post-return');if(back){back.hidden=embedded;if(second)back.href='../../../hanzi-practice.html?v=301.567';}
+const back=document.querySelector('.post-return');if(back){back.hidden=embedded;if(third)back.href='../../../hanzi-practice.html?v=301.568';else if(second)back.href='../../../hanzi-practice.html?v=301.567';}
 function tell(type,body={}){if(embedded)parent.postMessage({type,...body},location.origin);}
 function stopVoice(){clearTimeout(wait);serial++;voice?.();voice=null;$('#listen').removeAttribute('aria-busy');}
 function say(txt,rate=.76,cb=()=>{}){
@@ -105,7 +115,7 @@ function deliver(h){
  if(unlocked||index>=queue.length)return;
  const q=queue[index];reset();
  if(h.dataset.letter!==q.ship){
-  if(!q.recheck)misses.add(q.ship);
+  if(!q.recheck)misses.set(q.ship,line(q));
   h.classList.add('miss');$('#flight').className='bounce';
   $('#feedback').textContent='手紙が戻ってきた。もう一度とどけよう。';
   rebound=setTimeout(read,420);return;
@@ -118,7 +128,7 @@ function deliver(h){
  $('#flight').style.setProperty('--target',(x-scene.width/2)+'px');$('#flight').className='fly';
  answerVisible=true;paintLetter(q);
  const seen=new Set(queue.filter(x=>x.recheck).map(x=>x.ship));
- if(index===queue.length-1){for(const ch of misses){if(!seen.has(ch)){const alt=deck.find(o=>o.ship===ch&&line(o)!==line(q));if(alt)queue.push({...alt,recheck:true});}}misses.clear();}
+ if(index===queue.length-1){for(const [ch,missedLine] of misses){if(!seen.has(ch)){const alt=deck.find(o=>o.ship===ch&&line(o)!==missedLine);if(alt)queue.push({...alt,recheck:true});}}misses.clear();}
  const began=performance.now(),pace=mode==='express'?1150:1740;
  land=setTimeout(()=>{h.classList.add('lit','land');count++;$('#round-count').textContent=count+' / '+queue.length+' 通';$('#feedback').textContent='✦ とどいた！';},720);
  say(line(q),.73,()=>{rebound=setTimeout(()=>{index++;render();},Math.max(160,pace-(performance.now()-began)));});

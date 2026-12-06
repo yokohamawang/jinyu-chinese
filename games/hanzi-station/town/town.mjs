@@ -3,8 +3,11 @@ import {judge} from './geometry.mjs';
 import {strokes as firstStrokes} from './writing-data.mjs';
 import {bank as secondStrokes} from '../workshop/bank-station-two.mjs?v=301.565';
 import {words as secondWords,reading as secondReading} from './station-two.mjs?v=301.565';
-const second=new URLSearchParams(location.search).get('station')==='02';
-const strokes=second?secondStrokes:firstStrokes;
+import {bank as thirdStrokes} from '../workshop/bank-station-three.mjs?v=301.568';
+import {words as thirdWords,reading as thirdReading} from './station-three.mjs?v=301.568';
+const station=new URLSearchParams(location.search).get('station');
+const second=station==='02',third=station==='03';
+const strokes=third?thirdStrokes:second?secondStrokes:firstStrokes;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const firstWords={
  ni:{label:'你',meaning:'あなた',py:'nǐ',character:'你',x:23,course:'pre4-001',lines:[['','好！','こんにちは、とあいさつ。'],['','好！欢迎你。','相手に声をかけます。']]},
@@ -16,8 +19,8 @@ const firstReading={
  hao:[[['Nǐ'],['hǎo'],[]],[['Nǐ'],['hǎo'],['hěn','gāo','xìng','jiàn','dào','nǐ']]],
  xie:[[[],['Xiè','xie'],['nǐ']],[[],['Xiè','xie'],['nǐ','bāng','wǒ']]]
 };
-export const words=second?secondWords:firstWords;
-const reading=second?secondReading:firstReading;
+export const words=third?thirdWords:second?secondWords:firstWords;
+const reading=third?thirdReading:second?secondReading:firstReading;
 let pinyin=true,shownAnswer=false;
 try{pinyin=localStorage.getItem('kp-hanzi-town-pinyin')!=='off';}catch{}
 function paintPinyin(finalRound=null){
@@ -54,7 +57,7 @@ function paintPinyin(finalRound=null){
 const houses=$$('.house'),sound=$('#audio'),board=$('#board'),app=$('#app'),ns='http://www.w3.org/2000/svg';
 const order=Object.keys(words);
 const picture=k=>'assets/'+k+'.webp';
-const pictureHint={bu:'おやつを差し出され、手のひらを見せて断る子',ke:'かばんを持った来訪者を玄関で迎える人',qi:'息を吹きかけて風車を回す子'};
+const pictureHint={bu:'おやつを差し出され、手のひらを見せて断る子',ke:'かばんを持った来訪者を玄関で迎える人',qi:'息を吹きかけて風車を回す子',dui:'積み木を倒してしまい、頭を下げる子',qi3:'朝、ベッドから起き上がる子',zai:'橋のそばで手を振って別れる二人'};
 if(second){
  document.documentElement.classList.add('station-two');
  document.title='小音の案内所 | KoePanda';
@@ -66,6 +69,18 @@ if(second){
  $('#home h1 + p').textContent='絵と音から短い会話へ。小音と一緒に返事を届けよう。';
  houses.forEach((h,i)=>h.dataset.stop=order[i]);
  $('#result-title').textContent='三つの字で案内できた！';
+}
+if(third){
+ document.documentElement.classList.add('station-three');
+ document.title='小音のことば広場 | KoePanda';
+ $('#town').setAttribute('aria-label','小音のことば広場');
+ $('.brand span').textContent='小音のことば広場';
+ $('#caption').textContent='準4級 · おわびと別れのあいさつ';
+ $('#home .eyebrow').textContent='今日のおしごと · 広場のことば';
+ $('#title').textContent='広場でひとこと。';
+ $('#home h1 + p').textContent='小音と「ごめんね」「またね」のことばを届けよう。';
+ houses.forEach((h,i)=>h.dataset.stop=order[i]);
+ $('#result-title').textContent='広場にことばがとどいた！';
 }
 let mode='home',queue=[],idx=0,locked=false,errors=new Map(),results=[],serial=0,voiceTimeout=0,nextId=0,landId=0,run=-1;
 let stopSpeech=null,reviewRows=null,voiceReady=false;
@@ -174,7 +189,7 @@ function render(){
  $('#hinttext').textContent=listen?'ことばを一つ選んでね。':'音が鳴る場所に入る、ことばを選ぼう。';
  $('#hint').disabled=false;$('#hint').hidden=false;hear.hidden=false;hear.disabled=false;hear.style.visibility='';resetReadControls();
  pic.hidden=!listen;
- if(listen){pic.src=picture(q.key);pic.alt=second?pictureHint[q.key]:'';}
+ if(listen){pic.src=picture(q.key);pic.alt=second||third?pictureHint[q.key]:'';}
  visibleProgress();const list=$('#choices');list.replaceChildren();
  for(const k of randomize(order)){const b=document.createElement('button');b.type='button';b.lang='zh-Hans';b.dataset.word=k;b.textContent=listen?words[k].label:(words[k].fill||words[k].label);b.onclick=()=>choose(k,b);list.append(b);}
  const h=houses.find(e=>e.dataset.stop===q.key);h?.classList.add('active');
@@ -235,7 +250,7 @@ function finish(){
   $('#result-copy').textContent=queue.some(q=>q.missed)?'まちがえた問題は、復習に残ります。':'できた問題は、訂正済みになります。';
   $('#tickets').replaceChildren();return;
  }
- $('#result-copy').textContent=second?'「不客气」や「客人」を使って、案内所のお手伝いができたね。':'三軒に手紙が届きました。絵と音、会話、どちらでもことばを使えたね。';
+ $('#result-copy').textContent=third?'「对不起」や「再见」が言えたね。あいさつで、また会う約束をしよう。':second?'「不客气」や「客人」を使って、案内所のお手伝いができたね。':'三軒に手紙が届きました。絵と音、会話、どちらでもことばを使えたね。';
  const t=$('#tickets');t.replaceChildren();
  for(const k of order){const d=words[k],x=document.createElement('div'),b=document.createElement('b'),p=document.createElement('span');b.lang='zh-Hans';b.textContent=d.label;p.textContent=d.py+' · '+d.meaning;x.append(b,p);t.append(x);}
  writing=[...order].sort((a,b)=>(errors.get(b)||0)-(errors.get(a)||0))[0];
@@ -318,7 +333,8 @@ if(window.parent!==window){
 
  if(!waitReview){
   const game=$('#arcade-go');game.hidden=false;
-  if(second){game.href='../post/index.html?station=02&v=301.567';game.textContent='案内所の配達ゲームへ';}
+  if(third){game.href='../post/index.html?station=03&v=301.568';game.textContent='広場の配達ゲームへ';}
+  else if(second){game.href='../post/index.html?station=02&v=301.567';game.textContent='案内所の配達ゲームへ';}
  }
  const measure=()=>window.parent.postMessage({type:'kp-first-lesson-size',height:Math.ceil(app.getBoundingClientRect().height)},location.origin);
  new ResizeObserver(measure).observe(app);

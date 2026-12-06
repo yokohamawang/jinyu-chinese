@@ -26,3 +26,6 @@
 .post-station-two body{background:linear-gradient(170deg,#233a43,#14283e 65%,#192f41)}
 .post-station-two #scene .landscape{filter:hue-rotate(-18deg) saturate(1.13)}
 .post-station-two .eyebrow{color:#ffdfa3}
+.post-station-three body{background:linear-gradient(170deg,#553556,#202b4c 65%,#192a42)}
+.post-station-three #scene .landscape{filter:hue-rotate(18deg) saturate(1.12)}
+.post-station-three .eyebrow{color:#ffdfb6}

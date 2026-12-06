@@ -3,7 +3,7 @@
 (()=>{
  'use strict';
  const first='pre4-u01-l01';
- const lessons={[first]:{ni:'你',hao:'好',xie:'谢'},'pre4-u01-l02':{bu:'不',ke:'客',qi:'气'}};
+ const lessons={[first]:{ni:'你',hao:'好',xie:'谢'},'pre4-u01-l02':{bu:'不',ke:'客',qi:'气'},'pre4-u01-l03':{dui:'对',qi3:'起',zai:'再'}};
  const supports=id=>Object.hasOwn(lessons,id);
  function validate(e,id=first){
    const chars=supports(id)?lessons[id]:null;

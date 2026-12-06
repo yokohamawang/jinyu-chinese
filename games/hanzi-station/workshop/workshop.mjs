@@ -1,10 +1,16 @@
 import {bank as firstBank} from './bank.mjs';
 import {bank as secondBank} from './bank-station-two.mjs?v=301.565';
-const second=new URLSearchParams(location.search).get('station')==='02';
-const bank=second?secondBank:firstBank;
+import {bank as thirdBank} from './bank-station-three.mjs?v=301.568';
+const station=new URLSearchParams(location.search).get('station');
+const second=station==='02',third=station==='03';
+const bank=third?thirdBank:second?secondBank:firstBank;
 import {judge} from './geometry.mjs';
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
-const chars=second?[
+const chars=third?[
+ {char:'对',tail:'不起',pinyin:'duì',hint:'正しい',key:'dui'},
+ {char:'起',tail:'床',pinyin:'qǐ',hint:'起きる',key:'qi3'},
+ {char:'再',tail:'见',pinyin:'zài',hint:'また',key:'zai'}
+]:second?[
  {char:'不',tail:'客气',pinyin:'bù',hint:'〜しない',key:'bu'},
  {char:'客',tail:'人',pinyin:'kè',hint:'お客さん',key:'ke'},
  {char:'气',tail:'',pinyin:'qì',hint:'空気・息',key:'qi'}
@@ -171,5 +177,6 @@ if(embedded){
  const measure=()=>window.parent.postMessage({type:'kp-first-lesson-size',height:Math.ceil(app.getBoundingClientRect().height)},location.origin);
  new ResizeObserver(measure).observe(app);
  // The parent shows the original quiz entry when all three verified stages are ready.
- if(second){document.title='不・客・气の漢字工房 | KoePanda';$('.gold-label').textContent='案内所の看板';all('.front-signs span').forEach((el,i)=>el.textContent=chars[i].char);}
+ if(third){document.title='对・起・再の漢字工房 | KoePanda';$('.gold-label').textContent='広場の看板';all('.front-signs span').forEach((el,i)=>el.textContent=chars[i].char);}
+ else if(second){document.title='不・客・气の漢字工房 | KoePanda';$('.gold-label').textContent='案内所の看板';all('.front-signs span').forEach((el,i)=>el.textContent=chars[i].char);}
 }
