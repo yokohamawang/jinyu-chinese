@@ -474,7 +474,7 @@
     return true;
   }
   async function completeFirstUnit(){
-    if(!unitIsReady()||!unitTestPassed||finishPending||finishedHere)return;
+    if(window.KP_HANZI_SCOPE?.stationPreview||!unitIsReady()||!unitTestPassed||finishPending||finishedHere)return;
     const completedLesson=activeLesson();
     finishPending=true;
     const status=$('kp350SaveStatus'),close=$('kp350FinishClose');

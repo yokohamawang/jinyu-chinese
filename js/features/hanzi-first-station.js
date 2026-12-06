@@ -27,9 +27,10 @@
   frame=null;mode='';scope=null;reviews=null;test=null;panel.hidden=true;
   document.body.classList.remove('kp-first-active');
  }
- function showReady(){testButton.hidden=panel.hidden||!!reviews||!flow()?.ready();}
+ function showReady(){testButton.hidden=panel.hidden||!!scope?.stationPreview||!!reviews||!flow()?.ready();}
  async function saveFeedback(event){
   const capture=scope;
+  if(capture?.stationPreview)return;
   const ok=await (event?flow()?.review(event):flow()?.save());
   if(capture!==scope||panel.hidden)return;
   retry.hidden=!!ok;
@@ -39,7 +40,7 @@
   if(returning||panel.hidden)return;
   returning=true;back.disabled=true;
   try{
-   const save=await flow()?.save();
+   const save=scope?.stationPreview||await flow()?.save();
    if(!save){msg.textContent='まちがいを保存できません。通信を確認してください。';retry.hidden=false;return;}
    const backToRoute=document.getElementById('backToPre4Route');
    await backToRoute?.onclick?.();
@@ -62,10 +63,10 @@
   }else if(m?.type==='kp-first-practice'&&mode==='town'){
    if(m.event?.action==='retry'&&!reviews?.some(r=>r.word===m.event.word&&r.kind===m.event.kind&&r.variant===m.event.variant))return;
    void saveFeedback(m.event);
-  }else if(m?.type==='kp-first-stage'&&!reviews){
+  }else if(m?.type==='kp-first-stage'&&!reviews&&!scope?.stationPreview){
    if((mode==='town'&&m.stage===1)||(mode==='workshop'&&(m.stage===2||m.stage===3)))flow()?.stage(m.char,m.stage);
   }else if(m?.type==='kp-first-lesson-open'){
-   if(m.mode==='test'&&mode==='workshop'&&flow()?.ready()&&test)leave(test);
+   if(m.mode==='test'&&mode==='workshop'&&!scope?.stationPreview&&flow()?.ready()&&test)leave(test);
    if(m.mode==='workshop'&&mode==='town')setMode('workshop');
    if(m.mode==='sort'&&mode==='town')setMode('sort');
    if(m.mode==='town'&&mode==='sort')setMode('town');
@@ -75,14 +76,15 @@
  window.KP_HANZI_FIRST_STATION={
   open({onTest,townReviews}){
    scope=window.KP_HANZI_SCOPE;
-   if(!Object.hasOwn(names,scope?.lessonId)||scope.testUnlocked||!flow())return false;
+   if(!Object.hasOwn(names,scope?.lessonId)||!flow())return false;
    panel.querySelector('.kp-first-title strong').textContent=names[scope.lessonId];
+   scope.stationPreview=!!scope.testUnlocked;
    const townButton=btns.find(b=>b.dataset.newMode==='town');
    townButton.textContent=second()?'ことばの案内所':'ことばの町';
    reviews=townReviews?.length?townReviews:null;
    test=onTest;
    nav.hidden=!!reviews;msg.textContent='';retry.hidden=true;
-   panel.querySelector('#kpFirstMode').textContent=reviews?'まちがい復習':second()?'お客さんを迎えよう':'あいさつ広場';
+   panel.querySelector('#kpFirstMode').textContent=scope.stationPreview?'テストモード · 記録なし':reviews?'まちがい復習':second()?'お客さんを迎えよう':'あいさつ広場';
    panel.hidden=false;document.body.classList.add('kp-first-active');setMode('town');showReady();return true;
   }
  };
