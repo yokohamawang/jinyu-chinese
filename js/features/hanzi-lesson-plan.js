@@ -55,12 +55,12 @@
        content.append(title,hint);item.append(content);
        item.onclick=()=>onSelect({...theme,...g,lessonTitle:station,lessonIndex:i,lessonCount:groups.length});
        stop.append(item);
-       if(!theme.previewOnly&&(g.lessonId==='pre4-u01-l01'||['pre4-u01-l02','pre4-u01-l03'].includes(g.lessonId)&&lessonUnlocked)){
-         const secondGame=g.lessonId==='pre4-u01-l02',thirdGame=g.lessonId==='pre4-u01-l03';
+       if(!theme.previewOnly&&(g.lessonId==='pre4-u01-l01'||['pre4-u01-l02','pre4-u01-l03','pre4-u01-l04'].includes(g.lessonId)&&lessonUnlocked)){
+         const secondGame=g.lessonId==='pre4-u01-l02',thirdGame=g.lessonId==='pre4-u01-l03',fourthGame=g.lessonId==='pre4-u01-l04';
          const play=document.createElement('a');
          play.className='kp354-branch-review kp557-post-link';
-         play.href=thirdGame?'./games/hanzi-station/post/index.html?station=03&v=301.570':secondGame?'./games/hanzi-station/post/index.html?station=02&v=301.570':'./games/hanzi-station/post/index.html?v=301.570';
-         play.textContent=thirdGame?'✉ 広場の配達ゲーム · 自由にあそぶ':secondGame?'✉ 案内所の配達ゲーム · 自由にあそぶ':'✉ 小音の郵便局 · 自由にあそぶ';
+         play.href=fourthGame?'./games/hanzi-station/lantern/index.html?v=301.575':thirdGame?'./games/hanzi-station/post/index.html?station=03&v=301.570':secondGame?'./games/hanzi-station/post/index.html?station=02&v=301.570':'./games/hanzi-station/post/index.html?v=301.570';
+         play.textContent=fourthGame?'灯り舟 · ことばを組み立てる':thirdGame?'✉ 広場の配達ゲーム · 自由にあそぶ':secondGame?'✉ 案内所の配達ゲーム · 自由にあそぶ':'✉ 小音の郵便局 · 自由にあそぶ';
          stop.append(play);
        }
        if(theme.previewOnly){slots.append(stop);return;}
@@ -95,7 +95,7 @@
          window.KP_HANZI_TOWN_REVIEW?.pending(checks,g.lessonId)||[]:[];
        if(townReviews.length){
          const review=document.createElement('button');review.type='button';review.className='kp354-branch-review';
-         review.textContent='↳ まちがい復習（'+(g.lessonId==='pre4-u01-l03'?'ことばの広場':g.lessonId==='pre4-u01-l02'?'案内所':'ことばの町')+'） · '+townReviews.length+'件';
+         review.textContent='↳ まちがい復習（'+(g.lessonId==='pre4-u01-l04'?'船着き場':g.lessonId==='pre4-u01-l03'?'ことばの広場':g.lessonId==='pre4-u01-l02'?'案内所':'ことばの町')+'） · '+townReviews.length+'件';
          review.onclick=()=>onSelect({...theme,...g,lessonTitle:station,lessonIndex:i,lessonCount:groups.length,townReviews});
          stop.append(review);
        }

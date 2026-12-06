@@ -1,12 +1,17 @@
 import {bank as firstBank} from './bank.mjs';
 import {bank as secondBank} from './bank-station-two.mjs?v=301.565';
 import {bank as thirdBank} from './bank-station-three.mjs?v=301.568';
+import {bank as fourthBank} from './bank-station-four.mjs?v=301.575';
 const station=new URLSearchParams(location.search).get('station');
-const second=station==='02',third=station==='03';
-const bank=third?thirdBank:second?secondBank:firstBank;
+const second=station==='02',third=station==='03',fourth=station==='04';
+const bank=fourth?fourthBank:third?thirdBank:second?secondBank:firstBank;
 import {judge} from './geometry.mjs';
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
-const chars=third?[
+const chars=fourth?[
+ {char:'起',tail:'床',pinyin:'qǐ',hint:'起きる',key:'qi3'},
+ {char:'再',tail:'见',pinyin:'zài',hint:'また',key:'zai'},
+ {char:'见',tail:'面',pinyin:'jiàn',hint:'会う',key:'jian'}
+]:third?[
  {char:'对',tail:'不起',pinyin:'duì',hint:'正しい',key:'dui'},
  {char:'起',tail:'床',pinyin:'qǐ',hint:'起きる',key:'qi3'},
  {char:'再',tail:'见',pinyin:'zài',hint:'また',key:'zai'}
@@ -177,6 +182,7 @@ if(embedded){
  const measure=()=>window.parent.postMessage({type:'kp-first-lesson-size',height:Math.ceil(app.getBoundingClientRect().height)},location.origin);
  new ResizeObserver(measure).observe(app);
  // The parent shows the original quiz entry when all three verified stages are ready.
- if(third){document.title='对・起・再の漢字工房 | KoePanda';$('.gold-label').textContent='広場の看板';all('.front-signs span').forEach((el,i)=>el.textContent=chars[i].char);}
+ if(fourth){document.title='见の駅の漢字工房 | KoePanda';$('.gold-label').textContent='船着き場の看板';all('.front-signs span').forEach((el,i)=>el.textContent=chars[i].char);}
+ else if(third){document.title='对・起・再の漢字工房 | KoePanda';$('.gold-label').textContent='広場の看板';all('.front-signs span').forEach((el,i)=>el.textContent=chars[i].char);}
  else if(second){document.title='不・客・气の漢字工房 | KoePanda';$('.gold-label').textContent='案内所の看板';all('.front-signs span').forEach((el,i)=>el.textContent=chars[i].char);}
 }

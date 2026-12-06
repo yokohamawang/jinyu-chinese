@@ -59,3 +59,5 @@
 .station-three #pips .active{background:#99619f}
 
 .station-three #clue{object-fit:contain;background:#fff2da}
+
+.station-four body{background:radial-gradient(ellipse at 70% 0,#e1eef7,transparent 52%),#edf5ef}.station-four #town{border-color:#7697ae}.station-four #stage{background:#e2eef5;color:#27465f}.station-four #pips .active{background:#466f97}.station-four #clue{object-fit:contain;background:#fff2da}

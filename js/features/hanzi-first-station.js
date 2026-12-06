@@ -1,4 +1,4 @@
-/* Only the first Hanzi station uses this view. Original lesson state remains authoritative. */
+/* The first four Hanzi stations share this view. Original lesson state remains authoritative. */
 (()=>{
  'use strict';
  const route=document.getElementById('pre4Route');if(!route)return;
@@ -8,9 +8,10 @@
  const btns=[...panel.querySelectorAll('[data-new-mode]')],slot=panel.querySelector('.kp-first-slot');
  const back=panel.querySelector('#kpFirstBack'),testButton=panel.querySelector('#kpFirstTest'),nav=panel.querySelector('nav'),retry=panel.querySelector('#kpFirstRetry'),msg=panel.querySelector('.kp-first-status');
  const flow=()=>window.KP_HANZI_FIRST_STUDY;
- const names={'pre4-u01-l01':'你・好・谢の駅','pre4-u01-l02':'不・客・气の駅','pre4-u01-l03':'对・起・再の駅'};
+ const names={'pre4-u01-l01':'你・好・谢の駅','pre4-u01-l02':'不・客・气の駅','pre4-u01-l03':'对・起・再の駅','pre4-u01-l04':'见の駅'};
  const second=()=>scope?.lessonId==='pre4-u01-l02';
  const third=()=>scope?.lessonId==='pre4-u01-l03';
+ const fourth=()=>scope?.lessonId==='pre4-u01-l04';
  let scope=null,reviews=null,test=null,frame=null,mode='',returning=false;
  function setMode(which){
   if(panel.hidden||mode===which||!['town','workshop','sort'].includes(which)||reviews&&which!=='town')return;
@@ -19,7 +20,7 @@
   if(frame)frame.remove();
   frame=document.createElement('iframe');frame.className='kp-first-frame';frame.title={town:'ことばの町',workshop:'漢字工房',sort:'小音の郵便局'}[which];
   frame.setAttribute('allow','autoplay');
-  frame.src='./games/hanzi-station/'+(which==='sort'?'post':which)+'/index.html?v='+(which==='town'?'301.574':'301.570')+(which==='sort'?'':third()?'&station=03':second()?'&station=02':'')+(reviews?'&review=1':'');
+  frame.src='./games/hanzi-station/'+(which==='sort'?'post':which)+'/index.html?v='+(which==='town'||which==='workshop'?'301.575':'301.570')+(which==='sort'?'':fourth()?'&station=04':third()?'&station=03':second()?'&station=02':'')+(reviews?'&review=1':'');
   slot.append(frame);
   window.scrollTo({top:0,left:0,behavior:'instant'});
  }
@@ -81,11 +82,11 @@
    panel.querySelector('.kp-first-title strong').textContent=names[scope.lessonId];
    scope.stationPreview=!!scope.testUnlocked;
    const townButton=btns.find(b=>b.dataset.newMode==='town');
-   townButton.textContent=third()?'ことばの広場':second()?'ことばの案内所':'ことばの町';
+   townButton.textContent=fourth()?'ことばの船着き場':third()?'ことばの広場':second()?'ことばの案内所':'ことばの町';
    reviews=townReviews?.length?townReviews:null;
    test=onTest;
    nav.hidden=!!reviews;msg.textContent='';retry.hidden=true;
-   panel.querySelector('#kpFirstMode').textContent=scope.stationPreview?'テストモード · 記録なし':reviews?'まちがい復習':third()?'「ごめんね」と「またね」':second()?'お客さんを迎えよう':'あいさつ広場';
+   panel.querySelector('#kpFirstMode').textContent=scope.stationPreview?'テストモード · 記録なし':reviews?'まちがい復習':fourth()?'復習：起・再 ／ 新しい字：见':third()?'「ごめんね」と「またね」':second()?'お客さんを迎えよう':'あいさつ広場';
    panel.hidden=false;document.body.classList.add('kp-first-active');setMode('town');showReady();return true;
   }
  };

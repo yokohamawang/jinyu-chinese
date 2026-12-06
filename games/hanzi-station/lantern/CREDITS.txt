@@ -1,0 +1,4 @@
+KoePanda Lantern Boat
+Mandarin clips: synthesized locally, Kokoro-82M-v1.1-zh (Hexgrad Apache-2.0), voice zm_009 via sherpa-onnx. Not human voice recordings.
+Model: https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh
+Illustrations: KoePanda assets and generated illustration.
