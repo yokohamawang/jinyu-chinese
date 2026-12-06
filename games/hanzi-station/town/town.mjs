@@ -82,7 +82,7 @@ function playCue(done){
 const readLabel=(type)=>type==='word'?'ことばを聞く':type==='full'?'全文を聞く':'文を聞く';
 function buttonHear(label){$('#hear').textContent='♪ '+label;}
 function resetReadControls(){
- buttonHear(isContext()&&locked?(idx===queue.length-1?'結果へ':'つぎへ'):readLabel(isContext()?'gap':'word'));
+ buttonHear(readLabel(isContext()?'gap':'word'));
  $('#hint').textContent=isContext()?'ヒントを聞く':'ヒント';
 }
 function speak(type,{automatic=false,after=null,last=null,deadline=2200}={}){
@@ -100,7 +100,7 @@ function speak(type,{automatic=false,after=null,last=null,deadline=2200}={}){
   btn.setAttribute('aria-busy','true');
   if(last)btn.textContent='♪ 再生中…';
   else if(btn.id==='hint')btn.textContent='単語を再生中…';
-  else buttonHear(type==='full'?'読み上げをとばす':'再生中…');
+  else if(type!=='full')buttonHear('再生中…');
  }
  function end(failure=false){
   if(my!==serial)return;
@@ -152,7 +152,7 @@ function render(){
  $('#round-title').textContent=listen?'聞こえた漢字を選ぼう。':'ことばを入れて、カードを届けよう。';
  $('#delivery').textContent='';$('#delivery').classList.remove('good');
  $('#hinttext').textContent=listen?'ことばを一つ選んでね。':'音が鳴る場所に入る、ことばを選ぼう。';
- $('#hint').disabled=false;$('#hint').hidden=false;hear.hidden=false;hear.disabled=false;resetReadControls();
+ $('#hint').disabled=false;$('#hint').hidden=false;hear.hidden=false;hear.disabled=false;hear.style.visibility='';resetReadControls();
  pic.hidden=!listen;
  if(listen)pic.src='assets/'+q.key+'.webp';
  visibleProgress();const list=$('#choices');list.replaceChildren();
@@ -189,7 +189,8 @@ function choose(picked,button){
   stopAudio();resetReadControls();
   nextId=setTimeout(()=>advance(expected),1240);
  }
- $('#hear').disabled=q.type==='listen';$('#hint').disabled=true;
+ $('#hear').disabled=true;$('#hint').disabled=true;
+ if(q.type==='context')$('#hear').style.visibility='hidden';
  $$('#choices button').forEach(b=>b.disabled=true);button.classList.add('hit');
  results.push(q);
  if(reviewRows){if(!q.missed)reviewEvent(q,'retry');}
@@ -232,7 +233,6 @@ $('#hint').onclick=()=>{
 };
 $('#hear').onclick=()=>{
  if(mode!=='round')return;
- if(isContext()&&locked){advance(idx);return;}
  if(!locked)speak(isContext()?'gap':'word');
 };
 $('#back').onclick=()=>{if(mode==='write'){draw=null;$('#live').replaceChildren();finish();return;}if(mode==='round'&&!window.confirm('今回の配達をやめて、町へ戻りますか？'))return;clearStep();houses.forEach(h=>h.classList.remove('lit','read'));$('#town').classList.remove('win');state('home');};
