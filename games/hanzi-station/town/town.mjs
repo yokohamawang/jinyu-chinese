@@ -14,11 +14,11 @@ const reading={
 };
 let pinyin=true,shownAnswer=false;
 try{pinyin=localStorage.getItem('kp-hanzi-town-pinyin')!=='off';}catch{}
-function paintPinyin(){
- const btn=$('#pinyin-switch'),sentence=$('#sentence'),q=queue[idx];
+function paintPinyin(finalRound=null){
+ const btn=$('#pinyin-switch'),sentence=finalRound?$('#final-sentence'):$('#sentence'),q=finalRound||queue[idx];
  btn.setAttribute('aria-pressed',String(pinyin));btn.textContent=pinyin?'ピンイン：入':'ピンイン：切';
- btn.hidden=q?.type!=='context';
- sentence.hidden=btn.hidden;
+ if(!finalRound)btn.hidden=q?.type!=='context';
+ sentence.hidden=q?.type!=='context';
  sentence.classList.toggle('no-pinyin',!pinyin);
  sentence.replaceChildren();
  if(sentence.hidden)return;
@@ -43,7 +43,7 @@ function paintPinyin(){
    ruby.append(base,rt);unit.append(ruby);sentence.append(unit);prev=unit;n++;
   }
  }
- append(a,pa,'');append(fill,pfill,shownAnswer?'answer':'blank');append(b,pb,'');
+ append(a,pa,'');append(fill,pfill,shownAnswer||finalRound?'answer':'blank');append(b,pb,'');
 }
 const houses=$$('.house'),sound=$('#audio'),board=$('#board'),app=$('#app'),ns='http://www.w3.org/2000/svg';
 const order=['ni','hao','xie'];
@@ -67,6 +67,7 @@ function state(which){
 function stopAudio(){
  serial++;clearTimeout(voiceTimeout);stopSpeech?.();stopSpeech=null;
  $('#hear').removeAttribute('aria-busy');$('#hint').removeAttribute('aria-busy');
+ $('#final-hear').removeAttribute('aria-busy');
 }
 const isContext=()=>queue[idx]?.type==='context';
 function playCue(done){
@@ -81,31 +82,39 @@ function playCue(done){
 const readLabel=(type)=>type==='word'?'ことばを聞く':type==='full'?'全文を聞く':'文を聞く';
 function buttonHear(label){$('#hear').textContent='♪ '+label;}
 function resetReadControls(){
- buttonHear(isContext()&&locked?'つぎへ':readLabel(isContext()?'gap':'word'));
+ buttonHear(isContext()&&locked?(idx===queue.length-1?'結果へ':'つぎへ'):readLabel(isContext()?'gap':'word'));
  $('#hint').textContent=isContext()?'ヒントを聞く':'ヒント';
 }
-function speak(type,{automatic=false,after=null}={}){
- stopAudio();if(!key()||mode!=='round')return;
- const my=serial, btn=type==='hint'?$('#hint'):$('#hear');
- resetReadControls();
+function speak(type,{automatic=false,after=null,last=null,deadline=2200}={}){
+ const q=last||queue[idx];
+ if(!q||(last?mode!=='done':mode!=='round'))return;
+ stopAudio();
+ const my=serial, btn=last?$('#final-hear'):type==='hint'?$('#hint'):$('#hear');
+ if(!last)resetReadControls();
+ else{$('#final-voice-status').textContent='';btn.textContent='♪ さいごの文を聞く';}
  let started=false;
  function onStart(){
   if(my!==serial||started)return;
   started=true;voiceReady=true;clearTimeout(voiceTimeout);
   voiceTimeout=setTimeout(()=>end(true),short?6500:11000);
   btn.setAttribute('aria-busy','true');
-  if(btn.id==='hint')btn.textContent='単語を再生中…';
+  if(last)btn.textContent='♪ 再生中…';
+  else if(btn.id==='hint')btn.textContent='単語を再生中…';
   else buttonHear(type==='full'?'読み上げをとばす':'再生中…');
  }
  function end(failure=false){
   if(my!==serial)return;
   if(failure)voiceReady=false;
-  stopAudio();resetReadControls();
-  if(failure&&!locked)$('#hinttext').textContent=automatic?'音声ボタンか、ヒントを使えます。':'中国語音声を再生できません。ヒントで続けられます。';
-  after?.();
+  stopAudio();
+  if(last){
+   btn.textContent='♪ さいごの文を聞く';
+   if(failure)$('#final-voice-status').textContent='音声が始まりませんでした。もう一度お試しください。';
+  }else resetReadControls();
+  if(!last&&failure&&!locked)$('#hinttext').textContent=automatic?'音声ボタンか、ヒントを使えます。':'中国語音声を再生できません。ヒントで続けられます。';
+  after?.({failure,started});
  }
- const parts=voiceParts(type,current(),phrase()), short=type==='word'||type==='hint';
- voiceTimeout=setTimeout(()=>end(true),2200);
+ const word=words[q.key],parts=voiceParts(type,word,word.lines[q.variant??0]),short=type==='word'||type==='hint';
+ voiceTimeout=setTimeout(()=>end(true),deadline);
  const cancel=playTownVoice(parts,{
   speak:(text,options)=>{
    const speak=window.KP_AUDIO_SESSION?.speakMandarin;
@@ -123,7 +132,7 @@ function advance(expected){
 }
 function clearStep(){stopAudio();clearTimeout(landId);clearTimeout(nextId);locked=false;$('#flight').classList.remove('run');for(const h of houses)h.classList.remove('hit','active');}
 function start(){
- clearStep();run++;idx=0;errors=new Map();results=[];
+ clearStep();$('#final-hear').textContent='♪ さいごの文を聞く';$('#final-voice-status').textContent='';run++;idx=0;errors=new Map();results=[];
  const r=order.map((_,i)=>order[(i+run)%3]),s=[r[2],r[0],r[1]];
  queue=reviewRows?reviewRows.map(x=>({...x})): [...r.map(key=>({key,type:'listen',variant:0})),...s.map(key=>({key,type:'context',variant:run%2}))];
  houses.forEach(h=>h.classList.remove('lit','read'));$('#town').classList.remove('win');
@@ -177,13 +186,22 @@ function choose(picked,button){
  const expected=idx;
  if(q.type==='context'){
   $('#hint').hidden=true;
-  $('#hinttext').textContent='配達が終わると、次の手紙へ進みます。';
+  const final=expected===queue.length-1;
+  $('#hinttext').textContent=final?'さいごの手紙が届いたよ。':'配達が終わると、次の手紙へ進みます。';
   const revealStarted=performance.now();
-  speak('full',{after:()=>{nextId=setTimeout(()=>advance(expected),Math.max(330,2400-(performance.now()-revealStarted)));}});
+  speak('full',{deadline:final?1050:2200,after:({failure,started})=>{
+   const target=final&&failure&&!started?1370:2400;
+   nextId=setTimeout(()=>advance(expected),Math.max(final?100:330,target-(performance.now()-revealStarted)));
+  }});
  }else nextId=setTimeout(()=>advance(expected),1240);
 }
 function finish(){
  clearStep();state('done');$('#town').classList.add('win');
+ const final=results.at(-1);
+ $('#final-replay').hidden=final?.type!=='context';
+ $('#final-voice-status').textContent='';
+ $('#final-hear').textContent='♪ さいごの文を聞く';
+ if(final?.type==='context')paintPinyin(final);
  if(reviewRows){
   $('#result-title').textContent='復習できた！';
   $('#result-copy').textContent=queue.some(q=>q.missed)?'まちがえた問題は、復習に残ります。':'できた問題は、訂正済みになります。';
@@ -196,6 +214,7 @@ function finish(){
  $('#write-go').textContent=window.parent!==window?'漢字工房へ':errors.has(writing)?'迷った字を一字だけ書く（自由）':'一字だけ書く（自由）';
 }
 $('#pinyin-switch').onclick=()=>{pinyin=!pinyin;try{localStorage.setItem('kp-hanzi-town-pinyin',pinyin?'on':'off');}catch{}paintPinyin();};
+$('#final-hear').onclick=()=>{const last=results.at(-1);if(last?.type==='context')speak('full',{last,deadline:1700});};
 $('#start').onclick=start;$('#restart').onclick=()=>reviewRows?emit('kp-first-lesson-open',{mode:'route'}):start();
 $('#hint').onclick=()=>{
  if(locked||mode!=='round')return;
