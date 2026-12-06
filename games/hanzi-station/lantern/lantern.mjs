@@ -2,17 +2,17 @@ const $=id=>document.getElementById(id);
 const sceneBase='../town/assets/';
 const phrases={
  morning:{
-  name:'朝の港',setting:'朝焼けの水路',clock:true,word:['起','床'],meaning:'「起きる」と「ベッド」をつなごう。',
+  name:'朝の港',reply:'早上好！',spark:'朝の光がさした！',setting:'朝焼けの水路',clock:true,word:['起','床'],meaning:'「起きる」と「ベッド」をつなごう。',
   heard:'wake',pool:['七点','起床','我'],sentences:[[['我','七点','起床'],'morning'],[['七点','我','起床'],'morning-alt']],
   sentenceClue:'7時に起きると伝えよう。'
  },
  bridge:{
-  name:'出会いの橋',setting:'花明かりの水路',word:['见','面'],meaning:'「会う」を表す二つの字。',
+  name:'出会いの橋',reply:'明天见！',spark:'橋の灯りが出会った！',setting:'花明かりの水路',word:['见','面'],meaning:'「会う」を表す二つの字。',
   heard:'meet',pool:['再见','明天','我们','见面'],sentences:[[['我们','明天','见面'],'meet-sentence'],[['明天','我们','见面'],'meet-sentence-alt']],
   sentenceClue:'明日、待ち合わせをしよう。'
  },
  farewell:{
-  name:'またねの灯台',setting:'星明かりの水路',word:['再','见'],meaning:'「また」と「会う」をつなごう。',
+  name:'またねの灯台',reply:'再见！',spark:'対岸も灯りで返事をした！',setting:'星明かりの水路',word:['再','见'],meaning:'「また」と「会う」をつなごう。',
   heard:'bye',pool:['再见','我们','明天','见'],sentences:[[['我们','明天','再见'],'sentence'],[['明天','我们','再见'],'sentence-alt'],[['明天','见'],'short'],[['我们','明天','见'],'short-alt']],
   sentenceClue:'また明日。「明天见」のように短く言っても大丈夫。'
  }
@@ -40,9 +40,10 @@ function label(b,v){
 }
 function status(s){$('feedback').textContent=s;}
 function bump(b,s){status(s);b.classList.remove('miss');requestAnimationFrame(()=>b.classList.add('miss'));}
-function stopTiles(){for(const b of $('tiles').querySelectorAll('button'))b.disabled=true;}
+function stopTiles(){for(const b of document.querySelectorAll('#tiles button,#sky-tiles button'))b.disabled=true;}
 function next(b,message,key){
  busy=true;b.classList.add('good');stopTiles();status(message);play(key);
+ if(phase===1)$('game').classList.add('word-magic');
  $('game').classList.add('sailing');timeout=setTimeout(()=>{phase++;picked=[];busy=false;render();$('task').focus({preventScroll:true});},620);
 }
 function loadBoat(text,ready=false){
@@ -51,7 +52,7 @@ function loadBoat(text,ready=false){
 }
 function dockChoice(which){
  if(phase!==-1||!(which in phrases))return;
- dock=which;attempts++;phase=0;busy=false;picked=[];pendingCargo=null;
+ $('game').classList.remove('word-magic');dock=which;attempts++;phase=0;busy=false;picked=[];pendingCargo=null;
  const d=phrases[dock];sound(d.heard);d.sentences.forEach(([,key])=>sound(key));
  if(dock==='farewell')play(d.heard);
  render();$('task').focus({preventScroll:true});
@@ -99,6 +100,7 @@ function drawSlots(count,removable){
  for(let i=0;i<count;i++){
   const value=picked[i],b=button(value||'・',()=>{if(!busy&&removable&&value){picked.splice(i,1);drawOrder();loadBoat(picked.join(''));status('');}});
   b.disabled=!value||!removable||busy;b.className=value?'filled':'';
+  if(phase===1&&value&&i===(dock==='bridge'?1:0))b.classList.add('anchor');
   if(value)label(b,value);
   b.setAttribute('aria-label',value?value+' を戻す':(i+1)+' 番目の空欄');wrap.append(b);
  }
@@ -128,17 +130,18 @@ function drawOrder(){
  }
 }
 function drawWord(){
- const d=phrases[dock],values=[...d.word,dock==='morning'?'再':'起'];drawSlots(2,false);
- const place=$('tiles');place.replaceChildren();
- for(const v of rotate(values)){
+ const d=phrases[dock],gap=dock==='bridge'?0:1,anchor=1-gap;
+ const trial={morning:['见','床','面'],bridge:['再','见','起'],farewell:['面','起','见']}[dock];
+ picked[anchor]=d.word[anchor];drawSlots(2,false);
+ const place=$('sky-tiles');place.replaceChildren();place.hidden=false;
+ for(const v of rotate(trial)){
   const b=button(v,()=>{
    if(busy)return;
-   if(v!==d.word[picked.length]){bump(b,picked.length?'残りの字を見てみよう。':d.meaning);return;}
-   flyToDeck(b,v);picked.push(v);drawSlots(2,false);loadBoat(picked.join(''));b.disabled=true;
-   if(picked.length===2)next(b,'船の灯りがついた。　'+d.word.join(''),d.heard);
-   else{status('次の字をつなごう。');place.querySelector('button:not([disabled])')?.focus({preventScroll:true});}
+   if(v!==d.word[gap]){bump(b,'舟の字とつながる一字を探そう。');return;}
+   flyToDeck(b,v);picked[gap]=v;drawSlots(2,false);loadBoat(picked.join(''));
+   next(b,d.spark+'　'+d.word.join(''),d.heard);
   });
-  label(b,v);allowDrag(b,v);b.disabled=picked.includes(v);place.append(b);
+  label(b,v);allowDrag(b,v);place.append(b);
  }
 }
 function drawClocks(){
@@ -171,11 +174,13 @@ function drawListen(){
 }
 function render(){
  $('game').dataset.step=phase;$('game').dataset.route=dock||'map';$('game').classList.remove('sailing');
- $('docks').hidden=phase!==-1;$('intro').hidden=phase!==-1;
+ $('docks').hidden=phase!==-1;$('intro').hidden=phase!==-1;$('sky-tiles').hidden=true;
  $('collected').textContent='灯り '+visits.size+' / 3';
  for(const b of $('docks').querySelectorAll('button'))b.classList.toggle('visited',visits.has(b.dataset.dock));
  $('route-banner').hidden=phase===-1;$('route-name').textContent=dock?phrases[dock].name:'';
  $('water-label').textContent=dock?phrases[dock].setting:'ことばの船着き場';
+ $('harbor-reply').hidden=phase!==3;
+ if(phase===3)$('reply-text').textContent=phrases[dock].reply;
  $('checkpoints').hidden=phase===-1;
  for(const [i,mark] of [...document.querySelectorAll('.checkpoints li')].entries()){
   mark.classList.toggle('lit',i<phase);mark.classList.toggle('here',i===phase);
@@ -188,12 +193,12 @@ function render(){
  $('tiles').replaceChildren();$('slots').hidden=true;$('listen').hidden=true;status('');
  if(phase===0){if(dock==='morning')drawClocks();else if(dock==='bridge')drawScenes();else drawListen();return;}
  const d=phrases[dock];
- if(phase===1){loadBoat('');$('task').textContent='二つの字で、ことばをつくろう。';$('clue').textContent=d.meaning+' タップかドラッグで荷台へ。';drawWord();return;}
+ if(phase===1){loadBoat('');$('task').textContent='舟の空欄に、一字落とそう。';$('clue').textContent=d.meaning+' 上の字をタップして荷台に落とそう。';drawWord();return;}
  loadBoat(phrases[dock].word.join(''));$('task').textContent='カードを舟にのせよう。';$('clue').textContent=d.sentenceClue;drawOrder();
 }
 for(const b of $('docks').querySelectorAll('button'))b.onclick=()=>dockChoice(b.dataset.dock);
 $('listen').onclick=()=>play('bye');
-$('again').onclick=()=>{clearTimeout(timeout);playing?.pause();phase=-1;busy=false;dock='';picked=[];pendingCargo=null;render();$('map-title').focus({preventScroll:true});};
+$('again').onclick=()=>{clearTimeout(timeout);playing?.pause();phase=-1;busy=false;dock='';picked=[];pendingCargo=null;$('game').classList.remove('word-magic');render();$('map-title').focus({preventScroll:true});};
 $('boat-go').onclick=()=>{
  if(phase!==2||!pendingCargo)return;
  const key=pendingCargo.key;pendingCargo=null;arrive(key);

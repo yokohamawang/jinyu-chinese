@@ -17,3 +17,26 @@
 @media(max-height:620px){[data-step="1"] #craft,[data-step="2"] #craft{bottom:39%}#craft #slots{padding:3px}}
 /* Caption and hull are one touch target; the word tray remains independently tappable. */
 #boat-go:after{content:"";position:absolute;left:50%;top:100%;width:clamp(97px,28vw,145px);height:clamp(44px,14vw,64px);transform:translateX(-50%)}
+
+/* A fixed character on the ferry establishes the word before the missing tile drops. */
+#sky-tiles{display:flex;position:absolute;top:26%;left:50%;transform:translateX(-50%);width:clamp(174px,54%,274px);gap:7px;z-index:4}
+#sky-tiles button{flex:1;min-width:0;min-height:46px;padding:2px 4px;border-radius:12px;cursor:pointer;border:1px solid #ffdaa2;font:850 clamp(1.18rem,4.8vw,1.56rem)/1.12 system-ui;color:#30271e;background:linear-gradient(155deg,#fff1bf,#e7ad62);box-shadow:0 4px 10px #18264190;touch-action:none}#sky-tiles button rt{font-size:.56em;color:#69432c}#sky-tiles button.good{outline:2px solid #c3f4b6}#sky-tiles button.miss{border-color:#b15357;animation:nudge .2s ease-in-out}#sky-tiles button:disabled{opacity:.62}#craft #slots .anchor{background:#344c6a;border:1px solid #b6d5e5;color:#e4f4ff;opacity:1}#craft #slots .anchor rt{color:#c1d7e9}
+[data-step="1"]:not(.sailing) .lantern{fill:#9b6550;filter:none}[data-step="1"] .river{height:clamp(226px,43svh,375px)}
+@media(max-height:620px){[data-step="1"] .river{height:clamp(202px,43svh,252px)}#sky-tiles{top:29%}}
+/* The completed word changes what happens on its shore. */
+#river-magic{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .45s}
+.word-magic #river-magic{opacity:1}
+#river-magic i{position:absolute;display:none}
+.word-magic[data-route=morning] .sun-rise{display:block;left:56%;top:21%;width:34px;height:34px;border-radius:50%;background:#fff6bd9e;box-shadow:0 0 19px #ffde83,0 0 44px 17px #ffce695c,0 13px 35px 6px #fff0b061;animation:sunlit 1.05s ease-out both}
+@keyframes sunlit{0%{opacity:0;transform:translateY(18px) scale(.6)}100%{opacity:.85;transform:translateY(-12px) scale(1.1)}}
+.word-magic[data-route=bridge] .signal,.word-magic[data-route=farewell] .signal{display:block;width:13px;height:17px;border-radius:5px;background:linear-gradient(#fff5ae,#ffbb76);box-shadow:0 0 17px 4px #ffcb7d,0 15px 20px -3px #ffa45e}
+.word-magic[data-route=bridge] .sig-left{top:47%;left:43%;animation:meet-l 1s ease-out both}
+.word-magic[data-route=bridge] .sig-right{top:47%;left:55%;animation:meet-r 1s ease-out both}
+@keyframes meet-l{from{transform:translateX(-75px);opacity:.1}to{transform:translateX(0);opacity:1}}
+@keyframes meet-r{from{transform:translateX(70px);opacity:.1}to{transform:translateX(0);opacity:1}}
+.word-magic[data-route=bridge] .joining-line{display:block;top:49%;left:46%;width:11%;height:2px;background:#fff8ad;box-shadow:0 0 10px #ffd59c;animation:join-up .4s .65s ease-out both;transform-origin:left}
+@keyframes join-up{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.word-magic[data-route=farewell] .sig-left{top:40%;left:19%;animation:lamp-wave .65s ease-in-out 2}
+.word-magic[data-route=farewell] .sig-right{top:43%;left:77%;animation:lamp-wave .65s .26s ease-in-out 2}
+@keyframes lamp-wave{50%{transform:translateY(-8px);filter:brightness(1.4)}}
+#harbor-reply{position:absolute;z-index:2;right:7%;top:27%;margin:0;padding:5px 9px 7px;border:1px solid #fff0bd;border-radius:12px 12px 12px 2px;background:#f8dda3;color:#382a21;box-shadow:0 6px 20px #1d263a85;animation:reply-in .3s .38s ease-out both;pointer-events:none}#harbor-reply span{display:block;font-size:.68rem;font-weight:650}#harbor-reply strong{font-size:clamp(.93rem,4.7vw,1.35rem)}[data-route=morning] #harbor-reply{left:15%;right:auto;top:28%}[data-route=bridge] #harbor-reply{right:28%;top:29%}@keyframes reply-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}

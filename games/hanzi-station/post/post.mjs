@@ -23,21 +23,56 @@ const reading=[
 ];
 firstDeck.forEach((q,i)=>q.reading=reading[i]);
 const deck=third?thirdDeck:second?secondDeck:firstDeck;
+const letters=third?['对','起','再']:second?['不','客','气']:['你','好','谢'];
+const desks={'不':'返事の窓口','客':'来客の窓口','气':'天気・空気'};
+let atDesk=false,walked=false,stamps=new Set();
+document.documentElement.classList.add('post-physical',third?'post-bridge':second?'post-desk':'post-stamp');
 if(third){
  document.documentElement.classList.add('post-station-three');
- document.title='広場の配達ゲーム | KoePanda';
- $('#post-office h1').textContent='広場の配達ゲーム';
+ document.title='広場のことば橋 | KoePanda';
+ $('#post-office h1').textContent='広場のことば橋';
  $('#post-office header .eyebrow').textContent='KOEPANDA · 広場の夕便';
  $('#scene').setAttribute('aria-label','夕暮れのことば広場');
  ['对','起','再'].forEach((ch,i)=>{const house=houses[i];house.dataset.letter=ch;house.querySelector('b').textContent=ch;house.setAttribute('aria-label',ch+' のポスト');});
 }
 if(second){
  document.documentElement.classList.add('post-station-two');
- document.title='案内所の配達ゲーム | KoePanda';
- $('#post-office h1').textContent='案内所の配達ゲーム';
+ document.title='小音のことば案内所 | KoePanda';
+ $('#post-office h1').textContent='小音のことば案内所';
  $('#post-office header .eyebrow').textContent='KOEPANDA · 案内所便';
  $('#scene').setAttribute('aria-label','灯りがともる案内所');
  ['不','客','气'].forEach((ch,i)=>{const house=houses[i];house.dataset.letter=ch;house.querySelector('b').textContent=ch;house.setAttribute('aria-label',ch+' のポスト');});
+}
+$('#intro p').textContent=third?'一字ずつ道を直そう。完成したら小音と橋を渡れます。':second?'用件を聞いて、ふさわしい窓口へ。ひとこと完成させて応対しよう。':'手紙の空欄に、上の字の切手を貼って届けよう。';
+$('#post-start').textContent=third?'橋をつなぐ':second?'案内をはじめる':'切手を貼りに行く';
+function presentTargets(firstPhase=false){
+ const n=second&&!firstPhase?(index+1)%letters.length:0;
+ houses.forEach((h,i)=>{
+  const ch=letters[(i+n)%letters.length],label=firstPhase?desks[ch]:ch;
+  h.dataset.letter=ch;h.querySelector('b').textContent=label;h.setAttribute('aria-label',firstPhase?label:ch);
+  h.querySelector('b').lang=firstPhase?'ja':'zh-Hans';
+ });
+ $('#scene').classList.toggle('lanes',firstPhase);
+ $('#job-label').textContent=firstPhase?'用件に合う窓口を選ぶ':third?'橋に入れる一字':second?'窓口で、ひとこと': '切手を貼る場所';
+}
+function bridgeTiles(pop=false){
+ if(!third)return;
+ const walk=$('#bridge-deck');walk.hidden=false;
+ const planned=Math.min(12,queue.length);
+ walk.replaceChildren(...Array.from({length:planned},(_,i)=>{
+  const s=document.createElement('span');const q=queue[i];
+  s.className=i<count?'placed'+(pop&&i===count-1?' fresh':''):i===count?'gap':'waiting';if(i<count)s.textContent=q.fill;
+  return s;
+ }));
+}
+function flyGlyph(h,ch){
+ const dest=$('#blank');if(!dest||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const a=h.getBoundingClientRect(),b=dest.getBoundingClientRect();
+ const token=document.createElement('span');token.className='post-fly-glyph';token.textContent=ch;token.setAttribute('aria-hidden','true');
+ token.style.left=(a.left+a.width/2)+'px';token.style.top=(a.top+a.height/2)+'px';document.body.append(token);
+ const x=b.left+b.width/2-a.left-a.width/2,y=b.top+b.height/2-a.top-a.height/2;
+ const v=token.animate([{transform:'translate(-50%,-50%)'},{transform:'translate(calc(-50% + '+x+'px),calc(-50% + '+y+'px)) scale(.78)'}],{duration:310,easing:'ease-in-out'});
+ v.finished.then(()=>token.remove(),()=>token.remove());
 }
 const preference='kp-hanzi-town-pinyin';
 let pinyin=true,answerVisible=false;
@@ -97,28 +132,36 @@ function reset(){
  houses.forEach(h=>h.classList.remove('miss','land'));$('#flight').className='';
 }
 function start(which){
- reset();mode=which;index=count=0;round++;misses.clear();houses.forEach(h=>h.classList.remove('lit'));
- $('#scene').classList.remove('win');$('.courier').classList.remove('move');
+ reset();mode=which;index=count=0;round++;misses.clear();stamps.clear();walked=false;houses.forEach(h=>h.classList.remove('lit'));
+ $('#scene').classList.remove('win','crossed','served');$('.courier').classList.remove('move');$('#walk-bridge').hidden=true;
  const regular=round===1?[2,0,4,3,5]:round%2?[0,5,6,1,2]:[3,1,5,6,2]; const fast=[6,1,5,0,4,2,3];
  queue=(which==='express'?fast:regular).map(i=>({...deck[i]}));$('#intro').hidden=true;$('#letter').hidden=false;$('#done').hidden=true;
+ $('#job-board').hidden=false;$('#post-ink').hidden=false;
  render();
 }
 function render(){
- reset();unlocked=false;
+ reset();unlocked=false;atDesk=!second;
  if(index===queue.length){finish();return;}
- const q=queue[index];answerVisible=false;paintLetter(q);
+ const q=queue[index];answerVisible=false;paintLetter(q);presentTargets(second);bridgeTiles();
+ $('#scene').classList.remove('served');
+ $('#post-ink').textContent=third?'道 '+count+' / '+queue.length:second?'窓口 '+count+' 件':'切手 '+stamps.size+' / 3';
  $('#context').textContent=q.cue;$('#round-count').textContent=count+' / '+queue.length+' 通';$('#listen').disabled=false;
- $('#feedback').textContent=count===0?'空欄に入る字のポストをタップ。':'つぎの手紙が来たよ。';
+ $('#feedback').textContent=second?'案内先を決めてから、ひとことを完成させよう。':third?'空欄に合う字で、道を一つつなごう。':'空欄に合う字の切手をタップ。';
  houses.forEach(h=>h.disabled=false);
  read(true);
 }
 function deliver(h){
  if(unlocked||index>=queue.length)return;
- const q=queue[index];reset();
+ const q=queue[index];
+ if(second&&!atDesk){
+  if(h.dataset.letter!==q.ship){h.classList.remove('miss');requestAnimationFrame(()=>h.classList.add('miss'));$('#feedback').textContent='用件のヒントを読んで、もう一度。';return;}
+  atDesk=true;presentTargets(false);$('#job-label').textContent=desks[q.ship]+' · 応対する';$('#scene').classList.add('served');$('#feedback').textContent='窓口が開いた。空欄に入る字を選ぼう。';return;
+ }
+ reset();
  if(h.dataset.letter!==q.ship){
   if(!q.recheck)misses.set(q.ship,line(q));
   h.classList.add('miss');$('#flight').className='bounce';
-  $('#feedback').textContent='手紙が戻ってきた。もう一度とどけよう。';
+  $('#feedback').textContent=third?'その石は合わないみたい。':second?'応対のことばをもう一度。':'その切手は手紙の空欄と合わないよ。';
   rebound=setTimeout(()=>read(true),420);return;
  }
  unlocked=true;houses.forEach(b=>b.disabled=true);$('#listen').disabled=true;
@@ -127,18 +170,30 @@ function deliver(h){
  $('.courier').style.setProperty('--distance',(x-scene.width*.07-25)+'px');
  $('.courier').classList.remove('move'); void $('.courier').offsetWidth;$('.courier').classList.add('move');
  $('#flight').style.setProperty('--target',(x-scene.width/2)+'px');$('#flight').className='fly';
+ if(!third)flyGlyph(h,q.fill);
  answerVisible=true;paintLetter(q);
  const seen=new Set(queue.filter(x=>x.recheck).map(x=>x.ship));
  if(index===queue.length-1){for(const [ch,missedLine] of misses){if(!seen.has(ch)){const alt=deck.find(o=>o.ship===ch&&line(o)!==missedLine);if(alt)queue.push({...alt,recheck:true});}}misses.clear();}
  const began=performance.now(),pace=mode==='express'?1150:1740;
- land=setTimeout(()=>{h.classList.add('lit','land');count++;$('#round-count').textContent=count+' / '+queue.length+' 通';$('#feedback').textContent='✦ とどいた！';},720);
+ land=setTimeout(()=>{h.classList.add('lit','land');count++;stamps.add(q.fill);bridgeTiles(true);
+ $('#round-count').textContent=count+' / '+queue.length+(third?' 本':second?' 件':' 通');
+ $('#feedback').textContent=third?'道がつながった！':second?'ことばが伝わった！':'切手がぴったり。とどいた！';
+ $('#post-ink').textContent=third?'道 '+count+' / '+queue.length:second?'窓口 '+count+' 件':'切手 '+stamps.size+' / 3';},720);
  say(line(q),.73,()=>{rebound=setTimeout(()=>{index++;render();},Math.max(160,pace-(performance.now()-began)));});
 }
 function finish(){
  unlocked=true;$('#letter').hidden=true;$('#feedback').textContent='';
  $('#scene').classList.add('win');$('#done').hidden=false;
- $('#close-copy').textContent=count+' 通の手紙をとどけました。窓の灯りがきれいだね。';
+ $('#job-board').hidden=true;$('#scene').classList.remove('lanes');
+ $('#done-title').textContent=third?'橋がつながった！':second?'みんな案内できた！':'切手の手紙がとどいた！';
+ $('#close-copy').textContent=third?'ことばの石を '+count+' 個つないだよ。小音と向こう岸へ。':second?count+' 件の用件に、ことばで答えました。':count+' 通の手紙をとどけました。集めた切手は '+stamps.size+' 種類。';
+ $('#walk-bridge').hidden=!third;
 }
+$('#walk-bridge').onclick=()=>{
+ if(!third||walked||$('#done').hidden)return;
+ walked=true;$('#scene').classList.add('crossed');
+ $('#close-copy').textContent='小音が向こう岸まで渡れた！';
+};
 houses.forEach(h=>h.addEventListener('click',()=>deliver(h)));
 $('#listen').onclick=()=>read();$('#again').onclick=()=>start('normal');$('#express').onclick=()=>start('express');
 addEventListener('pagehide',reset);
