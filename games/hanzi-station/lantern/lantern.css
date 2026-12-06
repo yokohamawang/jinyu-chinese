@@ -53,3 +53,25 @@
 [data-step="1"] #craft #slots button:not(.filled){border-color:#fff1aa;outline:1px solid #fff1aa;box-shadow:0 0 9px #ffd98560;color:#fff5c2}
 @media(max-height:620px){[data-tour=true] #craft{bottom:46%}[data-tour=true] #docks{bottom:9px}#boat-guide{bottom:43%}}
 [data-tour=true] #craft{left:58%}#boat-guide{left:auto;right:7%}
+
+/* Daylight mode: one thing to look at, one thing to touch. */
+#guide-step{position:absolute;z-index:4;top:5px;right:8px;margin:0;max-width:62%;padding:5px 8px;background:#fff4c4;color:#242f32;border-radius:9px;font-size:.8rem;font-weight:850}
+.guided{color-scheme:light;background:#f8f4e7;color:#203844}
+.guided header,.guided header a{color:#284956}
+.guided .river{background-color:#6bb7c2;background-image:url('dawn.webp');border-color:#456b76;height:clamp(230px,50svh,357px)}
+.guided .river:after{background:linear-gradient(180deg,#0d304545,transparent 63%,#104d5a20)}
+.guided .caption{left:10px;top:9px;text-shadow:0 2px 4px #20354d}
+.guided .caption h1{font-size:clamp(1.45rem,5.2vw,2rem);margin-top:3px;color:#fff}.guided .caption small{color:#fff7d3}
+.guided #sky-tiles{top:29%;width:clamp(173px,54%,254px);gap:11px}
+.guided #sky-tiles button{min-height:65px;font-size:clamp(1.65rem,8vw,2.05rem);background:#fff2c5;border:2px solid #83592a;box-shadow:0 4px 12px #244f6570}
+.guided #sky-tiles button.good{background:#d2edb2;border-color:#38774e}
+.guided [data-step="1"] #craft{left:29%;bottom:26%}
+.guided #craft #slots{bottom:auto;top:94%;background:#f6dba8;border:2px solid #95643e}
+.guided #craft #slots .anchor{background:#e0f4fc;color:#16374d;border-color:#518297}.guided #craft #slots .anchor rt{color:#23435d}
+.guided #craft #slots button:not(.filled){background:#fffdf0;color:#83623a;border:2px dashed #ac7231;outline:none}
+.guided [data-step="1"] #boat-go{bottom:73%;background:#ffed91;border:2px solid #8a5d23;color:#30271a}
+.guided .console{background:#fffdf2;border:1px solid #cabd9f;color:#223d46}
+.guided .console #clue,.guided .finish .collected{color:#354d50}.guided .console #feedback{color:#725014}.guided .console .badge{background:#e5ecce;color:#324c3e}
+.guided .console #say{color:#234b53}.guided .console .soft{background:#def0ed;color:#274543}.guided .console .primary{background:#ffe49d;color:#393021}.guided .console .dock{color:#315c65}
+.open-map{display:block;margin:7px 0 0 auto;min-height:44px;border:1px solid #6b9397;border-radius:9px;padding:5px 12px;color:#2c5861;background:#e8f4ed;font:700 .83rem system-ui;touch-action:manipulation;cursor:pointer}
+@media(max-height:620px){.guided .river{height:238px}.guided .caption{top:7px}.guided .caption small{line-height:1.05}.guided #sky-tiles button{min-height:61px}.guided .console{margin-top:6px}}

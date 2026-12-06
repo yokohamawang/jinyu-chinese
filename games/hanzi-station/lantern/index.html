@@ -1,6 +1,6 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172d46"><title>小音の灯り舟 | KoePanda</title><link rel="stylesheet" href="lantern.css?v=301.578"><script src="../../../js/audio-session.js?v=301.573"></script><script type="module" src="lantern.mjs?v=301.578"></script></head>
-<body><main id="game" data-step="-1" data-route="map" data-tour="true">
-<header><a href="../../../hanzi-practice.html?v=301.578">‹ 学習ロード</a><span>KoePanda · 见の駅</span></header>
+<!doctype html><html lang="ja" class="guided"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172d46"><title>小音の灯り舟 | KoePanda</title><link rel="stylesheet" href="lantern.css?v=301.579"><script src="../../../js/audio-session.js?v=301.573"></script><script type="module" src="lantern.mjs?v=301.579"></script></head>
+<body><main id="game" data-step="1" data-route="farewell" data-guide="true">
+<header><a href="../../../hanzi-practice.html?v=301.579">‹ 学習ロード</a><span>KoePanda · 见の駅</span></header>
 <section class="river" aria-label="夕暮れの船着き場">
  <div class="caption"><small id="water-label">ことばの船着き場</small><h1>小音の灯り舟</h1></div>
  <div id="river-magic" aria-hidden="true"><i class="sun-rise"></i><i class="signal sig-left"></i><i class="signal sig-right"></i><i class="joining-line"></i></div>
@@ -12,15 +12,16 @@
   <button data-dock="bridge" aria-label="出会いの橋"><span class="lamp"></span><strong>出会いの橋</strong><small>待ち合わせ</small></button>
   <button data-dock="farewell" aria-label="またねの灯台"><span class="lamp"></span><strong class="map-name">またねの灯台</strong><small class="map-name">別れの手紙</small><strong class="first-trip">最初の配達をはじめる</strong><small class="first-trip">「またね」をとどける</small></button>
  </nav>
+ <p id="guide-step">① 上の字をタップ</p>
  <div id="sky-tiles" aria-label="上から落とす字牌" hidden></div>
  <div id="route-banner" hidden><span aria-hidden="true"></span><b id="route-name"></b></div>
  <ol class="checkpoints" id="checkpoints" hidden aria-label="進み具合"><li>荷物</li><li>積む</li><li>出航</li></ol>
  <div id="craft"><span id="cargo" hidden></span><div id="slots" aria-label="舟の荷台" hidden></div><svg viewBox="0 0 155 82" aria-hidden="true"><path fill="#de8247" d="M7 55Q79 70 148 52L123 74Q77 85 35 73Z"/><path fill="#ffcf7c" d="M7 55q84 12 141-3l-8 8q-67 17-127 3z"/><path fill="none" stroke="#feb97d" stroke-width="4" d="M119 59V16h-24"/><rect class="lantern" x="92" y="15" width="22" height="26" rx="6"/><path d="M102 39v8" stroke="#ffbb69" stroke-width="3"/><path class="wake" d="M35 76Q18 78 0 74M44 78Q25 82 9 81" fill="none" stroke="#a6d4e6" stroke-width="1.4"/></svg><img src="../town/assets/xiaoyin-courier.webp" alt="" width="58" height="61"><button id="boat-go" type="button" hidden>舟を出す</button></div>
 </section>
-<section class="console intro" id="intro" aria-labelledby="map-title">
+<section class="console intro" id="intro" aria-labelledby="map-title" hidden>
  <p class="badge" id="map-badge">はじめての配達</p><h2 id="map-title" tabindex="-1">「またね」を舟で届けよう。</h2>
  <p id="map-instruction">空欄に字を入れる → 文を舟にのせる → 舟をタップ。</p>
- <div class="intro-foot"><button id="all-docks" type="button" aria-controls="docks" aria-expanded="false">ほかの港も見る</button><p class="collected" id="collected" aria-live="polite">灯り 0 / 3</p></div>
+ <div class="intro-foot"><button id="all-docks" type="button" aria-controls="docks" aria-expanded="false">ほかの港も見る</button><button id="easy-return" type="button">かんたん配達に戻る</button><p class="collected" id="collected" aria-live="polite">灯り 0 / 3</p></div>
 </section>
 <section class="console" id="play" aria-labelledby="task" hidden>
  <p id="stage" class="badge"></p><h2 id="task"></h2><p id="clue"></p>
@@ -30,6 +31,6 @@
 <section class="console finish" id="done" hidden>
  <p class="badge" id="arrival">灯り舟　到着</p><h2>ことばが対岸にとどいた！</h2><p id="say" lang="zh-Hans"></p><p class="collected" id="end-count"></p>
  <div class="end-controls"><button id="replay" class="soft">♪ 文を聞く</button><button id="again" class="primary">次の港を選ぶ</button></div>
- <a class="dock" href="../../../hanzi-practice.html?v=301.578">学習ロードへ戻る</a>
+ <a class="dock" href="../../../hanzi-practice.html?v=301.579">学習ロードへ戻る</a>
 </section>
-</main></body></html>
+<button id="open-map" class="open-map" type="button">ほかの港で遊ぶ</button></main></body></html>
