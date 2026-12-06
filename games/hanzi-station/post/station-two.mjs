@@ -9,3 +9,8 @@ export const secondDeck=[
  letter('空','气','很清新。','空気がすがすがしいね。',[['Kōng'],['qì'],['hěn','qīng','xīn']]),
  letter('','不','客气！','「ありがとう」には「どういたしまして」。',[[],['Bú'],['kè','qi']])
 ];
+
+// Recognition starts with a visible model, never a situation to infer.
+export const recognitionDeck=[
+ ['不','bù'],['客','kè'],['气','qì']
+].map(([fill,reading])=>letter('',fill,'','見本と同じ字をタップ。',[[],[reading],[]]));

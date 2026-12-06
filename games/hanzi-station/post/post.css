@@ -39,3 +39,20 @@
 #bridge-deck .fresh{animation:stone-set .42s cubic-bezier(.2,.7,.2,1) both}@keyframes stone-set{0%{transform:translateY(-17px) rotate(-8deg);opacity:.5}100%{transform:none;opacity:1}}
 .post-stamp #scene{background:#40527c url('post-office.webp') center center/cover no-repeat}.post-desk #scene{background:#368683 url('helpdesk.webp') center center/cover no-repeat}.post-stamp .landscape,.post-desk .landscape{opacity:0}
 .post-stamp .street .wall,.post-desk .street .wall{box-shadow:0 6px 13px #12273e8c}
+
+/* The beginner only has to compare the model and three large labels. */
+.post-desk.post-recognition body{background:#e7f5ec;color:#234638}
+.post-recognition .eyebrow{color:#426b59}
+.post-recognition #round-count{border-color:#83ab9b;background:#f9fdf3}
+.post-recognition #scene{height:clamp(226px,60vw,280px);border-color:#88b6a3}
+.post-recognition #job-board{top:7%;left:28%;right:28%;text-align:center;padding:5px 8px;background:#fff8e0;border-color:#e8c98a}
+.post-recognition #job-board .task{justify-content:center;font-size:clamp(2rem,10vw,2.75rem);margin:2px 0 0}
+.post-recognition #job-board .letter-glyph{line-height:1.15}
+.post-recognition .street{bottom:18%;inset-inline:5%}
+.post-recognition .street .wall{min-height:54px;width:94%;background:#fff9db;border-color:#b0cfb9}
+.post-recognition .street .wall b{font-size:clamp(1.8rem,8.6vw,2.4rem)}
+.post-recognition .street .house.land .wall{background:#ffe7a0;border-color:#fff4b9}
+.post-recognition .letter{background:#fffcef;color:#234638;border-color:#b0cfb9}
+.post-recognition .context,.post-recognition .status,.post-recognition .note,.post-recognition .post-return,.post-recognition .done h2{color:#234638}
+.post-recognition .letter-head>span{display:none}
+.post-recognition .letter-tools{width:100%;justify-content:space-between}
