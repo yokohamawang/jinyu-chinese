@@ -1,4 +1,4 @@
-import {voiceParts,playTownVoice} from './voice-sequence.mjs?v=301.571';
+import {voiceParts,playTownVoice} from './voice-sequence.mjs?v=301.574';
 import {judge} from './geometry.mjs';
 import {strokes as firstStrokes} from './writing-data.mjs';
 import {bank as secondStrokes} from '../workshop/bank-station-two.mjs?v=301.565';
@@ -54,7 +54,7 @@ function paintPinyin(finalRound=null){
  }
  append(a,pa,'');append(fill,pfill,shownAnswer||finalRound?'answer':'blank');append(b,pb,'');
 }
-const houses=$$('.house'),sound=$('#audio'),board=$('#board'),app=$('#app'),ns='http://www.w3.org/2000/svg';
+const houses=$$('.house'),board=$('#board'),app=$('#app'),ns='http://www.w3.org/2000/svg';
 const order=Object.keys(words);
 const picture=k=>'assets/'+k+'.webp';
 const pictureHint={bu:'おやつを差し出され、手のひらを見せて断る子',ke:'かばんを持った来訪者を玄関で迎える人',qi:'息を吹きかけて風車を回す子',dui:'積み木を倒してしまい、頭を下げる子',qi3:'朝、ベッドから起き上がる子',zai:'橋のそばで手を振って別れる二人'};
@@ -106,14 +106,9 @@ function stopAudio(options){
  return draining;
 }
 const isContext=()=>queue[idx]?.type==='context';
-function playCue(done){
- let alive=true;
- const win=()=>{if(!alive)return;stop();done()};
- const timer=setTimeout(win,340);
- function stop(){alive=false;clearTimeout(timer);sound.onended=null;sound.onerror=null;sound.pause();}
- sound.src='assets/blank-cue.mp3';sound.onended=win;sound.onerror=win;
- try{sound.play().catch(win);}catch(_){win();}
- return stop;
+function pauseAtBlank(done){
+ const timer=setTimeout(done,240);
+ return ()=>clearTimeout(timer);
 }
 const readLabel=(type)=>type==='word'?'ことばを聞く':type==='full'?'全文を聞く':'文を聞く';
 function buttonHear(label){$('#hear').textContent='♪ '+label;}
@@ -170,7 +165,7 @@ function speak(type,{automatic=false,after=null,last=null,answer=false}={}){
    if(!speak||(voices?.length&&!voices.some(v=>/^zh([-_]|$)/i.test(v.lang))))throw new Error('mandarin_unavailable');
    return speak(text,{...options,onStart,immediate:true});
   },
-  cue:playCue,rate:short?0.82:0.66,onEnd:()=>end(),onError:()=>end(true)
+  pause:pauseAtBlank,rate:short?0.82:0.66,onEnd:()=>end(),onError:()=>end(true)
  });
  if(my===serial)stopSpeech=cancel;
 }
@@ -199,7 +194,7 @@ function render(){
  $('#prompt').dataset.type=q.type;$('#stage').textContent=reviewRows?'まちがい復習':listen?'絵と音':'会話で届ける';
  $('#round-title').textContent=listen?'聞こえた漢字を選ぼう。':'ことばを入れて、カードを届けよう。';
  $('#delivery').textContent='';$('#delivery').classList.remove('good');
- $('#hinttext').textContent=listen?'ことばを一つ選んでね。':'音が鳴る場所に入る、ことばを選ぼう。';
+ $('#hinttext').textContent=listen?'ことばを一つ選んでね。':'空欄に入ることばを選ぼう。';
  $('#hint').disabled=false;$('#hint').hidden=false;hear.hidden=false;hear.disabled=false;hear.style.visibility='';resetReadControls();
  pic.hidden=!listen;
  if(listen){pic.src=picture(q.key);pic.alt=second||third?pictureHint[q.key]:'';}

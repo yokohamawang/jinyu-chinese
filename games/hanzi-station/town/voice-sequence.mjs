@@ -5,10 +5,12 @@ export function voiceParts(type, word, line) {
  const [before,after]=line;
  if (type==='full') return [before+(word.fill || word.label)+after];
  const tail=after.replace(/^[，。！？、\s]+/u,'');
- return [before, null, tail].filter(p=>p===null||/\p{Script=Han}/u.test(p));
+ const spoken=[before,tail].filter(p=>/\p{Script=Han}/u.test(p));
+ // A silent gap is useful only when there is speech on both sides.
+ return spoken.length===2?[spoken[0],null,spoken[1]]:spoken;
 }
 
-export function playTownVoice(parts,{speak,cue,rate,onEnd,onError}){
+export function playTownVoice(parts,{speak,pause,rate,onEnd,onError}){
  let alive=true,stop=null;
  function finish(callback){
   if(!alive)return;
@@ -21,7 +23,7 @@ export function playTownVoice(parts,{speak,cue,rate,onEnd,onError}){
   const next=()=>{if(!current||!alive)return;current=false;step(i+1)};
   const fail=()=>{if(!current||!alive)return;current=false;finish(onError)};
   try {
-   const cancel=parts[i]===null?cue(next):speak(parts[i],{rate,onEnd:next,onError:fail});
+   const cancel=parts[i]===null?pause(next):speak(parts[i],{rate,onEnd:next,onError:fail});
    if(current&&alive) stop=cancel;
   }catch(_){fail();}
  }
