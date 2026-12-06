@@ -1,0 +1,4 @@
+First station preview: locally synthesized Mandarin using MyShell MeloTTS-Chinese
+and the sherpa-onnx VITS export, under the MIT license (see MELOTTS-LICENSE.txt).
+Isolated characters have explicit Mandarin tones. The single-character examples
+and sentence clips are synthesized recordings, not human-voice recordings.

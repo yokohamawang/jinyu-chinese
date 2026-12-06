@@ -1,3 +1,4 @@
+import {warmSentences,playSentence} from './sentence-audio.mjs?v=301.560';
 import {voiceParts,playTownVoice} from './voice-sequence.mjs?v=station3';
 import {judge} from './geometry.mjs';
 import {strokes} from './writing-data.mjs';
@@ -115,7 +116,8 @@ function speak(type,{automatic=false,after=null,last=null,deadline=2200}={}){
  }
  const word=words[q.key],parts=voiceParts(type,word,word.lines[q.variant??0]),short=type==='word'||type==='hint';
  voiceTimeout=setTimeout(()=>end(true),deadline);
- const cancel=playTownVoice(parts,{
+ const opts={onStart,onEnd:()=>end(),onError:()=>end(true)};
+ const cancel=type==='full'?playSentence(q.key,q.variant??0,opts):playTownVoice(parts,{
   speak:(text,options)=>{
    const speak=window.KP_AUDIO_SESSION?.speakMandarin;
    const voices=window.speechSynthesis?.getVoices?.();
@@ -132,7 +134,7 @@ function advance(expected){
 }
 function clearStep(){stopAudio();clearTimeout(landId);clearTimeout(nextId);locked=false;$('#flight').classList.remove('run');for(const h of houses)h.classList.remove('hit','active');}
 function start(){
- clearStep();$('#final-hear').textContent='♪ さいごの文を聞く';$('#final-voice-status').textContent='';run++;idx=0;errors=new Map();results=[];
+ warmSentences();clearStep();$('#final-hear').textContent='♪ さいごの文を聞く';$('#final-voice-status').textContent='';run++;idx=0;errors=new Map();results=[];
  const r=order.map((_,i)=>order[(i+run)%3]),s=[r[2],r[0],r[1]];
  queue=reviewRows?reviewRows.map(x=>({...x})): [...r.map(key=>({key,type:'listen',variant:0})),...s.map(key=>({key,type:'context',variant:run%2}))];
  houses.forEach(h=>h.classList.remove('lit','read'));$('#town').classList.remove('win');
@@ -176,13 +178,13 @@ function choose(picked,button){
  const q=queue[idx],d=current(),expected=idx,final=expected===queue.length-1;
  const revealStarted=performance.now();
  locked=true;
- // Start whole-sentence speech directly in the choice's user gesture, before
- // rendering the answer or launching delivery effects. Last and other replies
- // follow the same speech path.
+ // Fill the answer and play the bundled sentence on the same tap.
+ // Last and other replies use exactly the same audio and timing path.
  if(q.type==='context'){
-  speak('full',{deadline:final?650:2200,after:({failure,started})=>{
+  shownAnswer=true;paintPinyin();
+  speak('full',{after:()=>{
    const ms=performance.now()-revealStarted;
-   const remaining=final?Math.max(125,(failure&&!started?850:700)-ms):Math.max(330,2400-ms);
+   const remaining=Math.max(110, 940-ms);
    nextId=setTimeout(()=>advance(expected),remaining);
   }});
  }else{
@@ -195,7 +197,7 @@ function choose(picked,button){
  if(reviewRows){if(!q.missed)reviewEvent(q,'retry');}
  else if(q.type==='listen')emit('kp-first-stage',{stage:1,char:d.character});
  if(q.type==='context'){
-  shownAnswer=true;paintPinyin();$('#hint').hidden=true;
+  $('#hint').hidden=true;
   $('#hinttext').textContent=final?'さいごの手紙を届けよう。':'配達が終わると、次の手紙へ進みます。';
  }
  $('#delivery').textContent=q.type==='context'?'✓ とどいた！':'✓ '+d.label+' '+d.py;$('#delivery').classList.add('good');
