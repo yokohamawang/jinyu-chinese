@@ -121,6 +121,9 @@ function resetReadControls(){
  buttonHear(readLabel(isContext()?'gap':'word'));
  $('#hint').textContent=isContext()?'ヒントを聞く':'ヒント';
 }
+function voiceStatus(base,detail){
+ return base+(detail?'（音声コード：'+detail+'）':'');
+}
 function speak(type,{automatic=false,after=null,last=null,answer=false}={}){
  const q=last||queue[idx];
  if(!q||(last?mode!=='done':mode!=='round'))return;
@@ -138,23 +141,24 @@ function speak(type,{automatic=false,after=null,last=null,answer=false}={}){
   else if(btn.id==='hint')btn.textContent='単語を再生中…';
   else if(type!=='full')buttonHear('再生中…');
  }
- function end(failure=false){
+ function end(failure=false,failurePath=''){
   if(my!==serial)return;
   if(failure)voiceReady=false;
   stopAudio();
   if(last){
    btn.textContent='♪ さいごの文を聞く';
-   if(failure)$('#final-voice-status').textContent='音声が始まりませんでした。もう一度お試しください。';
+   if(failure)$('#final-voice-status').textContent=voiceStatus('音声を再生できませんでした。もう一度お試しください。',failurePath);
   }else resetReadControls();
   if(!last&&failure&&!locked)$('#hinttext').textContent=automatic?'音声ボタンか、ヒントを使えます。':'中国語音声を再生できません。ヒントで続けられます。';
-  after?.({failure,started});
+  after?.({failure,started,failurePath});
  }
  const word=words[q.key],parts=voiceParts(type,word,word.lines[q.variant??0]),short=type==='word'||type==='hint';
  if(answer||last){
   const session=window.KP_AUDIO_SESSION;
   const voices=window.speechSynthesis?.getVoices?.();
-  if(!session?.speakMandarinWithRecovery||(voices?.length&&!voices.some(v=>/^zh([-_]|$)/i.test(v.lang)))){end(true);return;}
-  const cancel=session.speakMandarinWithRecovery(parts[0],{rate:0.66,queued:draining,onStart,onResult:({failure})=>end(failure)});
+  if(!session?.speakMandarinWithRecovery){end(true,'player-unavailable');return;}
+  if(voices?.length&&!voices.some(v=>/^zh([-_]|$)/i.test(v.lang))){end(true,'zh-unavailable');return;}
+  const cancel=session.speakMandarinWithRecovery(parts[0],{rate:0.66,queued:draining,onStart,onResult:({failure,failurePath})=>end(failure,failurePath)});
   if(my===serial)stopSpeech=cancel;
   return;
  }
@@ -224,8 +228,8 @@ function choose(picked,button){
  // rendering the answer or launching delivery effects. Last and other replies
  // follow the same speech path.
  if(q.type==='context'){
-  speak('full',{answer:true,after:({failure})=>{
-   if(final&&failure)q.narrationFailed=true;
+  speak('full',{answer:true,after:({failure,failurePath})=>{
+   if(final&&failure){q.narrationFailed=true;q.narrationFailurePath=failurePath;}
    const ms=performance.now()-revealStarted;
    nextId=setTimeout(()=>advance(expected),Math.max(180,950-ms));
   }});
@@ -251,7 +255,7 @@ function finish(){
  clearStep();state('done');$('#town').classList.add('win');
  const final=results.at(-1);
  $('#final-replay').hidden=final?.type!=='context';
- $('#final-voice-status').textContent=final?.narrationFailed?'音声を最後まで再生できませんでした。ここから聞き直せます。':'';
+ $('#final-voice-status').textContent=final?.narrationFailed?voiceStatus('音声を最後まで再生できませんでした。ここから聞き直せます。',final.narrationFailurePath):'';
  $('#final-hear').textContent='♪ さいごの文を聞く';
  if(final?.type==='context')paintPinyin(final);
  if(reviewRows){

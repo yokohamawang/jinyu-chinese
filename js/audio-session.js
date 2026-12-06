@@ -139,7 +139,10 @@
       };
     }
     utterance.onend = function () { finish(callbacks.onEnd); };
-    utterance.onerror = function () { finish(callbacks.onError); };
+    utterance.onerror = function (event) {
+      if (callbacks.onNativeError) finish(function () { callbacks.onNativeError(event?.error); });
+      else finish(callbacks.onError);
+    };
     stopMandarin = stop;
     try {
       preparePlayback();
@@ -158,6 +161,12 @@
     var synth = window.speechSynthesis;
     var nativeStop = null, timer = null, probe = null;
     var attempt = 0, generation = 0, playing = false, closed = false;
+    var errors = [];
+    function errorCode(code) {
+      var supported = ['canceled','interrupted','audio-busy','audio-hardware','network','synthesis-unavailable','synthesis-failed',
+        'language-unavailable','voice-unavailable','text-too-long','invalid-argument','not-allowed'];
+      return supported.includes(code) ? 'native-' + code : 'native-error';
+    }
     var size = Array.from(text).filter(function (c) { return /\p{Script=Han}/u.test(c); }).length;
     var finishLimit = Math.min(10000, Math.max(6500, 4900 + size * 350));
     function clean(cancel) {
@@ -169,29 +178,31 @@
       if (cancel && old) old();
       return Boolean(old);
     }
-    function done(failed, cancel) {
+    function done(failed, cancel, reason) {
       if (closed) return;
       closed = true;
       clean(cancel);
-      options.onResult({failure: failed, started: playing});
+      if (reason) errors.push(reason);
+      options.onResult({failure: failed, started: playing, failurePath: failed ? errors.join('/') : ''});
     }
     function begin() {
       if (closed) return;
       var mine = ++generation;
       attempt++;
       var current = function () { return !closed && mine === generation; };
-      function fail() {
+      function fail(reason) {
         if (!current()) return;
         if (!playing && attempt === 1) {
           // A wedged prompt can strand a queued utterance. Reset once and give
           // the platform a turn before starting a fresh utterance.
+          errors.push(reason);
           var cancelled = clean(true);
           if (!cancelled && (synth?.speaking || synth?.pending)) synth.cancel();
           needsReconnect = true;
           timer = setTimeout(begin, 140);
-        } else done(true, true);
+        } else done(true, true, reason);
       }
-      timer = setTimeout(fail, attempt === 1 && options.queued ? 1750 : 2150);
+      timer = setTimeout(function () { fail('no-start'); }, attempt === 1 && options.queued ? 1750 : 2150);
       try {
         var stop = speakMandarin(text, {
           immediate: true, rate: options.rate,
@@ -199,7 +210,7 @@
             if (!current() || playing) return;
             playing = true;
             clearTimeout(timer);
-            timer = setTimeout(fail, finishLimit);
+            timer = setTimeout(function () { fail('no-end'); }, finishLimit);
             options.onStart();
             var idle = 0;
             function check() {
@@ -212,11 +223,11 @@
             }
             probe = setTimeout(check, Math.max(750, size * 190));
           },
-          onEnd: function () { if (current()) done(!playing, false); },
-          onError: fail
+          onEnd: function () { if (current()) done(!playing, false, playing ? '' : 'end-before-start'); },
+          onNativeError: function (code) { fail(errorCode(code)); }
         });
         if (current()) nativeStop = stop;
-      } catch (_) { fail(); }
+      } catch (_) { fail('speak-error'); }
     }
     begin();
     return function () {
