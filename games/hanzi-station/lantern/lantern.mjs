@@ -7,12 +7,12 @@ const phrases={
   sentenceClue:'7時に起きると伝えよう。'
  },
  bridge:{
-  name:'出会いの橋',reply:'明天见！',spark:'橋の灯りが出会った！',setting:'花明かりの水路',word:['见','面'],meaning:'「会う」を表す二つの字。',
+  name:'出会いの橋',reply:'你好！',spark:'橋の灯りが出会った！',setting:'花明かりの水路',word:['见','面'],meaning:'「会う」を表す二つの字。',
   heard:'meet',pool:['再见','明天','我们','见面'],sentences:[[['我们','明天','见面'],'meet-sentence'],[['明天','我们','见面'],'meet-sentence-alt']],
   sentenceClue:'明日、待ち合わせをしよう。'
  },
  farewell:{
-  name:'またねの灯台',reply:'再见！',spark:'対岸も灯りで返事をした！',setting:'星明かりの水路',word:['再','见'],meaning:'「また」と「会う」をつなごう。',
+  name:'またねの灯台',reply:null,spark:'対岸も灯りで返事をした！',setting:'星明かりの水路',word:['再','见'],meaning:'「また」と「会う」をつなごう。',
   heard:'bye',pool:['再见','我们','明天','见'],sentences:[[['我们','明天','再见'],'sentence'],[['明天','我们','再见'],'sentence-alt'],[['明天','见'],'short'],[['我们','明天','见'],'short-alt']],
   sentenceClue:'また明日。「明天见」のように短く言っても大丈夫。'
  }
@@ -117,6 +117,11 @@ function paintPier(arrived=false){
  sign.textContent=dock?(guided?(arrived?phrases[dock].word.join(''):'おとどけ先'):phrases[dock].name):'';
  sign.lang=guided&&arrived?'zh-Hans':'ja';
 }
+function paintReply(arrived){
+ const reply=arrived&&phrases[dock]?.reply;
+ $('reply-text').textContent=reply||'';
+ $('harbor-reply').hidden=!reply;
+}
 function sail(key){
  busy=true;stopTiles();$('sky-tiles').hidden=true;
  finalPhrase=picked.join('')+(dock==='morning'?'。':'！');finalAudio=key;
@@ -129,7 +134,8 @@ function sail(key){
   game.dataset.voyage='sailing';status('出航！');
   timeout=setTimeout(()=>{
    game.dataset.voyage='docked';paintPier(true);game.classList.add('word-magic');
-   $('harbor-reply').hidden=false;$('reply-text').textContent=phrases[dock].reply;
+   paintReply(true);
+   if(guided&&dock==='farewell')$('slots').hidden=true;
    if(!guided){visits.add(dock);try{sessionStorage.setItem('kp-lantern-map-576',JSON.stringify([...visits]));}catch{}}
    status(guided?easyHints[dock][3]:phrases[dock].spark);
    timeout=setTimeout(()=>{
@@ -226,8 +232,7 @@ function render(){
  }
  $('route-banner').hidden=phase===-1||guided;$('route-name').textContent=dock?phrases[dock].name:'';
  $('water-label').textContent=guided?'かんたん配達':dock?phrases[dock].setting:'ことばの船着き場';
- $('harbor-reply').hidden=phase!==3;
- if(phase===3)$('reply-text').textContent=phrases[dock].reply;
+ paintReply(phase===3);
  $('checkpoints').hidden=phase===-1||guided;
  for(const [i,mark] of [...document.querySelectorAll('.checkpoints li')].entries()){
   mark.classList.toggle('lit',i<phase);mark.classList.toggle('here',i===phase);
