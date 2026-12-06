@@ -86,7 +86,7 @@
       // Reassigning the same category does not repair a stale Safari session.
       // Do this only on a new playback after a page lifecycle transition.
       if (needsReconnect && session.type === 'playback') session.type = 'auto';
-      session.type = 'playback';
+      if (session.type !== 'playback') session.type = 'playback';
       needsReconnect = false;
     } catch (error) {
       console.warn('[Koepanda] audio session unavailable:', error.name);
@@ -97,7 +97,9 @@
     var synth = window.speechSynthesis;
     if (!synth || !window.SpeechSynthesisUtterance) throw new Error('unsupported');
     if (stopMandarin) stopMandarin();
-    else synth.cancel();
+    // Town replaces its previous utterance synchronously before this call.
+    // A second cancel on the same tap can disrupt the new stage on WebKit.
+    else if (!callbacks.immediate) synth.cancel();
 
     var utterance = new window.SpeechSynthesisUtterance(text);
     utterance.lang = 'zh-CN';
@@ -134,7 +136,7 @@
     stopMandarin = stop;
     try {
       preparePlayback();
-      synth.resume();
+      if (!callbacks.immediate || synth.paused) synth.resume();
       window.KP_TEACHER_SPEECH?.bind(utterance);
       synth.speak(utterance);
     } catch (error) {

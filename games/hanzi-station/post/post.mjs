@@ -8,6 +8,49 @@ const deck=[
  {before:'谢',fill:'谢',after:'你的帮助！',ship:'谢',cue:'助けてくれた人にお礼をとどけよう。'},
  {before:'',fill:'你',after:'来了！',ship:'你',cue:'友だちに「来てくれたんだ！」。'}
 ];
+const reading=[
+ [[],['Nǐ'],['hǎo']],
+ [['Nǐ'],['hǎo'],[]],
+ [[],['Xiè'],['xie','nǐ']],
+ [['Huān','yíng'],['nǐ'],[]],
+ [['Jīn','tiān','zhēn'],['hǎo'],[]],
+ [['Xiè'],['xie'],['nǐ','de','bāng','zhù']],
+ [[],['Nǐ'],['lái','le']]
+];
+deck.forEach((q,i)=>q.reading=reading[i]);
+const preference='kp-hanzi-town-pinyin';
+let pinyin=true,answerVisible=false;
+try{pinyin=localStorage.getItem(preference)!=='off';}catch{}
+function paintLetter(q){
+ const task=$('#task'),button=$('#post-pinyin');
+ task.replaceChildren();task.classList.toggle('no-pinyin',!pinyin);
+ button.setAttribute('aria-pressed',String(pinyin));button.textContent=pinyin?'ピンイン：入':'ピンイン：切';
+ let prev;
+ function add(text,pinyinRows,isAnswer=false){
+  let idx=0;
+  for(const ch of text){
+   if(!/\p{Script=Han}/u.test(ch)){
+    const tail=document.createElement('span');tail.className='letter-punct';tail.textContent=ch;
+    (prev||task).append(tail);continue;
+   }
+   const unit=document.createElement('span');unit.className='letter-unit';
+   const ruby=document.createElement('ruby'),base=document.createElement('span'),rt=document.createElement('rt');
+   const concealed=isAnswer&&!answerVisible;
+   if(isAnswer){ruby.id='blank';ruby.className=concealed?'blank':'filled';}
+   base.className='letter-glyph';base.textContent=concealed?'　':ch;
+   if(concealed)base.setAttribute('aria-label','空欄');
+   rt.lang='zh-Latn';rt.hidden=!pinyin;
+   rt.textContent=concealed?'':pinyinRows[idx];
+   ruby.append(base,rt);unit.append(ruby);task.append(unit);prev=unit;idx++;
+  }
+ }
+ add(q.before,q.reading[0]);add(q.fill,q.reading[1],true);add(q.after,q.reading[2]);
+}
+$('#post-pinyin').onclick=()=>{
+ pinyin=!pinyin;
+ try{localStorage.setItem(preference,pinyin?'on':'off');}catch{}
+ const q=queue[index];if(q)paintLetter(q);
+};
 const line=q=>q.before+q.fill+q.after;
 let queue=[],index=0,misses=new Set(),unlocked=false,mode='normal',count=0,round=0;
 let voice=null,serial=0,measureTimer=0,wait=0,land=0,rebound=0;
@@ -42,8 +85,7 @@ function start(which){
 function render(){
  reset();unlocked=false;
  if(index===queue.length){finish();return;}
- const q=queue[index];$('#before').textContent=q.before;$('#after').textContent=q.after;
- $('#blank').textContent='　';$('#blank').setAttribute('aria-label','空欄');$('#blank').classList.remove('filled');
+ const q=queue[index];answerVisible=false;paintLetter(q);
  $('#context').textContent=q.cue;$('#round-count').textContent=count+' / '+queue.length+' 通';$('#listen').disabled=false;
  $('#feedback').textContent=count===0?'空欄に入る字のポストをタップ。':'つぎの手紙が来たよ。';
  houses.forEach(h=>h.disabled=false);
@@ -63,7 +105,7 @@ function deliver(h){
  $('.courier').style.setProperty('--distance',(x-scene.width*.07-25)+'px');
  $('.courier').classList.remove('move'); void $('.courier').offsetWidth;$('.courier').classList.add('move');
  $('#flight').style.setProperty('--target',(x-scene.width/2)+'px');$('#flight').className='fly';
- $('#blank').textContent=q.fill;$('#blank').setAttribute('aria-label',q.fill);$('#blank').classList.add('filled');
+ answerVisible=true;paintLetter(q);
  const seen=new Set(queue.filter(x=>x.recheck).map(x=>x.ship));
  if(index===queue.length-1){for(const ch of misses){if(!seen.has(ch)){const alt=deck.find(o=>o.ship===ch&&line(o)!==line(q));if(alt)queue.push({...alt,recheck:true});}}misses.clear();}
  const began=performance.now(),pace=mode==='express'?1150:1740;

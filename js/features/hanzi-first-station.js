@@ -16,7 +16,7 @@
   if(frame)frame.remove();
   frame=document.createElement('iframe');frame.className='kp-first-frame';frame.title={town:'ことばの町',workshop:'漢字工房',sort:'小音の郵便局'}[which];
   frame.setAttribute('allow','autoplay');
-  frame.src='./games/hanzi-station/'+(which==='sort'?'post':which)+'/index.html?v=301.558'+(reviews?'&review=1':'');
+  frame.src='./games/hanzi-station/'+(which==='sort'?'post':which)+'/index.html?v=301.559'+(reviews?'&review=1':'');
   slot.append(frame);
   window.scrollTo({top:0,left:0,behavior:'instant'});
  }

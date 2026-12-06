@@ -58,7 +58,7 @@
        if(g.lessonId==='pre4-u01-l01'&&!theme.previewOnly){
          const play=document.createElement('a');
          play.className='kp354-branch-review kp557-post-link';
-         play.href='./games/hanzi-station/post/index.html?v=301.557';
+         play.href='./games/hanzi-station/post/index.html?v=301.559';
          play.textContent='✉ 小音の郵便局 · 自由にあそぶ';
          stop.append(play);
        }

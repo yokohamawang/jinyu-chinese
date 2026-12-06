@@ -120,7 +120,7 @@ function speak(type,{automatic=false,after=null,last=null,deadline=2200}={}){
    const speak=window.KP_AUDIO_SESSION?.speakMandarin;
    const voices=window.speechSynthesis?.getVoices?.();
    if(!speak||(voices?.length&&!voices.some(v=>/^zh([-_]|$)/i.test(v.lang))))throw new Error('mandarin_unavailable');
-   return speak(text,{...options,onStart});
+   return speak(text,{...options,onStart,immediate:true});
   },
   cue:playCue,rate:short?0.82:0.66,onEnd:()=>end(),onError:()=>end(true)
  });
@@ -173,27 +173,34 @@ function choose(picked,button){
   button.classList.remove('miss');requestAnimationFrame(()=>button.classList.add('miss'));
   return;
  }
- const q=queue[idx],d=current();
- locked=true;stopAudio();$('#hear').disabled=q.type==='listen';$('#hint').disabled=true;resetReadControls();
+ const q=queue[idx],d=current(),expected=idx,final=expected===queue.length-1;
+ const revealStarted=performance.now();
+ locked=true;
+ // Start whole-sentence speech directly in the choice's user gesture, before
+ // rendering the answer or launching delivery effects. Last and other replies
+ // follow the same speech path.
+ if(q.type==='context'){
+  speak('full',{deadline:final?650:2200,after:({failure,started})=>{
+   const ms=performance.now()-revealStarted;
+   const remaining=final?Math.max(125,(failure&&!started?850:700)-ms):Math.max(330,2400-ms);
+   nextId=setTimeout(()=>advance(expected),remaining);
+  }});
+ }else{
+  stopAudio();resetReadControls();
+  nextId=setTimeout(()=>advance(expected),1240);
+ }
+ $('#hear').disabled=q.type==='listen';$('#hint').disabled=true;
  $$('#choices button').forEach(b=>b.disabled=true);button.classList.add('hit');
  results.push(q);
  if(reviewRows){if(!q.missed)reviewEvent(q,'retry');}
  else if(q.type==='listen')emit('kp-first-stage',{stage:1,char:d.character});
- if(q.type==='context'){shownAnswer=true;paintPinyin();}
+ if(q.type==='context'){
+  shownAnswer=true;paintPinyin();$('#hint').hidden=true;
+  $('#hinttext').textContent=final?'さいごの手紙を届けよう。':'配達が終わると、次の手紙へ進みます。';
+ }
  $('#delivery').textContent=q.type==='context'?'✓ とどいた！':'✓ '+d.label+' '+d.py;$('#delivery').classList.add('good');
  const flight=$('#flight');flight.style.setProperty('--to',d.x+'%');flight.classList.add('run');
  landId=setTimeout(()=>stampArrival(q),430);
- const expected=idx;
- if(q.type==='context'){
-  $('#hint').hidden=true;
-  const final=expected===queue.length-1;
-  $('#hinttext').textContent=final?'さいごの手紙が届いたよ。':'配達が終わると、次の手紙へ進みます。';
-  const revealStarted=performance.now();
-  speak('full',{deadline:final?1050:2200,after:({failure,started})=>{
-   const target=final&&failure&&!started?1370:2400;
-   nextId=setTimeout(()=>advance(expected),Math.max(final?100:330,target-(performance.now()-revealStarted)));
-  }});
- }else nextId=setTimeout(()=>advance(expected),1240);
 }
 function finish(){
  clearStep();state('done');$('#town').classList.add('win');
