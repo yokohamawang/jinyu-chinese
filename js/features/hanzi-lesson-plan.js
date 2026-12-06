@@ -59,7 +59,7 @@
          const secondGame=g.lessonId==='pre4-u01-l02',thirdGame=g.lessonId==='pre4-u01-l03',fourthGame=g.lessonId==='pre4-u01-l04';
          const play=document.createElement('a');
          play.className='kp354-branch-review kp557-post-link';
-         play.href=fourthGame?'./games/hanzi-station/lantern/index.html?v=301.577':thirdGame?'./games/hanzi-station/post/index.html?station=03&v=301.577':secondGame?'./games/hanzi-station/post/index.html?station=02&v=301.577':'./games/hanzi-station/post/index.html?v=301.577';
+         play.href=fourthGame?'./games/hanzi-station/lantern/index.html?v=301.578':thirdGame?'./games/hanzi-station/post/index.html?station=03&v=301.577':secondGame?'./games/hanzi-station/post/index.html?station=02&v=301.577':'./games/hanzi-station/post/index.html?v=301.577';
          play.textContent=fourthGame?'灯り舟 · ことばを組み立てる':thirdGame?'広場のことば橋 · 自由にあそぶ':secondGame?'小音のことば案内所 · 自由にあそぶ':'✉ 小音の郵便局 · 自由にあそぶ';
          stop.append(play);
        }
