@@ -55,11 +55,12 @@
        content.append(title,hint);item.append(content);
        item.onclick=()=>onSelect({...theme,...g,lessonTitle:station,lessonIndex:i,lessonCount:groups.length});
        stop.append(item);
-       if(g.lessonId==='pre4-u01-l01'&&!theme.previewOnly){
+       if(!theme.previewOnly&&(g.lessonId==='pre4-u01-l01'||g.lessonId==='pre4-u01-l02'&&lessonUnlocked)){
+         const secondGame=g.lessonId==='pre4-u01-l02';
          const play=document.createElement('a');
          play.className='kp354-branch-review kp557-post-link';
-         play.href='./games/hanzi-station/post/index.html?v=301.559';
-         play.textContent='✉ 小音の郵便局 · 自由にあそぶ';
+         play.href=secondGame?'./games/hanzi-station/post/index.html?station=02&v=301.567':'./games/hanzi-station/post/index.html?v=301.559';
+         play.textContent=secondGame?'✉ 案内所の配達ゲーム · 自由にあそぶ':'✉ 小音の郵便局 · 自由にあそぶ';
          stop.append(play);
        }
        if(theme.previewOnly){slots.append(stop);return;}

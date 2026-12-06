@@ -1,5 +1,7 @@
+import {secondDeck} from './station-two.mjs?v=301.567';
+const second=new URLSearchParams(location.search).get('station')==='02';
 const $=s=>document.querySelector(s),houses=[...document.querySelectorAll('.house')];
-const deck=[
+const firstDeck=[
  {before:'',fill:'你',after:'好！',ship:'你',cue:'会った人に「こんにちは」。'},
  {before:'你',fill:'好',after:'！',ship:'好',cue:'「你好」の二文字目。'},
  {before:'',fill:'谢',after:'谢你！',ship:'谢',cue:'プレゼントをもらって「ありがとう」。'},
@@ -17,7 +19,16 @@ const reading=[
  [['Xiè'],['xie'],['nǐ','de','bāng','zhù']],
  [[],['Nǐ'],['lái','le']]
 ];
-deck.forEach((q,i)=>q.reading=reading[i]);
+firstDeck.forEach((q,i)=>q.reading=reading[i]);
+const deck=second?secondDeck:firstDeck;
+if(second){
+ document.documentElement.classList.add('post-station-two');
+ document.title='案内所の配達ゲーム | KoePanda';
+ $('#post-office h1').textContent='案内所の配達ゲーム';
+ $('#post-office header .eyebrow').textContent='KOEPANDA · 案内所便';
+ $('#scene').setAttribute('aria-label','灯りがともる案内所');
+ ['不','客','气'].forEach((ch,i)=>{const house=houses[i];house.dataset.letter=ch;house.querySelector('b').textContent=ch;house.setAttribute('aria-label',ch+' のポスト');});
+}
 const preference='kp-hanzi-town-pinyin';
 let pinyin=true,answerVisible=false;
 try{pinyin=localStorage.getItem(preference)!=='off';}catch{}
@@ -55,7 +66,7 @@ const line=q=>q.before+q.fill+q.after;
 let queue=[],index=0,misses=new Set(),unlocked=false,mode='normal',count=0,round=0;
 let voice=null,serial=0,measureTimer=0,wait=0,land=0,rebound=0;
 const embedded=parent!==window;
-const back=document.querySelector('.post-return');if(back)back.hidden=embedded;
+const back=document.querySelector('.post-return');if(back){back.hidden=embedded;if(second)back.href='../../../hanzi-practice.html?v=301.567';}
 function tell(type,body={}){if(embedded)parent.postMessage({type,...body},location.origin);}
 function stopVoice(){clearTimeout(wait);serial++;voice?.();voice=null;$('#listen').removeAttribute('aria-busy');}
 function say(txt,rate=.76,cb=()=>{}){

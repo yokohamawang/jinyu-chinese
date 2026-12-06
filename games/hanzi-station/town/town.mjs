@@ -53,7 +53,8 @@ function paintPinyin(finalRound=null){
 }
 const houses=$$('.house'),sound=$('#audio'),board=$('#board'),app=$('#app'),ns='http://www.w3.org/2000/svg';
 const order=Object.keys(words);
-const picture=k=>'assets/'+k+(second?'.svg':'.webp');
+const picture=k=>'assets/'+k+'.webp';
+const pictureHint={bu:'おやつを差し出され、手のひらを見せて断る子',ke:'かばんを持った来訪者を玄関で迎える人',qi:'息を吹きかけて風車を回す子'};
 if(second){
  document.documentElement.classList.add('station-two');
  document.title='小音の案内所 | KoePanda';
@@ -173,7 +174,7 @@ function render(){
  $('#hinttext').textContent=listen?'ことばを一つ選んでね。':'音が鳴る場所に入る、ことばを選ぼう。';
  $('#hint').disabled=false;$('#hint').hidden=false;hear.hidden=false;hear.disabled=false;hear.style.visibility='';resetReadControls();
  pic.hidden=!listen;
- if(listen)pic.src=picture(q.key);
+ if(listen){pic.src=picture(q.key);pic.alt=second?pictureHint[q.key]:'';}
  visibleProgress();const list=$('#choices');list.replaceChildren();
  for(const k of randomize(order)){const b=document.createElement('button');b.type='button';b.lang='zh-Hans';b.dataset.word=k;b.textContent=listen?words[k].label:(words[k].fill||words[k].label);b.onclick=()=>choose(k,b);list.append(b);}
  const h=houses.find(e=>e.dataset.stop===q.key);h?.classList.add('active');
@@ -315,7 +316,10 @@ if(window.parent!==window){
 
  });
 
- if(!waitReview&&!second)$('#arcade-go').hidden=false;
+ if(!waitReview){
+  const game=$('#arcade-go');game.hidden=false;
+  if(second){game.href='../post/index.html?station=02&v=301.567';game.textContent='案内所の配達ゲームへ';}
+ }
  const measure=()=>window.parent.postMessage({type:'kp-first-lesson-size',height:Math.ceil(app.getBoundingClientRect().height)},location.origin);
  new ResizeObserver(measure).observe(app);
  if(waitReview)emit('kp-first-lesson-ready');else start();
