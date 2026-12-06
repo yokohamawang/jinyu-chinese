@@ -112,3 +112,26 @@
 #game[data-voyage="docked"] #destination b{translate:0 -19px}
 #game[data-step="2"] #craft #slots{width:80%}
 #game[data-step="2"] #craft #slots button{font-size:clamp(.72rem,3.2vw,1.05rem)}
+
+/* Delivery has a different outcome for the meaning of each two-character word. */
+#word-stage{display:none;position:absolute;z-index:3;top:27%;left:1%;width:clamp(150px,62%,420px);height:auto;overflow:visible;pointer-events:none;filter:drop-shadow(0 4px 7px #173d4660)}
+[data-voyage="docked"] #word-stage{display:block;animation:scene-unfold .32s ease-out both}
+.story-beat{display:none}
+[data-route=farewell] .story-farewell,[data-route=bridge] .story-bridge,[data-route=morning] .story-morning{display:block}
+[data-voyage=docked] .wave-paw,[data-voyage=docked] .wave-hand{transform-box:fill-box;transform-origin:right bottom;animation:story-wave .32s .28s ease-in-out 4 alternate both}
+[data-voyage=docked] .meet-left{animation:story-meet-left .83s .17s ease-out both}
+[data-voyage=docked] .meet-right{animation:story-meet-right .83s .17s ease-out both}
+[data-voyage=docked] .meet-spark,[data-voyage=docked] .morning-spark{animation:story-spark .48s .86s ease-out both}
+[data-voyage=docked] .panda-rises{animation:story-rise .6s .45s ease-out both}
+[data-voyage=docked] .curtain-l{transform-origin:65px 0;animation:story-curtain .58s .16s ease-in-out both}
+[data-voyage=docked] .curtain-r{transform-origin:184px 0;animation:story-curtain .58s .16s ease-in-out both}
+[data-voyage=docked] .morning-sun{animation:story-sun .7s .18s ease-out both}
+@keyframes scene-unfold{from{opacity:0;transform:translateY(12px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes story-wave{from{transform:rotate(-14deg)}to{transform:rotate(42deg)}}
+@keyframes story-meet-left{0%{transform:translateX(-74px)}45%{transform:translate(-31px,-3px)}100%{transform:none}}
+@keyframes story-meet-right{0%{transform:translateX(74px)}45%{transform:translate(31px,-3px)}100%{transform:none}}
+@keyframes story-rise{0%{transform:translateY(33px)}75%{transform:translateY(-3px)}100%{transform:none}}
+@keyframes story-curtain{from{transform:scaleX(1)}to{transform:scaleX(.24)}}
+@keyframes story-sun{from{transform:translateY(18px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes story-spark{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.curtain-l{transform:scaleX(.24)}.curtain-r{transform:scaleX(.24)}}

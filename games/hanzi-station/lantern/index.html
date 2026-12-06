@@ -1,10 +1,69 @@
-<!doctype html><html lang="ja" class="guided"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172d46"><title>小音の灯り舟 | KoePanda</title><link rel="stylesheet" href="lantern.css?v=301.581"><script src="../../../js/audio-session.js?v=301.573"></script><script type="module" src="lantern.mjs?v=301.581"></script></head>
+<!doctype html><html lang="ja" class="guided"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172d46"><title>小音の灯り舟 | KoePanda</title><link rel="stylesheet" href="lantern.css?v=301.582"><script src="../../../js/audio-session.js?v=301.573"></script><script type="module" src="lantern.mjs?v=301.582"></script></head>
 <body><main id="game" data-step="1" data-route="farewell" data-guide="true">
-<header><a href="../../../hanzi-practice.html?v=301.581">‹ 学習ロード</a><span>KoePanda · 见の駅</span></header>
+<header><a href="../../../hanzi-practice.html?v=301.582">‹ 学習ロード</a><span>KoePanda · 见の駅</span></header>
 <section class="river" aria-label="夕暮れの船着き場">
  <div class="caption"><small id="water-label">ことばの船着き場</small><h1>小音の灯り舟</h1></div>
  <div id="river-magic" aria-hidden="true"><i class="sun-rise"></i><i class="signal sig-left"></i><i class="signal sig-right"></i><i class="joining-line"></i></div>
  <div id="destination" hidden aria-hidden="true"><span></span><b></b></div>
+ <svg id="word-stage" aria-hidden="true" viewBox="0 0 364 198">
+  <defs>
+   <linearGradient id="story-sky" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fcdbac"/><stop offset="1" stop-color="#f7eed2"/></linearGradient>
+   <linearGradient id="story-water" x2="0" y2="1"><stop stop-color="#80c9bc"/><stop offset="1" stop-color="#2f8b89"/></linearGradient>
+   <linearGradient id="story-tile" x2="0" y2="1"><stop stop-color="#3b8081"/><stop offset="1" stop-color="#164f66"/></linearGradient>
+   <g id="story-panda">
+    <circle cx="-15" cy="-43" r="7.5" fill="#253744"/><circle cx="15" cy="-43" r="7.5" fill="#253744"/>
+    <path d="M-15 8q-5-10 1-20t24-1q11 9 8 21Z" fill="#284253"/><ellipse cy="-2" rx="13" ry="15" fill="#fff6dd"/>
+    <ellipse cy="-29" rx="21" ry="18" fill="#fffaea"/><ellipse cx="-8" cy="-28" rx="5.6" ry="7" fill="#253744" transform="rotate(18,-8,-28)"/><ellipse cx="8" cy="-28" rx="5.6" ry="7" fill="#253744" transform="rotate(-18,8,-28)"/>
+    <circle cx="-7" cy="-30" r="1.9" fill="white"/><circle cx="7" cy="-30" r="1.9" fill="white"/><path d="M-3-23q3-3 6 0l-3 3Z" fill="#243244"/><path d="M-4-18q4 4 8 0" fill="none" stroke="#704b49" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M-15-13q14 7 31 0l-5 8q-13 4-23-1Z" fill="#2c9f96"/><path d="M11-6l10 6 2-8-9-3" fill="#268279"/>
+   </g>
+   <g id="story-friend">
+    <path d="M-15 8q-1-19 15-19T15 8Z" fill="#3e779b"/><path d="M-9 8v5m17-5v5" stroke="#533e41" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cy="-23" rx="15" ry="14" fill="#f2bd87"/><path d="M-15-20q-3-24 18-21 15 2 13 18Q4-25-1-33q-6 10-14 13" fill="#3b3441"/>
+    <circle cx="-4" cy="-23" r="1.4" fill="#493e41"/><circle cx="5" cy="-23" r="1.4" fill="#493e41"/><path d="M-3-17q4 4 8 0" fill="none" stroke="#984044" stroke-width="1.2" stroke-linecap="round"/>
+   </g>
+  </defs>
+  <g class="story-beat story-farewell">
+   <path d="M13 107Q13 38 80 22t105-7q96-17 138 47 28 34 17 77l-22 37H46Z" fill="url(#story-sky)" stroke="#fff0d0" stroke-width="4"/>
+   <circle cx="261" cy="46" r="20" fill="#efae63"/><path d="M14 112 64 71l43 24 46-27 82 42 63-36 40 22v48H14Z" fill="#9abc9d"/>
+   <path d="M47 176Q9 160 23 131q14-20 74-9 106 10 158-4 65-12 82 11t-19 47Z" fill="url(#story-water)"/>
+   <path d="M54 148h76m67 10h45m-110-12h35m100-13h36" fill="none" stroke="#c0e7c5" stroke-width="2" stroke-linecap="round"/>
+   <path d="M37 119h89l-5 10H41zm198 1h96l-8 9h-90z" fill="#b17650"/><path d="M49 129v20m59-20v19m141-19v19m67-19v17" stroke="#765442" stroke-width="5"/>
+   <g transform="translate(84 114)"><path class="wave-paw" d="M-15 0q-14-3-16-14" stroke="#233642" stroke-width="9" fill="none" stroke-linecap="round"/><use href="#story-panda"/></g>
+   <g transform="translate(274 114)"><path class="wave-hand" d="M-10-3q-18-3-22-20" stroke="#e8a87d" stroke-width="6.5" fill="none" stroke-linecap="round"/><use href="#story-friend"/></g>
+   <path d="M122 64q12-7 20-4m-17 12 8-1m112-15-10 2m13 6-8 5" fill="none" stroke="#fff9ca" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g class="story-beat story-bridge">
+   <path d="M24 98Q27 38 82 23t113-11q106-2 135 63 20 44-12 99H44Z" fill="#f8e7c1" stroke="#fff0d0" stroke-width="4"/>
+   <path d="M27 81 69 46l43 34 53-33 63 38 49-38 54 44v50H27Z" fill="#a5c6ac"/>
+   <path d="M27 120q87-12 154 0t153-5l-16 59H47Z" fill="url(#story-water)"/>
+   <path d="M31 142h48m22 16h68m15-18h38m29 18h60" stroke="#c8e8bf" stroke-width="2" stroke-linecap="round"/>
+   <path d="M36 136q75-10 111-38 35-22 70 0 48 32 113 38l-4 12q-72-5-122-27-22-10-44 0-47 23-120 27Z" fill="#957464"/>
+   <path d="M37 133q76-11 113-38 32-22 66 0 52 32 113 38" fill="none" stroke="#ffdf9c" stroke-width="8" stroke-linecap="round"/>
+   <path d="M37 122q76-11 113-38 32-22 66 0 52 32 113 38" fill="none" stroke="#ce8365" stroke-width="4"/>
+   <path d="M55 118v14m27-19v14m31-26v14m141-13v14m29-3v14m28-8v12" stroke="#aa634d" stroke-width="3"/>
+   <g transform="translate(146 88)"><use class="meet-left" href="#story-panda"/></g><g transform="translate(216 88)"><use class="meet-right" href="#story-friend"/></g>
+   <path class="meet-spark" d="M181 38v14m-12-9 5 6m17-5-5 5" stroke="#fff49e" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g class="story-beat story-morning">
+   <path d="M25 44q2-26 30-28h250q32 0 35 32v106q0 27-29 27H52q-28 0-28-27Z" fill="#f5ddb7" stroke="#fff2ce" stroke-width="4"/>
+   <path d="M28 138h308v18q-4 24-28 24H52q-24 0-24-24Z" fill="#d5a584"/>
+   <rect x="61" y="39" width="126" height="82" rx="11" fill="#865b53"/>
+   <rect x="68" y="46" width="112" height="68" rx="6" fill="#aed9cd"/>
+   <circle class="morning-sun" cx="124" cy="83" r="19" fill="#ffdd76"/>
+   <path d="m68 100 27-14 27 15 22-17 36 16v14H68Z" fill="#729a83"/>
+   <path d="M69 80h110m-56-34v68" fill="none" stroke="#f4e4bc" stroke-width="4"/>
+   <path class="curtain-l" d="M65 42h60v75q-13-5-19 0-12-5-20 0-10-6-21 0Z" fill="#4c8c8f"/>
+   <path class="curtain-r" d="M124 42h60v75q-12-5-20 0-13-4-20 0-11-6-20 0Z" fill="#579c95"/>
+   <path d="M61 41h125" stroke="#835952" stroke-width="5" stroke-linecap="round"/>
+   <path d="M210 124V88q0-9 8-9h72q10 0 10 10v56" fill="#aa7260"/>
+   <rect x="211" y="113" width="87" height="23" rx="8" fill="#fff1d0"/>
+   <g transform="translate(255 110)"><use class="panda-rises" href="#story-panda"/></g>
+   <path d="M206 119q56-11 97 1v31h-98Z" fill="url(#story-tile)"/>
+   <path d="M205 138h98m-91 12v8m85-8v8" stroke="#d39a69" stroke-width="5" stroke-linecap="round"/>
+   <path class="morning-spark" d="M268 66l7-7m7 18 9-2m-44-10-4-7" stroke="#fff1a3" stroke-width="3" stroke-linecap="round"/>
+  </g>
+ </svg>
  <p id="harbor-reply" hidden><span>対岸から</span><strong id="reply-text" lang="zh-Hans"></strong></p>
  <svg class="water-path" aria-hidden="true" viewBox="0 0 600 260" preserveAspectRatio="none"><path id="wake-trail" d="M44 223Q140 185 170 86M44 223Q240 202 296 117M44 223Q335 191 471 125"/></svg>
  <p id="boat-guide">ことばを運ぶ舟</p>
@@ -32,6 +91,6 @@
 <section class="console finish" id="done" hidden>
  <p class="badge" id="arrival">灯り舟　到着</p><h2>ことばが対岸にとどいた！</h2><p id="say" lang="zh-Hans"></p><p class="collected" id="end-count"></p>
  <div class="end-controls"><button id="replay" class="soft">♪ 文を聞く</button><button id="again" class="primary">次の港を選ぶ</button></div>
- <a class="dock" href="../../../hanzi-practice.html?v=301.581">学習ロードへ戻る</a>
+ <a class="dock" href="../../../hanzi-practice.html?v=301.582">学習ロードへ戻る</a>
 </section>
 <button id="open-map" class="open-map" type="button">ほかの港で遊ぶ</button></main></body></html>

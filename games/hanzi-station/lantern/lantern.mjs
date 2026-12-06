@@ -19,7 +19,7 @@ const phrases={
 };
 const pinyin={'见':'jiàn','起':'qǐ','再':'zài','床':'chuáng','面':'miàn','再见':'zàijiàn','我们':'wǒmen','明天':'míngtiān','七点':'qī diǎn','起床':'qǐchuáng','我':'wǒ','见面':'jiànmiàn'};
 const routeOrder=['farewell','bridge','morning'];
-const easyHints={farewell:['またね','手を振ってお別れ','zai.webp','灯台が「またね」と返したよ。'],bridge:['会う','友だちと待ち合わせ','jian.webp','二つの灯りが橋の真ん中で出会った！'],morning:['起きる','朝、目がさめた','qi3.webp','朝日がのぼり、港が目をさました！']};
+const easyHints={farewell:['またね','手を振ってお別れ','zai.webp','ふたりが手を振って「またね」。'],bridge:['会う','友だちと待ち合わせ','jian.webp','橋の上で、ふたりが会えた！'],morning:['起きる','朝、目がさめた','qi3.webp','朝日がさして、小音が起きたよ！']};
 let guided=true,dock='farewell',phase=1,picked=[],busy=false,timeout=0,leg=0,tour=[...routeOrder],finalPhrase='',finalAudio=null,playing=null;
 const visits=new Set();try{for(const v of JSON.parse(sessionStorage.getItem('kp-lantern-map-576')||'[]'))if(v in phrases)visits.add(v);}catch{}
 let attempts=0,mapOpen=visits.size>0;
@@ -130,7 +130,7 @@ function sail(key){
    timeout=setTimeout(()=>{
     if(leg+1<tour.length){leg++;beginLeg(tour[leg],true);return;}
     phase=3;busy=false;render();$('finish-focus').focus({preventScroll:true});
-   },1650);
+   },reduced()?1250:2180);
   },reduced()?120:1180);
  },300);
 }
