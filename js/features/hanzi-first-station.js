@@ -3,10 +3,10 @@
  'use strict';
  const route=document.getElementById('pre4Route');if(!route)return;
  const panel=document.createElement('section');panel.className='kp-first';panel.hidden=true;
- panel.innerHTML='<div class="kp-first-title"><strong>你・好・谢の駅</strong><small id="kpFirstMode"></small></div><div class="kp-first-toolbar"><button type="button" id="kpFirstBack">学習ロード</button><nav class="kp-first-modes" aria-label="学習モード"><button type="button" data-new-mode="town">ことばの町</button><button type="button" data-new-mode="workshop">漢字工房</button></nav></div><div class="kp-first-slot"></div><p class="kp-first-status" role="status"></p><div class="kp-first-test"><button id="kpFirstRetry" hidden>もう一度保存</button><button id="kpFirstTest" hidden>ミニテストへ</button><button id="kpFirstLegacy" hidden>もとの学習画面</button></div>';
+ panel.innerHTML='<div class="kp-first-title"><strong>你・好・谢の駅</strong><small id="kpFirstMode"></small></div><div class="kp-first-toolbar"><button type="button" id="kpFirstBack">学習ロード</button><nav class="kp-first-modes" aria-label="学習モード"><button type="button" data-new-mode="town">ことばの町</button><button type="button" data-new-mode="workshop">漢字工房</button></nav></div><div class="kp-first-slot"></div><p class="kp-first-status" role="status"></p><div class="kp-first-test"><button id="kpFirstRetry" hidden>もう一度保存</button><button id="kpFirstTest" hidden>ミニテストへ</button></div>';
  route.after(panel);
  const btns=[...panel.querySelectorAll('[data-new-mode]')],slot=panel.querySelector('.kp-first-slot');
- const back=panel.querySelector('#kpFirstBack'),testButton=panel.querySelector('#kpFirstTest'),nav=panel.querySelector('nav'),retry=panel.querySelector('#kpFirstRetry'),old=panel.querySelector('#kpFirstLegacy'),msg=panel.querySelector('.kp-first-status');
+ const back=panel.querySelector('#kpFirstBack'),testButton=panel.querySelector('#kpFirstTest'),nav=panel.querySelector('nav'),retry=panel.querySelector('#kpFirstRetry'),msg=panel.querySelector('.kp-first-status');
  const flow=()=>window.KP_HANZI_FIRST_STUDY;
  let scope=null,reviews=null,test=null,frame=null,mode='',returning=false;
  function setMode(which){
@@ -47,7 +47,6 @@
  back.onclick=()=>leave();
  retry.onclick=()=>saveFeedback();
  testButton.onclick=()=>{if(flow()?.ready()&&test)leave(test);};
- old.onclick=()=>close();
  btns.forEach(b=>b.onclick=()=>setMode(b.dataset.newMode));
  window.addEventListener('kp:leave-hanzi-lesson',close);
  window.addEventListener('kp:hanzi-stage-updated',showReady);
@@ -77,7 +76,7 @@
    if(scope?.lessonId!=='pre4-u01-l01'||scope.testUnlocked||!flow())return false;
    reviews=townReviews?.length?townReviews:null;
    test=onTest;
-   nav.hidden=!!reviews;old.hidden=!!reviews;msg.textContent='';retry.hidden=true;
+   nav.hidden=!!reviews;msg.textContent='';retry.hidden=true;
    panel.querySelector('#kpFirstMode').textContent=reviews?'まちがい復習':'あいさつ広場';
    panel.hidden=false;document.body.classList.add('kp-first-active');setMode('town');showReady();return true;
   }
