@@ -59,7 +59,7 @@
          const secondGame=g.lessonId==='pre4-u01-l02',thirdGame=g.lessonId==='pre4-u01-l03';
          const play=document.createElement('a');
          play.className='kp354-branch-review kp557-post-link';
-         play.href=thirdGame?'./games/hanzi-station/post/index.html?station=03&v=301.568':secondGame?'./games/hanzi-station/post/index.html?station=02&v=301.567':'./games/hanzi-station/post/index.html?v=301.559';
+         play.href=thirdGame?'./games/hanzi-station/post/index.html?station=03&v=301.570':secondGame?'./games/hanzi-station/post/index.html?station=02&v=301.570':'./games/hanzi-station/post/index.html?v=301.570';
          play.textContent=thirdGame?'✉ 広場の配達ゲーム · 自由にあそぶ':secondGame?'✉ 案内所の配達ゲーム · 自由にあそぶ':'✉ 小音の郵便局 · 自由にあそぶ';
          stop.append(play);
        }

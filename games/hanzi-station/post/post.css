@@ -29,3 +29,4 @@
 .post-station-three body{background:linear-gradient(170deg,#553556,#202b4c 65%,#192a42)}
 .post-station-three #scene .landscape{filter:hue-rotate(18deg) saturate(1.12)}
 .post-station-three .eyebrow{color:#ffdfb6}
+.post-intro{text-align:center;display:grid;gap:7px}.post-intro p{margin:0}.post-intro button{min-height:48px;background:#ffde95;color:#302844;border:0;border-radius:12px;font:850 1rem system-ui;touch-action:manipulation}.house:disabled{cursor:default}.letter-tools #listen[aria-busy=true]{box-shadow:inset 0 0 0 2px #f9d887}

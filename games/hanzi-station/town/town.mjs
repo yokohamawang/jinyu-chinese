@@ -337,8 +337,8 @@ if(window.parent!==window){
 
  if(!waitReview){
   const game=$('#arcade-go');game.hidden=false;
-  if(third){game.href='../post/index.html?station=03&v=301.568';game.textContent='広場の配達ゲームへ';}
-  else if(second){game.href='../post/index.html?station=02&v=301.567';game.textContent='案内所の配達ゲームへ';}
+  if(third){game.href='../post/index.html?station=03&v=301.570';game.textContent='広場の配達ゲームへ';}
+  else if(second){game.href='../post/index.html?station=02&v=301.570';game.textContent='案内所の配達ゲームへ';}
  }
  const measure=()=>window.parent.postMessage({type:'kp-first-lesson-size',height:Math.ceil(app.getBoundingClientRect().height)},location.origin);
  new ResizeObserver(measure).observe(app);
