@@ -1,4 +1,4 @@
-import {voiceParts,playTownVoice} from './voice-sequence.mjs?v=station3';
+import {voiceParts,playTownVoice} from './voice-sequence.mjs?v=301.571';
 import {judge} from './geometry.mjs';
 import {strokes as firstStrokes} from './writing-data.mjs';
 import {bank as secondStrokes} from '../workshop/bank-station-two.mjs?v=301.565';
@@ -99,10 +99,11 @@ function state(which){
  $('#back').textContent=which==='write'?'結果へ戻る':'町へ戻る';
  window.scrollTo({top:0,left:0,behavior:'instant'});
 }
-function stopAudio(){
- serial++;clearTimeout(voiceTimeout);stopSpeech?.();stopSpeech=null;
+function stopAudio(options){
+ serial++;clearTimeout(voiceTimeout);const draining=stopSpeech?.(options)===true;stopSpeech=null;
  $('#hear').removeAttribute('aria-busy');$('#hint').removeAttribute('aria-busy');
  $('#final-hear').removeAttribute('aria-busy');
+ return draining;
 }
 const isContext=()=>queue[idx]?.type==='context';
 function playCue(done){
@@ -120,10 +121,10 @@ function resetReadControls(){
  buttonHear(readLabel(isContext()?'gap':'word'));
  $('#hint').textContent=isContext()?'ヒントを聞く':'ヒント';
 }
-function speak(type,{automatic=false,after=null,last=null,deadline=2200,finishLimit=null}={}){
+function speak(type,{automatic=false,after=null,last=null,deadline=2200,answer=false}={}){
  const q=last||queue[idx];
  if(!q||(last?mode!=='done':mode!=='round'))return;
- stopAudio();
+ const draining=stopAudio(answer?{drain:true}:undefined);
  const my=serial, btn=last?$('#final-hear'):type==='hint'?$('#hint'):$('#hear');
  if(!last)resetReadControls();
  else{$('#final-voice-status').textContent='';btn.textContent='♪ さいごの文を聞く';}
@@ -131,7 +132,7 @@ function speak(type,{automatic=false,after=null,last=null,deadline=2200,finishLi
  function onStart(){
   if(my!==serial||started)return;
   started=true;voiceReady=true;clearTimeout(voiceTimeout);
-  voiceTimeout=setTimeout(()=>end(true),finishLimit??(short?6500:11000));
+  voiceTimeout=setTimeout(()=>end(true),short?6500:11000);
   btn.setAttribute('aria-busy','true');
   if(last)btn.textContent='♪ 再生中…';
   else if(btn.id==='hint')btn.textContent='単語を再生中…';
@@ -149,7 +150,8 @@ function speak(type,{automatic=false,after=null,last=null,deadline=2200,finishLi
   after?.({failure,started});
  }
  const word=words[q.key],parts=voiceParts(type,word,word.lines[q.variant??0]),short=type==='word'||type==='hint';
- voiceTimeout=setTimeout(()=>end(true),deadline);
+ // The queued-fragment case needs startup room, not different rules for the last question.
+ voiceTimeout=setTimeout(()=>end(true),answer?(draining?5000:3500):deadline);
  const cancel=playTownVoice(parts,{
   speak:(text,options)=>{
    const speak=window.KP_AUDIO_SESSION?.speakMandarin;
@@ -215,14 +217,10 @@ function choose(picked,button){
  // rendering the answer or launching delivery effects. Last and other replies
  // follow the same speech path.
  if(q.type==='context'){
-  // Only bound an unresponsive final narration. Start request and spoken voice are unchanged.
-  const finalText=final?voiceParts('full',d,d.lines[q.variant??0])[0]:'';
-  const finishLimit=final?Math.max(3800,1900+[...finalText.matchAll(/\p{Script=Han}/gu)].length*500):null;
-  speak('full',{finishLimit,after:({failure,started})=>{
+  speak('full',{answer:true,after:({failure})=>{
    if(final&&failure)q.narrationFailed=true;
    const ms=performance.now()-revealStarted;
-   const remaining=final?Math.max(125,(failure&&!started?850:700)-ms):Math.max(330,2400-ms);
-   nextId=setTimeout(()=>advance(expected),remaining);
+   nextId=setTimeout(()=>advance(expected),Math.max(180,950-ms));
   }});
  }else{
   stopAudio();resetReadControls();

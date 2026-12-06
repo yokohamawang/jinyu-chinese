@@ -118,10 +118,17 @@
       stopMandarin = null;
       if (callback) callback();
     }
-    function stop() {
-      if (finished) return;
+    function stop(options) {
+      if (finished) return false;
+      // Town answers can queue behind an active prompt fragment without racing
+      // WebKit's asynchronous native cancellation. Suppress the old callbacks.
+      if (options?.drain && !synth.paused && (synth.speaking || synth.pending)) {
+        finish();
+        return true;
+      }
       finish(callbacks.onEnd);
       synth.cancel();
+      return false;
     }
     utterance.onstart = function () {
       if (!finished && callbacks.onStart) callbacks.onStart();

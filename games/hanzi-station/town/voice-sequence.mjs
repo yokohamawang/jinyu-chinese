@@ -26,5 +26,5 @@ export function playTownVoice(parts,{speak,cue,rate,onEnd,onError}){
   }catch(_){fail();}
  }
  step(0);
- return ()=>{if(!alive)return;alive=false;stop?.();};
+ return options=>{if(!alive)return false;alive=false;return stop?.(options)===true;};
 }
