@@ -73,6 +73,7 @@
        if(game&&!theme.previewOnly&&(g.lessonId==='pre4-u01-l01'||lessonUnlocked)){
          const play=document.createElement('a');
          play.className='kp354-branch-review kp557-post-link';
+         play.dataset.lessonId=g.lessonId;
          play.href='./games/hanzi-station/'+game[0];
          play.textContent=game[1];
          stop.append(play);
@@ -193,5 +194,77 @@
    }});
    schedule();
  }
- window.KP_HANZI_LESSON_PLAN={renderBranches,split,stationLabel,drawRoute};
+ // Return positioning is view state only. Never use it to unlock or mark a lesson.
+ const routeReturnKey='kp.hanzi.route-return.v1';
+ function activityKey(address){
+   try{
+     const url=new URL(address,location.href);
+     if(url.origin!==location.origin||!url.pathname.includes('/games/hanzi-station/'))return '';
+     return url.pathname+'?station='+(url.searchParams.get('station')||'');
+   }catch{return ''}
+ }
+ function routeReturn(list,expandedUnits){
+   const params=new URLSearchParams(location.search);
+   const ref=activityKey(document.referrer);
+   const kind=performance.getEntriesByType('navigation')[0]?.type;
+   const eligible=!params.has('review')&&!params.has('practiceUnit');
+   const valid=s=>s&&Object.hasOwn(STATION_GAMES,s.lesson)&&Number.isFinite(s.top)&&Number.isFinite(s.offset)&&Array.isArray(s.open)&&Date.now()-s.when<4*60*60*1000;
+   let saved=eligible&&kind==='back_forward'&&valid(history.state?.kpHanziReturn)?history.state.kpHanziReturn:null;
+   if(eligible&&!saved&&ref){
+     try{
+       const snapshot=JSON.parse(sessionStorage.getItem(routeReturnKey)||'null');
+       if(valid(snapshot)&&snapshot.activity===ref){saved=snapshot;sessionStorage.removeItem(routeReturnKey);}
+     }catch{}
+     // A game already open during an update has no snapshot yet.
+     if(!saved){
+       const lesson=Object.keys(STATION_GAMES).find(k=>activityKey('./games/hanzi-station/'+STATION_GAMES[k][0])===ref);
+       if(lesson)saved={lesson,open:[],top:null,offset:Math.min(120,innerHeight*.2)};
+     }
+   }
+   const unitFor=lesson=>lesson.slice(0,lesson.lastIndexOf('-'));
+   if(saved){
+     for(const pair of saved.open)if(Array.isArray(pair)&&/^pre4-u\d{2}$/.test(pair[0])&&typeof pair[1]==='boolean')expandedUnits.set(pair[0],pair[1]);
+     expandedUnits.set(unitFor(saved.lesson),true);
+   }
+   list.addEventListener('click',event=>{
+     const play=event.target.closest('a[data-lesson-id]');
+     if(!play||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+     const activity=activityKey(play.href);if(!activity)return;
+     const open=Array.from(list.querySelectorAll('[data-route-unit]'),stop=>[stop.dataset.routeUnit,stop.querySelector('.pre4-route-item')?.getAttribute('aria-expanded')==='true']);
+     const snapshot={activity,lesson:play.dataset.lessonId,top:scrollY,offset:play.getBoundingClientRect().top,open,when:Date.now()};
+     try{sessionStorage.setItem(routeReturnKey,JSON.stringify(snapshot));}catch{}
+     try{history.replaceState({...history.state,kpHanziReturn:snapshot},'');}catch{}
+   });
+   function restore(){
+     if(!saved)return;
+     const snap=saved; saved=null;
+     let frame=0,timer=0;
+     const stop=()=>{
+       cancelAnimationFrame(frame);clearTimeout(timer);observer.disconnect();sizer?.disconnect();
+       window.removeEventListener('pointerdown',stop,true);window.removeEventListener('keydown',stop,true);
+       window.removeEventListener('wheel',stop,true);window.removeEventListener('pagehide',stop);
+     };
+     function apply(){
+       if(!list.getClientRects().length)return;
+       const link=list.querySelector('a[data-lesson-id="'+snap.lesson+'"]');
+       const heading=list.querySelector('[data-route-unit="'+unitFor(snap.lesson)+'"] .pre4-route-item');
+       const target=link||heading;
+       const top=link ? scrollY+link.getBoundingClientRect().top-snap.offset :
+         Number.isFinite(snap.top)?snap.top:target?scrollY+target.getBoundingClientRect().top-snap.offset:0;
+       if(Math.abs(scrollY-top)>1)window.scrollTo({top:Math.max(0,top),behavior:'instant'});
+     }
+     const queue=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(apply);};
+     const observer=new MutationObserver(queue);
+     const sizer=typeof ResizeObserver==='function'?new ResizeObserver(queue):null;
+     observer.observe(list,{childList:true,subtree:true});
+     sizer?.observe(list);
+     window.addEventListener('pointerdown',stop,true);window.addEventListener('keydown',stop,true);
+     window.addEventListener('wheel',stop,{capture:true,passive:true});window.addEventListener('pagehide',stop,{once:true});
+     timer=setTimeout(stop,2800);
+     queue();
+   }
+   return {restore};
+ }
+
+ window.KP_HANZI_LESSON_PLAN={renderBranches,split,stationLabel,drawRoute,routeReturn};
 })();
