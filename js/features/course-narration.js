@@ -68,11 +68,11 @@
   }catch{finish(op,true);}
  }
  function pack(file){
-  if(packs.has(file))return packs.get(file);
+  if(packs.has(file)){const hit=packs.get(file);packs.delete(file);packs.set(file,hit);return hit;}
   const wait=fetch(new URL(file,base)).then(r=>{
     if(!r.ok)throw Error('course audio unavailable');return r.arrayBuffer();
   }).catch(error=>{packs.delete(file);throw error;});
-  packs.set(file,wait);return wait;
+  packs.set(file,wait);if(packs.size>12)packs.delete(packs.keys().next().value);return wait;
  }
  function decode(ctx,bytes){
    return new Promise((resolve,reject)=>{
@@ -124,6 +124,12 @@
      .catch(()=>{if(own(op)){clearTimeout(op.timer);native(op,parts.join(''));}});
    }catch{native(op,parts.join(''));}
  }
- window.KP_COURSE_NARRATION={play,stop};
+ function prefetch(text){
+   if(navigator.connection?.saveData)return;
+   const entries=(Array.isArray(text)?text:[text]).map(lookup).filter(Boolean);
+   const files=[...new Set(entries.map(record=>record[0]))];
+   files.slice(0,2).forEach(file=>pack(file).catch(()=>{}));
+ }
+ window.KP_COURSE_NARRATION={play,stop,prefetch};
  window.addEventListener('pagehide',stop);
 })();

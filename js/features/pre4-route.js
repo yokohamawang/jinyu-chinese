@@ -15,7 +15,7 @@
   }
 
   function quiz(unit, mode, lesson) {
-    const query = new URLSearchParams({track:'pre4', unit, mode});
+    const query = new URLSearchParams({track:'pre4', unit, mode, v:'301.603'});
     if (lesson) query.set('lesson', lesson);
     return './practice-session.html?' + query.toString();
   }
@@ -283,6 +283,7 @@
     main.querySelectorAll('[data-word]').forEach(b=>b.onclick=()=>{
       const word=b.dataset.word;b.closest('.station-line').querySelector('[role=status]').textContent=word+'　'+glosses.get(word).join('　');
     });
+    if(lines[0])window.KP_COURSE_NARRATION.prefetch(lines[0].join('')+(endings[0]||''));
     main.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{
       const status=b.closest('.station-line').querySelector('[role=status]');
       const i=Number(b.dataset.play);
