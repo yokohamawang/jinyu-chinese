@@ -218,7 +218,7 @@
       window.KP_LONG_TRAIL.markup(stage.title, stage.units.map(id => {
         const unitId='pre4-'+id;
         const [title,goal]=chapterGoals[id];
-        return {id:unitId,title,goal,supplement:id==='u01'?{title:"はじめまして、ことばの図書室",href:"./games/exam-support/pre4-first/index.html?v=301.596"}:null,lessons:window.KP_PRE4_STATIONS[unitId].map((item,index)=>({
+        return {id:unitId,title,goal,supplement:id==='u01'?{title:"はじめまして、ことばの図書室",href:"./games/exam-support/pre4-first/index.html?v=301.596"}:{title:"小音の場面ノート",href:"./games/exam-support/pre4-scenes/index.html?unit="+encodeURIComponent(id)+"&v=301.604"},lessons:window.KP_PRE4_STATIONS[unitId].map((item,index)=>({
           id:unitId+'-lesson-'+(index+1),title:item.title,icon:item.sentences?'💬':'◈',href:stationHref(unitId,index),
           locked:!progress.unlocked(unitId,index+1),done:progress.done(unitId,index+1)
         }))};
