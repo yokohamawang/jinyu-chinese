@@ -5,8 +5,17 @@
  const recordings=window.KP_COURSE_CLIPS||Object.create(null);
  const packs=new Map(), decoded=new Map();
  const clean=text=>String(text??'').trim().normalize('NFC');
- const normalize=text=>clean(text).replace(/[？！。]/g,c=>({'？':'?','！':'!','。':'.'}[c]));
- const lookup=text=>recordings[clean(text)]||recordings[normalize(text)];
+ const variants=new Map();
+ const endMark=/[。！？.!?]+$/u;
+ for(const [line,clip] of Object.entries(recordings)){
+  if(!endMark.test(line))continue;
+  const stem=line.replace(endMark,'');
+  variants.set(stem,variants.has(stem)?null:clip);
+ }
+ const lookup=text=>{
+  const val=clean(text);
+  return recordings[val]||(!endMark.test(val)&&variants.get(val))||null;
+ };
  let context,active;
  function own(op){return active===op&&!op.stopped;}
  function finish(op,error=false){

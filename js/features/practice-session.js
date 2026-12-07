@@ -117,11 +117,24 @@ function backHref(){
    return './pre4.html?'+query.toString();
  }
  if(reviewLesson)return './index.html?open=practice';const route=track==='daily'||reviewKey.startsWith('daily:')?'daily':track==='scenario'||reviewKey.startsWith('dialogue:')?'scenario':track;return './practice-routes.html?track='+encodeURIComponent(route)+(route==='chapter'&&unitId&&!reviewOnly?'&unit='+encodeURIComponent(unitId):'')}
+const lessonAudio = new Map([
+ ['你叫什么名字','./games/exam-support/pre4-first/audio/name.mp3?v=zh4'],
+ ['我叫小音','./games/exam-support/pre4-first/audio/xiaoyin.mp3?v=zh4'],
+ ['我叫小林','./assets/audio/course-lessons/pre4-name-transfer.mp3?v=301.601'],
+]);
+function fixedLessonAudio(text){return lessonAudio.get(String(text||'').trim().replace(/[。！？.!?]+$/u,''));}
 function speak(text,onError){
+ if(!text)return;
+ if(pre4Quiz||pre4Review){
+   const known=fixedLessonAudio(text);
+   if(known){playReferenceFile(known,onError);return;}
+   window.KP_COURSE_NARRATION?.play(text,{rate:.88,onError});return;
+ }
  if(onError && (!window.speechSynthesis || !window.SpeechSynthesisUtterance)){onError();return;}
- if(!text)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=.88;if(onError)u.onerror=event=>{
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=.88;if(onError)u.onerror=event=>{
  if(!['canceled','interrupted'].includes(event.error))onError();
- };const voice=speechSynthesis.getVoices().find(v=>/^zh(-|_)/i.test(v.lang));if(voice)u.voice=voice;(window.KP_AUDIO_SESSION&&window.KP_AUDIO_SESSION.preparePlayback(),(window.KP_TEACHER_SPEECH?.bind(u),window.speechSynthesis.speak(u)))}catch(_){onError?.()}}
+ };const voice=speechSynthesis.getVoices().find(v=>/^zh(-|_)/i.test(v.lang));if(voice)u.voice=voice;(window.KP_AUDIO_SESSION&&window.KP_AUDIO_SESSION.preparePlayback(),(window.KP_TEACHER_SPEECH?.bind(u),window.speechSynthesis.speak(u)))}catch(_){onError?.()}
+}
 function makeChoiceQuestion(entry,pool,kind,course){
  let choices,answerId,prompt,target='',audioText=entry.simplified,explain=`${entry.simplified} · ${entry.pinyin} · ${entry.ja_meaning}`,review;
  if(kind==='meaning'){
@@ -245,23 +258,32 @@ async function buildReviewLesson(){
  if(!result.length)throw Error(wordsOnly?'保存したことばがありません。中国探索やストーリーで、ことばを選んで保存してみよう。':'今日の復習はありません。');
  return result;
 }
-function stopReference(){if(referenceAudio){referenceAudio.pause();referenceAudio=null;}}
-function listenReference(q){
- stopReference();
- if(!q.audioUrl){
-   speak(q.audioText,q.course===pre4.course?()=>{
-     if(questions[position]===q&&!answered)document.getElementById('feedback').textContent='中国語の音声を再生できませんでした。';
-   }:undefined);
-   return;
- }
- try{
-   const clip=new Audio(q.audioUrl);
-   referenceAudio=clip;
-   const feedback=document.getElementById('feedback');
-   const fail=()=>{if(referenceAudio===clip)feedback.textContent='音声を再生できませんでした。もう一度お試しください。';};
-   clip.onerror=fail;clip.play().catch(fail);
- }catch(_){}
+function stopReference(){
+ if(referenceAudio){const old=referenceAudio;referenceAudio=null;old.onerror=old.onended=null;old.pause();}
+ window.KP_COURSE_NARRATION?.stop();
 }
+function playReferenceFile(url,onError,automatic=false){
+ stopReference();
+ try{
+   window.KP_AUDIO_SESSION?.preparePlayback();
+   const clip=new Audio(url);clip.playsInline=true;clip.preload='auto';
+   referenceAudio=clip;
+   const fail=error=>{if(referenceAudio!==clip)return;if(automatic&&error?.name==='NotAllowedError')return;onError?.();};
+   clip.onended=()=>{if(referenceAudio===clip)referenceAudio=null;};
+   clip.onerror=fail;clip.play().catch(fail);
+ }catch(error){onError?.();}
+}
+function listenReference(q,automatic=false){
+ stopReference();
+ if(automatic&&!(navigator.userActivation?.hasBeenActive??false))return;
+ const feedback=document.getElementById('feedback');
+ const fail=()=>{if(feedback?.isConnected&&questions[position]===q&&!answered)feedback.textContent='音声を再生できませんでした。もう一度お試しください。';};
+ if(feedback?.textContent==='音声を再生できませんでした。もう一度お試しください。')feedback.textContent='';
+ const known=q.course===pre4.course?fixedLessonAudio(q.audioText):null;
+ if(q.audioUrl||known){playReferenceFile(q.audioUrl||known,fail,automatic);return;}
+ speak(q.audioText,q.course===pre4.course?fail:undefined);
+}
+
 function nextLabel(){return position===questions.length-1?(reviewOnly?'復習を終える':mockPaper&&!immediateRetry?'提出して採点':'結果を見る'):'次の問題へ';}
 function buildDailyQuestion(q){const phrases=new Map(catalog.daily_phrase_bank.map(x=>[x.id,x])),p=phrases.get(q.prompt_id);return[{kind:'choice',context:q.context,prompt:'音声にぴったりの返事は？',target:'音声を聞いて選ぼう',audioText:p.simplified,choices:q.choice_ids.map(id=>{const x=phrases.get(id);return{id,label:x.simplified,pinyin:x.pinyin}}),answerId:q.answer_id,explain:`${p.simplified} → ${phrases.get(q.answer_id).simplified} · ${phrases.get(q.answer_id).ja_meaning}`,reviewKey:'daily:'+q.id,course:'practice-daily'}]}
 function loadQuestion(q){document.getElementById('pre4AnswerReading').replaceChildren();stopReference();if(window.speechSynthesis)speechSynthesis.cancel();answered=false;selected=[];document.getElementById('questionCount').textContent=`${position+1} / ${questions.length}${q.adaptiveReview?' · おさらい':''}`;document.getElementById('progressFill').style.width=`${Math.round(position/questions.length*100)}%`;const context=document.getElementById('sceneLabel'),prompt=document.getElementById('promptText'),target=document.getElementById('promptTarget'),audio=document.getElementById('listenButton'),slots=document.getElementById('answerSlots'),choices=document.getElementById('choiceGrid'),feedback=document.getElementById('feedback'),primary=document.getElementById('primaryAction'),detail=document.getElementById('answerDetail');context.textContent=q.context||'';context.hidden=!q.context;prompt.textContent=q.prompt;target.textContent=q.target||'';if(pre4Teach(q)&&q.kind!=='dictation'&&q.kind!=='order')target.innerHTML=py.target(q.target);audio.hidden=!q.audioText&&!q.audioUrl;audio.onclick=()=>listenReference(q);slots.hidden=q.kind!=='order';slots.replaceChildren();choices.replaceChildren();feedback.textContent='';feedback.className='ps-feedback';detail.textContent='';primary.disabled=true;primary.textContent=q.kind==='order'?'ことばを選んでね':(reviewOnly?'答え合わせ': '答えを選んでね');primary.onclick=()=>{if(q.kind==='order'&&!answered){checkOrder(q);return}if(!answered){return}advance()};
@@ -326,7 +348,7 @@ function loadQuestion(q){document.getElementById('pre4AnswerReading').replaceChi
  });
  if(q.kind==='order'&&window.speechSynthesis)speechSynthesis.getVoices();if(position>0)revealQuestion();else main.scrollTop=0;
  // Question navigation is a user gesture: speak promptly, without blocking choices.
- if(q.audioText||q.audioUrl)listenReference(q);
+ if(q.audioText||q.audioUrl)listenReference(q,true);
 }
 function loadDictation(q,choices,primary){
  const pad=document.createElement('div');
@@ -355,7 +377,7 @@ function offerMockFeedback(q,ok,actual){
  panel.addEventListener('toggle',()=>{
    if(!panel.open||panel.dataset.revealed)return;
    panel.dataset.revealed='true';
-   if(ok)window.KP_AUDIO_SESSION?.playCorrectAnswer?.();
+   if(ok)window.KP_AUDIO_SESSION?.playCorrectAnswer?.();else window.KP_WRONG_ANSWER_SOUND?.play();
    const correct=q.choices?.find(choice=>choice.id===q.answerId)?.label ?? q.answerId;
    panel.querySelector('summary').textContent='正誤・解説';
    panel.querySelector('.ps-pre4-question-review-body').innerHTML=`
@@ -366,7 +388,8 @@ function offerMockFeedback(q,ok,actual){
 }
 function record(q,ok,actual){
  if(adaptiveBaseTotal&&!immediateRetry&&!q.adaptiveReview&&ok)adaptiveBaseScore++;
- try{if(ok && (!mockPaper || immediateRetry) && (pre4Quiz || pre4Review || q.course===pre4.course))window.KP_AUDIO_SESSION?.playCorrectAnswer?.();
+ try{if(!ok && (!mockPaper || immediateRetry))window.KP_WRONG_ANSWER_SOUND?.play();
+ if(ok && (!mockPaper || immediateRetry) && (pre4Quiz || pre4Review || q.course===pre4.course))window.KP_AUDIO_SESSION?.playCorrectAnswer?.();
  
  if(q.course===pre4.course&&(!mockPaper||immediateRetry)){
    const detail=document.getElementById('answerDetail');if(detail.textContent)detail.innerHTML=py.explanation(detail.textContent);
