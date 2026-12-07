@@ -1,0 +1,120 @@
+/* Fixed lesson recordings for Pre-4/4. Native Mandarin only for unrecorded text. */
+(function(){
+ 'use strict';
+ const base=new URL('../../assets/audio/course-lessons/',document.currentScript.src);
+ const recordings=window.KP_COURSE_CLIPS||Object.create(null);
+ const packs=new Map(), decoded=new Map();
+ const clean=text=>String(text??'').trim().normalize('NFC');
+ const normalize=text=>clean(text).replace(/[？！。]/g,c=>({'？':'?','！':'!','。':'.'}[c]));
+ const lookup=text=>recordings[clean(text)]||recordings[normalize(text)];
+ let context,active;
+ function own(op){return active===op&&!op.stopped;}
+ function finish(op,error=false){
+  if(!own(op))return;
+  active=null;op.stopped=true;clearTimeout(op.timer);
+  op.source=null;op.utterance=null;op.callbacks.onEnd?.();
+  if(error)op.callbacks.onError?.();
+ }
+ function stop(){
+  const op=active;if(!op)return;
+  active=null;op.stopped=true;clearTimeout(op.timer);
+  if(op.source){op.source.onended=null;try{op.source.stop();}catch{}}
+  if(op.utterance){
+   op.utterance.onstart=op.utterance.onend=op.utterance.onerror=op.utterance.onboundary=null;
+   const synth=window.speechSynthesis;
+   if(synth&&(synth.speaking||synth.pending))synth.cancel();
+   window.KP_TEACHER_SPEECH?.stop();
+  }
+  op.callbacks.onEnd?.();
+ }
+ function native(op,text){
+  const synth=window.speechSynthesis;
+  if(!synth||!window.SpeechSynthesisUtterance){finish(op,true);return;}
+  let u,started=false,ticks=0;
+  try{
+   u=new SpeechSynthesisUtterance(text);op.utterance=u;
+   u.lang='zh-CN';u.rate=op.callbacks.rate??.9;
+   const voices=synth.getVoices(),chinese=voices.filter(v=>/^zh(?:[-_]|$)/i.test(v.lang));
+   u.voice=chinese.find(v=>/^zh[-_](?:CN|Hans)/i.test(v.lang)&&v.localService)||
+     chinese.find(v=>/^zh[-_](?:CN|Hans)/i.test(v.lang))||chinese.find(v=>!/^zh[-_](?:HK|YUE)/i.test(v.lang))||null;
+   if(voices.length&&!u.voice){finish(op,true);return;}
+   if(synth.paused)synth.resume();
+   u.onstart=()=>{
+    if(!own(op))return;started=true;clearTimeout(op.timer);op.callbacks.onStart?.();
+    const max=Date.now()+Math.min(35000,Math.max(6200,5000+Array.from(text).length*520));
+    const watch=()=>{if(!own(op))return;ticks=(!synth.speaking&&!synth.pending&&!synth.paused)?ticks+1:0;
+      if(ticks>=2)finish(op);else if(Date.now()>max){stop();op.callbacks.onError?.();}else op.timer=setTimeout(watch,240);};
+    op.timer=setTimeout(watch,700);
+   };
+   u.onend=()=>finish(op,!started);
+   u.onerror=()=>finish(op,true);
+   u.onboundary=e=>{if(own(op))op.callbacks.onBoundary?.(e,u.text);};
+   window.KP_TEACHER_SPEECH?.bind(u,{singleWord:op.callbacks.singleWord});
+   op.timer=setTimeout(()=>{
+    if(!own(op)||started)return;
+    stop();op.callbacks.onError?.();
+   },2600);
+   // Cancel only the player we own on a real interruption, never on an idle tap.
+   synth.speak(u);
+  }catch{finish(op,true);}
+ }
+ function pack(file){
+  if(packs.has(file))return packs.get(file);
+  const wait=fetch(new URL(file,base)).then(r=>{
+    if(!r.ok)throw Error('course audio unavailable');return r.arrayBuffer();
+  }).catch(error=>{packs.delete(file);throw error;});
+  packs.set(file,wait);return wait;
+ }
+ function decode(ctx,bytes){
+   return new Promise((resolve,reject)=>{
+    try{const pending=ctx.decodeAudioData(bytes,resolve,reject);if(pending?.then)pending.then(resolve,reject);}
+    catch(error){reject(error);}
+   });
+ }
+ function findBuffer(ctx, clip, slow){
+   const [name,start,length,slowStart,slowLength]=clip;
+   const offset=slow&&slowLength?slowStart:start; const count=slow&&slowLength?slowLength:length;
+   const key=name+':'+offset+':'+count;
+   if(decoded.has(key)){const v=decoded.get(key);decoded.delete(key);decoded.set(key,v);return v;}
+   const wait=pack(name).then(buffer=>{
+     if(offset<0||count<1||offset+count>buffer.byteLength)throw Error('invalid course audio range');
+     return decode(ctx,buffer.slice(offset,offset+count));
+   }).catch(error=>{decoded.delete(key);throw error;});
+   decoded.set(key,wait);if(decoded.size>36)decoded.delete(decoded.keys().next().value);return wait;
+ }
+ function play(text,callbacks={}){
+   stop();const parts=(Array.isArray(text)?text:[text]).map(clean).filter(Boolean);
+   if(!parts.length)return;
+   const op={stopped:false,callbacks,utterance:null,source:null,timer:null};active=op;
+   window.KP_AUDIO_SESSION?.preparePlayback();
+   const clips=parts.map(lookup);
+   const Ctx=window.AudioContext||window.webkitAudioContext;
+   if(!Ctx||!clips.every(Boolean)){native(op,parts.join(''));return;}
+   try{
+    if(!context||context.state==='closed')context=new Ctx();
+    const ctx=context;
+    const resumed=ctx.state==='running'?Promise.resolve():ctx.resume();
+    op.timer=setTimeout(()=>{if(own(op)){stop();op.callbacks.onError?.();}},8000);
+    Promise.all([resumed,Promise.all(clips.map(clip=>findBuffer(ctx,clip,(callbacks.rate??.9)<.75)))])
+     .then(([,buffers])=>{
+      if(!own(op))return;
+      if(ctx.state!=='running')throw Error('audio context suspended');
+      clearTimeout(op.timer);
+      let i=0;
+      function next(){
+        if(!own(op))return;
+        if(i===buffers.length){finish(op);return;}
+        const src=ctx.createBufferSource();
+        src.buffer=buffers[i++];src.connect(ctx.destination);op.source=src;
+        const wait=i===1?0.012:.09;
+        src.onended=()=>{src.disconnect();if(own(op))next();};
+        src.start(ctx.currentTime+wait);if(i===1)callbacks.onStart?.();
+      }
+      next();
+     })
+     .catch(()=>{if(own(op)){clearTimeout(op.timer);native(op,parts.join(''));}});
+   }catch{native(op,parts.join(''));}
+ }
+ window.KP_COURSE_NARRATION={play,stop};
+ window.addEventListener('pagehide',stop);
+})();

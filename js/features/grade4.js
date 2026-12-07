@@ -101,25 +101,20 @@ window.KP_PRE4_LOOKUP.mount(main,()=>dictionary);
 const line=(zh,ja)=>'<div><p class="pre4-lookup-sentence g4-cn" lang="zh-Hans">'+escape(zh)+'</p><p class="jp">'+escape(ja)+'</p></div>';
 const card=body=>'<section class="g4-card">'+body+'</section>';
 const link=(url,title)=>'<a class="g4-go" href="'+url+'">'+title+'</a>';
-function show(body){window.KP_TEACHER_SPEECH?.stop();window.speechSynthesis?.cancel();main.innerHTML=body;main.classList.add('pre4-journey');main.removeAttribute('aria-busy');window.scrollTo(0,0);}
+function show(body){window.KP_COURSE_NARRATION.stop();main.innerHTML=body;main.classList.add('pre4-journey');main.removeAttribute('aria-busy');window.scrollTo(0,0);}
 function button(title,action,primary=false){return '<button type="button" data-act="'+action+'" class="'+(primary?'primary':'')+'">'+escape(title)+'</button>';}
-function speak(text, onError, singleWord=false){
- if(!window.speechSynthesis){onError?.();return;}
- window.KP_TEACHER_SPEECH?.stop();
- speechSynthesis.cancel();
- window.KP_AUDIO_SESSION?.preparePlayback();
- const utterance=new SpeechSynthesisUtterance(text);
- utterance.lang='zh-CN';
- utterance.rate=.9;
- const voice=speechSynthesis.getVoices().find(v=>/^zh[-_](CN|Hans)/i.test(v.lang));
- if(voice)utterance.voice=voice;
- window.KP_TEACHER_SPEECH?.bind(utterance, {singleWord});
- utterance.addEventListener('error',event=>{
-   if(!['interrupted','canceled'].includes(event.error))onError?.();
- });
- speechSynthesis.speak(utterance);
+function speak(text,onError,singleWord=false){
+ const status=main.querySelector('[data-course-audio-status]');
+ if(status)status.textContent='';
+ window.KP_COURSE_NARRATION.play(text,{rate:.9,singleWord,onError:onError||(()=>{
+   if(status?.isConnected){status.textContent='音声を再生できませんでした。もう一度お試しください。';return;}
+   const container=main.querySelector('.g4-card');
+   if(!container)return;
+   const note=document.createElement('p');
+   note.dataset.courseAudioStatus='';note.setAttribute('role','status');
+   note.textContent='音声を再生できませんでした。もう一度お試しください。';container.prepend(note);
+ })});
 }
-window.addEventListener('pagehide',()=>window.speechSynthesis?.cancel());
 let progress;
 function map(){
  const world=stage<0;
@@ -391,7 +386,7 @@ main.addEventListener('click',e=>{
    return;
  }
  if(action==='load'){review();return;}
- if(action==='audio'||action==='word'){const r=lessons[lesson];speak(action==='audio'?r[4]+r[6]:(e.target.closest('[data-act]').dataset.word||r[1]), undefined, action==='word');return;}
+ if(action==='audio'||action==='word'){const r=lessons[lesson];speak(action==='audio'?[r[4],r[6]]:(e.target.closest('[data-act]').dataset.word||r[1]), undefined, action==='word');return;}
  if(action==='start'){startLesson().catch(()=>show(card('練習を開けませんでした。'+link(location.search,'もう一度'))));return;}
  if(action==='retry'){queue=[...missed];position=score=0;reviewing=true;question();return;}
  const q=exercise(queue[position]);

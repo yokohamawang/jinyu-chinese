@@ -285,20 +285,18 @@
     });
     main.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{
       const status=b.closest('.station-line').querySelector('[role=status]');
-      if(!window.speechSynthesis){status.textContent='中国語音声を利用できません。';return;}
-      const i=Number(b.dataset.play);speechSynthesis.cancel();
-      main.querySelectorAll('.station-line.is-speaking').forEach(el=>el.classList.remove('is-speaking'));
+      const i=Number(b.dataset.play);
+      status.textContent='';
       const line=b.closest('.station-line');const glyphs=Array.from(line.querySelectorAll('.pre4-ruby'));
-      glyphs.forEach(el=>el.classList.remove('is-reading'));
       const clear=()=>{line.classList.remove('is-speaking');glyphs.forEach(el=>el.classList.remove('is-reading'));};
-      const utterance=new SpeechSynthesisUtterance(lines[i].join('')+(endings[i] || ''));
-      utterance.lang='zh-CN';utterance.rate=Number(document.getElementById('stationRate').value);
-      utterance.onstart=()=>line.classList.add('is-speaking');
-      utterance.onboundary=e=>{const offset=Array.from(utterance.text.slice(0,e.charIndex)).filter(c=>/\p{Script=Han}/u.test(c)).length;glyphs.forEach((el,j)=>el.classList.toggle('is-reading',j===offset));};
-      utterance.onend=clear;utterance.onerror=e=>{clear();if(!['interrupted','canceled'].includes(e.error))status.textContent='音声を再生できませんでした。';};
-      window.KP_AUDIO_SESSION?.preparePlayback();(window.KP_TEACHER_SPEECH?.bind(utterance),speechSynthesis.speak(utterance));
+      window.KP_COURSE_NARRATION.play(lines[i].join('')+(endings[i] || ''),{
+        rate:Number(document.getElementById('stationRate').value),
+        onStart:()=>line.classList.add('is-speaking'),
+        onBoundary:(event,words)=>{const offset=Array.from(words.slice(0,event.charIndex)).filter(c=>/\p{Script=Han}/u.test(c)).length;glyphs.forEach((el,j)=>el.classList.toggle('is-reading',j===offset));},
+        onEnd:clear,
+        onError:()=>{if(status.isConnected)status.textContent='音声を再生できませんでした。もう一度お試しください。';},
+      });
     });
-    window.addEventListener('pagehide',()=>window.speechSynthesis?.cancel(),{once:true});
   }
 
   async function start() {
