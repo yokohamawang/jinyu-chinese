@@ -2,31 +2,40 @@ import catalog from './questions.mjs?v=301.597';
 const $=id=>document.getElementById(id);
 const param=new URLSearchParams(location.search).get('station')||'';
 const station=/^\d{2}-\d{2}$/.test(param)?catalog[param]:null;
-const chapters={
- '03':['小音の時刻シアター','時計と街の一日','time','../week-calendar/painting.webp','../cable-trip/finished.webp'],
- '04':['小音のまちマップ','切符を手に、街へ出よう','../cable-trip/greet.webp','../cable-trip/tools.webp','../cable-trip/finished.webp'],
- '05':['小音の買いもの通り','店先で、ほしいものを伝える','../snack-shop/greet.webp','../snack-shop/tools.webp','../snack-shop/painting.webp'],
- '06':['小音の放課後教室','学校で使える中国語','../classroom-stage/classroom.webp','../classroom-stage/globe.webp','../classroom-stage/birthday.webp'],
- '07':['小音の忘れものカウンター','持ちものを見つけて話そう','../photo-studio/friend.webp','../cable-trip/tools.webp','../photo-studio/dad.webp'],
- '08':['小音の一日フィルム','ふだんの行動をことばに','../week-calendar/tools.webp','../snack-shop/painting.webp','../week-calendar/painting.webp'],
- '09':['小音と空のことば','天気と気持ちを伝えよう','../rain-relay/lane.webp','../rain-relay/clearing.webp','../lantern-meet/night.webp'],
- '10':['小音のセリフ工房','ひとことずつ、文をつないで','../mural/greet.webp','../mural/tools.webp','../mural/finished.webp'],
- '11':['小音のことばスタジオ','疑問・助詞・量詞を使ってみよう','../cable-trip/tools.webp','../snack-shop/greet.webp','../mural/painting.webp']
-};
+const chapters={"03":"小音の時計とカレンダー","04":"小音のまち歩き","05":"小音の買いもの通り","06":"小音の学校生活","07":"小音の暮らし","08":"小音の一日フィルム","09":"小音のひとこと日記","10":"小音のセリフ工房","11":"小音のことばスタジオ"};
+const atlasIndex=Object.keys(catalog).indexOf(param);
+const clocks={'03-07-3':[10.5,20.5,15.5,3,0],'03-08-2':[50.5,31.4,31.5,5,0],'04-03-3':[89.6,23.2,18.4,9,0],'04-05-3':[88.4,13.9,13.4,7,0],'03-12-3':[79.1,30.2,29.9,9,10],'03-13-2':[49.9,23.4,24.6,3,0],'08-02-2':[69.1,21,20.2,6,0]};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 if(!station){
  $('title').textContent='この駅は見つかりませんでした';
  $('intro-title').textContent='学習ロードから駅を選んでください。';$('start').hidden=true;
 } else main(station,chapters[param.slice(0,2)]);
-function main({chars,questions},[title,setting,...art]){
+function main({chars,questions},title){
  const scene=$('scene'),img=$('art'),audio=$('voice'),opts=$('options'),target=$('prompt');
- const loaded=art.map(src=>{const i=new Image();i.src=src==='time'?'time.webp':src;return i;});
+ const atlasFile=String(Math.floor(atlasIndex/4)+1).padStart(2,'0');
+ const setFrame=i=>{
+   scene.style.setProperty('--art-x',String(i));
+   $('setting').textContent='場面 '+String(i+1).padStart(2,'0');
+   const clock=$('scene-clock'), data=clocks[questions[i].audio];
+   clock.hidden=!data;
+   if(data){
+     const [x,y,d,h,m]=data;
+     clock.style.cssText='left:'+x+'%;top:'+y+'%;width:'+d+'%';
+     const ticks=Array.from({length:12},(_,n)=>'<path d="M50 14v'+(n%3===0?8:4)+'" transform="rotate('+(n*30)+' 50 50)"/>').join('');
+     clock.innerHTML='<svg width="100%" height="100%" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#553018"/><circle cx="50" cy="50" r="46" fill="#c88c49"/><circle cx="50" cy="50" r="41" fill="#f6e5bc"/><g stroke="#6c4626" stroke-width="2.1" stroke-linecap="round">'+ticks+'</g><g stroke="#432c1c" stroke-linecap="round"><path d="M50 50V29" stroke-width="5" transform="rotate('+(h*30+m/2)+' 50 50)"/><path d="M50 50V19" stroke-width="3" transform="rotate('+(m*6)+' 50 50)"/></g><circle cx="50" cy="50" r="3.4" fill="#432c1c"/></svg>';
+   }
+
+ };
+ scene.style.setProperty('--art-y',String(atlasIndex%4));
+ img.addEventListener('load',()=>{img.hidden=false;});
+ img.addEventListener('error',()=>{img.hidden=true;});
+ img.src='./scenes/reel-'+atlasFile+'.webp?v=301.598';
  const samples=questions.map(q=>'./audio/'+q.audio+'.mp3?v=301.597');
  let generation=0,stopAudio=()=>{},slow=false,idx=0,phase='intro',progress=0,fellBack=false,miss=0,run=0;
  const punc=s=>!/[\p{Script=Han}]/u.test(s);
- $('title').textContent=title;$('intro-title').textContent=chars.join('・')+'の駅';$('setting').textContent=setting;document.title=title+' | KoePanda';
- $('stamp').textContent=chars.join(' · ');img.src=loaded[0].src;
+ $('title').textContent=title;$('intro-title').textContent=chars.join('・')+'の駅';setFrame(0);document.title=title+' | KoePanda';
+ $('stamp').textContent=chars.join(' · ');
  document.querySelector('main').dataset.chapter=param.slice(0,2);
  const film=questions.map(()=>document.createElement('i'));$('film').replaceChildren(...film);
  const spoken=(src,rate)=>new Promise(resolve=>{
@@ -100,7 +109,7 @@ function main({chars,questions},[title,setting,...art]){
  function render(){
   if(idx>=questions.length){finish();return;}
   generation++;stopAudio();progress=0;miss=0;phase='question';scene.classList.remove('hit');scene.dataset.act=idx;
-  img.src=loaded[idx].src;
+  setFrame(idx);
   $('intro').hidden=true;$('game').hidden=false;$('done').hidden=true;
   $('counter').textContent=String(idx+1).padStart(2,'0')+' / 03';
   $('tip').textContent=arranging()?'聞こえた順に、文をつなごう。':'聞いて、空欄にことばを入れよう。';
@@ -136,12 +145,12 @@ function main({chars,questions},[title,setting,...art]){
   generation++;stopAudio();phase='done';$('game').hidden=true;$('done').hidden=false;
   $('recap').replaceChildren(...questions.map((q,i)=>{
    const row=document.createElement('div');row.className='recap';const text=document.createElement('div'),cn=document.createElement('strong'),j=document.createElement('small');cn.lang='zh-Hans';cn.textContent=q.line;j.textContent=q.meaning;text.append(cn,j);
-   const b=document.createElement('button');b.textContent='♪ 聞く';b.setAttribute('aria-label',q.line+'を聞く');b.onclick=async()=>{const ok=await spoken(samples[i],slow ? .78 : 1);if(!ok&&phase==='done'){const title=$('done').querySelector('h2');title.textContent='音が出ないときは、もう一度押してね。';}};
+   const b=document.createElement('button');b.textContent='♪ 聞く';b.setAttribute('aria-label',q.line+'を聞く');b.onclick=async()=>{setFrame(i);const ok=await spoken(samples[i],slow ? .78 : 1);if(!ok&&phase==='done'){const title=$('done').querySelector('h2');title.textContent='音が出ないときは、もう一度押してね。';}};
    row.append(text,b);return row;
   }));
   if(fellBack)$('done').querySelector('h2').textContent='三つの場面を確認して聞き直そう。';
  }
- function begin(){idx=0;run++;fellBack=false;$('done').querySelector('h2').textContent='三つの場面がつながったよ！';film.forEach(i=>{i.classList.remove('filled');i.textContent='';i.removeAttribute('title');});render();}
+ function begin(){idx=0;run++;fellBack=false;$('done').querySelector('h2').textContent='三つの場面を練習できたよ！';film.forEach(i=>{i.classList.remove('filled');i.textContent='';i.removeAttribute('title');});render();}
  $('start').onclick=$('restart').onclick=begin;
  $('replay').onclick=hintVoice;
  $('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',String(slow));hintVoice();};
