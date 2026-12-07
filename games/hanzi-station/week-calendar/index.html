@@ -1,0 +1,18 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3ebd8"><title>小音のことばカレンダー｜KoePanda</title><meta name="description" content="今・天・星。絵を見て、中国語を聞いて、ことばをつなごう。"><link rel="stylesheet" href="./calendar.css"></head>
+<body><main>
+<header class="mast"><div><p class="eyebrow">KOEPANDA <span> / </span> 時刻・日付</p><h1>小音のことばカレンダー</h1></div><span class="station" lang="zh-Hans">今・天・星</span></header>
+<div id="movie" class="movie" data-scene="greet">
+ <div class="art" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div><div class="art-finished" aria-hidden="true"></div><div class="fold" aria-hidden="true"></div>
+ <div class="meta"><span id="act">今週のものがたり</span><span id="count">0 / 4</span></div>
+ <div id="calendar" class="calendar" aria-label="ものがたりの曜日" hidden><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span></div>
+ <section id="intro" class="intro"><p class="eyebrow">絵を見て、聞いて、文をつくろう</p><p class="lead">小音の一週間</p><button id="start" class="primary">音ありではじめる</button></section>
+ <section id="stage" class="stage" hidden><div id="guide" class="guide"></div><div id="slots" class="slots" aria-label="解答欄"></div>
+  <div id="result" class="result" hidden><strong id="result-zh" lang="zh-Hans"></strong><span id="result-ja"></span><span id="note" hidden></span></div>
+ </section>
+ <section id="ending" class="intro" hidden><p class="eyebrow">4 / 4 できました</p><p class="lead">日曜日は、いっしょに読書！</p><div class="end-actions"><button id="restart" class="primary">もう一度練習する</button><button id="end-replay" class="replay">♪ さいごの文を聞く</button></div></section>
+</div>
+<section id="deck" class="deck" hidden><div class="deck-top"><div id="track" class="track" aria-label="進行状況"></div><div class="controls"><button class="replay" id="replay">♪ もう一度聞く</button><button class="replay" id="slow">ゆっくり</button></div></div>
+<div id="tiles" class="tiles"></div><p id="hint" class="hint" role="status"></p></section>
+<nav aria-label="戻る" style="text-align:center;padding:15px 0 0"><a style="display:inline-block;padding:10px;color:inherit" href="../../../hanzi-practice.html">← 学習ロードに戻る</a></nav>
+<footer>時間制限なし <span>·</span> 学習記録には入りません</footer><audio id="voice" preload="auto"></audio>
+</main><script type="module" src="./calendar.mjs"></script></body></html>

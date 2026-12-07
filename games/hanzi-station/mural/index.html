@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#18332b">
+<title>小音のみんなの壁画｜KoePanda</title>
+<meta name="description" content="国・咱・们。中国語のことばをつないで、大きな絵を完成させよう。">
+<link rel="stylesheet" href="./mural.css">
+</head>
+<body>
+<main>
+<header class="mast"><div><p class="eyebrow">KOEPANDA <span> / </span> なかよしタウン</p><h1>小音のみんなの壁画</h1></div><span class="station" lang="zh-Hans">国・咱・们</span></header>
+<div id="movie" class="movie" data-scene="greet">
+ <div id="art" class="art" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>
+ <div class="art-finished" aria-hidden="true"></div><div class="fold" aria-hidden="true"></div>
+ <div class="meta"><span id="act">はじめまして</span><span id="count">0 / 5</span></div>
+ 
+ <section id="intro" class="intro">
+  <p class="eyebrow">ことばで色をあつめよう</p>
+  <p class="lead">みんなで<br>大きな絵を描こう。</p>
+  <button id="start" class="primary">音ありではじめる</button>
+ </section>
+ <section id="stage" class="stage" hidden>
+  <div id="guide" class="guide"></div>
+  <div id="slots" class="slots" aria-label="解答欄"></div>
+  <div id="result" class="result" hidden>
+   <span id="result-py"></span><strong id="result-zh" lang="zh-Hans"></strong><span id="result-ja"></span><span id="note" hidden></span>
+  </div>
+ </section>
+ <section id="ending" class="intro" hidden>
+  <p class="eyebrow">5 / 5 色がそろいました</p>
+  <p class="lead">みんなの絵、完成！</p>
+
+  <button id="restart" class="primary">もう一度あそぶ</button>
+ </section>
+</div>
+<section id="deck" class="deck" hidden>
+ <div class="deck-top"><div id="track" class="track" aria-label="進行状況"></div><button class="replay" id="replay">♪ もう一度聞く</button></div>
+ <div id="tiles" class="tiles"></div>
+ <p id="hint" class="hint" role="status"></p>
+</section>
+<nav aria-label="戻る" style="text-align:center;padding:15px 0 0"><a style="display:inline-block;padding:10px;color:inherit" href="../../../hanzi-practice.html">← 学習ロードに戻る</a></nav>
+<footer>時間制限なし <span>·</span> 学習記録には入りません</footer>
+<audio id="voice" preload="auto"></audio>
+</main>
+<script type="module" src="./mural.mjs"></script>
+</body>
+</html>

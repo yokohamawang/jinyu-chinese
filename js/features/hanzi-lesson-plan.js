@@ -11,7 +11,11 @@
    'pre4-u02-l01':['photo-studio/index.html?v=301.588','小音の写真館 · 自由にあそぶ'],
    'pre4-u02-l02':['rain-relay/index.html?v=301.588','雨の日リレー · 自由にあそぶ'],
    'pre4-u02-l03':['classroom-stage/index.html?v=301.588','小音の教室シアター · 自由にあそぶ'],
-   'pre4-u02-l04':['travel-book/index.html?v=301.588','小音のことば旅行ブック · 自由にあそぶ']
+   'pre4-u02-l04':['travel-book/index.html?v=301.588','小音のことば旅行ブック · 自由にあそぶ'],
+   'pre4-u02-l05':['mural/index.html?v=301.591','小音のみんなの壁画 · 自由にあそぶ'],
+   'pre4-u03-l01':['week-calendar/index.html?v=301.591','小音のことばカレンダー · ことばの練習'],
+   'pre4-u03-l02':['cable-trip/index.html?v=301.591','小音のロープウェイ · ことばの練習'],
+   'pre4-u03-l03':['snack-shop/index.html?v=301.591','小音のおやつ屋さん · ことばの練習']
  });
  async function getStatus(unitId){
    try{const client=await window.KP_ACCOUNT_API?.getClient?.();const auth=client?(await client.auth.getUser()).data:null;if(!auth?.user)return window.KP_HANZI_GUEST?.checks(unitId)||{};

@@ -1,0 +1,20 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3ebd8"><title>小音のロープウェイ｜KoePanda</title><meta name="description" content="期・一・两。絵を見て、中国語を聞いて、ことばをつなごう。"><link rel="stylesheet" href="./trip.css"></head>
+<body><main>
+<header class="mast"><div><p class="eyebrow">KOEPANDA <span> / </span> 時刻・日付</p><h1>小音のロープウェイ</h1></div><span class="station" lang="zh-Hans">期・一・两</span></header>
+<div id="movie" class="movie" data-scene="greet">
+ <div class="art" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div><div class="art-finished" aria-hidden="true"></div><div class="fold" aria-hidden="true"></div>
+ <div class="meta"><span id="act">山のロープウェイ</span><span id="count">0 / 5</span></div>
+ <div id="trip-pass" class="trip-pass" aria-label="旅のしるし" hidden><span id="pass-day">曜日</span><span id="pass-tickets">きっぷ</span><span id="pass-time">時刻</span></div>
+ <div id="ticket-show" class="ticket-show" aria-hidden="true" hidden></div>
+ <div id="clock-show" class="clock-show" aria-hidden="true" hidden></div>
+ <section id="intro" class="intro"><p class="eyebrow">絵を見て、聞いて、文をつくろう</p><p class="lead">きっぷを買って、山へ行こう。</p><button id="start" class="primary">音ありではじめる</button></section>
+ <section id="stage" class="stage" hidden><div id="guide" class="guide"></div><div id="slots" class="slots" aria-label="解答欄"></div>
+  <div id="result" class="result" hidden><strong id="result-zh" lang="zh-Hans"></strong><span id="result-ja"></span><span id="note" hidden></span></div>
+ </section>
+ <section id="ending" class="intro" hidden><p class="eyebrow">5 / 5 できました</p><p class="lead">山へ、しゅっぱつ！</p><div class="end-actions"><button id="restart" class="primary">もう一度練習する</button><button id="end-replay" class="replay">♪ さいごの文を聞く</button></div></section>
+</div>
+<section id="deck" class="deck" hidden><div class="deck-top"><div id="track" class="track" aria-label="進行状況"></div><div class="controls"><button class="replay" id="replay">♪ もう一度聞く</button><button class="replay" id="slow">ゆっくり</button></div></div>
+<div id="tiles" class="tiles"></div><p id="hint" class="hint" role="status"></p></section>
+<nav aria-label="戻る" style="text-align:center;padding:15px 0 0"><a style="display:inline-block;padding:10px;color:inherit" href="../../../hanzi-practice.html">← 学習ロードに戻る</a></nav>
+<footer>時間制限なし <span>·</span> 学習記録には入りません</footer><audio id="voice" preload="auto"></audio>
+</main><script type="module" src="./trip.mjs"></script></body></html>
