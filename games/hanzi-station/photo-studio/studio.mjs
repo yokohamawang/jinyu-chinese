@@ -23,11 +23,11 @@ const rounds=[
 ];
 let attempt=0,index=0,muted=false,busy=false,errors=0,shots=[],active=null,run=0;
 const playback=$('#studio-audio');
-const warm=Object.fromEntries(Object.entries(words).map(([k,w])=>{const a=new Audio('audio/'+w.audio+'.mp3');a.preload='auto';return[k,a]}));
+const warm=Object.fromEntries(Object.entries(words).map(([k,w])=>{const a=new Audio('audio/'+w.audio+'.mp3?v=301.592');a.preload='auto';return[k,a]}));
 function play(key,isPhrase=false) {
  if(active){active.pause();active.currentTime=0;active=null;}
  if(muted)return Promise.resolve();
- const a=playback,src=isPhrase?new URL('audio/'+key+'.mp3',document.baseURI).href:warm[key].src;
+ const a=playback,src=isPhrase?new URL('audio/'+key+'.mp3?v=301.592',document.baseURI).href:warm[key].src;
  if(a.src!==src)a.src=src;
  active=a;
  return new Promise(resolve=>{

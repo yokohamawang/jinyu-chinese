@@ -136,12 +136,44 @@ function say(txt,rate=.76,cb=()=>{}){
  try{const go=window.KP_AUDIO_SESSION?.speakMandarin;if(!go)end(true);else {const v=go(txt,{rate,immediate:true,onStart:()=>{if(ticket===serial)$('#listen').setAttribute('aria-busy','true');},onEnd:()=>end(),onError:()=>end(true)});if(ticket===serial)voice=v;}}
  catch{end(true);}
 }
+let sentencePlayer=null;
+const sentenceClips={
+ '你好！':'nihao','谢谢你！':'xiexieni','欢迎你！':'huanyingni','今天真好！':'jintianzhenhao',
+ '谢谢你的帮助！':'xiexiebangzhu','你来了！':'nilaile','不用谢！':'buyongxie','客人来了。':'kerenlaile',
+ '今天的天气很好。':'tianqihenhao','不要着急。':'buyaozhaoji','欢迎客人！':'huanyingkeren',
+ '空气很清新。':'kongqihenqingxin','不客气！':'bukeqi',
+ '对不起！':'duibuqi',
+ '你说得对。':'ni-shuo-de-dui',
+ '起来吧！':'qilai-ba',
+ '明天再见！':'mingtian-zaijian',
+ '我七点起床。':'wo-qidian-qichuang',
+ '请再说一遍。':'qing-zai-shuo-yibian',
+ '再来一次！':'zai-lai-yici'
+};
+function saySentence(q,cb=()=>{}){
+ stopVoice();const ticket=serial;
+ const end=(bad=false)=>{if(ticket!==serial)return;stopVoice();cb(bad);};
+ const clip=sentenceClips[line(q)];
+ if(!clip){end(true);return;}
+ try{
+  const audio=sentencePlayer??=new Audio();
+  const src=new URL('./audio/'+(third?'bridge-zh/':'sentences-zh/')+clip+'.mp3?v=301.592',import.meta.url).href;
+  if(audio.src!==src)audio.src=src;
+  audio.currentTime=0;
+  audio.onplaying=()=>{if(ticket===serial)$('#listen').setAttribute('aria-busy','true');};
+  audio.onended=()=>end();audio.onerror=()=>end(true);
+  voice=()=>{audio.onplaying=audio.onended=audio.onerror=null;audio.pause();};
+  wait=setTimeout(()=>end(true),3200);
+  window.KP_AUDIO_SESSION?.preparePlayback?.();
+  audio.play().catch(()=>end(true));
+ }catch{end(true);}
+}
 function read(automatic=false){
  const q=queue[index];if(!q||unlocked)return;
  if(recognition){say(q.fill,.76,bad=>{if(bad)$('#feedback').textContent='音が出なくても、お手本を見て続けられるよ。';});return;}
- // Read the surrounding words, not the answer.
- const bits=[q.before,q.after].map(s=>s.replace(/^[！，。]+/,'' )).filter(s=>/\p{Script=Han}/u.test(s));
- if(bits.length)say(bits.join('，'),.68,bad=>{if(bad)$('#feedback').textContent=automatic?'音が出ないときは「もう一度聞く」を押してね。':'音声を再生できません。手紙のヒントで続けられます。';});
+ const readResult=bad=>{if(bad)$('#feedback').textContent=automatic?'音が出ないときは「もう一度聞く」を押してね。':'音声を再生できません。手紙のヒントで続けられます。';};
+ // Hide the answer visually, but play the complete prompt.
+ saySentence(q,readResult);
 }
 function reset(){
  clearTimeout(land);clearTimeout(rebound);stopVoice();
@@ -198,7 +230,8 @@ function deliver(h){
  $('#feedback').textContent=third?'道がつながった！':recognition?'看板がついた！':second?'ことばが伝わった！':'切手がぴったり。とどいた！';
  $('#post-ink').textContent=third?'道 '+count+' / '+queue.length:recognition?'とどけた字 '+stamps.size+' / 3':second?'窓口 '+count+' 件':'切手 '+stamps.size+' / 3';},recognition?330:720);
  if(recognition){rebound=setTimeout(()=>{index++;render();},pace);return;}
- say(line(q),.73,()=>{rebound=setTimeout(()=>{index++;render();},Math.max(160,pace-(performance.now()-began)));});
+ const advance=()=>{rebound=setTimeout(()=>{index++;render();},Math.max(160,pace-(performance.now()-began)));};
+ saySentence(q,advance);
 }
 function finish(){
  unlocked=true;$('#letter').hidden=true;$('#feedback').textContent='';

@@ -23,7 +23,7 @@ function audio(key,rate=1) {
   const end=()=>finish(true),fail=()=>finish(false);
   cancelAudio=()=>{finish(false);voice.pause()};
   voice.addEventListener('ended',end,{once:true});voice.addEventListener('error',fail,{once:true});
-  voice.src='./audio/'+key+'.mp3';voice.playbackRate=rate;timeout=setTimeout(()=>{voice.pause();finish(false)},9500);
+  voice.src='./audio/'+key+'.mp3?v=301.592';voice.playbackRate=rate;timeout=setTimeout(()=>{voice.pause();finish(false)},9500);
   try {voice.play().catch(fail);}catch{fail()}
  })
 }

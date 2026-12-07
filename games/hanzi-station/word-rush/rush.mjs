@@ -54,24 +54,86 @@ const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const acClass=window.AudioContext||window.webkitAudioContext;
 let context=null;
 try{if(acClass)context=new acClass();}catch{}
+const loadClip=(name)=>{
+ const clip={buffer:null};
+ if(context)fetch("./audio/"+name+".mp3?v=301.592").then(res=>{if(!res.ok)throw Error();return res.arrayBuffer()}).then(b=>context.decodeAudioData(b)).then(b=>{clip.buffer=b}).catch(()=>{});
+ return clip;
+};
 const clips=Object.fromEntries(rounds.map(r=>{
- const url="./audio/"+r.audio+".mp3", fallback=new Audio("./audio/"+r.audio+"-tap.mp3"); fallback.preload="auto";
- const clip={fallback,buffer:null};
- if(context)fetch(url).then(res=>{if(!res.ok)throw Error();return res.arrayBuffer()}).then(b=>context.decodeAudioData(b)).then(b=>{clip.buffer=b}).catch(()=>{});
+ const clip=loadClip(r.audio), fallback=new Audio("./audio/"+r.audio+"-tap.mp3?v=301.592"); fallback.preload="auto";
+ clip.fallback=fallback;
  return [r.audio,clip];
 }));
+const carClips=Object.fromEntries(Object.entries({"人":"ren2","空":"kong1","错":"cuo4"}).map(([char,name])=>[char,loadClip(name)]));
+let audioEnabled=false, passingVoice=null, resultVoice=null;
+const resumeAudio=()=>{
+ if(context&&context.state!=="running")context.resume().catch(()=>{});
+};
+root.addEventListener("click",e=>{
+ if(!e.isTrusted)return;
+ audioEnabled=true;resumeAudio();
+},true);
+const scheduleClip=(clip,ms=0)=>{
+ if(!context||context.state==="closed"||!clip.buffer)return null;
+ const source=context.createBufferSource();
+ source.buffer=clip.buffer;source.connect(context.destination);
+ source.start(context.currentTime+ms/1000);
+ return source;
+};
+function stopPassingVoice(){
+ if(!passingVoice)return;
+ try{passingVoice.stop();}catch{}
+ passingVoice=null;
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopPassingVoice();});
 const clipAtImpact=(key,ms)=>{
  const c=clips[key];
- if(context&&c.buffer){
-   try{context.resume().catch(()=>{});const s=context.createBufferSource();s.buffer=c.buffer;s.connect(context.destination);s.start(context.currentTime+ms/1000);return;}catch{}
- }
- // Invoke play during the user gesture even if Web Audio did not preload.
+ stopPassingVoice();
+ // A completed word always owns the audio channel, including while waiting for impact.
+ try{
+   const source=scheduleClip(c,ms);
+   if(source){
+     resultVoice=source;
+     source.onended=()=>{if(resultVoice===source)resultVoice=null;};
+     return;
+   }
+ }catch{}
+ // Keep the existing gesture-time fallback for a completed word.
  c.fallback.currentTime=0;c.fallback.play().catch(()=>{});
 };
 let run=makeRun(), shot=null, burst=[], sparks=[], lockAt=0, pos=0, last=0, sx=1, sy=1;
 let camera=-48, visibleIndex=-1;
 const getCars=()=>allSlots[run.index], getChars=()=>allChars[run.index];
 const convoyX=(index)=>((index*spacing-camera+loopLength/2)%loopLength+loopLength)%loopLength-loopLength/2;
+// Start only while this printed glyph is comfortably visible. An empty answer
+// slot and already-completed pairs never give away the word during a pass.
+const heardOnPass=rounds.map(()=>false);
+const printedCenters=rounds.map((r,i)=>{
+ const slot=r.target===0?1:0;
+ return Number(allChars[i][slot].getAttribute("x"))+Number(allSlots[i][slot].dataset.shift||0);
+});
+function voicePassingCar(){
+ const candidates=[];
+ rounds.forEach((r,i)=>{
+   const x=printedCenters[i]+convoyX(i);
+   if(x<200||x>510){heardOnPass[i]=false;return;}
+   if(!heardOnPass[i]&&!run.completed.has(i)&&(!reduced||i===visibleIndex))candidates.push({i,x,clip:carClips[r.given]});
+ });
+ if(!audioEnabled||context?.state!=="running"||document.hidden||run.phase!=="ready"||passingVoice||resultVoice||
+    Object.values(clips).some(c=>!c.fallback.paused&&!c.fallback.ended))return;
+ // If several cars are visible, prefer the one closest to the center.
+ candidates.sort((a,b)=>Math.abs(a.x-320)-Math.abs(b.x-320));
+ const next=candidates.find(({clip})=>clip?.buffer);
+ if(!next)return;
+ try{
+   const source=scheduleClip(next.clip);
+   if(!source)return;
+   heardOnPass[next.i]=true;
+   passingVoice=source;
+   source.onended=()=>{if(passingVoice===source)passingVoice=null;};
+ }catch{}
+}
+
 function measure(){sx=root.clientWidth/640;sy=root.clientHeight/620;}
 new ResizeObserver(measure).observe(root);measure();
 function sync(){
@@ -151,6 +213,7 @@ function done(){
  announce.textContent="ことばが 3 つ つながった！";
 }
 $("replay").addEventListener("click",()=>{
+ stopPassingVoice();heardOnPass.fill(false);
  run=makeRun();lockAt=0;camera=-48;visibleIndex=-1;announce.textContent=""; $("launch").hidden=false;$("final").hidden=true;aim();
  pods[0].focus({preventScroll:true});
 });
@@ -221,6 +284,7 @@ function frame(now){
  }
  burst=burst.filter(o=>{let p=left((now-o.t)/365);if(p>=1){o.ring.remove();return false;}o.ring.style.transform="translate3d("+o.x+"px,"+o.y+"px,0) scale("+(1+p*(reduced?.35:1.7))+")";o.ring.style.opacity=1-p;return true;});
  sparks=sparks.filter(o=>{let p=left((now-o.t)/460);if(p>=1){o.node.remove();return false;}const k=reduced?.22:1; o.node.style.transform="translate3d("+(o.x+o.dx*p*k)+"px,"+(o.y+o.dy*p*k+p*p*12)+"px,0) rotate("+o.angle+"rad)";o.node.style.opacity=1-p;return true;});
+ voicePassingCar();
  requestAnimationFrame(frame);
 }
 aim(); requestAnimationFrame(frame);

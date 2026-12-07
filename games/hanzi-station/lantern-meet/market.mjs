@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s);
 const hero=$('#hero'), target=$('#target'), choices=$('#choices'), feedback=$('#feedback');
 const audio=$('#speech-track'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const phases=[
- {name:'見つける',prompt:'向こうに誰かいる。空欄に一字を入れよう。',hint:'「見える」は「看见」。jiàn の字を探そう。',slots:[['看','kàn'],null],key:'见',cue:'jian',audio:'see',line:'看见',py:'kànjiàn',message:'見つけた！',speech:'看见了！',options:[['见','jiàn'],['起','qǐ'],['再','zài']]},
+ {name:'見つける',prompt:'向こうに誰かいる。空欄に一字を入れよう。',hint:'「見える」は「看见」。jiàn の字を探そう。',slots:[['看','kàn'],null],key:'见',cue:'look',audio:'see',line:'看见',py:'kànjiàn',message:'見つけた！',speech:'看见了！',options:[['见','jiàn'],['起','qǐ'],['再','zài']]},
  {name:'会いに行く',prompt:'ふたりが待ち合わせ。会うときのことばを選ぼう。',hint:'これから会うなら「见面」。お別れは「再见」。',slots:[null],key:'见面',cue:'meet',audio:'meet',line:'见面',py:'jiànmiàn',message:'会えた！',speech:'见面！',options:[['见面','jiànmiàn'],['再见','zàijiàn']]},
  {name:'帰り道',prompt:'友だちが手を振って帰るよ。また明日、なんて言う？',hint:'会ったときは「你好」。帰りぎわは「明天见」。',slots:[null],key:'明天见',cue:'bye',audio:'bye',line:'明天见',py:'míngtiān jiàn',message:'向こうで友だちも手を振った！',speech:'明天见！',options:[['你好','nǐ hǎo'],['明天见','míngtiān jiàn']]},
 ];
@@ -24,7 +24,7 @@ function voice(file){
   };
   active=finish;audio.addEventListener('ended',finish,{once:true});audio.addEventListener('error',finish,{once:true});
   timer=setTimeout(finish,4000);
-  audio.src='./audio/'+file+'.mp3';
+  audio.src='./audio/'+file+'.mp3?v=301.592';
   audio.play().catch(finish);
  });
 }
@@ -103,7 +103,7 @@ async function choose(b,c){
  }else{
   await Promise.all([voice(d.audio),new Promise(r=>setTimeout(r,reduced.matches?650:1550))]);
  }
- if(n<2){phase(n+1,focus);return;}
+ if(n<2){phase(n+1,focus);void voice(script(current).cue);return;}
  result(focus);
 }
 function result(focus){
@@ -116,7 +116,7 @@ function result(focus){
 function launch(from){
  const focus=from.matches(':focus-visible');
  run++;hero.dataset.route=run%2?'rose':'amber';
- phase(0,focus);void voice('jian');
+ phase(0,focus);void voice(script(current).cue);
 }
 function setSound(){
  const b=$('#sound');b.setAttribute('aria-pressed',String(muted));b.setAttribute('aria-label',muted?'音をつける':'音を消す');
