@@ -27,3 +27,9 @@
   background:#fffdf3;color:#15526a;text-align:left;
   font:750 16px/1.3 system-ui;
 }
+
+/* Keep clears next to their own island, away from the numbers on the bridges. */
+#pinyinRoadmap .kp197-artwork:not(.is-image-failed) .kp197-hotspot[data-island="1"] .kp197-clear,
+#pinyinRoadmap .kp197-artwork:not(.is-image-failed) .kp197-hotspot[data-island="3"] .kp197-clear {
+  top:100%;left:14%;right:auto;font-size:clamp(10px,2.65vw,16px);
+}

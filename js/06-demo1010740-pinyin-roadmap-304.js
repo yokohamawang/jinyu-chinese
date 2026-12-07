@@ -19,9 +19,14 @@
 
   function allInitialsComplete(){return ['P3','P4','P5','P6','P7','P8'].every(chapterComplete)}
 
+  function allCompoundVowelsComplete(){
+    return ['P9','P10','P11','P12','P13'].every(chapterComplete);
+  }
+
   function islandComplete(island){
     if(island===1)return allSingleVowelsComplete();
     if(island===2)return allInitialsComplete();
+    if(island===3)return allCompoundVowelsComplete();
     return false;
   }
 
@@ -44,7 +49,7 @@
     /* Each learning island is an independent entry point: keep its first unit open.
        P10–P13 still unlock sequentially through unitLocked() after the prior lesson. */
     if(stage && stage.id==='P9-P13')return 'next';
-    if(stage && stage.id==='P14-P18' && ['P9','P10','P11','P12','P13'].every(chapterComplete))return 'next';
+    if(stage && stage.id==='P14-P18' && allCompoundVowelsComplete())return 'next';
     return stage ? stage.status : 'locked';
   }
 
@@ -265,6 +270,7 @@
   }
 
   function restoreRoadmap(skipOldAnchor){
+    refreshIslandCompletion();
     if(!root)return;
     root.classList.remove('is-stage-detail-open');
     detail.hidden=true;
@@ -564,12 +570,14 @@
   });
 
 
-  window.addEventListener('koepandaInitialProgressChanged',function(){
+  function refreshAfterLessonProgress(){
     if(!root)return;
     refreshIslandCompletion();
     refreshRoadmapLocks();
     if(!lessonState && detail && !detail.hidden)refreshStageStations();
-  });
+  }
+  window.addEventListener('koepandaInitialProgressChanged',refreshAfterLessonProgress);
+  window.addEventListener('koepandaCompoundProgressChanged',refreshAfterLessonProgress);
 
   window.addEventListener('koepandaVowelProgressChanged',function(){
     refreshIslandCompletion();
