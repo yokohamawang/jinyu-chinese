@@ -10,13 +10,13 @@ const story=[
  {id:'home',gap:[0,1,2,3,4,5,6,7,8],parts:['雨停了，','我们','回家吧'],warm:false,sprite:'mom',zh:['雨','停','了','，','我','们','回','家','吧'],py:['yǔ','tíng','le','','wǒ','men','huí','jiā','ba'],ja:'雨がやんだよ。おうちに帰ろう。'}
 ];
 for(const nam of ['doctor','nurse','child','doctor-in','mom-idle','mom-step','doctor-idle','doctor-step']){const img=new Image();img.src=nam+'.webp';}
-for(const item of story){const a=new Audio('audio/'+item.id+'.mp3?v=301.592');a.preload='auto';}
+for(const item of story){const a=new Audio('audio/'+item.id+'.mp3?v=301.593');a.preload='auto';}
 const motion=matchMedia('(prefers-reduced-motion:reduce)');
 let index=0,run=0,starts=0,stamps=0,muted=false,locked=false,errors=0,cancelAudio=null,clock=null,speechTick=0,placed=0;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function play(key){
  cancelAudio?.();voice.pause();if(muted)return Promise.resolve();
- const src=new URL('audio/'+key+'.mp3?v=301.592',document.baseURI).href;
+ const src=new URL('audio/'+key+'.mp3?v=301.593',document.baseURI).href;
  if(voice.src!==src)voice.src=src;else voice.currentTime=0;
  return new Promise(resolve=>{
   const end=()=>{clearTimeout(cap);voice.removeEventListener('ended',end);voice.removeEventListener('error',end);if(cancelAudio===end)cancelAudio=null;resolve();};

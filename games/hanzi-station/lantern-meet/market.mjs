@@ -23,8 +23,8 @@ function voice(file){
    resolve();
   };
   active=finish;audio.addEventListener('ended',finish,{once:true});audio.addEventListener('error',finish,{once:true});
-  timer=setTimeout(finish,4000);
-  audio.src='./audio/'+file+'.mp3?v=301.592';
+  timer=setTimeout(finish,5200);
+  audio.src='./audio/'+file+'.mp3?v=301.593';
   audio.play().catch(finish);
  });
 }
@@ -98,7 +98,7 @@ async function choose(b,c){
   const greeting=new Promise(resolve=>setTimeout(()=>{
    hero.dataset.greet='yes';say.textContent='你好！';feedback.textContent='会えたら、まず「你好！」';
    spark(49,43);resolve();
-  },1020));
+  },1244));
   await Promise.all([voice('meet-hello'),greeting,new Promise(r=>setTimeout(r,2375))]);
  }else{
   await Promise.all([voice(d.audio),new Promise(r=>setTimeout(r,reduced.matches?650:1550))]);

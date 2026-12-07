@@ -1,8 +1,8 @@
 const $=s=>document.querySelector(s);
 const stage=$('.stage'),cast=$('.cast'),markup=$('#markup'),prompt=$('#prompt'),tiles=$('#tiles'),start=$('#start'),listen=$('#listen'),film=$('#film'),panel=$('#panel'),album=$('#album'),done=$('#finished'),sound=$('#sound'),tag=$('#tag');
 const words={
-  friend:{chars:[['朋','péng'],['友','you']],audio:'pengyou',photo:'friend'},
-  dad:{chars:[['爸','bà'],['爸','ba']],audio:'baba',photo:'dad'}
+  friend:{chars:[['朋','péng'],['友','you']],audio:'pengyou-lesson',photo:'friend'},
+  dad:{chars:[['爸','bà'],['爸','ba']],audio:'baba-lesson',photo:'dad'}
 };
 const caption=$('#scene-caption');
 const extensions={
@@ -23,16 +23,16 @@ const rounds=[
 ];
 let attempt=0,index=0,muted=false,busy=false,errors=0,shots=[],active=null,run=0;
 const playback=$('#studio-audio');
-const warm=Object.fromEntries(Object.entries(words).map(([k,w])=>{const a=new Audio('audio/'+w.audio+'.mp3?v=301.592');a.preload='auto';return[k,a]}));
+const warm=Object.fromEntries(Object.entries(words).map(([k,w])=>{const a=new Audio('audio/'+w.audio+'.mp3?v=301.593');a.preload='auto';return[k,a]}));
 function play(key,isPhrase=false) {
  if(active){active.pause();active.currentTime=0;active=null;}
  if(muted)return Promise.resolve();
- const a=playback,src=isPhrase?new URL('audio/'+key+'.mp3?v=301.592',document.baseURI).href:warm[key].src;
+ const a=playback,src=isPhrase?new URL('audio/'+key+'.mp3?v=301.593',document.baseURI).href:warm[key].src;
  if(a.src!==src)a.src=src;
  active=a;
  return new Promise(resolve=>{
    const end=()=>{clearTimeout(max);a.removeEventListener('ended',end);a.removeEventListener('error',end);resolve();};
-   const max=setTimeout(end,isPhrase?5200:2100);a.addEventListener('ended',end,{once:true});a.addEventListener('error',end,{once:true});
+   const max=setTimeout(end,isPhrase?6200:3800);a.addEventListener('ended',end,{once:true});a.addEventListener('error',end,{once:true});
    a.currentTime=0;a.play().catch(end);
  });
 }

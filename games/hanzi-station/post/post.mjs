@@ -157,13 +157,13 @@ function saySentence(q,cb=()=>{}){
  if(!clip){end(true);return;}
  try{
   const audio=sentencePlayer??=new Audio();
-  const src=new URL('./audio/'+(third?'bridge-zh/':'sentences-zh/')+clip+'.mp3?v=301.592',import.meta.url).href;
+  const src=new URL('./audio/'+(third?'bridge-zh/':'sentences-zh/')+clip+'.mp3?v=301.593',import.meta.url).href;
   if(audio.src!==src)audio.src=src;
   audio.currentTime=0;
   audio.onplaying=()=>{if(ticket===serial)$('#listen').setAttribute('aria-busy','true');};
   audio.onended=()=>end();audio.onerror=()=>end(true);
   voice=()=>{audio.onplaying=audio.onended=audio.onerror=null;audio.pause();};
-  wait=setTimeout(()=>end(true),3200);
+  wait=setTimeout(()=>end(true),5200);
   window.KP_AUDIO_SESSION?.preparePlayback?.();
   audio.play().catch(()=>end(true));
  }catch{end(true);}

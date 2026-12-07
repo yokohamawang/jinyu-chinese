@@ -56,11 +56,11 @@ let context=null;
 try{if(acClass)context=new acClass();}catch{}
 const loadClip=(name)=>{
  const clip={buffer:null};
- if(context)fetch("./audio/"+name+".mp3?v=301.592").then(res=>{if(!res.ok)throw Error();return res.arrayBuffer()}).then(b=>context.decodeAudioData(b)).then(b=>{clip.buffer=b}).catch(()=>{});
+ if(context)fetch("./audio/"+name+".mp3?v=301.593").then(res=>{if(!res.ok)throw Error();return res.arrayBuffer()}).then(b=>context.decodeAudioData(b)).then(b=>{clip.buffer=b}).catch(()=>{});
  return clip;
 };
 const clips=Object.fromEntries(rounds.map(r=>{
- const clip=loadClip(r.audio), fallback=new Audio("./audio/"+r.audio+"-tap.mp3?v=301.592"); fallback.preload="auto";
+ const clip=loadClip(r.audio), fallback=new Audio("./audio/"+r.audio+"-tap.mp3?v=301.593"); fallback.preload="auto";
  clip.fallback=fallback;
  return [r.audio,clip];
 }));
