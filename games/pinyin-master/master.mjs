@@ -52,7 +52,7 @@ function draw(){
  $('#audio').hidden=!q.audio;$('#audio').disabled=false;$('#audio').textContent='▶ ことばを聞く';
  say(saved.has(index)?'記録済みの回答です。ここで変更できます。':q.audio?'先に録音を聞こう。':'選んだ後で回答を記録します。');
  $('#see-check').hidden=review;
- confirm.innerHTML=(review?'答えを確認する':editing?'保存して見直す':index===session.length-1?'保存して見直す':'確定')+' <span>›</span>';
+ confirm.innerHTML=(review?'答えを確認する':editing?'保存して見直す':index===session.length-1?'保存して見直す':'答えを確定')+' <span>›</span>';
  const grid=$('#options');grid.replaceChildren();for(const v of options[index]){const b=document.createElement('button');b.textContent=v;b.dataset.choice=v;if(v.length>6)b.className='long';b.addEventListener('click',()=>choose(v));grid.append(b);}
  sync();
 }
