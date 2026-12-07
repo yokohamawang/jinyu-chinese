@@ -1,0 +1,24 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#28384c"><title>小音の会話ノート | KoePanda</title><link rel="stylesheet" href="scenes.css?v=301.605"><script defer src="lessons.js?v=301.605"></script><script defer src="scenes.js?v=301.605"></script></head>
+<body>
+<main>
+<header class="top"><a id="back" href="../../../grade4.html">‹　学習ルート</a><span>KOEPANDA <b>中検 4級</b></span></header>
+<section class="poster" aria-labelledby="title">
+ <picture class="illustration"><img id="scene" alt="" width="880" height="360"><img class="panda" src="../../hanzi-station/town/assets/xiaoyin-courier.webp" alt="" width="329" height="420"></picture>
+ <div class="titleblock"><span class="tag">小音の会話ノート</span><h1 id="title">補助練習</h1><p id="intro"></p></div>
+</section>
+<section class="sheet" id="boot"><div class="number">補助練習 ・ 学習記録には入りません</div><p id="bootNote" role="status">音声を準備しています…</p><button id="start" class="primary" type="button" disabled>▶　音ありではじめる</button></section>
+<section class="sheet" id="lesson" hidden aria-label="練習問題">
+ <div class="meter"><span id="step" class="number"></span><progress id="progress" aria-label="練習の進み具合"></progress><span class="kind" id="kind"></span></div>
+ <h2 id="task"></h2>
+ <div class="player" aria-label="音声"><button id="play" type="button" class="listen"><span aria-hidden="true">▶</span>　文を聞く</button><button id="slow" type="button" class="speed" aria-pressed="false">ゆっくり</button></div>
+ <p class="prompt" id="prompt" hidden></p>
+ <div id="slots" class="slots" hidden aria-label="並べたことば"></div>
+ <div id="choices" class="choices" aria-label="ことばの選択肢"></div>
+ <div class="message"><p role="status" id="status"></p><p role="status" id="audioStatus"></p></div>
+ <button id="submit" class="primary" type="button" hidden disabled>答えを確定</button>
+ <div id="feedback" class="feedback" hidden><div class="feedback-head"><strong>できました</strong><button id="pinyin" type="button" aria-pressed="false">ピンインを表示</button></div><p id="answer" lang="zh-CN"></p><p id="translation"></p><p id="tip"></p></div>
+ <button id="next" class="primary" type="button" hidden>次の問題へ　›</button>
+</section>
+<section class="sheet" id="finish" hidden><div class="number">SCENE NOTE / COMPLETE</div><h2 tabindex="-1" id="doneTitle">会話ノートを完成！</h2><p id="summary"></p><ul id="recap"></ul><p role="status" id="recapAudioStatus"></p><button id="again" class="primary" type="button">もう一度練習する</button><a id="backDone" class="link" href="../../../grade4.html">この章へ戻る</a></section>
+<footer>時間制限なし　·　練習結果は学習記録に保存されません</footer>
+</main><audio id="voice" preload="auto" playsinline></audio></body></html>
