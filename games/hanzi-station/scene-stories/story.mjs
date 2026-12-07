@@ -1,4 +1,5 @@
 import catalog from './questions.mjs?v=301.597';
+const updatedVoice = new Set(["04-04-3", "04-05-3", "09-04-3", "10-05-3"]);
 const $=id=>document.getElementById(id);
 const param=new URLSearchParams(location.search).get('station')||'';
 const station=/^\d{2}-\d{2}$/.test(param)?catalog[param]:null;
@@ -31,7 +32,7 @@ function main({chars,questions},title){
  img.addEventListener('load',()=>{img.hidden=false;});
  img.addEventListener('error',()=>{img.hidden=true;});
  img.src='./scenes/reel-'+atlasFile+'.webp?v=301.598';
- const samples=questions.map(q=>'./audio/'+q.audio+'.mp3?v=301.597');
+ const samples=questions.map(q=>'./audio/'+q.audio+'.mp3?v='+(updatedVoice.has(q.audio)?'301.599':'301.597'));
  let generation=0,stopAudio=()=>{},slow=false,idx=0,phase='intro',progress=0,fellBack=false,miss=0,run=0;
  const punc=s=>!/[\p{Script=Han}]/u.test(s);
  $('title').textContent=title;$('intro-title').textContent=chars.join('・')+'の駅';setFrame(0);document.title=title+' | KoePanda';
