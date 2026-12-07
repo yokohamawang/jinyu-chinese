@@ -128,7 +128,7 @@ function map(){
    palette:palettes[world?i:stage],title,note:world?'4つの小さな旅':lessons[stage*4+i][1]
  }));
  back.href=world?'./index.html?open=learn':'./grade4.html';
- show(mapHeader(world?'4級のぼうけん':stages[stage],world?'今日のテーマを選ぼう':'気になる場面から始めよう',world?'':icons[stage])+(world?(window.KP_COURSE_OVERVIEW?.markup('grade4')||''):'')+(world?trailMap('world','学習ルート',stops):window.KP_LONG_TRAIL.markup('学習ルート',[{id:'grade4-chapter-'+stage,number:stage+1,title:stages[stage],lessons:stops.map((stop,i)=>({...stop,id:'grade4-lesson-'+(stage*4+i)}))}],palettes[stage]))+
+ show(mapHeader(world?'4級のぼうけん':stages[stage],world?'今日のテーマを選ぼう':'気になる場面から始めよう',world?'':icons[stage])+(world?(window.KP_COURSE_OVERVIEW?.markup('grade4')||''):'')+(world?trailMap('world','学習ルート',stops):window.KP_LONG_TRAIL.markup('学習ルート',[{id:'grade4-chapter-'+stage,number:stage+1,title:stages[stage],supplement:stage===0?{title:"小音の図書室アルバム",href:"./games/exam-support/grade4-first/index.html?v=301.596"}:null,lessons:stops.map((stop,i)=>({...stop,id:'grade4-lesson-'+(stage*4+i)}))}],palettes[stage]))+
  (world?'<nav class="pre4-journey-links"><a href="./practice-routes.html?track=scenario&amp;learn=grade4">実用会話 · 場面で学ぼう <span aria-hidden="true">›</span></a></nav><nav class="pre4-journey-links"><a href="?exam=1">4級の模擬試験</a></nav>':'<nav class="pre4-journey-links"><a href="?words='+stage+'">ことばの教室 · '+grade4Vocabulary[stage].length+'語</a><a href="?challenge='+stage+'">章末チャレンジ · '+stories[stage][0]+'</a></nav>')+'<nav class="pre4-journey-links"><a href="?review=1">まちがえた問題を復習</a></nav>');if(world)drawTrail();else window.KP_LONG_TRAIL.mount(main,location.hash.slice(1));
 }
 function study(){
@@ -317,7 +317,7 @@ function question(){
 let pendingWrite=Promise.resolve(true);
 function grade(ok,selectedIndex){
  if(answered)return;answered=true;
- if(ok)window.KP_AUDIO_SESSION?.playCorrectAnswer?.();
+ if(ok)window.KP_AUDIO_SESSION?.playCorrectAnswer?.();else window.KP_WRONG_ANSWER_SOUND?.play();
  const k=queue[position],q=exercise(k);if(ok){score++;if(baseTotal&&!reviewing&&position<baseTotal)baseScore++;missed.delete(k);if(paper>=0&&!reviewing)sectionScores[position<20?'listening':'written']+=q.points;}else missed.add(k);
  if(q.choices){main.querySelectorAll('.choices button').forEach((b,i)=>{const right=currentOptions[i]===q.choices[0];if(right||i===selectedIndex){b.classList.add(right?'g4-correct':'g4-wrong');b.textContent=(right?'○ ':'× ')+currentOptions[i];}});}
  main.querySelectorAll('button[data-act]:not([data-act="listen"]),textarea').forEach(el=>el.disabled=true);

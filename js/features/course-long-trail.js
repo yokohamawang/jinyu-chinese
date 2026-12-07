@@ -6,8 +6,10 @@
     let row = 1;
     const stops = chapters.map((chapter, index) => {
       const count = chapter.lessons.filter(l => l.done).length;
+      const extra=chapter.supplement;
+      const extraLink=extra?`<a class="kp-trail-supplement" id="${esc(chapter.id)}-supplement" href="${esc(extra.href)}"><span>補助練習<small>${esc(extra.title)}</small></span><span aria-hidden="true">›</span></a>`:'';
       const head = `<li class="kp-trail-chapter" id="${esc(chapter.id)}" data-landscape="${esc(palette)}" style="--trail-row:${row++}">
-        <div class="pre4-landmark"><span class="pre4-landmark-pin" aria-hidden="true">⚑</span><div class="pre4-landmark-label"><span class="kp-trail-chapter-number">第${chapter.number??index+1}章</span><h2>${esc(chapter.title)}</h2>${chapter.goal?`<small>${esc(chapter.goal)}</small>`:''}<small>${count} / ${chapter.lessons.length} レッスン完了</small></div></div></li>`;
+        <div class="pre4-landmark"><span class="pre4-landmark-pin" aria-hidden="true">⚑</span><div class="pre4-landmark-label"><span class="kp-trail-chapter-number">第${chapter.number??index+1}章</span><h2>${esc(chapter.title)}</h2>${chapter.goal?`<small>${esc(chapter.goal)}</small>`:''}<small>${count} / ${chapter.lessons.length} レッスン完了</small>${extraLink}</div></div></li>`;
       const lessons = chapter.lessons.map((lesson,i) => {
         const r = row + Math.floor(i/2), col = i%4===1||i%4===2?2:1;
         const status = lesson.done?'完了':lesson.locked?'ロック中':'学習する';
