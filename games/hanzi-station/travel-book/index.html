@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#253c66">
+<title>小音のことば旅行ブック｜KoePanda</title>
+<meta name="description" content="本・人・中。中国語のスタンプで、旅の絵本を完成させよう。">
+<link rel="stylesheet" href="./book.css">
+</head>
+<body>
+<main>
+<header class="mast"><div><p class="eyebrow">KOEPANDA <span> / </span> なかよしタウン</p><h1>小音のことば旅行ブック</h1></div><span class="station" lang="zh-Hans">本・人・中</span></header>
+<div id="movie" class="movie" data-scene="cover">
+ <div id="art" class="art" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>
+ <div class="fold" aria-hidden="true"></div>
+ <div class="meta"><span id="act">はじまりの本</span><span id="count">0 / 5</span></div>
+ <div id="seal" class="seal" aria-hidden="true"></div>
+ <section id="intro" class="intro">
+  <p class="eyebrow">スタンプで、絵本をひらこう</p>
+  <p class="lead">聞いて、押して、<br>ページをめくろう。</p>
+  <button id="start" class="primary">音ありではじめる</button>
+ </section>
+ <section id="stage" class="stage" hidden>
+  <div id="guide" class="guide"></div>
+  <div id="slots" class="slots" aria-label="解答欄"></div>
+  <div id="result" class="result" hidden>
+   <span id="result-py"></span><strong id="result-zh" lang="zh-Hans"></strong><span id="result-ja"></span>
+  </div>
+ </section>
+ <section id="ending" class="intro" hidden>
+  <p class="eyebrow">5 / 5 ページ完成</p>
+  <p class="lead">旅の絵本ができた！</p>
+  <div class="album" aria-hidden="true"><img src="cover.webp" alt=""><img src="japan.webp" alt=""><img src="china.webp" alt=""><img src="together.webp" alt=""></div>
+  <button id="restart" class="primary">もう一度あそぶ</button>
+ </section>
+</div>
+<section id="deck" class="deck" hidden>
+ <div class="deck-top"><div id="track" class="track" aria-label="進行状況"></div><button class="replay" id="replay">♪ もう一度聞く</button></div>
+ <div id="tiles" class="tiles"></div>
+ <p id="hint" class="hint" role="status"></p>
+</section>
+<footer>学習記録には入りません</footer>
+<nav aria-label="学習ロード" style="text-align:center;padding:.35rem .4rem 1rem"><a href="../../../hanzi-practice.html" style="color:inherit;display:inline-flex;align-items:center;min-height:44px;font-weight:750;text-decoration:underline;text-underline-offset:.22em">学習ロードに戻る</a></nav>
+<audio id="voice" preload="auto"></audio>
+</main>
+<script type="module" src="./book.mjs?v=2"></script>
+</body>
+</html>

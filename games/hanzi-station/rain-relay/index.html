@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142b38"><title>雨の小道リレー｜KoePanda</title>
+<link rel="preload" as="image" href="lane.webp"><link rel="stylesheet" href="relay.css?v=3">
+</head>
+<body>
+<main>
+<header><div class="brand">KOEPANDA<span>なかよしタウン · 第２駅</span></div><button class="quiet" id="sound" type="button" aria-pressed="false">音声 入</button></header>
+<h1>雨の小道リレー</h1>
+<div id="linecard" class="linecard" aria-live="polite" hidden><div id="sentence"></div><div id="phrase-ja" hidden></div></div>
+<section class="scene" id="scene" data-phase="home" data-warm="true" aria-label="雨の小道">
+<div class="panorama" aria-hidden="true"></div><div class="rain" aria-hidden="true"></div>
+<div class="shelter" aria-hidden="true"></div>
+<div class="track" aria-hidden="true"><span class="ring"></span><div class="parade">
+<svg viewBox="0 0 240 90" fill="none"><g stroke="#57382b" stroke-width="3" stroke-linecap="round">
+<path d="M39 37v35q0 9 8 4M111 29v43q0 8 8 4M185 38v30q0 9 8 4"/>
+</g><path d="M5 43Q38-6 73 43Q53 36 40 46Q24 36 5 43Z" fill="#e58c72" stroke="#f5bd81" stroke-width="2"/>
+<path d="M69 34Q112-20 153 34Q130 26 112 38Q93 26 69 34Z" fill="#46b3ab" stroke="#b8ebca" stroke-width="2"/>
+<path d="M149 43Q186-8 224 43Q202 37 187 47Q170 37 149 43Z" fill="#e9b657" stroke="#ffdc91" stroke-width="2"/>
+<path d="M40 11Q52 19 54 40M111 3Q126 13 128 31M186 10Q200 20 201 40" stroke="#fff4d7" opacity=".52" stroke-width="2"/>
+</svg></div></div>
+<div class="lead"><img id="runner" src="mom.webp" alt="" draggable="false"><img id="stride" alt="" draggable="false"></div>
+<div class="indoor-desk" aria-hidden="true"></div><img class="waiting" src="child.webp" alt="" draggable="false">
+<div class="clinic" aria-hidden="true"><span></span><i></i></div>
+<img class="partner" src="nurse.webp" alt="" draggable="false">
+<div class="handoff" aria-hidden="true"><svg viewBox="0 0 94 79" fill="none"><path d="M8 35Q45-5 86 36Q66 29 48 39Q29 30 8 35Z" fill="#eec264" stroke="#ffe4a6" stroke-width="2"/><path d="M47 35v29q0 14 10 6" stroke="#5c3f30" stroke-width="3" stroke-linecap="round"/><path d="M47 8Q62 17 65 33" stroke="#fff8dd" opacity=".74" stroke-width="2"/></svg></div>
+<div class="ripples" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="scene-top"><span id="mode">雨の小道</span><span id="count">0 / 6</span></div>
+<div class="scene-bottom"><div id="cue" hidden aria-hidden="true">傘の列を見てみよう</div></div>
+<div id="result" class="arrival" hidden><p>RELAY COMPLETE</p><h2>みんな、ついた！</h2><div class="team"><img src="mom.webp" alt=""><img src="doctor.webp" alt=""></div><div id="total"></div></div>
+</section>
+<div class="panel">
+<p id="prompt" aria-live="polite">字をつないで、文を組み立てよう。</p>
+
+<div id="options" class="options" hidden></div>
+<button id="start" class="primary" type="button">リレーをはじめる <span aria-hidden="true">↗</span></button>
+<button id="listen" class="quiet replay" type="button" hidden>♪ もう一度聞く</button>
+</div>
+<footer>傘の列に合うとキラッ！　いつ選んでも大丈夫。<br>学習記録には入りません</footer>
+<nav aria-label="学習ロード" style="text-align:center;padding:.35rem .4rem 1rem"><a href="../../../hanzi-practice.html" style="color:inherit;display:inline-flex;align-items:center;min-height:44px;font-weight:750;text-decoration:underline;text-underline-offset:.22em">学習ロードに戻る</a></nav>
+<audio id="voice" hidden preload="auto"></audio>
+</main>
+<script type="module" src="relay.mjs?v=3"></script>
+</body></html>

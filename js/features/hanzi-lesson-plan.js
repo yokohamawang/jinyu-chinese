@@ -3,6 +3,16 @@
  'use strict';
  const routeChecks=new Map();
  const COURSE='hanzi-pre4-course';
+ const STATION_GAMES=Object.freeze({
+   'pre4-u01-l01':['post/index.html?v=301.577','✉ 小音の郵便局 · 自由にあそぶ'],
+   'pre4-u01-l02':['word-rush/index.html?v=301.586','ことばエクスプレス · 自由にあそぶ'],
+   'pre4-u01-l03':['post/index.html?station=03&v=301.587','広場のことば橋 · 自由にあそぶ'],
+   'pre4-u01-l04':['lantern-meet/index.html?v=301.588','灯りの市 · 自由にあそぶ'],
+   'pre4-u02-l01':['photo-studio/index.html?v=301.588','小音の写真館 · 自由にあそぶ'],
+   'pre4-u02-l02':['rain-relay/index.html?v=301.588','雨の日リレー · 自由にあそぶ'],
+   'pre4-u02-l03':['classroom-stage/index.html?v=301.588','小音の教室シアター · 自由にあそぶ'],
+   'pre4-u02-l04':['travel-book/index.html?v=301.588','小音のことば旅行ブック · 自由にあそぶ']
+ });
  async function getStatus(unitId){
    try{const client=await window.KP_ACCOUNT_API?.getClient?.();const auth=client?(await client.auth.getUser()).data:null;if(!auth?.user)return window.KP_HANZI_GUEST?.checks(unitId)||{};
      const {data}=await client.from('course_progress').select('review_checks').eq('user_id',auth.user.id).eq('course_id',COURSE).eq('unit_id',unitId).maybeSingle();
@@ -55,12 +65,12 @@
        content.append(title,hint);item.append(content);
        item.onclick=()=>onSelect({...theme,...g,lessonTitle:station,lessonIndex:i,lessonCount:groups.length});
        stop.append(item);
-       if(!theme.previewOnly&&(g.lessonId==='pre4-u01-l01'||['pre4-u01-l02','pre4-u01-l03','pre4-u01-l04'].includes(g.lessonId)&&lessonUnlocked)){
-         const secondGame=g.lessonId==='pre4-u01-l02',thirdGame=g.lessonId==='pre4-u01-l03',fourthGame=g.lessonId==='pre4-u01-l04';
+       const game=STATION_GAMES[g.lessonId];
+       if(game&&!theme.previewOnly&&(g.lessonId==='pre4-u01-l01'||lessonUnlocked)){
          const play=document.createElement('a');
          play.className='kp354-branch-review kp557-post-link';
-         play.href=fourthGame?'./games/hanzi-station/lantern/index.html?v=301.584':thirdGame?'./games/hanzi-station/post/index.html?station=03&v=301.587':secondGame?'./games/hanzi-station/word-rush/index.html?v=301.586':'./games/hanzi-station/post/index.html?v=301.577';
-         play.textContent=fourthGame?'灯り舟 · ことばを組み立てる':thirdGame?'広場のことば橋 · 自由にあそぶ':secondGame?'ことばエクスプレス · 自由にあそぶ':'✉ 小音の郵便局 · 自由にあそぶ';
+         play.href='./games/hanzi-station/'+game[0];
+         play.textContent=game[1];
          stop.append(play);
        }
        if(theme.previewOnly){slots.append(stop);return;}
