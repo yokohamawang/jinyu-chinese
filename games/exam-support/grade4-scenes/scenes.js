@@ -1,10 +1,11 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id), requested=new URLSearchParams(location.search).get('chapter'), data=Object.hasOwn(KP_SCENES,requested)?KP_SCENES[requested]:null;
- if(!data){ $('intro').textContent='学習ルートで章を選んでください。';$('bootNote').textContent='この補助練習は章ごとに開けます。';$('start').hidden=true;return;}
- const back='../../../grade4.html?stage='+requested+'&v=301.605#grade4-chapter-'+requested+'-supplement';
- $('back').href=$('backDone').href=back;$('title').textContent=data.title;$('intro').textContent='第'+(Number(requested)+1)+'章 ・ '+data.intro;
- $('scene').src='./'+data.region+'.svg';
+ if(!data){ $('title').textContent='学習ルートで章を選んでください。';$('bootNote').textContent='学習ルートから場面を選べます。';$('start').hidden=true;return;}
+ const back='../../../grade4.html?stage='+requested+'&v=301.606#grade4-chapter-'+requested+'-supplement';
+ $('back').href=$('backDone').href=back;$('title').textContent=data.title;
+ function showScene(q,showFacts=false,headline=true){const scene=KP_SCENE_ART[q.key];if(!scene)return;$('sceneCaption').textContent=scene[3];if(headline)$('title').textContent=scene[3];window.KP_EXAM_SCENE_ART.draw($('scene'),scene,showFacts);}
+ showScene(data.qs[0],false,false);
  document.title=data.title+'｜小音の会話ノート · KoePanda';
  const player=$('voice'), urls=new Map(), bins=new Map();
  const progress=$('progress'), start=$('start'), play=$('play'), slowBtn=$('slow');
@@ -76,7 +77,7 @@
  function flash(){const card=document.querySelector('.poster');card.classList.remove('lit');void card.offsetWidth;card.classList.add('lit');}
  function answer(){
    if(solved)return;
-   const q=qNow();solved=true;
+   const q=qNow();solved=true;showScene(q,true);
    $('choices').hidden=true;$('slots').hidden=true;$('submit').hidden=true;$('prompt').hidden=true;
    $('feedback').hidden=false;
    renderAnswer(q);$('translation').textContent=q.ja;$('tip').textContent=q.tip;$('next').hidden=false;
@@ -98,7 +99,7 @@
    }};
  }
  function render(){
-   const q=qNow();order=[];solved=false;selectMsg('');$('audioStatus').textContent='';
+   const q=qNow();order=[];solved=false;showScene(q);selectMsg('');$('audioStatus').textContent='';
    $('lesson').hidden=false;$('finish').hidden=true;
    $('step').textContent=(i+1)+' / '+data.qs.length+'　・　場面 '+q.lesson+'/4';progress.value=i;progress.max=data.qs.length;
    $('kind').textContent={cloze:'聞く・補う',meaning:'意味を選ぶ',order:'語順を作る'}[q.mode];
@@ -125,7 +126,7 @@
    stop();$('lesson').hidden=true;$('finish').hidden=false;
    $('summary').textContent=data.qs.length+'問の練習が終わりました。もう一度聞きたい文を選べます。';
    const recap=clear($('recap'));
-   data.qs.forEach(q=>{const li=document.createElement('li'),div=document.createElement('div'),line=document.createElement('div'),ja=document.createElement('p'),b=document.createElement('button');line.lang='zh-CN';charNodes(q.py,line,shownPinyin);ja.textContent=q.ja;b.type='button';b.textContent='▶ 聞く';b.onclick=()=>playKey(q.key);div.append(line,ja);li.append(div,b);recap.append(li);});
+   data.qs.forEach(q=>{const li=document.createElement('li'),div=document.createElement('div'),line=document.createElement('div'),ja=document.createElement('p'),b=document.createElement('button');line.lang='zh-CN';charNodes(q.py,line,shownPinyin);ja.textContent=q.ja;b.type='button';b.textContent='▶ 聞く';b.onclick=()=>{showScene(q,true);playKey(q.key);};div.append(line,ja);li.append(div,b);recap.append(li);});
    $('doneTitle').focus({preventScroll:true});$('finish').scrollIntoView({block:'nearest'});
  }
  play.onclick=()=>playKey(qNow().key);
