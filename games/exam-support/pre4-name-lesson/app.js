@@ -11,8 +11,9 @@ const pp=[
  [1,0,['wó','wǒ','wō']],[1,1,['jiáo','jiào','jiǎo']],[1,2,['xiǎo','xiào','shǎo']],[1,3,['yín','yǐng','yīn']]
 ].map(([line,n,opts])=>({kind:'pinyin',line,n,opts,correct:lines[line].chars[n][1]}));
 // Single-syllable feedback; tone and audio are keyed to each exercise slot.
+// Preserve the separately edited neutral syllable when selecting the new quiet tail.
 const cleanedPinyin=new Set(['ni3','jiao4','shen2','ming2','wo3','xiao3','yin1']);
-function pinyinSource(q){const syllable=pinyinClips[q.line][q.n];return 'pinyin-human/'+(cleanedPinyin.has(syllable)?'clean615/':'')+syllable+'.mp3';}
+function pinyinSource(q){const syllable=pinyinClips[q.line][q.n];return 'pinyin-human/'+(syllable==='zi0'?'clean616/':cleanedPinyin.has(syllable)?'clean615/':'')+syllable+'.mp3';}
 const pinyinClips=[
  ['ni3','jiao4','shen2','me-neutral','ming2','zi0'],
  ['wo3','jiao4','xiao3','yin1']
@@ -30,6 +31,7 @@ const review=$('review'),revisit=$('revisit'),reviewBack=$('reviewBack'),routeBa
 const glossary=$('glossary'), glossaryOpen=$('glossaryOpen'), audioSession=window.KP_AUDIO_SESSION;
 glossaryOpen.onclick=()=>{glossary.showModal();clearTimeout(advanceTimer);};
 glossary.addEventListener('close',()=>{glossaryOpen.focus({preventScroll:true});resumeAdvance();});
+let recognitionEnabled=false; // This lesson only; never persisted or enabled by default.
 let reviewing=false, savedPhase='', i=-1, slow=false, jp=false, currentSound=0, locked=false, attempts=0, corrections=0, spoken=0, seq=[],stopRecording=null,recordURL=null;
 function elem(tag,cls='',txt=''){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;}
 function button(label,cls,fn){const b=elem('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;}
@@ -144,7 +146,7 @@ function render(){
   $('phase').textContent='おつかれさまでした';
   card.append(elem('h2','','会話をもう一度、通して聞こう。'),elem('p','status','2文の漢字を一字ずつ確認し、声調・語順'+(spoken?'と、録音した'+spoken+'文の聞き返し':'')+'を練習しました。'));
   for(const l of lines)card.append(pinyin(l));
-  const row=elem('div','controls');row.append(button('▶ 会話を聞く','primary',()=>playModel('dialogue-original.wav')),button('最初から','sub',()=>{attempts=corrections=spoken=0;move(-1);}));card.append(row);
+  const row=elem('div','controls');row.append(button('▶ 会話を聞く','primary',()=>playModel('dialogue-original.wav')),button('最初から','sub',()=>{attempts=corrections=spoken=0;recognitionEnabled=false;move(-1);}));card.append(row);
   const test=elem('a','back primary','確認問題へ');test.href='../../../practice-session.html?track=pre4&unit=pre4-u01&mode=station&lesson=1&v=301.607';card.append(test,elem('p','note','いつもの確認問題で学習を記録できます。'));return;
  }
  const q=questions[i],l=lines[q.line];
@@ -225,29 +227,44 @@ function speaking(card,q,l){
  card.append(elem('p','note','読み終わると、自分の声が自動で流れます。'));
  const rg=window.SpeechRecognition||window.webkitSpeechRecognition;
  const row=elem('div','controls'),tail=elem('div','controls'),info=elem('p','status');info.setAttribute('role','status');
- const consent=elem('div','detail'),cb=elem('input');cb.type='checkbox';cb.id='recognitionOpt';
- const label=elem('label','','認識のずれを確認する（音声はブラウザの音声認識サービスで処理される場合があります）');label.htmlFor=cb.id;consent.append(cb,label);
+ const consent=elem('div','detail'),cb=elem('input');cb.type='checkbox';cb.id='recognitionOpt';cb.checked=recognitionEnabled;
+ cb.onchange=()=>{recognitionEnabled=cb.checked;};
+ const playInfo=elem('p','status');playInfo.hidden=true;playInfo.setAttribute('role','status');
+ const label=elem('label','','このレッスンで聞き取り結果を確認する（音声はブラウザの音声認識サービスで処理される場合があります）');label.htmlFor=cb.id;consent.append(cb,label);
  const modelButton=button('▶ お手本','sub',()=>playModel(l.file));
- const own=button('▶ 自分の声','sub',()=>{stopModel();recorded.currentTime=0;recorded.play().catch(()=>{info.textContent='再生できませんでした。もう一度押してください。';});});own.hidden=true;
+ let takeSequence=0,replaySequence=0;
+ const own=button('▶ 自分の声','sub',()=>{
+  const playback=++replaySequence;playInfo.hidden=true;stopModel();recorded.currentTime=0;
+  recorded.play().catch(()=>{if(playback===replaySequence&&i===local&&root.contains(own)){playInfo.textContent='自動で再生できないときは「自分の声」を押してください。';playInfo.hidden=false;}});
+ });own.hidden=true;
  const next=button('スキップ ›','sub',()=>move(i+1));
  let once=false;
  const rec=button('● 録音する','primary',async()=>{
   if(stopRecording){stopRecording(true);return;}
   if(!audioSession||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){info.textContent='このブラウザでは録音できません。お手本を聞いて練習できます。';return;}
+  const take=++takeSequence;++replaySequence;playInfo.hidden=true;
+  const plain=pinyin(l);preview.replaceWith(plain);preview=plain;
   stopModel();recorded.pause();rec.disabled=true;revisit.disabled=true;glossaryOpen.disabled=true;modelButton.disabled=true;own.disabled=true;cb.disabled=true;next.disabled=true;info.textContent='マイクの許可を待っています…';
   const restoreControls=()=>{rec.disabled=false;revisit.disabled=false;glossaryOpen.disabled=false;modelButton.disabled=false;own.disabled=false;cb.disabled=false;next.disabled=false;};
   let stream,m,sr=null,recognized='',conf=0,stopTimer,feedbackTimer,show=true,scope=null,quietTimer;
   const closeMeter=()=>{clearInterval(quietTimer);scope?.close().catch(()=>{});scope=null;};
   const feedback=()=>{
-    if(!show||local!==i||!sr)return;
+    if(!show||local!==i||take!==takeSequence||!sr||!root.contains(card))return;
     const r=conf>=.55?compare(l.text,recognized):null;
     if(!r){info.textContent='聞き取りが不確かでした。発音の誤りとは限りません。';return;}
     const after=pinyin(l,r.dif);preview.replaceWith(after);preview=after;
-    info.textContent=r.dif.length||r.extra.length?'聞き取れた文：'+r.raw+'。印の部分をお手本と聞き比べよう。':'文はお手本と一致しました。声調はお手本と聞き比べてね。';
+    info.textContent=r.dif.length?'聞き取れた文：'+r.raw+'。印の部分をお手本と聞き比べよう。':r.extra.length?'聞き取れた文：'+r.raw+'。余分なことばが聞き取られました。':'文はお手本と一致しました。声調はお手本と聞き比べてね。';
   };
   try{
-   stream=await audioSession.getMicrophone({audio:true});
-   if(local!==i||reviewing){audioSession.releaseMicrophone(stream);restoreControls();return;}
+   const pending=audioSession.getMicrophone({audio:true});
+   // Start the silence meter while the recording click still counts as a user gesture.
+   // A permission prompt can otherwise leave a context created after await suspended.
+   try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){scope=new AC();scope.resume().catch(()=>{});}
+   }catch{closeMeter();}
+   stream=await pending;
+   if(local!==i||reviewing||!root.contains(card)){closeMeter();audioSession.releaseMicrophone(stream);restoreControls();return;}
    m=audioSession.createRecorder(stream);const chunks=[];m.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
    m.onstop=()=>{
     closeMeter();audioSession.releaseMicrophone(stream);if(!show||i!==local)return;
@@ -274,9 +291,8 @@ function speaking(card,q,l){
    m.onerror=()=>{m.onstop=null;stop(false);audioSession.releaseMicrophone(stream);restoreControls();rec.textContent='● もう一度録音';info.textContent='録音を続けられませんでした。もう一度試してください。';};
    // Detect a pause only after a minimum amount of clear speech; manual stop stays available.
    try{
-    const AC=window.AudioContext||window.webkitAudioContext;
-    if(AC){
-     scope=new AC();scope.resume().catch(()=>{});
+    if(scope){
+     scope.resume().catch(()=>{});
      const meter=scope.createAnalyser();meter.fftSize=1024;scope.createMediaStreamSource(stream).connect(meter);
      const pcm=new Float32Array(meter.fftSize),started=performance.now();let voiced=0,last=0;
      quietTimer=setInterval(()=>{
@@ -294,7 +310,7 @@ function speaking(card,q,l){
  card.append(row,tail);
  if(rg)card.append(consent);
  else card.append(elem('p','note','このブラウザでは発音箇所の自動確認は利用できません。'));
- card.append(info);
+ card.append(info,playInfo);
 }
 window.addEventListener('pagehide',()=>{clearTimeout(advanceTimer);if(stopRecording)stopRecording(false);stopModel();recorded.pause();});
 window.addEventListener('pageshow',resumeAdvance);
