@@ -42,3 +42,10 @@ footer{display:flex;justify-content:center;gap:12px;align-items:center;padding-b
 #glossary{width:min(calc(100% - 24px),440px);max-height:calc(100% - 32px);margin:auto;padding:16px;border:1px solid var(--line);border-radius:17px;background:var(--white);color:var(--ink);overflow:auto}
 #glossary::backdrop{background:#172f29a6}.word-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .word-list{margin:5px 0 12px}.word-list>div{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.word-list dt{font-size:20px;font-weight:750}.word-list rt{font-size:.58em;color:var(--muted)}.word-list dd{margin:0}.word-list dd,#glossary>p{font-size:14px}
+
+/* Keep the route exit visible even when a phone has scrolled to the recorder. */
+.lesson-nav{position:sticky;top:0;z-index:5;gap:5px;padding:4px 0;background:var(--paper);box-shadow:0 4px 0 var(--paper)}
+.lesson-nav .return{flex:none;white-space:nowrap;min-height:46px}
+#routeBack{background:var(--green);border-color:var(--green);color:#fff;padding-inline:10px}
+.lesson-nav #counter{margin-inline-start:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:355px){.lesson-nav{gap:4px}.lesson-nav .return{font-size:12px;padding-inline:7px}.lesson-nav #counter{font-size:11px}}

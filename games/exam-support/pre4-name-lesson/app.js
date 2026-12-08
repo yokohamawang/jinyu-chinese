@@ -27,11 +27,10 @@ const questions=pp.concat([
  {kind:'speak',line:0},{kind:'speak',line:1}
 ]);
 const lesson=$('lesson'),root=$('content'),model=$('model'),recorded=$('recorded');
-const review=$('review'),revisit=$('revisit'),reviewBack=$('reviewBack'),routeBack=$('routeBack');
+const review=$('review'),revisit=$('revisit'),reviewBack=$('reviewBack');
 const glossary=$('glossary'), glossaryOpen=$('glossaryOpen'), audioSession=window.KP_AUDIO_SESSION;
 glossaryOpen.onclick=()=>{glossary.showModal();clearTimeout(advanceTimer);};
 glossary.addEventListener('close',()=>{glossaryOpen.focus({preventScroll:true});resumeAdvance();});
-let recognitionEnabled=false; // This lesson only; never persisted or enabled by default.
 let reviewing=false, savedPhase='', i=-1, slow=false, jp=false, currentSound=0, locked=false, attempts=0, corrections=0, spoken=0, seq=[],stopRecording=null,recordURL=null;
 function elem(tag,cls='',txt=''){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;}
 function button(label,cls,fn){const b=elem('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;}
@@ -133,7 +132,7 @@ revisit.onclick=()=>{
  $('reviewAudio').focus({preventScroll:true});
 };
 function render(){
- const practice=i>=0&&i<questions.length;revisit.hidden=!practice;reviewBack.hidden=true;routeBack.hidden=practice;root.replaceChildren();$('audioError').textContent='';locked=false;seq=[];
+ const practice=i>=0&&i<questions.length;revisit.hidden=!practice;reviewBack.hidden=true;root.replaceChildren();$('audioError').textContent='';locked=false;seq=[];
  lesson.classList.toggle('practice',i!==-1);
  $('bar').style.width=i===-1?'0%':Math.round((i+1)/(questions.length+1)*100)+'%';
  $('counter').textContent=i<0?'レッスン 1':i>=questions.length?'完了':(i+1)+' / '+questions.length;
@@ -146,7 +145,7 @@ function render(){
   $('phase').textContent='おつかれさまでした';
   card.append(elem('h2','','会話をもう一度、通して聞こう。'),elem('p','status','2文の漢字を一字ずつ確認し、声調・語順'+(spoken?'と、録音した'+spoken+'文の聞き返し':'')+'を練習しました。'));
   for(const l of lines)card.append(pinyin(l));
-  const row=elem('div','controls');row.append(button('▶ 会話を聞く','primary',()=>playModel('dialogue-original.wav')),button('最初から','sub',()=>{attempts=corrections=spoken=0;recognitionEnabled=false;move(-1);}));card.append(row);
+  const row=elem('div','controls');row.append(button('▶ 会話を聞く','primary',()=>playModel('dialogue-original.wav')),button('最初から','sub',()=>{attempts=corrections=spoken=0;move(-1);}));card.append(row);
   const test=elem('a','back primary','確認問題へ');test.href='../../../practice-session.html?track=pre4&unit=pre4-u01&mode=station&lesson=1&v=301.607';card.append(test,elem('p','note','いつもの確認問題で学習を記録できます。'));return;
  }
  const q=questions[i],l=lines[q.line];
@@ -202,37 +201,14 @@ function render(){
  }
  card.append(pool,status);
 }
-const known={'嗎':'吗','麼':'么','麽':'么','曉':'晓','陰':'阴'};
-function compare(wanted,heard){
- const arr=Array.from(heard).map(c=>known[c]||c).filter(c=>/\p{Script=Han}/u.test(c));
- if(arr.length<Math.max(2,wanted.length-2))return null;
- const equivalent=(a,b)=>a===b||(a==='小'&&b==='晓')||(a==='音'&&b==='阴');
- const src=Array.from(wanted), cost=Array.from({length:src.length+1},()=>Array(arr.length+1).fill(0));
- for(let a=0;a<=src.length;a++)cost[a][0]=a;
- for(let b=0;b<=arr.length;b++)cost[0][b]=b;
- for(let a=1;a<=src.length;a++)for(let b=1;b<=arr.length;b++)cost[a][b]=Math.min(cost[a-1][b]+1,cost[a][b-1]+1,cost[a-1][b-1]+Number(!equivalent(src[a-1],arr[b-1])));
- if(cost[src.length][arr.length]>Math.max(2,Math.floor(src.length/2)))return null;
- const dif=[],extra=[];let a=src.length,b=arr.length;
- while(a||b){
-  if(a&&b&&equivalent(src[a-1],arr[b-1])&&cost[a][b]===cost[a-1][b-1]){a--;b--;}
-  else if(a&&b&&cost[a][b]===cost[a-1][b-1]+1){dif.push(a-1);a--;b--;}
-  else if(a&&cost[a][b]===cost[a-1][b]+1){dif.push(a-1);a--;}
-  else {extra.unshift(arr[b-1]);b--;}
- }
- return {dif,extra,raw:arr.join('')};
-}
 function speaking(card,q,l){
  const local=i;
- let preview=pinyin(l);card.append(preview);
+ card.append(pinyin(l));
  card.append(elem('p','note','読み終わると、自分の声が自動で流れます。'));
- const rg=window.SpeechRecognition||window.webkitSpeechRecognition;
  const row=elem('div','controls'),tail=elem('div','controls'),info=elem('p','status');info.setAttribute('role','status');
- const consent=elem('div','detail'),cb=elem('input');cb.type='checkbox';cb.id='recognitionOpt';cb.checked=recognitionEnabled;
- cb.onchange=()=>{recognitionEnabled=cb.checked;};
  const playInfo=elem('p','status');playInfo.hidden=true;playInfo.setAttribute('role','status');
- const label=elem('label','','このレッスンで聞き取り結果を確認する（音声はブラウザの音声認識サービスで処理される場合があります）');label.htmlFor=cb.id;consent.append(cb,label);
  const modelButton=button('▶ お手本','sub',()=>playModel(l.file));
- let takeSequence=0,replaySequence=0;
+ let replaySequence=0;
  const own=button('▶ 自分の声','sub',()=>{
   const playback=++replaySequence;playInfo.hidden=true;stopModel();recorded.currentTime=0;
   recorded.play().catch(()=>{if(playback===replaySequence&&i===local&&root.contains(own)){playInfo.textContent='自動で再生できないときは「自分の声」を押してください。';playInfo.hidden=false;}});
@@ -242,19 +218,11 @@ function speaking(card,q,l){
  const rec=button('● 録音する','primary',async()=>{
   if(stopRecording){stopRecording(true);return;}
   if(!audioSession||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){info.textContent='このブラウザでは録音できません。お手本を聞いて練習できます。';return;}
-  const take=++takeSequence;++replaySequence;playInfo.hidden=true;
-  const plain=pinyin(l);preview.replaceWith(plain);preview=plain;
-  stopModel();recorded.pause();rec.disabled=true;revisit.disabled=true;glossaryOpen.disabled=true;modelButton.disabled=true;own.disabled=true;cb.disabled=true;next.disabled=true;info.textContent='マイクの許可を待っています…';
-  const restoreControls=()=>{rec.disabled=false;revisit.disabled=false;glossaryOpen.disabled=false;modelButton.disabled=false;own.disabled=false;cb.disabled=false;next.disabled=false;};
-  let stream,m,sr=null,recognized='',conf=0,stopTimer,feedbackTimer,show=true,scope=null,quietTimer;
+  ++replaySequence;playInfo.hidden=true;
+  stopModel();recorded.pause();rec.disabled=true;revisit.disabled=true;glossaryOpen.disabled=true;modelButton.disabled=true;own.disabled=true;next.disabled=true;info.textContent='マイクの許可を待っています…';
+  const restoreControls=()=>{rec.disabled=false;revisit.disabled=false;glossaryOpen.disabled=false;modelButton.disabled=false;own.disabled=false;next.disabled=false;};
+  let stream,m,stopTimer,show=true,scope=null,quietTimer;
   const closeMeter=()=>{clearInterval(quietTimer);scope?.close().catch(()=>{});scope=null;};
-  const feedback=()=>{
-    if(!show||local!==i||take!==takeSequence||!sr||!root.contains(card))return;
-    const r=conf>=.55?compare(l.text,recognized):null;
-    if(!r){info.textContent='聞き取りが不確かでした。発音の誤りとは限りません。';return;}
-    const after=pinyin(l,r.dif);preview.replaceWith(after);preview=after;
-    info.textContent=r.dif.length?'聞き取れた文：'+r.raw+'。印の部分をお手本と聞き比べよう。':r.extra.length?'聞き取れた文：'+r.raw+'。余分なことばが聞き取られました。':'文はお手本と一致しました。声調はお手本と聞き比べてね。';
-  };
   try{
    const pending=audioSession.getMicrophone({audio:true});
    // Start the silence meter while the recording click still counts as a user gesture.
@@ -272,21 +240,14 @@ function speaking(card,q,l){
     if(!chunks.length){info.textContent='録音がありません。もう一度試してください。';return;}
     if(recordURL)URL.revokeObjectURL(recordURL);
     recordURL=URL.createObjectURL(new Blob(chunks,{type:m.mimeType}));recorded.src=recordURL;
-    own.hidden=false;info.textContent=sr?'聞き取り結果を確認しています…':'録音できました。お手本と聞き比べてね。';
+    own.hidden=false;info.textContent='録音できました。お手本と聞き比べてね。';
     if(!once){spoken++;once=true;}
     own.click();next.textContent=i+1>=questions.length?'練習を終える':'次の文を録音';
-    if(sr){clearTimeout(feedbackTimer);feedbackTimer=setTimeout(feedback,1400);}
    };
    m.start(100);
-   if(cb.checked&&rg)try{
-    sr=new rg();sr.lang='zh-CN';sr.interimResults=false;sr.maxAlternatives=1;
-    sr.onresult=e=>{const result=e.results[e.results.length-1][0];recognized=result.transcript;conf=result.confidence;if(m.state==='inactive')feedback();};
-    sr.onend=()=>{if(m.state==='inactive')feedback();};
-    sr.start();
-   }catch{sr=null;}
-   rec.disabled=false;rec.textContent='■ 止めて聞く';modelButton.disabled=true;cb.disabled=true;next.disabled=true;
+   rec.disabled=false;rec.textContent='■ 止めて聞く';modelButton.disabled=true;next.disabled=true;
    info.textContent='録音中：画面の文を読んでね。';
-   const stop=(keep)=>{show=keep;closeMeter();clearTimeout(stopTimer);if(!keep)clearTimeout(feedbackTimer);if(sr)try{keep?sr.stop():sr.abort();}catch{}if(m.state!=='inactive')m.stop();stopRecording=null;};
+   const stop=(keep)=>{show=keep;closeMeter();clearTimeout(stopTimer);if(m.state!=='inactive')m.stop();stopRecording=null;};
    stopRecording=stop;stopTimer=setTimeout(()=>stop(true),12000);
    m.onerror=()=>{m.onstop=null;stop(false);audioSession.releaseMicrophone(stream);restoreControls();rec.textContent='● もう一度録音';info.textContent='録音を続けられませんでした。もう一度試してください。';};
    // Detect a pause only after a minimum amount of clear speech; manual stop stays available.
@@ -308,8 +269,6 @@ function speaking(card,q,l){
  });
  row.append(rec,modelButton);tail.append(own,next);
  card.append(row,tail);
- if(rg)card.append(consent);
- else card.append(elem('p','note','このブラウザでは発音箇所の自動確認は利用できません。'));
  card.append(info,playInfo);
 }
 window.addEventListener('pagehide',()=>{clearTimeout(advanceTimer);if(stopRecording)stopRecording(false);stopModel();recorded.pause();});
