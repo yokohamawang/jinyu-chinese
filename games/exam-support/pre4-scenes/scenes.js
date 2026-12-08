@@ -2,7 +2,7 @@
 (()=>{
  const $=id=>document.getElementById(id), requested=new URLSearchParams(location.search).get('unit'), data=Object.hasOwn(KP_SCENES,requested)?KP_SCENES[requested]:null;
  if(!data){ $('title').textContent='学習ルートで章を選んでください。';$('bootNote').textContent='学習ルートから場面を選べます。';$('start').hidden=true;return;}
- const back='../../../pre4.html?stage='+data.region+'&v=301.606#pre4-'+requested+'-supplement';
+ const back='../../../pre4.html?stage='+data.region+'&v=301.607#pre4-'+requested+'-supplement';
  $('back').href=$('backDone').href=back;$('title').textContent=data.title;
  function showScene(q,showFacts=false,headline=true){const scene=KP_SCENE_ART[q.key];if(!scene)return;$('sceneCaption').textContent=scene[3];if(headline)$('title').textContent=scene[3];window.KP_EXAM_SCENE_ART.draw($('scene'),scene,showFacts);}
  showScene(data.qs[0],false,false);

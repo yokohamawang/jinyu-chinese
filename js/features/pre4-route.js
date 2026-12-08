@@ -15,7 +15,7 @@
   }
 
   function quiz(unit, mode, lesson) {
-    const query = new URLSearchParams({track:'pre4', unit, mode, v:'301.603'});
+    const query = new URLSearchParams({track:'pre4', unit, mode, v:'301.607'});
     if (lesson) query.set('lesson', lesson);
     return './practice-session.html?' + query.toString();
   }
