@@ -10,6 +10,12 @@ const pp=[
  [0,3,['mó','mě','me']],[0,4,['míng','mǐng','mín']],[0,5,['zì','zhì','zi']],
  [1,0,['wó','wǒ','wō']],[1,1,['jiáo','jiào','jiǎo']],[1,2,['xiǎo','xiào','shǎo']],[1,3,['yín','yǐng','yīn']]
 ].map(([line,n,opts])=>({kind:'pinyin',line,n,opts,correct:lines[line].chars[n][1]}));
+// Fixed Mandarin clips from the two lesson recordings. The two neutral
+// syllables stay in their natural words (什么 / 名字), not stressed in isolation.
+const pinyinClips=[
+ ['ni3','jiao4-ask','shen2','shenme','ming2','mingzi'],
+ ['wo3','jiao4-reply','xiao3','yin1']
+];
 const questions=pp.concat([
  {kind:'initial',line:0,char:'叫',hint:'jiào',opts:['q','j','x'],correct:'j'},
  {kind:'final',line:1,char:'小',hint:'xiǎo',opts:['ao','iao','ian'],correct:'iao'},
@@ -129,13 +135,22 @@ function render(){
  if(q.kind==='order'){
   const ja=elem('p','note',l.ja);card.append(ja,modelBtn);
   const slots=elem('div','dock'),pool=elem('div','opts');card.append(slots,pool,status);
-  const check=button('答えを確定','primary',()=>{
+  function checkOrder(){
+   if(locked||seq.length!==l.words.length)return;
    attempts++;
    if(seq.join('|')!==l.words.join('|')){corrections++;status.textContent='もう一度聞こう。上のことばをタップすると外せます。';return;}
-   locked=true;slots.replaceChildren(pinyin(l));pool.hidden=true;check.hidden=true;status.textContent='正解！';playModel(l.file);scheduleAdvance(950);
-  });check.disabled=true;
-  function redraw(){slots.replaceChildren();pool.replaceChildren();for(const t of seq)slots.append(button(t,'',()=>{seq.splice(seq.indexOf(t),1);redraw();}));for(const t of q.opts){const b=button(t,'',()=>{seq.push(t);status.textContent='';redraw();});b.disabled=seq.includes(t);pool.append(b);}check.disabled=seq.length!==l.words.length;}
-  redraw();card.append(check);return;
+   locked=true;slots.replaceChildren(pinyin(l));pool.hidden=true;status.textContent='正解！';
+   playModel(l.file);scheduleAdvance(950);
+  }
+  function redraw(){
+   slots.replaceChildren();pool.replaceChildren();
+   for(const t of seq)slots.append(button(t,'',()=>{seq.splice(seq.indexOf(t),1);status.textContent='';redraw();}));
+   for(const t of q.opts){
+    const b=button(t,'',()=>{seq.push(t);status.textContent='';redraw();checkOrder();});
+    b.disabled=seq.includes(t);pool.append(b);
+   }
+  }
+  redraw();return;
  }
  const target=elem('div','target',q.kind==='pinyin'?l.chars[q.n][0]:q.char);target.lang='zh-CN';card.append(target);
  if(q.kind==='pinyin'&&l.chars[q.n][0]==='叫'){const context=elem('p','note',l.text+l.punct);context.lang='zh-CN';card.append(context);}
@@ -148,7 +163,11 @@ function render(){
     if(val!==q.correct){corrections++;b.classList.add('bad');status.textContent='もう一度。文の中の音を聞いてみよう。';return;}
     locked=true;pool.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.remove('bad');b.classList.add('ok');b.disabled=false;
     status.textContent=q.kind==='tone'?'正解。「名字」の「字」はこの文では軽く短く読みます。':'正解！';const context=pinyin(l);
-    if(q.kind==='pinyin')context.children[q.n].classList.add('warn');card.append(context);
+    if(q.kind==='pinyin'){
+      context.children[q.n].classList.add('warn');
+      playModel('pinyin/'+pinyinClips[q.line][q.n]+'.mp3');
+    }
+    card.append(context);
     scheduleAdvance(q.kind==='tone'?1800:1100);
   });
   b.lang=q.kind==='tone'?'ja':'zh-Latn';pool.append(b);
