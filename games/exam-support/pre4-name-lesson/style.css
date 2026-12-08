@@ -49,3 +49,11 @@ footer{display:flex;justify-content:center;gap:12px;align-items:center;padding-b
 #routeBack{background:var(--green);border-color:var(--green);color:#fff;padding-inline:10px}
 .lesson-nav #counter{margin-inline-start:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:355px){.lesson-nav{gap:4px}.lesson-nav .return{font-size:12px;padding-inline:7px}.lesson-nav #counter{font-size:11px}}
+
+#glossary .word-hint{font-size:13px;color:var(--muted);margin-top:4px}
+.word-list>div{grid-template-columns:96px minmax(0,1fr)}
+.word-list dt{display:flex;gap:4px}
+.word-key{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:3px 4px;color:var(--green);background:var(--mint);font-size:20px;line-height:1.15}
+.word-key.word-playing{background:var(--green);color:#fff}
+.word-key.word-playing rt{color:#fff}
+#glossaryStatus{margin-top:6px;color:var(--review)}

@@ -29,8 +29,42 @@ const questions=pp.concat([
 const lesson=$('lesson'),root=$('content'),model=$('model'),recorded=$('recorded');
 const review=$('review'),revisit=$('revisit'),reviewBack=$('reviewBack');
 const glossary=$('glossary'), glossaryOpen=$('glossaryOpen'), audioSession=window.KP_AUDIO_SESSION;
-glossaryOpen.onclick=()=>{glossary.showModal();clearTimeout(advanceTimer);};
-glossary.addEventListener('close',()=>{glossaryOpen.focus({preventScroll:true});resumeAdvance();});
+const glossaryAudio=$('glossaryAudio'), glossaryStatus=$('glossaryStatus');
+let glossaryPlayback=0, activeGlossaryKey=null;
+function stopGlossaryAudio(){
+ ++glossaryPlayback;glossaryAudio.onended=null;glossaryAudio.onerror=null;glossaryAudio.pause();
+ activeGlossaryKey?.classList.remove('word-playing');activeGlossaryKey=null;
+}
+glossaryOpen.onclick=()=>{
+ stopModel();recorded.pause();glossaryStatus.hidden=true;
+ glossary.showModal();clearTimeout(advanceTimer);
+};
+glossary.addEventListener('close',()=>{
+ stopGlossaryAudio();glossaryOpen.focus({preventScroll:true});
+ // A learner may open the glossary while correct-answer feedback is playing.
+ // Restore that exact pending answer rather than leaving the question locked.
+ if(!reviewing&&advancement?.file&&!advancement.finished)playFeedback(advancement);
+ else resumeAdvance();
+});
+for(const key of glossary.querySelectorAll('[data-glossary-syllable]')){
+ key.addEventListener('click',()=>{
+  if(!glossary.open)return;
+  const [line,n]=key.dataset.glossarySyllable.split(':').map(Number);
+  const file=pinyinSource({line,n});
+  stopGlossaryAudio();glossaryStatus.hidden=true;
+  const playback=glossaryPlayback;activeGlossaryKey=key;key.classList.add('word-playing');
+  if(glossaryAudio.getAttribute('src')!==file)glossaryAudio.setAttribute('src',file);
+  else if(glossaryAudio.error)glossaryAudio.load();
+  else glossaryAudio.currentTime=0;
+  glossaryAudio.playbackRate=slow?.8:1;glossaryAudio.preservesPitch=true;glossaryAudio.webkitPreservesPitch=true;
+  const failed=()=>{
+   if(playback!==glossaryPlayback||!glossary.open)return;
+   stopGlossaryAudio();glossaryStatus.textContent='再生できませんでした。漢字をもう一度タップしてください。';glossaryStatus.hidden=false;
+  };
+  glossaryAudio.onended=()=>{if(playback===glossaryPlayback&&glossaryAudio.ended)stopGlossaryAudio();};
+  glossaryAudio.onerror=failed;glossaryAudio.play().catch(failed);
+ });
+}
 let reviewing=false, savedPhase='', i=-1, slow=false, jp=false, currentSound=0, locked=false, attempts=0, corrections=0, spoken=0, seq=[],stopRecording=null,recordURL=null;
 function elem(tag,cls='',txt=''){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;}
 function button(label,cls,fn){const b=elem('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;}
@@ -271,7 +305,7 @@ function speaking(card,q,l){
  card.append(row,tail);
  card.append(info,playInfo);
 }
-window.addEventListener('pagehide',()=>{clearTimeout(advanceTimer);if(stopRecording)stopRecording(false);stopModel();recorded.pause();});
+window.addEventListener('pagehide',()=>{clearTimeout(advanceTimer);if(stopRecording)stopRecording(false);stopModel();stopGlossaryAudio();recorded.pause();});
 window.addEventListener('pageshow',resumeAdvance);
 render();
 })();
