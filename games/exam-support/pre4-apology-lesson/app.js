@@ -2,7 +2,7 @@
 (()=>{
 const $=id=>document.getElementById(id);
 const lines=[
-{speaker:'小音',text:'对不起，我来晚了。',py:[['对','duì'],['不','bu'],['起','qǐ'],['，',''],['我','wǒ'],['来','lái'],['晚','wǎn'],['了','le']],ja:'遅れてすみません。',file:'audio/late.mp3'},
+{speaker:'小音',text:'对不起，我来晚了。',py:[['对','duì'],['不','bu'],['起','qǐ'],['，',''],['我','wǒ'],['来','lái'],['晚','wǎn'],['了','le']],ja:'遅れてすみません。',file:'audio/dialogue-late.mp3'},
 {speaker:'先生',text:'没关系，请坐。',py:[['没','méi'],['关','guān'],['系','xi'],['，',''],['请','qǐng'],['坐','zuò']],ja:'大丈夫です。どうぞ座ってください。',file:'audio/seat.mp3'}
 ];
 const questions=[
@@ -14,7 +14,7 @@ const questions=[
 {kind:'choose',label:'ピンイン',line:1,scene:1,title:'「请坐」の「坐」のピンインは？',opts:['zuō','zhuò','zuò'],correct:2,tip:'「坐」は zuò（第4声）です。'},
 {kind:'order',label:'文を組み立てる',line:0,scene:0,title:'小音のことばを、聞こえた順に並べよう',opts:['我','晚了','对不起','来'],correct:['对不起','我','来','晚了'],tip:'「对不起」のあとで、理由を伝えます。'},
 {kind:'order',label:'文を組み立てる',line:1,scene:1,title:'先生の返事を、聞こえた順に並べよう',opts:['坐','没关系','请'],correct:['没关系','请','坐'],tip:'「没关系」で安心させてから「请坐」。'},
-{kind:'choose',label:'別の場面で聞き取る',line:0,scene:2,title:'今度は、何についてあやまっていますか？',opts:['遅れたこと','聞こえなかったこと','席を間違えたこと'],correct:1,listen:true,file:'audio/hear.mp3',sound:'audio/hear.mp3',tip:'「没有听见」は「聞こえませんでした」。'},
+{kind:'choose',label:'別の場面で聞き取る',line:0,scene:2,title:'今度は、何についてあやまっていますか？',opts:['遅れたこと','聞こえなかったこと','席を間違えたこと'],correct:1,listen:true,file:'audio/dialogue-hear.mp3',sound:'audio/dialogue-hear.mp3',tip:'「没有听见」は「聞こえませんでした」。'},
 {kind:'choose',label:'前のレッスンを復習',line:1,scene:2,title:'「谢谢你」と言われたら、何と返す？',opts:['没关系','对不起','不客气'],correct:2,listen:true,file:'audio/thanks.mp3',sound:'audio/welcome.mp3',tip:'お礼への返事は「不客气（どういたしまして）」。'},
 {kind:'speak',label:'音読',line:0,scene:0,title:'お手本を聞いて、まねして言おう'},
 {kind:'speak',label:'音読',line:1,scene:1,title:'お手本を聞いて、まねして言おう'}
@@ -83,8 +83,8 @@ function playModel(file,finish=()=>{},failed=()=>{}){
  model.onerror=onError;model.play().catch(onError);
 }
 model.addEventListener('timeupdate',()=>{
- if((i!==-1&&!reviewing)||model.paused||model.getAttribute('src')!=='audio/dialogue.wav')return;
- (reviewing?review:root).querySelectorAll('.bubble').forEach((e,n)=>e.classList.toggle('active',n===(model.currentTime<2.75?0:1)));
+ if((i!==-1&&!reviewing)||model.paused||model.getAttribute('src')!=='audio/dialogue-model.mp3')return;
+ (reviewing?review:root).querySelectorAll('.bubble').forEach((e,n)=>e.classList.toggle('active',n===(model.currentTime<2.436?0:1)));
 });
 function hideTranslations(){lesson.querySelectorAll('.ja').forEach(e=>e.hidden=!jp);}
 $('translation').onclick=()=>{jp=!jp;$('translation').setAttribute('aria-pressed',String(jp));hideTranslations();};
@@ -136,7 +136,7 @@ function drawDialogue(card,isReview){
  const controls=elem('div','controls');
  const start=button('▶ 会話を聞く','primary',()=>{
   start.textContent='↻ 最初から聞く';
-  playModel('audio/dialogue.wav',isReview?()=>{start.textContent='↻ もう一度聞く';}:()=>move(0));
+  playModel('audio/dialogue-model.mp3',isReview?()=>{start.textContent='↻ もう一度聞く';}:()=>move(0));
  });start.id=isReview?'reviewAudio':'startAudio';
  const continued=button(isReview?'練習に戻る':'練習へ','sub',isReview?resumePractice:()=>move(0));
  if(isReview)continued.id='resumePractice';
@@ -172,7 +172,7 @@ function render(){
   card.append(elem('h2','','今日の二文を、もう一度。'),...lines.map(l=>chinese(l.text)),
    elem('p','note','おわびには「没关系」。お礼には「不客气」。'));
   const row=elem('div','controls');
-  row.append(button('▶ 二文を聞く','primary',()=>playModel('audio/dialogue.wav')),button('最初から','sub',()=>{attempts=corrections=spoken=0;move(-1);}));
+  row.append(button('▶ 二文を聞く','primary',()=>playModel('audio/dialogue-model.mp3')),button('最初から','sub',()=>{attempts=corrections=spoken=0;move(-1);}));
   const route=elem('a','back','学習ロードに戻る');route.href=$('routeBack').href;
   const confirm=elem('a','back primary','確認問題へ');
   confirm.href='../../../practice-session.html?track=pre4&unit=pre4-u01&mode=station&lesson=4&v=301.607';

@@ -22,10 +22,10 @@ glossary.addEventListener('close',()=>{
  if(!reviewing&&advancement?.file&&!advancement.finished)playFeedback(advancement);
  else resumeAdvance();
 });
-for(const key of glossary.querySelectorAll('[data-clip]')){
+for(const key of glossary.querySelectorAll('[data-word-src]')){
  key.addEventListener('click',()=>{
   if(!glossary.open)return;
-  const file='audio/'+key.dataset.clip+'.mp3';
+  const file=key.dataset.wordSrc;
   stopGlossaryAudio();glossaryStatus.hidden=true;
   const playback=glossaryPlayback;activeGlossaryKey=key;key.classList.add('word-playing');
   if(glossaryAudio.getAttribute('src')!==file)glossaryAudio.setAttribute('src',file);
@@ -294,4 +294,3 @@ window.addEventListener('pagehide',()=>{clearTimeout(advanceTimer);if(stopRecord
 window.addEventListener('pageshow',resumeAdvance);
 render();
 })();
-
