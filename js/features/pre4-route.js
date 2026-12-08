@@ -341,6 +341,9 @@
         if(unitId==='pre4-u01' && i===1 && params.get('layout')!=='classic'){
           location.replace('./games/exam-support/pre4-name-lesson/index.html?v=301.618');return;
         }
+        if(unitId==='pre4-u01' && i===2 && params.get('layout')!=='classic'){
+          location.replace('./games/exam-support/pre4-thanks-lesson/index.html?v=301.620');return;
+        }
         showStation(unit,i,stations[i-1]);return;
       }
       // Old vocabulary-card URLs now open the corresponding sentence lesson.
