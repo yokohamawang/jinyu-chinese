@@ -2,8 +2,8 @@
 (()=>{
 const $=id=>document.getElementById(id);
 const lines=[
- {speaker:'友だち', chars:[['你','nǐ'],['叫','jiào'],['什','shén'],['么','me'],['名','míng'],['字','zi']],text:'你叫什么名字',punct:'？',ja:'お名前は何ですか？',words:['你','叫','什么','名字'],file:'ask-clear.mp3'},
- {speaker:'小音',chars:[['我','wǒ'],['叫','jiào'],['小','xiǎo'],['音','yīn']],text:'我叫小音',punct:'。',ja:'小音といいます。',words:['我','叫','小音'],file:'reply.mp3'}
+ {speaker:'友だち', chars:[['你','nǐ'],['叫','jiào'],['什','shén'],['么','me'],['名','míng'],['字','zi']],text:'你叫什么名字',punct:'？',ja:'お名前は何ですか？',words:['你','叫','什么','名字'],file:'ask-original.mp3'},
+ {speaker:'小音',chars:[['我','wǒ'],['叫','jiào'],['小','xiǎo'],['音','yīn']],text:'我叫小音',punct:'。',ja:'小音といいます。',words:['我','叫','小音'],file:'reply-original.mp3'}
 ];
 const pp=[
  [0,0,['nǐ','ní','nì']],[0,1,['jiāo','jiǎo','jiào']],[0,2,['shěn','shén','sén']],
@@ -40,24 +40,25 @@ function stopModel(){
  ++currentSound;model.onended=null;model.onerror=null;model.onpause=null;model.pause();
  lesson.querySelectorAll('.active').forEach(e=>e.classList.remove('active'));
 }
+function modelSpeed(){return slow?(model.getAttribute('src')?.startsWith('pinyin-human/') ? .8 : .88):1;}
 function playModel(file,finish=()=>{},failed=()=>{}){
  stopModel();recorded.pause();$('audioError').replaceChildren();
  const token=currentSound;
  if(model.getAttribute('src')!==file)model.setAttribute('src',file);
  else if(model.error)model.load();
  else model.currentTime=0;
- model.playbackRate=slow?.8:1;model.preservesPitch=true;model.webkitPreservesPitch=true;
+ model.playbackRate=modelSpeed();model.preservesPitch=true;model.webkitPreservesPitch=true;
  model.onended=()=>{if(token===currentSound&&model.ended&&model.getAttribute('src')===file){lesson.querySelectorAll('.active').forEach(e=>e.classList.remove('active'));finish();}};
  const onError=()=>{if(token===currentSound){$('audioError').textContent='音声を再生できませんでした。';if(i===-1) $('startAudio').textContent='▶ もう一度聞く';failed();}};
  model.onerror=onError;model.play().catch(onError);
 }
 model.addEventListener('timeupdate',()=>{
- if((i!==-1&&!reviewing)||model.paused||model.getAttribute('src')!=='dialogue-clear.mp3')return;
- (reviewing?review:root).querySelectorAll('.bubble').forEach((e,n)=>e.classList.toggle('active',n===(model.currentTime<2.304?0:1)));
+ if((i!==-1&&!reviewing)||model.paused||model.getAttribute('src')!=='dialogue-original.wav')return;
+ (reviewing?review:root).querySelectorAll('.bubble').forEach((e,n)=>e.classList.toggle('active',n===(model.currentTime<1.776?0:1)));
 });
 function hideTranslations(){lesson.querySelectorAll('.ja').forEach(e=>e.hidden=!jp);}
 $('translation').onclick=()=>{jp=!jp;$('translation').setAttribute('aria-pressed',String(jp));hideTranslations();};
-$('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',String(slow));model.playbackRate=slow?.8:1;};
+$('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',String(slow));model.playbackRate=modelSpeed();};
 // Auto-advance only a correct objective answer. Returning to the dialogue
 // suspends the timer without discarding the answer or the current question.
 let advancement=null,advanceTimer;
@@ -105,7 +106,7 @@ function drawDialogue(card,isReview){
  const controls=elem('div','controls');
  const start=button('▶ 会話を聞く','primary',()=>{
   start.textContent='↻ 最初から聞く';
-  playModel('dialogue-clear.mp3',isReview?()=>{start.textContent='↻ もう一度聞く';}:()=>move(0));
+  playModel('dialogue-original.wav',isReview?()=>{start.textContent='↻ もう一度聞く';}:()=>move(0));
  });start.id=isReview?'reviewAudio':'startAudio';
  const continued=button(isReview?'練習に戻る':'練習へ','sub',isReview?resumePractice:()=>move(0));
  if(isReview)continued.id='resumePractice';
@@ -141,7 +142,7 @@ function render(){
   $('phase').textContent='おつかれさまでした';
   card.append(elem('h2','','会話をもう一度、通して聞こう。'),elem('p','status','2文の漢字を一字ずつ確認し、声調・語順'+(spoken?'と、録音した'+spoken+'文の聞き返し':'')+'を練習しました。'));
   for(const l of lines)card.append(pinyin(l));
-  const row=elem('div','controls');row.append(button('▶ 会話を聞く','primary',()=>playModel('dialogue-clear.mp3')),button('最初から','sub',()=>{attempts=corrections=spoken=0;move(-1);}));card.append(row);
+  const row=elem('div','controls');row.append(button('▶ 会話を聞く','primary',()=>playModel('dialogue-original.wav')),button('最初から','sub',()=>{attempts=corrections=spoken=0;move(-1);}));card.append(row);
   const test=elem('a','back primary','確認問題へ');test.href='../../../practice-session.html?track=pre4&unit=pre4-u01&mode=station&lesson=1&v=301.607';card.append(test,elem('p','note','いつもの確認問題で学習を記録できます。'));return;
  }
  const q=questions[i],l=lines[q.line];
