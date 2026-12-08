@@ -11,6 +11,8 @@ const pp=[
  [1,0,['wó','wǒ','wō']],[1,1,['jiáo','jiào','jiǎo']],[1,2,['xiǎo','xiào','shǎo']],[1,3,['yín','yǐng','yīn']]
 ].map(([line,n,opts])=>({kind:'pinyin',line,n,opts,correct:lines[line].chars[n][1]}));
 // Single-syllable feedback; tone and audio are keyed to each exercise slot.
+const cleanedPinyin=new Set(['ni3','jiao4','shen2','ming2','wo3','xiao3','yin1']);
+function pinyinSource(q){const syllable=pinyinClips[q.line][q.n];return 'pinyin-human/'+(cleanedPinyin.has(syllable)?'clean615/':'')+syllable+'.mp3';}
 const pinyinClips=[
  ['ni3','jiao4','shen2','me-neutral','ming2','zi0'],
  ['wo3','jiao4','xiao3','yin1']
@@ -191,7 +193,7 @@ function render(){
       modelBtn.textContent='▶ 発音を聞き直す';
     }
     card.append(context);
-    if(q.kind==='pinyin')scheduleAdvance(470,'pinyin-human/'+pinyinClips[q.line][q.n]+'.mp3');
+    if(q.kind==='pinyin')scheduleAdvance(470,pinyinSource(q));
     else scheduleAdvance(q.kind==='tone'?1800:1100);
   });
   b.lang=q.kind==='tone'?'ja':'zh-Latn';pool.append(b);
