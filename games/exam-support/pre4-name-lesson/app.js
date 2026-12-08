@@ -48,7 +48,30 @@ model.addEventListener('timeupdate',()=>{
 function hideTranslations(){lesson.querySelectorAll('.ja').forEach(e=>e.hidden=!jp);}
 $('translation').onclick=()=>{jp=!jp;$('translation').setAttribute('aria-pressed',String(jp));hideTranslations();};
 $('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',String(slow));model.playbackRate=slow?.8:1;};
-function move(n){stopModel();recorded.pause();if(stopRecording){stopRecording(false);stopRecording=null;}if(recordURL){URL.revokeObjectURL(recordURL);recordURL=null;recorded.removeAttribute('src');}
+// Auto-advance only a correct objective answer. Returning to the dialogue
+// suspends the timer without discarding the answer or the current question.
+let advancement=null,advanceTimer;
+function cancelAdvance(){clearTimeout(advanceTimer);advancement=null;}
+function scheduleAdvance(delay){
+ advancement={index:i, delay};resumeAdvance();
+}
+function resumeAdvance(){
+ clearTimeout(advanceTimer);
+ if(!advancement||reviewing||document.hidden)return;
+ const token=advancement, limit=performance.now()+12000;
+ const tick=()=>{
+  if(advancement!==token||token.index!==i||reviewing||document.hidden)return;
+  if(!model.paused&&!model.ended&&performance.now()<limit){
+   advanceTimer=setTimeout(tick,120);return;
+  }
+  move(token.index+1);
+  const heading=root.querySelector('h2');
+  if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+ };
+ advanceTimer=setTimeout(tick,token.delay);
+}
+document.addEventListener('visibilitychange',resumeAdvance);
+function move(n){cancelAdvance();stopModel();recorded.pause();if(stopRecording){stopRecording(false);stopRecording=null;}if(recordURL){URL.revokeObjectURL(recordURL);recordURL=null;recorded.removeAttribute('src');}
  i=n;render();
 }
 function drawDialogue(card,isReview){
@@ -69,11 +92,11 @@ function resumePractice(){
  stopModel();$('audioError').textContent='';reviewing=false;
  review.hidden=true;review.replaceChildren();root.hidden=false;revisit.hidden=false;
  lesson.classList.add('practice');$('phase').textContent=savedPhase;
- revisit.focus({preventScroll:true});
+ revisit.focus({preventScroll:true});resumeAdvance();
 }
 revisit.onclick=()=>{
  if(reviewing||i<0||i>=questions.length||stopRecording)return;
- stopModel();recorded.pause();$('audioError').textContent='';reviewing=true;
+ stopModel();recorded.pause();$('audioError').textContent='';reviewing=true;clearTimeout(advanceTimer);
  savedPhase=$('phase').textContent;$('phase').textContent='会話のおさらい';
  revisit.hidden=true;root.hidden=true;review.hidden=false;lesson.classList.remove('practice');
  const card=elem('section','card');review.replaceChildren(card);drawDialogue(card,true);
@@ -102,7 +125,6 @@ function render(){
  card.append(elem('h2','',names[q.kind]));
  if(q.kind==='speak'){speaking(card,q,l);return;}
  const status=elem('p','status');status.setAttribute('role','status');
- const next=button('次へ ›','primary',()=>move(i+1));next.hidden=true;
  const modelBtn=button('▶ 文を聞く','sub',()=>playModel(l.file));modelBtn.id='listen';
  if(q.kind==='order'){
   const ja=elem('p','note',l.ja);card.append(ja,modelBtn);
@@ -110,10 +132,10 @@ function render(){
   const check=button('答えを確定','primary',()=>{
    attempts++;
    if(seq.join('|')!==l.words.join('|')){corrections++;status.textContent='もう一度聞こう。上のことばをタップすると外せます。';return;}
-   locked=true;slots.replaceChildren(pinyin(l));pool.hidden=true;check.hidden=true;status.textContent='正解！';playModel(l.file);next.hidden=false;
+   locked=true;slots.replaceChildren(pinyin(l));pool.hidden=true;check.hidden=true;status.textContent='正解！';playModel(l.file);scheduleAdvance(950);
   });check.disabled=true;
   function redraw(){slots.replaceChildren();pool.replaceChildren();for(const t of seq)slots.append(button(t,'',()=>{seq.splice(seq.indexOf(t),1);redraw();}));for(const t of q.opts){const b=button(t,'',()=>{seq.push(t);status.textContent='';redraw();});b.disabled=seq.includes(t);pool.append(b);}check.disabled=seq.length!==l.words.length;}
-  redraw();card.append(check,next);return;
+  redraw();card.append(check);return;
  }
  const target=elem('div','target',q.kind==='pinyin'?l.chars[q.n][0]:q.char);target.lang='zh-CN';card.append(target);
  if(q.kind==='pinyin'&&l.chars[q.n][0]==='叫'){const context=elem('p','note',l.text+l.punct);context.lang='zh-CN';card.append(context);}
@@ -126,12 +148,12 @@ function render(){
     if(val!==q.correct){corrections++;b.classList.add('bad');status.textContent='もう一度。文の中の音を聞いてみよう。';return;}
     locked=true;pool.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.remove('bad');b.classList.add('ok');b.disabled=false;
     status.textContent=q.kind==='tone'?'正解。「名字」の「字」はこの文では軽く短く読みます。':'正解！';const context=pinyin(l);
-    if(q.kind==='pinyin')context.children[q.n].classList.add('warn');card.insertBefore(context,next);
-    next.hidden=false;
+    if(q.kind==='pinyin')context.children[q.n].classList.add('warn');card.append(context);
+    scheduleAdvance(q.kind==='tone'?1800:1100);
   });
   b.lang=q.kind==='tone'?'ja':'zh-Latn';pool.append(b);
  }
- card.append(pool,status,next);
+ card.append(pool,status);
 }
 const known={'嗎':'吗','麼':'么','麽':'么','曉':'晓','陰':'阴'};
 function compare(wanted,heard){
@@ -189,7 +211,7 @@ function speaking(card,q,l){
     recordURL=URL.createObjectURL(new Blob(chunks,{type:m.mimeType}));recorded.src=recordURL;
     own.hidden=false;info.textContent=sr?'聞き取り結果を確認しています…':'録音できました。お手本と聞き比べてね。';
     if(!once){spoken++;once=true;}
-    own.click();next.textContent='次へ ›';
+    own.click();next.textContent=i+1>=questions.length?'練習を終える':'次の文を録音';
     if(sr){clearTimeout(feedbackTimer);feedbackTimer=setTimeout(feedback,1400);}
    };
    if(cb.checked&&rg){
@@ -226,6 +248,7 @@ function speaking(card,q,l){
  else card.append(elem('p','note','このブラウザでは発音箇所の自動確認は利用できません。'));
  card.append(info);
 }
-window.addEventListener('pagehide',()=>{if(stopRecording)stopRecording(false);stopModel();recorded.pause();});
+window.addEventListener('pagehide',()=>{clearTimeout(advanceTimer);if(stopRecording)stopRecording(false);stopModel();recorded.pause();});
+window.addEventListener('pageshow',resumeAdvance);
 render();
 })();
