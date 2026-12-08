@@ -348,7 +348,7 @@
           location.replace('./games/exam-support/pre4-day-lesson/index.html?v=301.621');return;
         }
         if(unitId==='pre4-u01' && i===4 && params.get('layout')!=='classic'){
-          location.replace('./games/exam-support/pre4-apology-lesson/index.html?v=301.622');return;
+          location.replace('./games/exam-support/pre4-apology-lesson/index.html?v=301.626');return;
         }
         if(unitId==='pre4-u01' && i>=5 && i<=7 && params.get('layout')!=='classic'){
           location.replace('./games/exam-support/pre4-context/lesson-'+i+'.html?v=301.623');return;
