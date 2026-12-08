@@ -353,6 +353,9 @@
         if(unitId==='pre4-u01' && i>=5 && i<=7 && params.get('layout')!=='classic'){
           location.replace('./games/exam-support/pre4-context/lesson-'+i+'.html?v=301.623');return;
         }
+        if(unitId==='pre4-u02' && i>=1 && i<=6 && params.get('layout')!=='classic'){
+          location.replace('./games/exam-support/pre4-family/lesson-'+i+'.html?v=301.624');return;
+        }
         showStation(unit,i,stations[i-1]);return;
       }
       // Old vocabulary-card URLs now open the corresponding sentence lesson.
