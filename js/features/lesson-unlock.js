@@ -1,7 +1,15 @@
 (() => {
   'use strict';
   const guestKey = 'koepanda.lesson-passes.v1';
+  function testMode() {
+    try {
+      return typeof window.koepandaDevUnlockEnabled === 'function'
+        ? Boolean(window.koepandaDevUnlockEnabled())
+        : localStorage.getItem('koepandaDevUnlock12') === '1';
+    } catch (_) { return false; }
+  }
   async function load(course) {
+    const preview = testMode() && (course === 'pre4-lessons' || course === 'grade4-lessons');
     const client = await window.KP_ACCOUNT_API.getClient();
     const session = client && await client.auth.getSession();
     if (session?.error) throw session.error;
@@ -19,12 +27,13 @@
     const key = (chapter, number) => chapter + '/' + number;
     function unlocked(chapter, number) {
       if (!Number.isInteger(number) || number < 1) return false;
-      if (passed.has(key(chapter, number))) return true;
+      if (preview || passed.has(key(chapter, number))) return true;
       for (let i = 1; i < number; i++) if (!passed.has(key(chapter, i))) return false;
       return true;
     }
     async function finish(chapter, number, score, total) {
       if (!unlocked(chapter, number) || !total) throw Error('課時を確認できませんでした。');
+      if (preview) return 'テストモード：学習記録には保存されません。';
       const id = key(chapter, number);
       if (passed.has(id)) return '合格済みです。いつでも復習できます。';
       const minimum = Math.ceil(total * 0.8);
@@ -44,7 +53,7 @@
       passed.add(id);
       return '合格！ 学習ルートで進み具合を確認できます。';
     }
-    return {unlocked,finish,done:(chapter,number)=>passed.has(key(chapter,number))};
+    return {unlocked,finish,preview,done:(chapter,number)=>passed.has(key(chapter,number))};
   }
   window.KP_LESSON_UNLOCK = {load};
   window.addEventListener('pageshow',event=>{if(event.persisted) location.reload();});

@@ -123,7 +123,7 @@ function map(){
    palette:palettes[world?i:stage],title,note:world?'4つの小さな旅':lessons[stage*4+i][1]
  }));
  back.href=world?'./index.html?open=learn':'./grade4.html';
- show(mapHeader(world?'4級のぼうけん':stages[stage],world?'今日のテーマを選ぼう':'気になる場面から始めよう',world?'':icons[stage])+(world?(window.KP_COURSE_OVERVIEW?.markup('grade4')||''):'')+(world?trailMap('world','学習ルート',stops):window.KP_LONG_TRAIL.markup('学習ルート',[{id:'grade4-chapter-'+stage,number:stage+1,title:stages[stage],supplement:{title:window.KP_EXAM_SCENE_TITLES?.grade4[stage]||stages[stage],href:stage===0?"./games/exam-support/grade4-first/index.html?v=301.606":"./games/exam-support/grade4-scenes/index.html?chapter="+stage+"&v=301.606"},lessons:stops.map((stop,i)=>({...stop,id:'grade4-lesson-'+(stage*4+i)}))}],palettes[stage]))+
+ show(mapHeader(world?'4級のぼうけん':stages[stage],world?'今日のテーマを選ぼう':'気になる場面から始めよう',world?'':icons[stage])+(world?(window.KP_COURSE_OVERVIEW?.markup('grade4')||''):'')+(world?trailMap('world','学習ルート',stops):window.KP_LONG_TRAIL.markup('学習ルート',[{id:'grade4-chapter-'+stage,number:stage+1,title:stages[stage],supplement:{title:window.KP_EXAM_SCENE_TITLES?.grade4[stage]||stages[stage],href:stage===0?"./games/exam-support/grade4-first/index.html?v=301.607":"./games/exam-support/grade4-scenes/index.html?chapter="+stage+"&v=301.607"},lessons:stops.map((stop,i)=>({...stop,id:'grade4-lesson-'+(stage*4+i)}))}],palettes[stage]))+
  (world?'<nav class="pre4-journey-links"><a href="./practice-routes.html?track=scenario&amp;learn=grade4">実用会話 · 場面で学ぼう <span aria-hidden="true">›</span></a></nav><nav class="pre4-journey-links"><a href="?exam=1">4級の模擬試験</a></nav>':'<nav class="pre4-journey-links"><a href="?words='+stage+'">ことばの教室 · '+grade4Vocabulary[stage].length+'語</a><a href="?challenge='+stage+'">章末チャレンジ · '+stories[stage][0]+'</a></nav>')+'<nav class="pre4-journey-links"><a href="?review=1">まちがえた問題を復習</a></nav>');if(world)drawTrail();else window.KP_LONG_TRAIL.mount(main,location.hash.slice(1));
 }
 function study(){
@@ -319,7 +319,7 @@ function grade(ok,selectedIndex){
  main.querySelectorAll('button[data-act]:not([data-act="listen"]),textarea').forEach(el=>el.disabled=true);
  document.querySelector('#feedback').innerHTML='<div class="g4-feedback"><strong>'+(ok?'○ 正解！':'× 不正解 · ここを確認しよう')+'</strong><p>'+escape(q.choices?.[0]||q.word||q.model||q.solution)+'</p>'+escape(q.tip)+(q.transcript?'<details><summary>本文を読む</summary>'+line(q.transcript,'')+'</details>':'')+'</div>'+button(position+1===queue.length?'結果を見る':'次へ','next',true);
  document.querySelector('#feedback').scrollIntoView({block:'nearest'});
- const api=window.KP_ACCOUNT_API;if(api?.recordPracticeAttempt)pendingWrite=pendingWrite.then(()=>api.recordPracticeAttempt(k,'grade4',ok)).catch(()=>false);
+ const api=window.KP_ACCOUNT_API;if(!(lesson>=0&&progress?.preview)&&api?.recordPracticeAttempt)pendingWrite=pendingWrite.then(()=>api.recordPracticeAttempt(k,'grade4',ok)).catch(()=>false);
  if(position+1===queue.length&&paper<0){window.KoepandaRewardReveal?.prepareRewardAudio?.();const index=position;finishTimer=setTimeout(()=>{if(answered&&!finishing&&position===index)finish();},2200);}
 }
 async function finish(){
@@ -328,7 +328,8 @@ async function finish(){
  if(!reviewing && lesson>=0 && paper<0 && chapterWords<0 && challenge<0){
    passMessage='合格記録を確認しています…';passWrite=Promise.resolve().then(()=>progress.finish(stage,lesson%4+1,baseTotal?baseScore:score,baseTotal||queue.length));
  }
- const completion=!reviewing?window.KP_ACCOUNT_API?.recordLearningCompletion?.('practice',paper>=0?'grade4-mock-'+paper:
+ const preview=lesson>=0&&progress?.preview;
+ const completion=!reviewing&&!preview?window.KP_ACCOUNT_API?.recordLearningCompletion?.('practice',paper>=0?'grade4-mock-'+paper:
    chapterWords>=0?'grade4-words-'+chapterWords+'-'+vocabStart:challenge>=0?'grade4-stage-'+challenge:'grade4-'+lesson):null;
  const destination=params.has('review')?'./index.html?open=practice':paper>=0?'?exam=1':chapterWords>=0?'?words='+chapterWords:
    challenge>=0?'?stage='+challenge:lesson>=0?'?stage='+stage:'./grade4.html';
@@ -336,7 +337,7 @@ async function finish(){
  show(card('<h2>おつかれさま！</h2><p>'+queue.length+'問中 '+score+'問できました。</p>'+points+(passMessage?'<p id="g4PassStatus">'+escape(passMessage)+'</p>':'')+
    (missed.size?button('まちがえた問題をもう一度','retry',true):'')+link(lesson>=0&&paper<0&&chapterWords<0&&challenge<0&&!params.has('review')?destination+'#grade4-lesson-'+lesson:destination,'ルートへ戻る')));
  if(passWrite)passWrite.then(message=>{const el=main.querySelector('#g4PassStatus');if(el)el.textContent=message;}).catch(()=>{const el=main.querySelector('#g4PassStatus');if(el)el.textContent='合格記録を保存できませんでした。通信を確認してください。';});
- window.KP_PRACTICE_COMPLETE?.present({root:main,score,total:queue.length,rewardScore:baseTotal&&!reviewing?baseScore:score,rewardTotal:baseTotal&&!reviewing?baseTotal:queue.length,activityKey:'practice.grade4.'+destination+'.'+lesson,completion,reward:!reviewing&&(!passWrite||baseScore>=Math.ceil(baseTotal*.8))});
+ window.KP_PRACTICE_COMPLETE?.present({root:main,score,total:queue.length,rewardScore:baseTotal&&!reviewing?baseScore:score,rewardTotal:baseTotal&&!reviewing?baseTotal:queue.length,activityKey:'practice.grade4.'+destination+'.'+lesson,completion,reward:!preview&&!reviewing&&(!passWrite||baseScore>=Math.ceil(baseTotal*.8))});
 }
 async function review(){
  back.href='./index.html?open=practice';let rows;

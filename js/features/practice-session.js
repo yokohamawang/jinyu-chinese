@@ -401,7 +401,7 @@ function record(q,ok,actual){
    offerMockFeedback(q,ok,actual);
  }
  // A retry during the same quiz leaves the scheduled review date intact.
- if(immediateRetry)return;
+ if(immediateRetry||stationProgress?.preview)return;
  const api=window.KP_ACCOUNT_API;
  if(!api?.recordPracticeAttempt)return;
  const write=Promise.resolve().then(()=>api.recordPracticeAttempt(q.reviewKey,q.course,ok)).catch(error=>{
@@ -486,7 +486,7 @@ async function finishPre4Quiz(){
    <a class="ps-secondary ps-return" href="${backHref()}">${params.get('from')==='past'?'過去問に戻る':unitId==='exam'||unitId==='mock'?'テスト一覧に戻る':'レッスンに戻る'}</a></section>`;
  document.getElementById('progressFill').style.width='100%';
  if(passWrite)passWrite.then(message=>{const el=document.getElementById('pre4PassStatus');if(el)el.textContent=message;}).catch(()=>{const el=document.getElementById('pre4PassStatus');if(el)el.textContent='合格記録を保存できませんでした。通信を確認してください。';});
- if(!immediateRetry&&!mockTimedOut){const completion=window.KP_ACCOUNT_API?.recordLearningCompletion?.('practice','pre4-'+unitId+'-'+lesson+'-'+mode);window.KP_PRACTICE_COMPLETE?.present({root:main,score,total:questions.length,rewardScore:baseScore,rewardTotal:baseTotal,activityKey:'practice.pre4.'+unitId+'.'+lesson+'.'+mode,completion,reward:mode!=='station'||baseScore>=Math.ceil(baseTotal*.8)});}
+ if(!immediateRetry&&!mockTimedOut){const completion=stationProgress?.preview?null:window.KP_ACCOUNT_API?.recordLearningCompletion?.('practice','pre4-'+unitId+'-'+lesson+'-'+mode);window.KP_PRACTICE_COMPLETE?.present({root:main,score,total:questions.length,rewardScore:baseScore,rewardTotal:baseTotal,activityKey:'practice.pre4.'+unitId+'.'+lesson+'.'+mode,completion,reward:!stationProgress?.preview&&(mode!=='station'||baseScore>=Math.ceil(baseTotal*.8))});}
  for(const button of main.querySelectorAll('[data-pre4-review-audio]')){
    button.onclick=()=>{
      const status=button.nextElementSibling;
