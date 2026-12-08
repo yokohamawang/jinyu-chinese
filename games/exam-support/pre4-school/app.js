@@ -1,0 +1,296 @@
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id);
+const {lines,questions,title,number,dialogue,breaks,summary}=window.KP_PRE4_CONTEXT;
+const lesson=$('lesson'),root=$('content'),model=$('model'),recorded=$('recorded');
+const review=$('review'),revisit=$('revisit'),reviewBack=$('reviewBack');
+const glossary=$('glossary'), glossaryOpen=$('glossaryOpen'), audioSession=window.KP_AUDIO_SESSION;
+const glossaryAudio=$('glossaryAudio'), glossaryStatus=$('glossaryStatus');
+let glossaryPlayback=0, activeGlossaryKey=null;
+function stopGlossaryAudio(){
+ ++glossaryPlayback;glossaryAudio.onended=null;glossaryAudio.onerror=null;glossaryAudio.pause();
+ activeGlossaryKey?.classList.remove('word-playing');activeGlossaryKey=null;
+}
+glossaryOpen.onclick=()=>{
+ stopModel();recorded.pause();glossaryStatus.hidden=true;
+ glossary.showModal();clearTimeout(advanceTimer);
+};
+glossary.addEventListener('close',()=>{
+ stopGlossaryAudio();glossaryOpen.focus({preventScroll:true});
+ // A learner may open the glossary while correct-answer feedback is playing.
+ // Restore that exact pending answer rather than leaving the question locked.
+ if(!reviewing&&advancement?.file&&!advancement.finished)playFeedback(advancement);
+ else resumeAdvance();
+});
+for(const key of glossary.querySelectorAll('[data-word-src]')){
+ key.addEventListener('click',()=>{
+  if(!glossary.open)return;
+  const file=key.dataset.wordSrc;
+  stopGlossaryAudio();glossaryStatus.hidden=true;
+  const playback=glossaryPlayback;activeGlossaryKey=key;key.classList.add('word-playing');
+  if(glossaryAudio.getAttribute('src')!==file)glossaryAudio.setAttribute('src',file);
+  else if(glossaryAudio.error)glossaryAudio.load();
+  else glossaryAudio.currentTime=0;
+  glossaryAudio.playbackRate=slow?.8:1;glossaryAudio.preservesPitch=true;glossaryAudio.webkitPreservesPitch=true;
+  const failed=()=>{
+   if(playback!==glossaryPlayback||!glossary.open)return;
+   stopGlossaryAudio();glossaryStatus.textContent='再生できませんでした。漢字をもう一度タップしてください。';glossaryStatus.hidden=false;
+  };
+  glossaryAudio.onended=()=>{if(playback===glossaryPlayback&&glossaryAudio.ended)stopGlossaryAudio();};
+  glossaryAudio.onerror=failed;glossaryAudio.play().catch(failed);
+ });
+}
+let reviewing=false, savedPhase='', i=-1, slow=false, jp=false, currentSound=0, locked=false, attempts=0, corrections=0, spoken=0, seq=[],stopRecording=null,recordURL=null;
+function elem(tag,cls='',txt=''){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;}
+function button(label,cls,fn){const b=elem('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;}
+function chinese(text){const n=elem('p','chinese-line',text);n.lang='zh-CN';return n;}
+function withPinyin(l){
+ const row=elem('p','line');row.lang='zh-CN';
+ for(const [w,py] of l.py){if(!py){row.append(elem('span','punct',w));continue;}const r=elem('ruby','',w);r.append(elem('rt','',py));row.append(r);}
+ row.append(elem('span','',l.text.slice(-1)));return row;
+}
+function stopModel(){
+ ++currentSound;model.onended=null;model.onerror=null;model.onpause=null;model.pause();
+ lesson.querySelectorAll('.active').forEach(e=>e.classList.remove('active'));
+}
+function modelSpeed(){return slow?.88:1;}
+function playModel(file,finish=()=>{},failed=()=>{}){
+ stopModel();recorded.pause();$('audioError').replaceChildren();
+ const token=currentSound;
+ if(model.getAttribute('src')!==file)model.setAttribute('src',file);
+ else if(model.error)model.load();
+ else model.currentTime=0;
+ model.playbackRate=modelSpeed();model.preservesPitch=true;model.webkitPreservesPitch=true;
+ model.onended=()=>{if(token===currentSound&&model.ended&&model.getAttribute('src')===file){lesson.querySelectorAll('.active').forEach(e=>e.classList.remove('active'));finish();}};
+ const onError=()=>{if(token===currentSound){$('audioError').textContent='音声を再生できませんでした。';if(i===-1) $('startAudio').textContent='▶ もう一度聞く';failed();}};
+ model.onerror=onError;model.play().catch(onError);
+}
+model.addEventListener('timeupdate',()=>{
+ if((i!==-1&&!reviewing)||model.paused||model.getAttribute('src')!==dialogue)return;
+ (reviewing?review:root).querySelectorAll('.bubble').forEach((e,n)=>e.classList.toggle('active',n===breaks.filter(t=>model.currentTime>=t).length));
+});
+function hideTranslations(){lesson.querySelectorAll('.ja').forEach(e=>e.hidden=!jp);}
+$('translation').onclick=()=>{jp=!jp;$('translation').setAttribute('aria-pressed',String(jp));hideTranslations();};
+$('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',String(slow));model.playbackRate=modelSpeed();};
+// Auto-advance only a correct objective answer. Returning to the dialogue
+// suspends the timer without discarding the answer or the current question.
+let advancement=null,advanceTimer;
+function cancelAdvance(){clearTimeout(advanceTimer);advancement=null;}
+function scheduleAdvance(delay,file=null){
+ advancement={index:i,delay,file,finished:!file};resumeAdvance();
+ if(file)playFeedback(advancement);
+}
+function playFeedback(job){
+ if(!job||job!==advancement||reviewing)return;
+ job.finished=false;resumeAdvance();
+ playModel(job.file,()=>{
+  if(job!==advancement)return;
+  job.finished=true;resumeAdvance();
+ },()=>{
+  if(job!==advancement||reviewing)return;
+  const skip=button('音声なしで進む','sub',()=>{
+   if(job!==advancement)return;job.finished=true;resumeAdvance();
+  });
+  $('audioError').append(' ',button('もう一度聞く','sub',()=>playFeedback(job)),' ',skip);
+ });
+}
+function resumeAdvance(){
+ clearTimeout(advanceTimer);
+ if(!advancement?.finished||reviewing||glossary.open||document.hidden)return;
+ const job=advancement;
+ const tick=()=>{
+  if(advancement!==job||job.index!==i||reviewing||glossary.open||document.hidden)return;
+  if(!model.paused&&!model.ended){advanceTimer=setTimeout(tick,100);return;}
+  move(job.index+1);
+  const heading=root.querySelector('h2');
+  if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+ };
+ advanceTimer=setTimeout(tick,job.delay);
+}
+document.addEventListener('visibilitychange',resumeAdvance);
+function move(n){cancelAdvance();stopModel();recorded.pause();if(stopRecording){stopRecording(false);stopRecording=null;}if(recordURL){URL.revokeObjectURL(recordURL);recordURL=null;recorded.removeAttribute('src');}
+ i=n;render();
+}
+function drawDialogue(card,isReview){
+ for(const l of lines){
+  const b=elem('div','bubble');const role=elem('div','role');
+  const lPlay=button('▶','line-play',()=>playModel(l.file));lPlay.setAttribute('aria-label',l.speaker+'の例文を聞く');role.append(elem('i'),elem('span','',l.speaker),lPlay);b.append(role,withPinyin(l),elem('p','ja',l.ja));card.append(b);
+ }
+ const controls=elem('div','controls');
+ const start=button('▶ 会話を聞く','primary',()=>{
+  start.textContent='↻ 最初から聞く';
+  playModel(dialogue,isReview?()=>{start.textContent='↻ もう一度聞く';}:()=>move(0));
+ });start.id=isReview?'reviewAudio':'startAudio';
+ const continued=button(isReview?'練習に戻る':'練習へ','sub',isReview?resumePractice:()=>move(0));
+ if(isReview)continued.id='resumePractice';
+ controls.append(start,continued);card.append(controls,elem('p','note',isReview?'答えはそのまま。聞き直したら、同じ問題に戻れます。':'例文を続けて聞きます。'));hideTranslations();
+}
+function resumePractice(){
+ stopModel();$('audioError').textContent='';reviewing=false;
+ review.hidden=true;review.replaceChildren();root.hidden=false;revisit.hidden=false;reviewBack.hidden=true;
+ lesson.classList.add('practice');$('phase').textContent=savedPhase;
+ revisit.focus({preventScroll:true});
+ if(advancement?.file&&!advancement.finished)playFeedback(advancement);else resumeAdvance();
+}
+reviewBack.onclick=resumePractice;
+revisit.onclick=()=>{
+ if(reviewing||i<0||i>=questions.length||stopRecording)return;
+ stopModel();recorded.pause();$('audioError').textContent='';reviewing=true;clearTimeout(advanceTimer);
+ savedPhase=$('phase').textContent;$('phase').textContent='会話のおさらい';
+ revisit.hidden=true;reviewBack.hidden=false;root.hidden=true;review.hidden=false;delete $('dayScene').dataset.listen;lesson.classList.remove('practice');
+ const card=elem('section','card');review.replaceChildren(card);drawDialogue(card,true);
+ $('reviewAudio').focus({preventScroll:true});
+};
+function render(){
+ const practice=i>=0&&i<questions.length;
+ revisit.hidden=!practice;reviewBack.hidden=true;root.replaceChildren();delete $('dayScene').querySelector('.scene-mark').dataset.on;delete $('dayScene').dataset.listen;$('audioError').textContent='';locked=false;seq=[];
+ lesson.classList.toggle('practice',i!==-1);
+ $('bar').style.width=i<0?'0%':i>=questions.length?'100%':Math.round((i+1)/questions.length*100)+'%';
+ $('counter').textContent=i<0?'第4章 · 第'+number+'課':i>=questions.length?'完了':(i+1)+' / '+questions.length;
+ $('title').textContent=i>=questions.length?'レッスン完了':title;
+ const card=elem('section','card');root.append(card);
+ if(i<0){$('phase').textContent='学校と使うことば';drawDialogue(card,false);return;}
+ if(i>=questions.length){
+  $('phase').textContent='おつかれさまでした';
+  card.append(elem('h2','','今日の表現を、もう一度。'),...lines.map(l=>chinese(l.text)),
+   elem('p','note',summary));
+  const row=elem('div','controls');
+  row.append(button('▶ 例文を聞く','primary',()=>playModel(dialogue)),button('最初から','sub',()=>{attempts=corrections=spoken=0;move(-1);}));
+  const route=elem('a','back','学習ロードに戻る');route.href=$('routeBack').href;
+  const confirm=elem('a','back primary','確認問題へ');
+  confirm.href='../../../practice-session.html?track=pre4&unit=pre4-u06&mode=station&lesson='+number+'&v=301.630';
+  card.append(row,confirm,route,elem('p','note','学習記録は確認問題を終えると保存されます。'));return;
+ }
+ const q=questions[i],l=lines[q.line];
+ if(q.listen)$('dayScene').dataset.listen='1';
+ const marker=$('dayScene').querySelector('.scene-mark');marker.dataset.on='1';marker.style.width=(100/lines.length)+'%';marker.style.left=(q.scene*100/lines.length)+'%';
+ $('phase').textContent=q.label;card.append(elem('h2','',q.title));
+ if(q.kind==='speak'){speaking(card,q,l);return;}
+ 
+ if(q.stem)card.append(chinese(q.stem));
+ if(q.passage){const text=chinese(q.passage);text.id='readPassage';card.append(text);}
+ const status=elem('p','status');status.setAttribute('role','status');
+ if(q.listen||q.kind==='order'){
+  const hear=button('▶ 聞く','sub',()=>{
+   if(advancement?.file){playFeedback(advancement);return;}
+   playModel(q.file??l.file);
+  });
+  hear.id='listen';card.append(hear);
+ }
+ const pool=elem('div','opts chips-answers');
+ function correct(){
+  delete $('dayScene').dataset.listen;
+  locked=true;status.textContent=q.tip;
+  for(const b of pool.querySelectorAll('button'))b.disabled=true;
+  const file=q.sound??(q.passage?null:l.file);
+  scheduleAdvance(file?950:2100,file);
+ }
+ if(q.kind==='order'){
+  const dock=elem('div','dock');dock.setAttribute('aria-label','選んだことば');card.append(dock,pool,status);
+  function redraw(){
+   dock.replaceChildren();pool.replaceChildren();
+   seq.forEach((w,n)=>dock.append(button(w,'sub',()=>{if(!locked){seq.splice(n,1);status.textContent='';redraw();}})));
+   for(const w of q.opts){
+    const tile=button(w,'',()=>{
+     if(locked||seq.filter(x=>x===w).length>=q.correct.filter(x=>x===w).length)return;
+     seq.push(w);status.textContent='';redraw();
+     if(seq.length!==q.correct.length)return;
+     attempts++;
+     if(seq.join('|')!==q.correct.join('|')){
+      corrections++;status.textContent='音声の順番と違います。選んだことばを押すと外せます。';return;
+     }
+     dock.replaceChildren(chinese(l.text));correct();
+    });tile.disabled=seq.filter(x=>x===w).length>=q.correct.filter(x=>x===w).length;tile.lang='zh-CN';pool.append(tile);
+   }
+  }
+  redraw();return;
+ }
+ q.opts.forEach((choice,index)=>{
+  const tile=button(choice,'',()=>{
+   if(locked)return;attempts++;
+   if(index!==q.correct){corrections++;tile.classList.add('bad');status.textContent=q.listen?'もう一度、音声を聞いてみよう。':'もう一度考えてみよう。';return;}
+   tile.classList.remove('bad');tile.classList.add('ok');correct();
+  });pool.append(tile);
+ });
+ card.append(pool,status);
+
+}
+function speaking(card,q,l){
+ const local=i;
+ card.append(withPinyin(l));
+ card.append(elem('p','note','読み終わると、自分の声が自動で流れます。'));
+ const row=elem('div','controls'),tail=elem('div','controls'),info=elem('p','status');info.setAttribute('role','status');
+ const playInfo=elem('p','status');playInfo.hidden=true;playInfo.setAttribute('role','status');
+ const modelButton=button('▶ お手本','sub',()=>playModel(l.file));
+ let replaySequence=0;
+ const own=button('▶ 自分の声','sub',()=>{
+  const playback=++replaySequence;playInfo.hidden=true;stopModel();recorded.currentTime=0;
+  recorded.play().catch(()=>{if(playback===replaySequence&&i===local&&root.contains(own)){playInfo.textContent='自動で再生できないときは「自分の声」を押してください。';playInfo.hidden=false;}});
+ });own.hidden=true;
+ const next=button('スキップ ›','sub',()=>move(i+1));
+ let once=false;
+ const rec=button('● 録音する','primary',async()=>{
+  if(stopRecording){stopRecording(true);return;}
+  if(!audioSession||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){info.textContent='このブラウザでは録音できません。お手本を聞いて練習できます。';return;}
+  ++replaySequence;playInfo.hidden=true;
+  stopModel();recorded.pause();rec.disabled=true;revisit.disabled=true;glossaryOpen.disabled=true;modelButton.disabled=true;own.disabled=true;next.disabled=true;info.textContent='マイクの許可を待っています…';
+  const restoreControls=()=>{rec.disabled=false;revisit.disabled=false;glossaryOpen.disabled=false;modelButton.disabled=false;own.disabled=false;next.disabled=false;};
+  let stream,m,stopTimer,show=true,scope=null,quietTimer,meterFrames=0,voiced=0;
+  const closeMeter=()=>{clearInterval(quietTimer);scope?.close().catch(()=>{});scope=null;};
+  try{
+   const pending=audioSession.getMicrophone({audio:true});
+   // Start the silence meter while the recording click still counts as a user gesture.
+   // A permission prompt can otherwise leave a context created after await suspended.
+   try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){scope=new AC();scope.resume().catch(()=>{});}
+   }catch{closeMeter();}
+   stream=await pending;
+   if(local!==i||reviewing||!root.contains(card)){closeMeter();audioSession.releaseMicrophone(stream);restoreControls();return;}
+   m=audioSession.createRecorder(stream);const chunks=[];m.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+   m.onstop=()=>{
+    closeMeter();audioSession.releaseMicrophone(stream);if(!show||i!==local)return;
+    rec.textContent='● もう一度録音';restoreControls();
+    if(!chunks.length){info.textContent='録音がありません。もう一度試してください。';return;}
+    if(recordURL)URL.revokeObjectURL(recordURL);
+    recordURL=URL.createObjectURL(new Blob(chunks,{type:m.mimeType}));recorded.src=recordURL;
+    own.hidden=false;
+    info.textContent=meterFrames>=8&&voiced<160
+     ? '声が小さいか、ほとんど入りませんでした。少し近づいて、もう一度読んでね。'
+     : meterFrames>=12&&voiced<400
+      ? '声が入っていた時間が短めです。文の最後まで読めたか、聞き直してみよう。'
+      : '録音できました。お手本と聞き比べてね。';
+    if(!once){spoken++;once=true;}
+    own.click();next.textContent=i+1>=questions.length?'練習を終える':'次の文を録音';
+   };
+   m.start(100);
+   rec.disabled=false;rec.textContent='■ 止めて聞く';modelButton.disabled=true;next.disabled=true;
+   info.textContent='録音中：画面の文を読んでね。';
+   const stop=(keep)=>{show=keep;closeMeter();clearTimeout(stopTimer);if(m.state!=='inactive')m.stop();stopRecording=null;};
+   stopRecording=stop;stopTimer=setTimeout(()=>stop(true),12000);
+   m.onerror=()=>{m.onstop=null;stop(false);audioSession.releaseMicrophone(stream);restoreControls();rec.textContent='● もう一度録音';info.textContent='録音を続けられませんでした。もう一度試してください。';};
+   // Detect a pause only after a minimum amount of clear speech; manual stop stays available.
+   try{
+    if(scope){
+     scope.resume().catch(()=>{});
+     const meter=scope.createAnalyser();meter.fftSize=1024;scope.createMediaStreamSource(stream).connect(meter);
+     const pcm=new Float32Array(meter.fftSize),started=performance.now();let last=0;
+     quietTimer=setInterval(()=>{
+      if(scope?.state!=='running')return;
+      meter.getFloatTimeDomainData(pcm);++meterFrames;let sum=0;for(const v of pcm)sum+=v*v;
+      const now=performance.now(),loud=Math.sqrt(sum/pcm.length)>.018;
+      if(loud){voiced+=80;last=now;}
+      if(voiced>=360&&now-started>1550&&now-last>1150)stop(true);
+     },80);
+    }
+   }catch{closeMeter();}
+  }catch(error){closeMeter();if(stream)audioSession.releaseMicrophone(stream);if(local===i){restoreControls();info.textContent=audioSession.microphoneErrorMessage(error);}}
+ });
+ row.append(rec,modelButton);tail.append(own,next);
+ card.append(row,tail);
+ card.append(info,playInfo);
+}
+window.addEventListener('pagehide',()=>{clearTimeout(advanceTimer);if(stopRecording)stopRecording(false);stopModel();stopGlossaryAudio();recorded.pause();});
+window.addEventListener('pageshow',resumeAdvance);
+render();
+})();
