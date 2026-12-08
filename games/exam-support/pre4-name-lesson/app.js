@@ -1,0 +1,231 @@
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id);
+const lines=[
+ {speaker:'友だち', chars:[['你','nǐ'],['叫','jiào'],['什','shén'],['么','me'],['名','míng'],['字','zi']],text:'你叫什么名字',punct:'？',ja:'お名前は何ですか？',words:['你','叫','什么','名字'],file:'ask.mp3'},
+ {speaker:'小音',chars:[['我','wǒ'],['叫','jiào'],['小','xiǎo'],['音','yīn']],text:'我叫小音',punct:'。',ja:'小音といいます。',words:['我','叫','小音'],file:'reply.mp3'}
+];
+const pp=[
+ [0,0,['nǐ','ní','nì']],[0,1,['jiāo','jiǎo','jiào']],[0,2,['shěn','shén','sén']],
+ [0,3,['mó','mě','me']],[0,4,['míng','mǐng','mín']],[0,5,['zì','zhì','zi']],
+ [1,0,['wó','wǒ','wō']],[1,1,['jiáo','jiào','jiǎo']],[1,2,['xiǎo','xiào','shǎo']],[1,3,['yín','yǐng','yīn']]
+].map(([line,n,opts])=>({kind:'pinyin',line,n,opts,correct:lines[line].chars[n][1]}));
+const questions=pp.concat([
+ {kind:'initial',line:0,char:'叫',hint:'jiào',opts:['q','j','x'],correct:'j'},
+ {kind:'final',line:1,char:'小',hint:'xiǎo',opts:['ao','iao','ian'],correct:'iao'},
+ {kind:'tone',line:0,char:'字',hint:'名前を聞く文の「字」',opts:['第2声','第4声','軽声'],correct:'軽声'},
+ {kind:'order',line:0,opts:['名字','叫','你','什么']},
+ {kind:'order',line:1,opts:['小音','我','叫']},
+ {kind:'speak',line:0},{kind:'speak',line:1}
+]);
+const lesson=$('lesson'),root=$('content'),model=$('model'),recorded=$('recorded');
+const review=$('review'), revisit=$('revisit');
+let reviewing=false, savedPhase='', i=-1, slow=false, jp=false, currentSound=0, locked=false, attempts=0, corrections=0, spoken=0, seq=[],stopRecording=null,recordURL=null;
+function elem(tag,cls='',txt=''){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;}
+function button(label,cls,fn){const b=elem('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;}
+function pinyin(line,mismatch=[]){
+ const row=elem('div','line');row.lang='zh-CN';
+ line.chars.forEach(([c,p],n)=>{const r=elem('ruby',mismatch.includes(n)?'warn':'',c);r.append(elem('rt','',p));row.append(r);});
+ row.append(elem('span','',line.punct));return row;
+}
+function stopModel(){
+ ++currentSound;model.onended=null;model.onpause=null;model.pause();
+ lesson.querySelectorAll('.active').forEach(e=>e.classList.remove('active'));
+}
+function playModel(file,finish=()=>{}){
+ stopModel();recorded.pause();$('audioError').textContent='';
+ const token=currentSound;
+ if(model.getAttribute('src')!==file)model.setAttribute('src',file);
+ else model.currentTime=0;
+ model.playbackRate=slow?.8:1;model.preservesPitch=true;model.webkitPreservesPitch=true;
+ model.onended=()=>{if(token===currentSound){lesson.querySelectorAll('.active').forEach(e=>e.classList.remove('active'));finish();}};
+ model.play().catch(()=>{if(token===currentSound){$('audioError').textContent='再生できませんでした。もう一度「聞く」を押してください。';if(i===-1) $('startAudio').textContent='▶ もう一度聞く';}});
+}
+model.addEventListener('timeupdate',()=>{
+ if((i!==-1&&!reviewing)||model.paused||model.getAttribute('src')!=='dialogue.mp3')return;
+ (reviewing?review:root).querySelectorAll('.bubble').forEach((e,n)=>e.classList.toggle('active',n===(model.currentTime<2.304?0:1)));
+});
+function hideTranslations(){lesson.querySelectorAll('.ja').forEach(e=>e.hidden=!jp);}
+$('translation').onclick=()=>{jp=!jp;$('translation').setAttribute('aria-pressed',String(jp));hideTranslations();};
+$('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',String(slow));model.playbackRate=slow?.8:1;};
+function move(n){stopModel();recorded.pause();if(stopRecording){stopRecording(false);stopRecording=null;}if(recordURL){URL.revokeObjectURL(recordURL);recordURL=null;recorded.removeAttribute('src');}
+ i=n;render();
+}
+function drawDialogue(card,isReview){
+ for(const l of lines){
+  const b=elem('div','bubble');const role=elem('div','role');
+  role.append(elem('i'),elem('span','',l.speaker));b.append(role,pinyin(l),elem('p','ja',l.ja));card.append(b);
+ }
+ const controls=elem('div','controls');
+ const start=button('▶ 会話を聞く','primary',()=>{
+  start.textContent='↻ 最初から聞く';
+  playModel('dialogue.mp3',isReview?()=>{start.textContent='↻ もう一度聞く';}:()=>move(0));
+ });start.id=isReview?'reviewAudio':'startAudio';
+ const continued=button(isReview?'練習に戻る':'練習へ','sub',isReview?resumePractice:()=>move(0));
+ if(isReview)continued.id='resumePractice';
+ controls.append(start,continued);card.append(controls,elem('p','note',isReview?'答えはそのまま。聞き直したら、同じ問題に戻れます。':'一度押すと、二人の会話が続けて流れます。'));hideTranslations();
+}
+function resumePractice(){
+ stopModel();$('audioError').textContent='';reviewing=false;
+ review.hidden=true;review.replaceChildren();root.hidden=false;revisit.hidden=false;
+ lesson.classList.add('practice');$('phase').textContent=savedPhase;
+ revisit.focus({preventScroll:true});
+}
+revisit.onclick=()=>{
+ if(reviewing||i<0||i>=questions.length||stopRecording)return;
+ stopModel();recorded.pause();$('audioError').textContent='';reviewing=true;
+ savedPhase=$('phase').textContent;$('phase').textContent='会話のおさらい';
+ revisit.hidden=true;root.hidden=true;review.hidden=false;lesson.classList.remove('practice');
+ const card=elem('section','card');review.replaceChildren(card);drawDialogue(card,true);
+ $('reviewAudio').focus({preventScroll:true});
+};
+function render(){
+ revisit.hidden=i<0||i>=questions.length;root.replaceChildren();$('audioError').textContent='';locked=false;seq=[];
+ lesson.classList.toggle('practice',i!==-1);
+ $('bar').style.width=i===-1?'0%':Math.round((i+1)/(questions.length+1)*100)+'%';
+ $('counter').textContent=i<0?'レッスン 1':i>=questions.length?'完了':(i+1)+' / '+questions.length;
+ $('title').textContent=i===-1?'名前を聞こう':i>=questions.length?'レッスン完了':'名前を聞こう';
+ const card=elem('section','card');root.append(card);
+ if(i===-1){
+  $('phase').textContent='はじめまして';drawDialogue(card,false);return;
+ }
+ if(i>=questions.length){
+  $('phase').textContent='おつかれさまでした';
+  card.append(elem('h2','','会話をもう一度、通して聞こう。'),elem('p','status','2文の漢字を一字ずつ確認し、声調・語順'+(spoken?'と、録音した'+spoken+'文の聞き返し':'')+'を練習しました。'));
+  for(const l of lines)card.append(pinyin(l));
+  const row=elem('div','controls');row.append(button('▶ 会話を聞く','primary',()=>playModel('dialogue.mp3')),button('最初から','sub',()=>{attempts=corrections=spoken=0;move(-1);}));card.append(row);
+  const test=elem('a','back primary','確認問題へ');test.href='../../../practice-session.html?track=pre4&unit=pre4-u01&mode=station&lesson=1&v=301.607';card.append(test,elem('p','note','いつもの確認問題で学習を記録できます。'));return;
+ }
+ const q=questions[i],l=lines[q.line];
+ $('phase').textContent=q.kind==='speak'?'03 · まねして話す':q.kind==='order'?'02 · 会話を組み立てる':'01 · 音とピンイン';
+ const names={pinyin:'漢字のピンインを選ぼう',initial:'最初の音（声母）を選ぼう',final:'後ろの音（韻母）を選ぼう',tone:'この文では、どの声調？',order:'聞こえた順に、ことばをタップ',speak:'お手本を聞いて、まねして言おう'};
+ card.append(elem('h2','',names[q.kind]));
+ if(q.kind==='speak'){speaking(card,q,l);return;}
+ const status=elem('p','status');status.setAttribute('role','status');
+ const next=button('次へ ›','primary',()=>move(i+1));next.hidden=true;
+ const modelBtn=button('▶ 文を聞く','sub',()=>playModel(l.file));modelBtn.id='listen';
+ if(q.kind==='order'){
+  const ja=elem('p','note',l.ja);card.append(ja,modelBtn);
+  const slots=elem('div','dock'),pool=elem('div','opts');card.append(slots,pool,status);
+  const check=button('答えを確定','primary',()=>{
+   attempts++;
+   if(seq.join('|')!==l.words.join('|')){corrections++;status.textContent='もう一度聞こう。上のことばをタップすると外せます。';return;}
+   locked=true;slots.replaceChildren(pinyin(l));pool.hidden=true;check.hidden=true;status.textContent='正解！';playModel(l.file);next.hidden=false;
+  });check.disabled=true;
+  function redraw(){slots.replaceChildren();pool.replaceChildren();for(const t of seq)slots.append(button(t,'',()=>{seq.splice(seq.indexOf(t),1);redraw();}));for(const t of q.opts){const b=button(t,'',()=>{seq.push(t);status.textContent='';redraw();});b.disabled=seq.includes(t);pool.append(b);}check.disabled=seq.length!==l.words.length;}
+  redraw();card.append(check,next);return;
+ }
+ const target=elem('div','target',q.kind==='pinyin'?l.chars[q.n][0]:q.char);target.lang='zh-CN';card.append(target);
+ if(q.kind==='pinyin'&&l.chars[q.n][0]==='叫'){const context=elem('p','note',l.text+l.punct);context.lang='zh-CN';card.append(context);}
+ if(q.hint)card.append(elem('p','note',q.hint));
+ card.append(modelBtn);
+ const pool=elem('div','opts');
+ for(const val of q.opts){
+  const b=button(val,'',()=>{
+    if(locked)return; attempts++;
+    if(val!==q.correct){corrections++;b.classList.add('bad');status.textContent='もう一度。文の中の音を聞いてみよう。';return;}
+    locked=true;pool.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.remove('bad');b.classList.add('ok');b.disabled=false;
+    status.textContent=q.kind==='tone'?'正解。「名字」の「字」はこの文では軽く短く読みます。':'正解！';const context=pinyin(l);
+    if(q.kind==='pinyin')context.children[q.n].classList.add('warn');card.insertBefore(context,next);
+    next.hidden=false;
+  });
+  b.lang=q.kind==='tone'?'ja':'zh-Latn';pool.append(b);
+ }
+ card.append(pool,status,next);
+}
+const known={'嗎':'吗','麼':'么','麽':'么','曉':'晓','陰':'阴'};
+function compare(wanted,heard){
+ const arr=Array.from(heard).map(c=>known[c]||c).filter(c=>/\p{Script=Han}/u.test(c));
+ if(arr.length<Math.max(2,wanted.length-2))return null;
+ const equivalent=(a,b)=>a===b||(a==='小'&&b==='晓')||(a==='音'&&b==='阴');
+ const src=Array.from(wanted), cost=Array.from({length:src.length+1},()=>Array(arr.length+1).fill(0));
+ for(let a=0;a<=src.length;a++)cost[a][0]=a;
+ for(let b=0;b<=arr.length;b++)cost[0][b]=b;
+ for(let a=1;a<=src.length;a++)for(let b=1;b<=arr.length;b++)cost[a][b]=Math.min(cost[a-1][b]+1,cost[a][b-1]+1,cost[a-1][b-1]+Number(!equivalent(src[a-1],arr[b-1])));
+ if(cost[src.length][arr.length]>Math.max(2,Math.floor(src.length/2)))return null;
+ const dif=[],extra=[];let a=src.length,b=arr.length;
+ while(a||b){
+  if(a&&b&&equivalent(src[a-1],arr[b-1])&&cost[a][b]===cost[a-1][b-1]){a--;b--;}
+  else if(a&&b&&cost[a][b]===cost[a-1][b-1]+1){dif.push(a-1);a--;b--;}
+  else if(a&&cost[a][b]===cost[a-1][b]+1){dif.push(a-1);a--;}
+  else {extra.unshift(arr[b-1]);b--;}
+ }
+ return {dif,extra,raw:arr.join('')};
+}
+function speaking(card,q,l){
+ const local=i;
+ let preview=pinyin(l);card.append(preview);
+ card.append(elem('p','note','読み終わると、自分の声が自動で流れます。'));
+ const rg=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const row=elem('div','controls'),tail=elem('div','controls'),info=elem('p','status');info.setAttribute('role','status');
+ const consent=elem('div','detail'),cb=elem('input');cb.type='checkbox';cb.id='recognitionOpt';
+ const label=elem('label','','認識のずれを確認する（音声はブラウザの音声認識サービスで処理される場合があります）');label.htmlFor=cb.id;consent.append(cb,label);
+ const modelButton=button('▶ お手本','sub',()=>playModel(l.file));
+ const own=button('▶ 自分の声','sub',()=>{stopModel();recorded.currentTime=0;recorded.play().catch(()=>{info.textContent='再生できませんでした。もう一度押してください。';});});own.hidden=true;
+ const next=button('スキップ ›','sub',()=>move(i+1));
+ let once=false;
+ const rec=button('● 録音する','primary',async()=>{
+  if(stopRecording){stopRecording(true);return;}
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){info.textContent='このブラウザでは録音できません。お手本を聞いて練習できます。';return;}
+  stopModel();recorded.pause();rec.disabled=true;revisit.disabled=true;info.textContent='マイクを準備しています…';
+  let stream,m,sr=null,recognized='',conf=0,stopTimer,feedbackTimer,show=true,scope=null,quietTimer;
+  const closeMeter=()=>{clearInterval(quietTimer);scope?.close().catch(()=>{});scope=null;};
+  const feedback=()=>{
+    if(!show||local!==i||!sr)return;
+    const r=conf>=.55?compare(l.text,recognized):null;
+    if(!r){info.textContent='聞き取りが不確かでした。発音の誤りとは限りません。';return;}
+    const after=pinyin(l,r.dif);preview.replaceWith(after);preview=after;
+    info.textContent=r.dif.length||r.extra.length?'聞き取れた文：'+r.raw+'。印の部分をお手本と聞き比べよう。':'文はお手本と一致しました。声調はお手本と聞き比べてね。';
+  };
+  try{
+   stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   if(local!==i){stream.getTracks().forEach(t=>t.stop());return;}
+   m=new MediaRecorder(stream);const chunks=[];m.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+   m.onstop=()=>{
+    closeMeter();stream.getTracks().forEach(t=>t.stop());if(!show||i!==local)return;
+    rec.textContent='● もう一度録音';rec.disabled=false;revisit.disabled=false;modelButton.disabled=false;cb.disabled=false;next.disabled=false;
+    if(!chunks.length){info.textContent='録音がありません。もう一度試してください。';return;}
+    if(recordURL)URL.revokeObjectURL(recordURL);
+    recordURL=URL.createObjectURL(new Blob(chunks,{type:m.mimeType}));recorded.src=recordURL;
+    own.hidden=false;info.textContent=sr?'聞き取り結果を確認しています…':'録音できました。お手本と聞き比べてね。';
+    if(!once){spoken++;once=true;}
+    own.click();next.textContent='次へ ›';
+    if(sr){clearTimeout(feedbackTimer);feedbackTimer=setTimeout(feedback,1400);}
+   };
+   if(cb.checked&&rg){
+    sr=new rg();sr.lang='zh-CN';sr.interimResults=false;sr.maxAlternatives=1;
+    sr.onresult=e=>{const result=e.results[e.results.length-1][0];recognized=result.transcript;conf=result.confidence;if(m.state==='inactive')feedback();};
+    sr.onend=()=>{if(m.state==='inactive')feedback();};
+    try{sr.start();}catch{sr=null;}
+   }
+   m.start();rec.disabled=false;rec.textContent='■ 止めて聞く';modelButton.disabled=true;cb.disabled=true;next.disabled=true;
+   info.textContent='録音中：画面の文を読んでね。';
+   const stop=(keep)=>{show=keep;closeMeter();clearTimeout(stopTimer);if(!keep)clearTimeout(feedbackTimer);if(sr)try{keep?sr.stop():sr.abort();}catch{}if(m.state!=='inactive')m.stop();stopRecording=null;};
+   stopRecording=stop;stopTimer=setTimeout(()=>stop(true),12000);
+   // Detect a pause only after a minimum amount of clear speech; manual stop stays available.
+   try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){
+     scope=new AC();scope.resume().catch(()=>{});
+     const meter=scope.createAnalyser();meter.fftSize=1024;scope.createMediaStreamSource(stream).connect(meter);
+     const pcm=new Float32Array(meter.fftSize),started=performance.now();let voiced=0,last=0;
+     quietTimer=setInterval(()=>{
+      if(scope?.state!=='running')return;
+      meter.getFloatTimeDomainData(pcm);let sum=0;for(const v of pcm)sum+=v*v;
+      const now=performance.now(),loud=Math.sqrt(sum/pcm.length)>.018;
+      if(loud){voiced+=80;last=now;}
+      if(voiced>=360&&now-started>1550&&now-last>1150)stop(true);
+     },80);
+    }
+   }catch{closeMeter();}
+  }catch(_){closeMeter();stream?.getTracks().forEach(t=>t.stop());if(local===i){rec.disabled=false;revisit.disabled=false;info.textContent='マイクを使えませんでした。お手本を聞くか、スキップできます。';}}
+ });
+ row.append(rec,modelButton);tail.append(own,next);
+ card.append(row,tail);
+ if(rg)card.append(consent);
+ else card.append(elem('p','note','このブラウザでは発音箇所の自動確認は利用できません。'));
+ card.append(info);
+}
+window.addEventListener('pagehide',()=>{if(stopRecording)stopRecording(false);stopModel();recorded.pause();});
+render();
+})();
