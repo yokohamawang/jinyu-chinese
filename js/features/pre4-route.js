@@ -339,7 +339,7 @@
         if(!stations[i-1])throw Error('レッスンが見つかりません。');
         if(!progress.unlocked(unitId,i)){location.replace(mapHref(stage,unitId+'-lesson-'+i));return;}
         if(unitId==='pre4-u01' && i===1 && params.get('layout')!=='classic'){
-          location.replace('./games/exam-support/pre4-name-lesson/index.html?v=301.611');return;
+          location.replace('./games/exam-support/pre4-name-lesson/index.html?v=301.612');return;
         }
         showStation(unit,i,stations[i-1]);return;
       }

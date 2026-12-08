@@ -186,7 +186,7 @@ function render(){
       modelBtn.textContent='▶ 発音を聞き直す';
     }
     card.append(context);
-    if(q.kind==='pinyin')scheduleAdvance(470,'pinyin-clean/'+pinyinClips[q.line][q.n]+'.mp3');
+    if(q.kind==='pinyin')scheduleAdvance(470,'pinyin-human/'+pinyinClips[q.line][q.n]+'.mp3');
     else scheduleAdvance(q.kind==='tone'?1800:1100);
   });
   b.lang=q.kind==='tone'?'ja':'zh-Latn';pool.append(b);
