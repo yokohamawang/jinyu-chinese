@@ -421,6 +421,15 @@ else if(chapterWords>=0)vocabulary();
 else if(challenge>=0){
  back.href='?stage='+challenge;
  queue=[key(challenge*4,7),key(challenge*4,6)];question();
-}else if(params.has('review'))review();else if(lesson>=0)study();else map();
+}else if(params.has('review'))review();
+else if(lesson===0 && params.get('layout')!=='classic'){
+ const entry = new URL('./games/exam-support/grade4-friend-lesson/index.html?v=301.619',location.href);
+ location.replace(entry.href);
+}
+else if(lesson===0 && params.get('layout')==='classic' && params.get('practice')==='1'){
+ back.href='?stage=0#grade4-lesson-0';
+ await startLesson();
+}
+else if(lesson>=0)study();else map();
 }
 start().catch(()=>show(card('学習記録を読み込めませんでした。'+link(location.search,'もう一度読み込む'))));
