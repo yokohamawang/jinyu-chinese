@@ -118,6 +118,9 @@ function backHref(){
  }
  if(reviewLesson)return './index.html?open=practice';const route=track==='daily'||reviewKey.startsWith('daily:')?'daily':track==='scenario'||reviewKey.startsWith('dialogue:')?'scenario':track;return './practice-routes.html?track='+encodeURIComponent(route)+(route==='chapter'&&unitId&&!reviewOnly?'&unit='+encodeURIComponent(unitId):'')}
 const lessonAudio = new Map([
+ // Keep the confirmation questions on the same corrected recordings as the lesson.
+ ['对不起，我来晚了','./games/exam-support/pre4-apology-lesson/audio/dialogue-late.mp3?v=301.627'],
+ ['对不起，我没有听见','./games/exam-support/pre4-apology-lesson/audio/dialogue-hear.mp3?v=301.627'],
  ['你叫什么名字','./games/exam-support/pre4-first/audio/name.mp3?v=zh4'],
  ['我叫小音','./games/exam-support/pre4-first/audio/xiaoyin.mp3?v=zh4'],
  ['我叫小林','./assets/audio/course-lessons/pre4-name-transfer.mp3?v=301.601'],
