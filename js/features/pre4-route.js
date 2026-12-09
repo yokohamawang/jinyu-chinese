@@ -98,8 +98,8 @@
     </header>`;
   }
 
-  function landmark({href, anchor, palette, icon, title, note, topic, locked, done}, index) {
-    return `<li${anchor ? ` id="${escape(anchor)}"` : ''} data-landscape="${palette}" style="--trail-row:${Math.floor(index/2)+1}">
+  function landmark({href, anchor, palette, icon, title, note, topic, locked, done}) {
+    return `<li${anchor ? ` id="${escape(anchor)}"` : ''} data-landscape="${palette}">
       <a class="pre4-landmark" ${locked?'aria-disabled="true"':'href="'+href+'"'}>
         <span class="pre4-landmark-pin" aria-hidden="true">${locked?'🔒':done?'✓':icon}</span>
         <span class="pre4-landmark-label">
@@ -113,62 +113,12 @@
 
   function trailMap(level, label, stops) {
     return `<section class="pre4-trail pre4-trail--${level}" aria-label="${escape(label)}">
-      <canvas class="pre4-trail-path" aria-hidden="true"></canvas>
+      ${window.KP_LONG_TRAIL.pathMarkup()}
       <ol class="pre4-trail-stops" role="list">${stops.map(landmark).join('')}</ol>
     </section>`;
   }
 
-  function drawTrail() {
-    const canvas = main.querySelector('.pre4-trail-path');
-    if (!canvas) return;
-    const context = canvas.getContext('2d');
-    if (!context) return;
-    const pins = [...main.querySelectorAll('.pre4-landmark-pin')];
-    const paint = () => {
-      const {x,y,width,height} = canvas.getBoundingClientRect();
-      if (!width || !height) return;
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-      context.setTransform(ratio,0,0,ratio,0,0);
-      const points = pins.map(pin => {
-        const rect = pin.getBoundingClientRect();
-        return [rect.x-x+rect.width/2, rect.y-y+rect.height/2];
-      });
-      context.beginPath();
-      points.forEach(([x2,y2], index) => {
-        if (!index) { context.moveTo(x2,y2); return; }
-        const [x1,y1] = points[index-1];
-        if (Math.abs(y2-y1) < 22) {
-          const rise = Math.min(27,Math.abs(x2-x1)*.14);
-          context.bezierCurveTo(x1+(x2-x1)*.30,y1-rise,x2-(x2-x1)*.30,y2+rise,x2,y2);
-        } else {
-          const bend = Math.min(30,width*.065) * (x1 > width/2 ? 1 : -1);
-          context.bezierCurveTo(x1+bend,y1+(y2-y1)*.25,x2+bend,y2-(y2-y1)*.25,x2,y2);
-        }
-      });
-      context.lineCap = 'round';
-      context.strokeStyle = '#dfc793';
-      context.lineWidth = 14;
-      context.stroke();
-      context.strokeStyle = '#fff3d6';
-      context.lineWidth = 9;
-      context.stroke();
-      context.strokeStyle = '#c39e62';
-      context.lineWidth = 1.5;
-      context.setLineDash([2,7]);
-      context.stroke();
-    };
-    paint();
-    if (window.ResizeObserver) {
-      const observer = new ResizeObserver(paint);
-      observer.observe(canvas.parentElement);
-      window.addEventListener('pagehide', () => observer.disconnect(), {once:true});
-      window.addEventListener('pageshow', event => {
-        if (event.persisted) observer.observe(canvas.parentElement);
-      });
-    } else window.addEventListener('resize', paint);
-  }
+
 
   function returnToStop(stopId) {
     if (stopId) document.getElementById(stopId)?.scrollIntoView({block:'center'});
@@ -206,7 +156,7 @@
         <a href="${route('practice')}">出題別練習 <span aria-hidden="true">›</span></a>
         <a href="${route('exam')}">模擬試験 <span aria-hidden="true">›</span></a>
       </nav>`;
-    drawTrail();
+    window.KP_LONG_TRAIL.mount(main);
     returnToStop(stopId);
   }
 

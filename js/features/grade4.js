@@ -10,8 +10,8 @@ const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
     </header>`;
   }
 
-  function landmark({href, anchor, palette, icon, title, note, topic, locked, done}, index) {
-    return `<li${anchor ? ` id="${escape(anchor)}"` : ''} data-landscape="${palette}" style="--trail-row:${Math.floor(index/2)+1}">
+  function landmark({href, anchor, palette, icon, title, note, topic, locked, done}) {
+    return `<li${anchor ? ` id="${escape(anchor)}"` : ''} data-landscape="${palette}">
       <a class="pre4-landmark" ${locked?'aria-disabled="true"':'href="'+href+'"'}>
         <span class="pre4-landmark-pin" aria-hidden="true">${locked?'🔒':done?'✓':icon}</span>
         <span class="pre4-landmark-label">
@@ -25,62 +25,12 @@ const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 
   function trailMap(level, label, stops) {
     return `<section class="pre4-trail pre4-trail--${level}" aria-label="${escape(label)}">
-      <canvas class="pre4-trail-path" aria-hidden="true"></canvas>
+      ${window.KP_LONG_TRAIL.pathMarkup()}
       <ol class="pre4-trail-stops" role="list">${stops.map(landmark).join('')}</ol>
     </section>`;
   }
 
-  function drawTrail() {
-    const canvas = main.querySelector('.pre4-trail-path');
-    if (!canvas) return;
-    const context = canvas.getContext('2d');
-    if (!context) return;
-    const pins = [...main.querySelectorAll('.pre4-landmark-pin')];
-    const paint = () => {
-      const {x,y,width,height} = canvas.getBoundingClientRect();
-      if (!width || !height) return;
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-      context.setTransform(ratio,0,0,ratio,0,0);
-      const points = pins.map(pin => {
-        const rect = pin.getBoundingClientRect();
-        return [rect.x-x+rect.width/2, rect.y-y+rect.height/2];
-      });
-      context.beginPath();
-      points.forEach(([x2,y2], index) => {
-        if (!index) { context.moveTo(x2,y2); return; }
-        const [x1,y1] = points[index-1];
-        if (Math.abs(y2-y1) < 22) {
-          const rise = Math.min(27,Math.abs(x2-x1)*.14);
-          context.bezierCurveTo(x1+(x2-x1)*.30,y1-rise,x2-(x2-x1)*.30,y2+rise,x2,y2);
-        } else {
-          const bend = Math.min(30,width*.065) * (x1 > width/2 ? 1 : -1);
-          context.bezierCurveTo(x1+bend,y1+(y2-y1)*.25,x2+bend,y2-(y2-y1)*.25,x2,y2);
-        }
-      });
-      context.lineCap = 'round';
-      context.strokeStyle = '#dfc793';
-      context.lineWidth = 14;
-      context.stroke();
-      context.strokeStyle = '#fff3d6';
-      context.lineWidth = 9;
-      context.stroke();
-      context.strokeStyle = '#c39e62';
-      context.lineWidth = 1.5;
-      context.setLineDash([2,7]);
-      context.stroke();
-    };
-    paint();
-    if (window.ResizeObserver) {
-      const observer = new ResizeObserver(paint);
-      observer.observe(canvas.parentElement);
-      window.addEventListener('pagehide', () => observer.disconnect(), {once:true});
-      window.addEventListener('pageshow', event => {
-        if (event.persisted) observer.observe(canvas.parentElement);
-      });
-    } else window.addEventListener('resize', paint);
-  }
+
 
 const stages=['人と出会う','毎日のくらし','ことばの森','買い物と食事','場所とお出かけ','気持ちとお願い','疑問と否定','時制とアスペクト','修飾と結果','方向と比較','変化と特殊文型','複文と接続'];
 const icons=['🏡','🌤️','🌳','🧺','🚋','🌷','🔍','⏳','📝','🧭','🌿','🌈'];
@@ -124,7 +74,7 @@ function map(){
  }));
  back.href=world?'./index.html?open=learn':'./grade4.html';
  show(mapHeader(world?'4級のぼうけん':stages[stage],world?'今日のテーマを選ぼう':'気になる場面から始めよう',world?'':icons[stage])+(world?(window.KP_COURSE_OVERVIEW?.markup('grade4')||''):'')+(world?trailMap('world','学習ルート',stops):window.KP_LONG_TRAIL.markup('学習ルート',[{id:'grade4-chapter-'+stage,number:stage+1,title:stages[stage],supplement:{title:window.KP_EXAM_SCENE_TITLES?.grade4[stage]||stages[stage],href:stage===0?"./games/exam-support/grade4-first/index.html?v=301.607":"./games/exam-support/grade4-scenes/index.html?chapter="+stage+"&v=301.607"},lessons:stops.map((stop,i)=>({...stop,id:'grade4-lesson-'+(stage*4+i)}))}],palettes[stage]))+
- (world?'<nav class="pre4-journey-links"><a href="./practice-routes.html?track=scenario&amp;learn=grade4">実用会話 · 場面で学ぼう <span aria-hidden="true">›</span></a></nav><nav class="pre4-journey-links"><a href="?exam=1">4級の模擬試験</a></nav>':'<nav class="pre4-journey-links"><a href="?words='+stage+'">ことばの教室 · '+grade4Vocabulary[stage].length+'語</a><a href="?challenge='+stage+'">章末チャレンジ · '+stories[stage][0]+'</a></nav>')+'<nav class="pre4-journey-links"><a href="?review=1">まちがえた問題を復習</a></nav>');if(world)drawTrail();else window.KP_LONG_TRAIL.mount(main,location.hash.slice(1));
+ (world?'<nav class="pre4-journey-links"><a href="./practice-routes.html?track=scenario&amp;learn=grade4">実用会話 · 場面で学ぼう <span aria-hidden="true">›</span></a></nav><nav class="pre4-journey-links"><a href="?exam=1">4級の模擬試験</a></nav>':'<nav class="pre4-journey-links"><a href="?words='+stage+'">ことばの教室 · '+grade4Vocabulary[stage].length+'語</a><a href="?challenge='+stage+'">章末チャレンジ · '+stories[stage][0]+'</a></nav>')+'<nav class="pre4-journey-links"><a href="?review=1">まちがえた問題を復習</a></nav>');if(world)window.KP_LONG_TRAIL.mount(main);else window.KP_LONG_TRAIL.mount(main,location.hash.slice(1));
 }
 function study(){
  const [title,word,py,meaning,a,ja,b,jb,,,,,tip]=lessons[lesson];
