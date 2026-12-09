@@ -114,14 +114,16 @@ document.addEventListener('visibilitychange',resumeAdvance);
 function move(n){cancelAdvance();stopModel();recorded.pause();if(stopRecording){stopRecording(false);stopRecording=null;}if(recordURL){URL.revokeObjectURL(recordURL);recordURL=null;recorded.removeAttribute('src');}
  i=n;render();
 }
+const familyStory=window.KPFamilyStory?.(document.getElementById('dayScene'));
 function drawDialogue(card,isReview){
  for(const l of lines){
   const b=elem('div','bubble');const role=elem('div','role');
-  const lPlay=button('▶','line-play',()=>playModel(l.file));lPlay.setAttribute('aria-label',l.speaker+'の例文を聞く');role.append(elem('i'),elem('span','',l.speaker),lPlay);b.append(role,withPinyin(l),elem('p','ja',l.ja));card.append(b);
+  const lPlay=button('▶','line-play',()=>{familyStory?.(lines.indexOf(l),false);playModel(l.file);});lPlay.setAttribute('aria-label',l.speaker+'の例文を聞く');role.append(elem('i'),elem('span','',l.speaker),lPlay);b.append(role,withPinyin(l),elem('p','ja',l.ja));card.append(b);
  }
  const controls=elem('div','controls');
  const start=button('▶ 会話を聞く','primary',()=>{
   start.textContent='↻ 最初から聞く';
+  familyStory?.(null,false);
   playModel(dialogue,isReview?()=>{start.textContent='↻ もう一度聞く';}:()=>move(0));
  });start.id=isReview?'reviewAudio':'startAudio';
  const continued=button(isReview?'練習に戻る':'練習へ','sub',isReview?resumePractice:()=>move(0));
@@ -131,7 +133,7 @@ function drawDialogue(card,isReview){
 function resumePractice(){
  stopModel();$('audioError').textContent='';reviewing=false;
  review.hidden=true;review.replaceChildren();root.hidden=false;revisit.hidden=false;reviewBack.hidden=true;
- lesson.classList.add('practice');$('phase').textContent=savedPhase;
+ lesson.classList.add('practice');familyStory?.(questions[i].line,questions[i].listen&&!locked);$('phase').textContent=savedPhase;
  revisit.focus({preventScroll:true});
  if(advancement?.file&&!advancement.finished)playFeedback(advancement);else resumeAdvance();
 }
@@ -139,6 +141,7 @@ reviewBack.onclick=resumePractice;
 revisit.onclick=()=>{
  if(reviewing||i<0||i>=questions.length||stopRecording)return;
  stopModel();recorded.pause();$('audioError').textContent='';reviewing=true;clearTimeout(advanceTimer);
+ familyStory?.(null,false);
  savedPhase=$('phase').textContent;$('phase').textContent='会話のおさらい';
  revisit.hidden=true;reviewBack.hidden=false;root.hidden=true;review.hidden=false;delete $('dayScene').dataset.listen;lesson.classList.remove('practice');
  const card=elem('section','card');review.replaceChildren(card);drawDialogue(card,true);
@@ -146,6 +149,7 @@ revisit.onclick=()=>{
 };
 function render(){
  const practice=i>=0&&i<questions.length;
+ familyStory?.(practice?questions[i].line:null,!!(practice&&questions[i].listen));
  revisit.hidden=!practice;reviewBack.hidden=true;root.replaceChildren();delete $('dayScene').querySelector('.scene-mark').dataset.on;delete $('dayScene').dataset.listen;$('audioError').textContent='';locked=false;seq=[];
  lesson.classList.toggle('practice',i!==-1);
  $('bar').style.width=i<0?'0%':i>=questions.length?'100%':Math.round((i+1)/questions.length*100)+'%';
@@ -182,6 +186,7 @@ function render(){
  }
  const pool=elem('div','opts chips-answers');
  function correct(){
+  familyStory?.(q.line,false);
   delete $('dayScene').dataset.listen;
   locked=true;status.textContent=q.tip;
   for(const b of pool.querySelectorAll('button'))b.disabled=true;
