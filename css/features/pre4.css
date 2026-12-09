@@ -376,3 +376,8 @@
 }
 
 .ps-mock-clock {font-variant-numeric:tabular-nums;font-weight:750;white-space:nowrap;color:#315b49;font-size:.82rem;}
+
+/* Keep each syllable intact while making the learning annotation easier to read. */
+.pre4-ruby > .pre4-syllable {font-size:max(.875rem,.57em);color:#3f6052}
+.ps-choice .pre4-ruby .pre4-syllable,.ps-slot .pre4-ruby .pre4-syllable {font-size:max(.8125rem,.64em)}
+.ps-choice:has(.pre4-ruby),.ps-slot:has(.pre4-ruby) {white-space:normal}

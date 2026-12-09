@@ -29,3 +29,31 @@
 .kp-long-trail .kp-trail-supplement{display:flex;pointer-events:auto;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin-top:7px;padding:5px 9px;color:#1b5b52;background:#e9f3e9;border:1px solid #a6c4ac;border-radius:10px;text-decoration:none;font-size:14px;font-weight:820;line-height:1.3}
 .kp-long-trail .kp-trail-supplement small{display:block;margin-top:2px;color:#3b6558;font-size:12px;font-weight:640}
 .kp-long-trail .kp-trail-supplement:focus-visible{outline:2px solid #1b5b52;outline-offset:2px}
+
+/* More room for the route on a scrolling screen, without changing node order. */
+.pre4-journey {width:min(calc(100% - 20px),780px)}
+.pre4-map-heading p {font-size:clamp(.875rem,3.4vw,1rem)}
+.pre4-trail--world .pre4-trail-stops,.kp-long-trail .pre4-trail-stops {
+ row-gap:clamp(39px,10vw,65px);
+ column-gap:clamp(10px,4vw,48px);
+ padding:clamp(24px,6vw,42px) clamp(10px,4vw,34px) clamp(32px,8vw,54px);
+}
+.pre4-trail--world .pre4-landmark,.kp-long-trail .kp-trail-lesson .pre4-landmark {gap:12px;width:100%}
+.pre4-trail--world .pre4-landmark-label,.kp-long-trail .kp-trail-lesson .pre4-landmark-label {
+ width:min(100%,16rem); min-height:52px; align-content:center; padding:9px 6px; line-height:1.35; gap:4px;
+}
+.pre4-trail--world .pre4-landmark-label strong,.kp-long-trail .kp-trail-lesson .pre4-landmark-label strong {
+ font-size:clamp(1rem,4.4vw,1.235rem); font-weight:760; line-break:strict;
+}
+.pre4-trail--world .pre4-landmark-label :is(span,small),.kp-long-trail .kp-trail-lesson .pre4-landmark-label :is(span,small) {
+ font-size:clamp(.8125rem,3.6vw,.9375rem); line-height:1.4;
+}
+.kp-long-trail .kp-trail-chapter:not(:first-child) {margin-block-start:22px}
+.kp-long-trail .kp-trail-chapter .pre4-landmark-label {width:min(100%,29rem);gap:7px;padding:13px 14px}
+.kp-long-trail .kp-trail-chapter .pre4-landmark-label h2 {font-size:clamp(1.125rem,4.8vw,1.4rem)}
+.kp-long-trail .kp-trail-chapter .pre4-landmark-label :is(small,.kp-trail-chapter-number) {font-size:.875rem}
+.kp-trail-guide,.kp-trail-guide>small {font-size:.875rem}
+.kp-trail-guide {gap:8px;margin-bottom:16px}
+.kp-trail-guide select {font-size:1rem}
+.kp-long-trail .kp-trail-supplement {font-size:1rem;padding-inline:10px}
+.kp-long-trail .kp-trail-supplement>span:last-child {flex:none}

@@ -423,7 +423,7 @@ else if(challenge>=0){
  queue=[key(challenge*4,7),key(challenge*4,6)];question();
 }else if(params.has('review'))review();
 else if(lesson===0 && params.get('layout')!=='classic'){
- const entry = new URL('./games/exam-support/grade4-friend-lesson/index.html?v=301.619',location.href);
+ const entry = new URL('./games/exam-support/grade4-friend-lesson/index.html?v=301.648',location.href);
  location.replace(entry.href);
 }
 else if(lesson===0 && params.get('layout')==='classic' && params.get('practice')==='1'){

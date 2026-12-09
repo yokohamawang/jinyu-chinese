@@ -1,0 +1,13 @@
+/* Shared reading sizes for the dialogue-based Pre-4 and Grade 4 lessons. */
+#lesson .line {flex-wrap:wrap;column-gap:.13em;row-gap:.28em}
+#lesson .line ruby {flex:0 0 auto;white-space:nowrap}
+#lesson .line rt,#lesson .word-list rt {
+ font-size:clamp(.9375rem,4.1vw,1.125rem);
+ font-weight:650;line-height:1.2;color:#3b5b4b;
+}
+#lesson .word-key.word-playing rt {color:#fff}
+#lesson .opts button {overflow-wrap:anywhere}
+
+/* Grade 4 keeps full sentences unannotated; its glossary uses a separate pinyin span. */
+#lesson .word-list .gloss-key .gloss-py {font-size:clamp(.9375rem,4.1vw,1.125rem);line-height:1.2;color:#3b5b4b}
+#lesson .word-list .gloss-key.word-playing .gloss-py {color:#fff}
