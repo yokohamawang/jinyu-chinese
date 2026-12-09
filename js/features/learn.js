@@ -4,21 +4,78 @@
   const GOAL_KEY='koepanda.learning-goal-target.v1';
   let dashboardStatus='idle',dashboardUserId=null,cloudStickers=null,cloudDays=null,activeContext=null,requestSeq=0;
   const recentAwardStickers=new Map(),recentActivityDays=new Set();
+  function spaceLearningMap(map,image){
+    // Space out the bridges, not the islands or the lettering painted on them.
+    const width=739, height=1454;
+    if(image.naturalWidth!==width||image.naturalHeight!==height)return;
+    // Entries: bridge/water band start and end, added space, optional slant.
+    const bands=[[172,183,18,[335,430,26]],[351,378,20],
+      [517,529,60,[429,465,20]],[655,665,20],[797,806,18,[409,452,20]],
+      [939,953,18,[246,424,-10]],[1113,1158,14]];
+    const added=bands.reduce((sum,band)=>sum+band[2],0);
+    const canvas=map.querySelector('.kp-learning-spaced-art')||document.createElement('canvas');
+    canvas.className='kp-learning-spaced-art';
+    canvas.width=width;
+    canvas.height=height+added;
+    canvas.setAttribute('aria-hidden','true');
+    canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+    const ctx=canvas.getContext('2d');
+    if(!ctx)return;
+    for(let x=0;x<width;x++){
+      let source=0,destination=0;
+      for(const [start,end,extra,slant] of bands){
+        const shift=slant?Math.round(slant[2]*Math.min(1,Math.max(0,(x-slant[0])/(slant[1]-slant[0])))):0;
+        const from=start-shift,to=end-shift,stretch=to-from;
+        const before=from-source;
+        ctx.drawImage(image,x,source,1,before,x,destination,1,before);
+        destination+=before;
+        ctx.drawImage(image,x,from,1,stretch,x,destination,1,stretch+extra);
+        destination+=stretch+extra;
+        source=to;
+      }
+      ctx.drawImage(image,x,source,1,height-source,x,destination,1,height-source);
+    }
+    if(!canvas.isConnected)image.after(canvas);
+    // Original hit zones use the same offsets as their island artwork.
+    const stops=[
+      ['pinyin',10,141,0],['dictionary',211,null,1],['hanzi',157,125,1],
+      ['pre4',359,145,2],['grade4',519,131,3],['grade3',665,126,4],
+      ['grade2',798,136,5],['grade-pre1',951,136,6],['grade1',1135,275,7]
+    ];
+    const pct=v=>100*v/(height+added)+'%';
+    for(const [stop,top,tall,after] of stops){
+      const hotspot=map.querySelector(stop==='dictionary'?'.kp-help-station':'.kp-home-'+stop);
+      if(!hotspot)continue;
+      const offset=bands.slice(0,after).reduce((sum,band)=>sum+band[2],0);
+      hotspot.style.top=pct(top+offset);
+      if(tall!==null)hotspot.style.height=pct(tall);
+    }
+    map.style.aspectRatio=width+' / '+(height+added);
+    image.style.opacity='0';
+  }
   function mountMap(main){
     const image=main.querySelector('.kp-learning-art');
     if(!image||image.dataset.recoveryBound)return;
     image.dataset.recoveryBound='1';
     const map=image.closest('.kp-learning-map');
-    image.addEventListener('load',()=>{map.classList.remove('is-failed');});
+    const loaded=()=>{
+      map.classList.remove('is-failed');
+      try{spaceLearningMap(map,image);}catch(error){console.warn('[Koepanda] Using original home map.',error);}
+    };
+    image.addEventListener('load',loaded);
     const recover=()=>{
-      if(image.dataset.recoveryAttempt==='1'){map.classList.add('is-failed');return;}
+      if(image.dataset.recoveryAttempt==='1'){
+        map.querySelector('.kp-learning-spaced-art')?.remove();
+        map.style.removeProperty('aspect-ratio');
+        map.classList.add('is-failed');return;
+      }
       image.dataset.recoveryAttempt='1';
       const url=new URL(image.getAttribute('src'),document.baseURI);
       url.searchParams.set('kp_image_retry',String(Date.now()));
       image.src=url.href;
     };
     image.addEventListener('error',recover);
-    if(image.complete&&!image.naturalWidth)recover();
+    if(image.complete){if(image.naturalWidth)loaded();else recover();}
   }
   function localDateKey(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');}
   function dailyRecord(){
