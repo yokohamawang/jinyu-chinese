@@ -4,6 +4,36 @@
   const GOAL_KEY='koepanda.learning-goal-target.v1';
   let dashboardStatus='idle',dashboardUserId=null,cloudStickers=null,cloudDays=null,activeContext=null,requestSeq=0;
   const recentAwardStickers=new Map(),recentActivityDays=new Set();
+  function enlargeLearningMapLabels(ctx,image,bands){
+    // Reference boxes contain only the printed lettering and a small paper margin.
+    // Keep the sign frames, island artwork and the existing tap bounds untouched.
+    const labels=[
+      [223,18,162,25,0,1.075,1.17],[263,43,87,19,0,1.16,1.13],
+      [445,174,132,23,1,1.16,1.20],[464,198,91,17,1,1.17,1.15],
+      [361,413,68,30,2,1.28,1.22],[400,549,46,31,3,1.30,1.23],
+      [320,693,47,29,4,1.31,1.24],[394,842,46,30,5,1.30,1.24],
+      [312,987,72,31,6,1.25,1.20],[338,1180,54,39,7,1.30,1.16]
+    ];
+    const patch=document.createElement('canvas');
+    const brush=patch.getContext('2d');
+    if(!brush)return;
+    for(const [x,y,w,h,after,sx,sy] of labels){
+      const nw=Math.round(w*sx),nh=Math.round(h*sy);
+      patch.width=nw;patch.height=nh;
+      brush.imageSmoothingQuality='high';
+      brush.drawImage(image,x,y,w,h,0,0,nw,nh);
+      // Blend the edges into the surrounding parchment without doubling any strokes.
+      brush.globalCompositeOperation='destination-in';
+      for(const [dx,dy,length] of [[nw,0,nw],[0,nh,nh]]){
+        const edge=brush.createLinearGradient(0,0,dx,dy),feather=2.5/length;
+        edge.addColorStop(0,'transparent');edge.addColorStop(feather,'black');
+        edge.addColorStop(1-feather,'black');edge.addColorStop(1,'transparent');
+        brush.fillStyle=edge;brush.fillRect(0,0,nw,nh);
+      }
+      const offset=bands.slice(0,after).reduce((sum,band)=>sum+band[2],0);
+      ctx.drawImage(patch,Math.round(x+(w-nw)/2),Math.round(y+(h-nh)/2)+offset);
+    }
+  }
   function spaceLearningMap(map,image){
     // Space out the bridges, not the islands or the lettering painted on them.
     const width=739, height=1454;
@@ -35,6 +65,7 @@
       }
       ctx.drawImage(image,x,source,1,height-source,x,destination,1,height-source);
     }
+    enlargeLearningMapLabels(ctx,image,bands);
     if(!canvas.isConnected)image.after(canvas);
     // Original hit zones use the same offsets as their island artwork.
     const stops=[
