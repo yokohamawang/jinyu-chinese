@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
 const $=id=>document.getElementById(id);
-const {lines,questions,title,number,dialogue,breaks,summary}=window.KP_PRE4_CONTEXT;
+const {lines,questions,title,number,dialogue,breaks,summary,example}=window.KP_PRE4_CONTEXT;
 const lesson=$('lesson'),root=$('content'),model=$('model'),recorded=$('recorded');
 const review=$('review'),revisit=$('revisit'),reviewBack=$('reviewBack');
 const glossary=$('glossary'), glossaryOpen=$('glossaryOpen'), audioSession=window.KP_AUDIO_SESSION;
@@ -127,7 +127,16 @@ function drawDialogue(card,isReview){
  });start.id=isReview?'reviewAudio':'startAudio';
  const continued=button(isReview?'練習に戻る':'練習へ','sub',isReview?resumePractice:()=>move(0));
  if(isReview)continued.id='resumePractice';
- controls.append(start,continued);card.append(controls,elem('p','note',isReview?'答えはそのまま。聞き直したら、同じ問題に戻れます。':'例文を続けて聞きます。'));hideTranslations();
+ controls.append(start,continued);card.append(controls,elem('p','note',isReview?'答えはそのまま。聞き直したら、同じ問題に戻れます。':'例文を続けて聞きます。'));
+ if(example){
+  const sample=elem('div','bubble');
+  const role=elem('div','role');
+  const play=button('▶','line-play',()=>playModel(example.file));
+  play.setAttribute('aria-label','言い換えの例文を聞く');
+  role.append(elem('i'),elem('span','','言い換えの例'),play);
+  sample.append(role,withPinyin(example),elem('p','ja',example.ja));card.append(sample);
+ }
+ hideTranslations();
 }
 function resumePractice(){
  stopModel();$('audioError').textContent='';reviewing=false;
