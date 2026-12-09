@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eef3ea">
+<title>聞き取りを1問 · KoePanda</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic",sans-serif;background:#eef3ea;color:#1c362d}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:35rem;margin:auto;padding:clamp(14px,4vw,28px);padding-bottom:max(24px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:0 0 .65rem;font-weight:750}
+.brand{letter-spacing:.07em}
+.tag{font-size:.78rem;color:#355d4b;background:#e1ece1;padding:.32em .7em;border-radius:1em;white-space:nowrap}
+h1{font-size:clamp(1.5rem,7vw,2.2rem);line-height:1.2;margin:.2rem 0 .45rem}
+p{margin:.45em 0;line-height:1.55}
+.hero{display:block;width:100%;height:clamp(108px,28vw,160px);object-fit:cover;object-position:50% 47%;border-radius:16px;margin:.7rem 0}
+.card{background:#fffdf8;border:1px solid #cbd9ca;border-radius:16px;padding:clamp(12px,4vw,18px)}
+button,.next{display:block;width:100%;font:inherit;font-weight:700;min-height:46px;padding:.6rem .8rem;color:inherit;border:1px solid #aec6b8;border-radius:10px;background:#fff;cursor:pointer}
+.listen,.next{background:#214e3e;color:white;border-color:#214e3e;text-align:center}
+button:focus-visible,.next:focus-visible{outline:3px solid #a76a24;outline-offset:2px}
+.options{display:grid;gap:8px;margin-top:10px}
+.options button{text-align:left}
+.options button[aria-disabled=true]{cursor:default}
+.wrong{background:#fbefe1;border-color:#b67e4c}
+.correct{background:#e0f2df;border-color:#4b7559}
+#status,#audioStatus{font-weight:650;margin:.45rem 0 0}
+#status:empty,#audioStatus:empty{margin:0}
+#result{border-top:1px solid #d7e0d5;margin-top:.65rem;padding-top:.45rem}
+.answer{display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem .7rem;margin:.2rem 0 .55rem}
+.answer strong{font-size:1.25rem}
+.answer span{font-size:.89rem}
+.fine{font-size:.81rem;color:#466657}
+.next{text-decoration:none}
+[hidden]{display:none!important}
+</style>
+<script src="trial.js?v=301.647" defer></script>
+</head>
+<body>
+<main>
+<header><span class="brand">KOEPANDA</span><span class="tag">中検 準4級 · お試し</span></header>
+<h1>中国語の聞き取り</h1>
+<p>音声を聞いて、意味を選びましょう。</p>
+<img class="hero" src="../pre4-first/meet.webp" width="650" height="650" alt="図書室の前で出会う二人">
+<section class="card" aria-label="聞き取り問題">
+<button type="button" id="listen" class="listen">▶ 音声を聞く</button>
+<p id="audioStatus" role="status"></p>
+<div class="options" aria-label="日本語の選択肢">
+<button type="button">どこから来ましたか？</button>
+<button type="button" data-correct>お名前は何ですか？</button>
+<button type="button">お元気ですか？</button>
+</div>
+<p id="status" role="status"></p>
+<div id="result" hidden>
+<p class="answer"><strong lang="zh-CN">你叫什么名字？</strong><span lang="zh-Latn">Nǐ jiào shénme míngzi?</span></p>
+<a class="next" href="../pre4-name-lesson/index.html?v=301.618">「名前を聞こう」のレッスンへ ›</a>
+</div>
+<audio id="voice" preload="auto" playsinline src="../pre4-name-lesson/ask-original.mp3"></audio>
+</section>
+<p class="fine">ログイン不要 · 1問だけ</p>
+<noscript>この練習には JavaScript が必要です。<a href="../pre4-name-lesson/index.html?v=301.618">レッスンへ</a></noscript>
+</main>
+</body>
+</html>
