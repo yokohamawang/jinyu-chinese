@@ -362,6 +362,9 @@
         if(unitId==='pre4-extra-01' && i>=1 && i<=4 && params.get('layout')!=='classic'){
           location.replace('./games/exam-support/pre4-family-talk/lesson-'+i+'.html?v='+([3,4].includes(i)?'301.636':'301.635'));return;
         }
+        if(unitId==='pre4-extra-13' && i>=1 && i<=2 && params.get('layout')!=='classic'){
+          location.replace('./games/exam-support/pre4-requests/lesson-'+i+'.html?v=301.638');return;
+        }
         showStation(unit,i,stations[i-1]);return;
       }
       // Old vocabulary-card URLs now open the corresponding sentence lesson.
