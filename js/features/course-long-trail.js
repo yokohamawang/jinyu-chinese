@@ -30,9 +30,9 @@
       let d='';
       points.forEach(([x,y],i)=>{
         if(!i){d=`M ${x} ${y}`;return;}
-        const [a,b]=points[i-1], dy=y-b, dx=x-a;
+        const [a,b]=points[i-1], dy=y-b;
         // Vertically ordered stops: keep the curve descending through every turn.
-        d+=` C ${a+dx*.22} ${b+dy*.36}, ${x-dx*.22} ${y-dy*.36}, ${x} ${y}`;
+        d+=` C ${a} ${b+dy*.47}, ${x} ${y-dy*.47}, ${x} ${y}`;
       });
       svg.querySelectorAll('path').forEach(p=>p.setAttribute('d',d));
     };
