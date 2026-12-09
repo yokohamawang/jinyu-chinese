@@ -125,10 +125,17 @@ function drawDialogue(card,isReview){
  if(isReview)continued.id='resumePractice';
  controls.append(start,continued);card.append(controls,elem('p','note',isReview?'答えはそのまま。聞き直したら、同じ問題に戻れます。':'例文を続けて聞きます。'));hideTranslations();
 }
+const albumHero=document.querySelector('#dayScene[data-story-album]');
+function albumFor(question,answered=false){
+ if(!albumHero)return;
+ albumHero.dataset.albumState=question?.listen&&!answered?'listen':
+  question?.listen&&answered&&question.scene===1?'older':
+  question?.listen&&answered&&question.scene===2?'younger':'open';
+}
 function resumePractice(){
  stopModel();$('audioError').textContent='';reviewing=false;
  review.hidden=true;review.replaceChildren();root.hidden=false;revisit.hidden=false;reviewBack.hidden=true;
- lesson.classList.add('practice');$('phase').textContent=savedPhase;
+ lesson.classList.add('practice');$('phase').textContent=savedPhase;albumFor(questions[i],locked);
  revisit.focus({preventScroll:true});
  if(advancement?.file&&!advancement.finished)playFeedback(advancement);else resumeAdvance();
 }
@@ -138,13 +145,13 @@ revisit.onclick=()=>{
  stopModel();recorded.pause();$('audioError').textContent='';reviewing=true;clearTimeout(advanceTimer);
  savedPhase=$('phase').textContent;$('phase').textContent='会話のおさらい';
  revisit.hidden=true;reviewBack.hidden=false;root.hidden=true;review.hidden=false;lesson.classList.remove('practice');
- const card=elem('section','card');review.replaceChildren(card);drawDialogue(card,true);
+ albumFor(null);const card=elem('section','card');review.replaceChildren(card);drawDialogue(card,true);
  $('reviewAudio').focus({preventScroll:true});
 };
 function render(){
  const practice=i>=0&&i<questions.length;
  revisit.hidden=!practice;reviewBack.hidden=true;root.replaceChildren();delete $('dayScene').querySelector('.scene-mark').dataset.on;$('audioError').textContent='';locked=false;seq=[];
- lesson.classList.toggle('practice',i!==-1);
+ lesson.classList.toggle('practice',i!==-1);albumFor(practice?questions[i]:null);
  $('bar').style.width=i<0?'0%':i>=questions.length?'100%':Math.round((i+1)/questions.length*100)+'%';
  $('counter').textContent=i<0?'第2章 · 第'+number+'課':i>=questions.length?'完了':(i+1)+' / '+questions.length;
  $('title').textContent=i>=questions.length?'レッスン完了':title;
@@ -178,7 +185,7 @@ function render(){
  }
  const pool=elem('div','opts chips-answers');
  function correct(){
-  locked=true;status.textContent=q.tip;
+  locked=true;status.textContent=q.tip;albumFor(q,true);
   for(const b of pool.querySelectorAll('button'))b.disabled=true;
   const file=q.sound??(q.passage?null:l.file);
   scheduleAdvance(file?950:2100,file);

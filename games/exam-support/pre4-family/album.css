@@ -1,0 +1,10 @@
+/* One uncropped album composition, scoped to lesson 1. */
+#dayScene[data-story-album]{height:auto;aspect-ratio:760/350;background:#e6be94}
+#dayScene[data-story-album]>.album-art{display:block;width:100%;height:auto}
+#dayScene[data-story-album]>.scene-mark{display:none}
+#dayScene[data-story-album] .album-cover rect,#dayScene[data-story-album] .album-halo{visibility:hidden}
+#dayScene[data-story-album][data-album-state="listen"] .album-cover rect,
+#dayScene[data-story-album][data-album-state="older"] .album-cover rect:last-child,
+#dayScene[data-story-album][data-album-state="younger"] .album-cover rect:first-child,
+#dayScene[data-story-album][data-album-state="older"] .album-halo.older,
+#dayScene[data-story-album][data-album-state="younger"] .album-halo.younger{visibility:visible}
