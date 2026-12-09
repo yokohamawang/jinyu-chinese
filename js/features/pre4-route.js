@@ -351,7 +351,7 @@
           location.replace('./games/exam-support/pre4-apology-lesson/index.html?v=301.627');return;
         }
         if(unitId==='pre4-u01' && i>=5 && i<=7 && params.get('layout')!=='classic'){
-          location.replace('./games/exam-support/pre4-context/lesson-'+i+'.html?v='+(i===5?'301.629':i===6?'301.635':'301.636'));return;
+          location.replace('./games/exam-support/pre4-context/lesson-'+i+'.html?v='+(i===5?'301.629':i===6?'301.635':'301.637'));return;
         }
         if(unitId==='pre4-u02' && i>=1 && i<=6 && params.get('layout')!=='classic'){
           location.replace('./games/exam-support/pre4-family/lesson-'+i+'.html?v='+(i<=2?'301.631':(i===6?'301.636':i===4?'301.635':'301.632')));return;
