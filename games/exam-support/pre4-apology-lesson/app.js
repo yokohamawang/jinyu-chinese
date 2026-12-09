@@ -128,6 +128,20 @@ document.addEventListener('visibilitychange',resumeAdvance);
 function move(n){cancelAdvance();stopModel();recorded.pause();if(stopRecording){stopRecording(false);stopRecording=null;}if(recordURL){URL.revokeObjectURL(recordURL);recordURL=null;recorded.removeAttribute('src');}
  i=n;render();
 }
+function drawExtraWords(card){
+ const extra=elem('section','extra-teaching');
+ extra.append(elem('h2','',"場面に合う言い方"));
+ for(const [word,py,context,file] of [["没有听见","méiyǒu tīngjiàn","聞こえなかったとき：「聞こえませんでした」","audio/word-meiyou-tingjian.mp3"],["不客气","bú kèqi","「谢谢」とお礼を言われたとき：「どういたしまして」","audio/welcome.mp3"]]){
+  const line=elem('div','extra-teaching-row');
+  const note=elem('p','note',context);
+  const sound=button('▶','line-play',()=>playModel(file));
+  sound.setAttribute('aria-label',word+'の例を聞く');
+  const words=elem('p','line');words.lang='zh-CN';
+  const ruby=elem('ruby','',word);ruby.append(elem('rt','',py));words.append(ruby);
+  const group=elem('div','');group.append(note,words);line.append(group,sound);extra.append(line);
+ }
+ card.append(extra);
+}
 function drawDialogue(card,isReview){
  for(const l of lines){
   const b=elem('div','bubble');const role=elem('div','role');
@@ -140,7 +154,7 @@ function drawDialogue(card,isReview){
  });start.id=isReview?'reviewAudio':'startAudio';
  const continued=button(isReview?'練習に戻る':'練習へ','sub',isReview?resumePractice:()=>move(0));
  if(isReview)continued.id='resumePractice';
- controls.append(start,continued);card.append(controls,elem('p','note',isReview?'答えはそのまま。聞き直したら、同じ問題に戻れます。':'二つの文を続けて聞きます。'));hideTranslations();
+ controls.append(start,continued);card.append(controls,elem('p','note',isReview?'答えはそのまま。聞き直したら、同じ問題に戻れます。':'二つの文を続けて聞きます。'));drawExtraWords(card);hideTranslations();
 }
 function resumePractice(){
  stopModel();$('audioError').textContent='';reviewing=false;

@@ -47,7 +47,10 @@ function chinese(text){const n=elem('p','chinese-line',text);n.lang='zh-CN';retu
 function withPinyin(l){
  const row=elem('p','line');row.lang='zh-CN';
  for(const [w,py] of l.py){if(!py){row.append(elem('span','punct',w));continue;}const r=elem('ruby','',w);r.append(elem('rt','',py));row.append(r);}
- row.append(elem('span','',l.text.slice(-1)));return row;
+ const written=l.py.map(([word])=>word).join('');
+ const remainder=l.text.startsWith(written)?l.text.slice(written.length):'';
+ if(/^[。！？.!?…]+$/u.test(remainder))row.append(elem('span','punct',remainder));
+ return row;
 }
 function stopModel(){
  ++currentSound;model.onended=null;model.onerror=null;model.onpause=null;model.pause();

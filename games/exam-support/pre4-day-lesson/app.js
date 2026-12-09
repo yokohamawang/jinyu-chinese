@@ -128,6 +128,20 @@ document.addEventListener('visibilitychange',resumeAdvance);
 function move(n){cancelAdvance();stopModel();recorded.pause();if(stopRecording){stopRecording(false);stopRecording=null;}if(recordURL){URL.revokeObjectURL(recordURL);recordURL=null;recorded.removeAttribute('src');}
  i=n;render();
 }
+function drawExtraWords(card){
+ const extra=elem('section','extra-teaching');
+ extra.append(elem('h2','',"時間や場面に合うあいさつ"));
+ for(const [word,py,context,file] of [["下午好","xiàwǔ hǎo","午後に会ったとき","../../../assets/audio/pre4-glossary/checked-word-4e0b-5348-597d.mp3"],["晚上好","wǎnshang hǎo","夜に会ったとき","../../../assets/audio/pre4-glossary/checked-word-665a-4e0a-597d.mp3"],["晚安","wǎn’ān","寝る前に別れるとき","../../../assets/audio/pre4-glossary/checked-word-665a-5b89.mp3"],["明天见","míngtiān jiàn","明日も会う人と別れるとき","../../../assets/audio/pre4-glossary/checked-word-660e-5929-89c1.mp3"]]){
+  const line=elem('div','extra-teaching-row');
+  const note=elem('p','note',context);
+  const sound=button('▶','line-play',()=>playModel(file));
+  sound.setAttribute('aria-label',word+'の例を聞く');
+  const words=elem('p','line');words.lang='zh-CN';
+  const ruby=elem('ruby','',word);ruby.append(elem('rt','',py));words.append(ruby);
+  const group=elem('div','');group.append(note,words);line.append(group,sound);extra.append(line);
+ }
+ card.append(extra);
+}
 function drawDialogue(card,isReview){
  for(const l of lines){
   const b=elem('div','bubble');const role=elem('div','role');
@@ -140,7 +154,7 @@ function drawDialogue(card,isReview){
  });start.id=isReview?'reviewAudio':'startAudio';
  const continued=button(isReview?'練習に戻る':'練習へ','sub',isReview?resumePractice:()=>move(0));
  if(isReview)continued.id='resumePractice';
- controls.append(start,continued);card.append(controls,elem('p','note',isReview?'答えはそのまま。聞き直したら、同じ問題に戻れます。':'二つの文を続けて聞きます。'));hideTranslations();
+ controls.append(start,continued);card.append(controls,elem('p','note',isReview?'答えはそのまま。聞き直したら、同じ問題に戻れます。':'二つの文を続けて聞きます。'));drawExtraWords(card);hideTranslations();
 }
 function resumePractice(){
  stopModel();$('audioError').textContent='';reviewing=false;

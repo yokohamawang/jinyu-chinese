@@ -342,13 +342,13 @@
           location.replace('./games/exam-support/pre4-name-lesson/index.html?v=301.618');return;
         }
         if(unitId==='pre4-u01' && i===2 && params.get('layout')!=='classic'){
-          location.replace('./games/exam-support/pre4-thanks-lesson/index.html?v=301.620');return;
+          location.replace('./games/exam-support/pre4-thanks-lesson/index.html?v=301.641');return;
         }
         if(unitId==='pre4-u01' && i===3 && params.get('layout')!=='classic'){
-          location.replace('./games/exam-support/pre4-day-lesson/index.html?v=301.633');return;
+          location.replace('./games/exam-support/pre4-day-lesson/index.html?v=301.641');return;
         }
         if(unitId==='pre4-u01' && i===4 && params.get('layout')!=='classic'){
-          location.replace('./games/exam-support/pre4-apology-lesson/index.html?v=301.627');return;
+          location.replace('./games/exam-support/pre4-apology-lesson/index.html?v=301.641');return;
         }
         if(unitId==='pre4-u01' && i>=5 && i<=7 && params.get('layout')!=='classic'){
           location.replace('./games/exam-support/pre4-context/lesson-'+i+'.html?v='+(i===5?'301.629':i===6?'301.635':'301.637'));return;
@@ -360,7 +360,7 @@
           location.replace('./games/exam-support/pre4-school/lesson-'+i+'.html?v='+(i===2?'301.640':'301.639'));return;
         }
         if(unitId==='pre4-extra-01' && i>=1 && i<=4 && params.get('layout')!=='classic'){
-          location.replace('./games/exam-support/pre4-family-talk/lesson-'+i+'.html?v='+([3,4].includes(i)?'301.636':'301.635'));return;
+          location.replace('./games/exam-support/pre4-family-talk/lesson-'+i+'.html?v=301.641');return;
         }
         if(unitId==='pre4-extra-13' && i>=1 && i<=2 && params.get('layout')!=='classic'){
           location.replace('./games/exam-support/pre4-requests/lesson-'+i+'.html?v=301.638');return;
