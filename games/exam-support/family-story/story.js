@@ -11,6 +11,16 @@
   'sister-doctor':'白衣を着た姉が診察室で聴診器を使っている',
   'siblings-conversation':'家族の写真が飾られた部屋で友だちと話す兄弟姉妹'
  };
+ const captions={
+  'siblings-album':'アルバムを囲んで',
+  'older-sister':'姉を紹介',
+  'family-dinner':'夕食のテーブル',
+  'sister-birthday':'誕生日の集まり',
+  'brother-birthday':'誕生日の集まり',
+  'father-teacher':'授業中の教室',
+  'sister-doctor':'病院の診察室',
+  'siblings-conversation':'友だちとのおしゃべり'
+ };
  // Cover, then the illustrations for individual lines. Null keeps the existing scene.
  const lessons = {
   'pre4-family-1':['siblings-album','siblings-album','older-sister',null],
@@ -26,17 +36,21 @@
   picture.className='family-story-picture';
   picture.hidden=true;
   picture.decoding='async';
+  const caption=host.querySelector(':scope > span');
+  const originalCaption=caption?.textContent;
   let current;
   host.prepend(picture);
   picture.addEventListener('error',()=>{
    if(picture.complete&&!picture.naturalWidth){
     delete host.dataset.familyPicture;
     picture.hidden=true;
+    if(caption)caption.textContent=originalCaption;
    }
   });
   return (line,listen) => {
    if(listen)host.dataset.familyListen='1';else delete host.dataset.familyListen;
    const selected=listen?null:mapping[(line??-1)+1];
+   if(caption)caption.textContent=listen?'音声を聞こう':(captions[selected]??originalCaption);
    if(!selected){
     delete host.dataset.familyPicture;
     picture.hidden=true;
