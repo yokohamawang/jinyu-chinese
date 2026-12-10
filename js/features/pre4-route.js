@@ -150,41 +150,54 @@
     main.innerHTML=mapHeader('準4級 ことばの旅','小音と、毎日の場面で使える中国語を話そう。')+
       (window.KP_COURSE_OVERVIEW?.markup('pre4')||'')+
       trailMap('world','学習コース',regions)+
-      '<section id="pre4StagePanel" class="kp-pre4-stage-panel" hidden></section>'+
       `<nav class="pre4-journey-links" aria-label="会話学習"><a href="./practice-routes.html?track=scenario&amp;learn=pre4">基礎会話 · 場面で学ぼう <span aria-hidden="true">›</span></a></nav>
       <nav class="pre4-journey-links" aria-label="学んだことを確かめる">
         <a href="${route('practice')}">出題別練習 <span aria-hidden="true">›</span></a>
         <a href="${route('exam')}">模擬試験 <span aria-hidden="true">›</span></a>
       </nav>`;
-    const panel=document.getElementById('pre4StagePanel');
+    const panel=document.createElement('section');
+    panel.id='pre4StagePanel';panel.className='kp-pre4-stage-panel';panel.hidden=true;
+    const world=main.querySelector('.pre4-trail--world');
+    world.classList.add('kp-pre4-world-inline');
+    world.append(panel);
+    setBack('./index.html','トップの学習マップへ戻る');
     const worldLinks=new Map(stages.map(stage=>{
       const a=document.querySelector('#region-'+stage.id+' > .pre4-landmark');
       a.dataset.kpRegion=stage.id;a.setAttribute('aria-controls',panel.id);a.setAttribute('aria-expanded','false');
       return [stage.id,a];
     }));
     window.KP_LONG_TRAIL.mount(main);
-    async function display(stage,stop=''){
+    async function display(stage,stop='',keep=null,scrollToRegion=false){
+      const anchorY=keep?.getBoundingClientRect().top;
+      const restoreAnchor=()=>{
+        if(!keep)return;
+        const shift=keep.getBoundingClientRect().top-anchorY;
+        if(Math.abs(shift)>1)window.scrollBy({top:shift,behavior:'instant'});
+      };
       const turn=++stageSequence;
       stageMount?.();stageMount=null;activeStage=stage||null;
       for(const [id,a] of worldLinks)a.setAttribute('aria-expanded',String(stage?.id===id));
       if(!stage){
         panel.hidden=true;panel.replaceChildren();panel.removeAttribute('aria-busy');
-        setBack('./index.html','トップへ戻る');returnToStop(stop);return;
+        restoreAnchor();if(!keep)returnToStop(stop);return;
       }
+      const region=worldLinks.get(stage.id);
+      region.after(panel);
       panel.hidden=false;panel.setAttribute('aria-busy','true');panel.textContent='学習ロードを読み込んでいます…';
-      setBack('./pre4.html#region-'+stage.id,'旅の地図に戻る');
+      restoreAnchor();
       try {
         progress=await getProgress();
         if(turn!==stageSequence)return;
         stageMount=renderStage(panel,stage,stop);
+        if(scrollToRegion&&!stop)requestAnimationFrame(()=>returnToStop('region-'+stage.id));
       }catch(error){
         if(turn===stageSequence)panel.textContent='学習ロードを読み込めませんでした。地図でエリアを押して、もう一度お試しください。';
       }finally{
         if(turn===stageSequence)panel.removeAttribute('aria-busy');
       }
     }
-    function requestView(){
-      const {stage,anchor}=currentView();return display(stage,anchor);
+    function requestView(initial=false){
+      const {stage,anchor}=currentView();return display(stage,anchor,null,initial===true);
     }
     main.addEventListener('click',event=>{
       if(event.button||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
@@ -199,22 +212,16 @@
       if(!stage)return;
       event.preventDefault();
       if(activeStage?.id===stage.id&&link===worldLinks.get(stage.id)){
-        history.pushState(null,'','./pre4.html#region-'+stage.id);display(null,'region-'+stage.id);
+        history.pushState(null,'','./pre4.html#region-'+stage.id);display(null,'region-'+stage.id,link);
       }else{
-        history.pushState(null,'',mapHref(stage));display(stage);
+        history.pushState(null,'',mapHref(stage));display(stage,'',link);
       }
     });
-    back.addEventListener('click',event=>{
-      if(!activeStage||event.button||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
-      event.preventDefault();
-      const id=activeStage.id;history.pushState(null,'','./pre4.html#region-'+id);display(null,'region-'+id);
-    });
     window.addEventListener('popstate',requestView);
-    await requestView();
+    await requestView(true);
   }
 
   function renderStage(panel,stage,stopId){
-    const next=stages[stages.indexOf(stage)+1],scenery=landscapes[stage.id];
     const chapters=stage.units.map((id,index)=>{
       const unitId='pre4-'+id,[title,goal]=chapterGoals[id];
       return {id:unitId,number:index+1,title,goal,supplement:{title:window.KP_EXAM_SCENE_TITLES?.pre4[id]||title,href:id==='u01'?'./games/exam-support/pre4-first/index.html?v=301.607':'./games/exam-support/pre4-scenes/index.html?unit='+encodeURIComponent(id)+'&v=301.607'},lessons:window.KP_PRE4_STATIONS[unitId].map((item,i)=>({
@@ -224,12 +231,7 @@
     });
     const target=chapters.find(c=>stopId===c.id||stopId===c.id+'-supplement'||c.lessons.some(l=>l.id===stopId));
     const current=target||chapters.find(c=>c.lessons.some(l=>l.done)&&c.lessons.some(l=>!l.done))||chapters.find(c=>c.lessons.some(l=>!l.done));
-    panel.innerHTML=mapHeader(scenery.name,stage.title+' · '+stage.preview,scenery.icon)+
-      window.KP_LONG_TRAIL.markup(stage.title,chapters,stage.id,{accordion:true,opened:current?.id||''})+
-      `<nav class="pre4-journey-links" aria-label="次の行き先">
-        <a href="${next?mapHref(next):route('exam')}"${next?` data-kp-region="${escape(next.id)}"`:''}>${next?'次のエリア · '+landscapes[next.id].name:'力だめし · 模擬試験'} <span aria-hidden="true">›</span></a>
-      </nav>`;
-    if(!target)requestAnimationFrame(()=>panel.scrollIntoView({block:'start',behavior:'auto'}));
+    panel.innerHTML=window.KP_LONG_TRAIL.markup(stage.title,chapters,stage.id,{accordion:true,opened:current?.id||''});
     return window.KP_LONG_TRAIL.mount(panel,target?stopId:undefined);
   }
 

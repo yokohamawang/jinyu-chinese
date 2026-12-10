@@ -31,8 +31,10 @@
   function mount(root, anchor) {
     const trail=root.querySelector('.kp-long-trail, .pre4-trail--world');
     if(!trail)return;
-    const svg=trail.querySelector('svg'), pins=[...trail.querySelectorAll('.pre4-landmark-pin')];
-    const chapters=[...trail.querySelectorAll('.kp-trail-chapter[data-kp-chapter-tone]')];
+    const svg=trail.querySelector(':scope > svg');
+    const list=trail.querySelector(':scope > .pre4-trail-stops');
+    const pins=[...list.querySelectorAll(':scope > li > .pre4-landmark > .pre4-landmark-pin')];
+    const chapters=[...list.querySelectorAll(':scope > .kp-trail-chapter[data-kp-chapter-tone]')];
     const createSvg=name=>document.createElementNS('http://www.w3.org/2000/svg',name);
     const bands=chapters.map(row=>{
       const band=createSvg('rect');
@@ -58,11 +60,18 @@
         band.setAttribute('width',rect.width);
         band.setAttribute('height',Math.max(0,boundaries[n+1]-boundaries[n]));
       });
-      const points=pins.filter(pin=>!pin.closest('li')?.hidden).map(pin=>{const p=pin.getBoundingClientRect();const row=pin.closest('.pre4-landmark').getBoundingClientRect();return [p.left-rect.left+p.width/2,p.top-rect.top+p.height/2,Math.max(0,row.height/2-23)];});
+      const points=pins.filter(pin=>!pin.closest('li')?.hidden).map(pin=>{const p=pin.getBoundingClientRect();const row=pin.closest('.pre4-landmark').getBoundingClientRect();const panel=pin.closest('li').querySelector(':scope > .kp-pre4-stage-panel:not([hidden])');return [p.left-rect.left+p.width/2,p.top-rect.top+p.height/2,Math.max(0,row.height/2-23),panel?.getBoundingClientRect()];});
       let d='';
       points.forEach(([x,y,approach],i)=>{
         if(!i){d=`M ${x} ${y}`;return;}
-        const [a,b,departure]=points[i-1];
+        const [a,b,departure,panel]=points[i-1];
+        // The overview trail must not cross behind an expanded lesson trail.
+        if(panel){
+          const head=Math.max(b,panel.top-rect.top-4);
+          const tail=Math.min(y,panel.bottom-rect.top+4);
+          d+=` L ${a} ${head} M ${x} ${tail} L ${x} ${y}`;
+          return;
+        }
         // Follow the side of a tall description before bending across to the next stop.
         const from=b+departure,to=y-approach,dy=to-from;
         if(departure)d+=` L ${a} ${from}`;
