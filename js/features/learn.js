@@ -4,19 +4,19 @@
   const GOAL_KEY='koepanda.learning-goal-target.v1';
   let dashboardStatus='idle',dashboardUserId=null,cloudStickers=null,cloudDays=null,activeContext=null,requestSeq=0;
   const recentAwardStickers=new Map(),recentActivityDays=new Set();
-  // Pixel coordinates on koepanda-home-atlas-301657.webp. Keep the art and
+  // Pixel coordinates on koepanda-home-atlas-301658.webp. Keep the art and
   // targets on the same aspect ratio; every polygon includes its own plaque.
   const ATLAS_WIDTH=724,ATLAS_HEIGHT=2172;
   const atlasEntries=[
-    {label:'ピンイン',action:'pinyin-course',area:[[40,366],[58,253],[123,164],[264,127],[401,171],[473,228],[412,357],[386,418],[135,418],[129,386]]},
-    {label:'漢字',href:'./hanzi-practice.html',area:[[243,541],[268,480],[358,433],[460,394],[624,390],[699,470],[680,581],[670,625],[566,643],[560,668],[313,668],[311,638],[232,613]]},
-    {label:'手書き辞典',href:'./help-station.html?v=10.108.301.64',area:[[369,684],[684,684],[684,798],[369,798]]},
-    {label:'準4級',href:'./pre4.html',area:[[67,1022],[86,918],[149,876],[249,860],[385,873],[455,921],[441,1011],[410,1033],[400,1091],[158,1091],[147,1058]]},
-    {label:'4級',level:'4級',href:'./grade4.html',area:[[245,1220],[269,1152],[343,1103],[449,1068],[551,1091],[628,1128],[661,1215],[639,1264],[549,1276],[539,1305],[303,1305],[297,1265],[246,1253]]},
-    {label:'3級',level:'3級',area:[[62,1418],[86,1323],[156,1291],[274,1308],[351,1320],[433,1376],[443,1434],[397,1458],[387,1499],[161,1499],[148,1467],[73,1461]]},
-    {label:'2級',level:'2級',area:[[235,1607],[254,1551],[356,1511],[472,1488],[596,1496],[677,1556],[638,1622],[630,1653],[563,1668],[551,1693],[310,1693],[297,1655],[232,1637]]},
-    {label:'準1級',level:'準1級',area:[[63,1826],[92,1737],[163,1688],[257,1680],[350,1704],[439,1760],[432,1826],[407,1847],[398,1887],[160,1887],[147,1849]]},
-    {label:'1級',level:'1級',area:[[162,2007],[219,1955],[293,1910],[451,1864],[548,1900],[648,1950],[644,2021],[542,2052],[525,2086],[280,2086],[273,2054],[170,2040]]}
+    {label:'ピンイン',action:'pinyin-course',area:[[40,366],[58,253],[123,164],[264,127],[401,171],[473,228],[412,355],[384,419],[133,419],[126,386]]},
+    {label:'漢字',href:'./hanzi-practice.html',area:[[243,541],[268,480],[363,430],[460,394],[624,381],[700,466],[680,582],[670,626],[569,644],[561,672],[312,672],[306,639],[230,615]]},
+    {label:'手書き辞典',href:'./help-station.html?v=10.108.301.64',area:[[369,685],[684,685],[684,800],[369,800]]},
+    {label:'準4級',href:'./pre4.html',area:[[65,1023],[81,915],[148,876],[247,866],[365,877],[451,921],[438,1001],[394,1021],[390,1077],[161,1077],[149,1053]]},
+    {label:'4級',level:'4級',href:'./grade4.html',area:[[246,1224],[266,1159],[345,1120],[454,1092],[563,1104],[632,1138],[659,1211],[638,1260],[543,1274],[533,1299],[309,1299],[302,1269],[247,1253]]},
+    {label:'3級',level:'3級',area:[[66,1454],[82,1350],[149,1310],[272,1331],[361,1349],[438,1400],[432,1452],[390,1468],[383,1506],[163,1506],[146,1481],[76,1481]]},
+    {label:'2級',level:'2級',area:[[251,1660],[265,1610],[354,1566],[469,1534],[606,1543],[674,1594],[637,1661],[625,1691],[554,1699],[548,1721],[322,1721],[310,1695],[253,1683]]},
+    {label:'準1級',level:'準1級',area:[[62,1881],[86,1788],[157,1743],[249,1735],[356,1764],[448,1818],[437,1870],[403,1881],[390,1924],[164,1924],[147,1899]]},
+    {label:'1級',level:'1級',area:[[169,2116],[212,2073],[288,2017],[427,1950],[539,1965],[647,2016],[633,2119],[548,2138],[519,2163],[280,2163],[269,2140],[174,2138]]}
   ];
   function atlasEntry({label,href,level,action,area},index){
     const xs=area.map(p=>p[0]),ys=area.map(p=>p[1]);
@@ -35,7 +35,7 @@
     image.dataset.recoveryBound='1';
     const map=image.closest('.kp-home-atlas');
     const retry=()=>{
-      const url=new URL('./assets/home/koepanda-home-atlas-301657.webp',document.baseURI);
+      const url=new URL('./assets/home/koepanda-home-atlas-301658.webp',document.baseURI);
       url.searchParams.set('kp_image_retry',String(Date.now()));
       image.src=url.href;
     };
@@ -175,7 +175,7 @@
       ${pinyinContinueCard(safe)}
       ${stampCard(state,STICKERS,img,safe)}
       <nav class="kp-home-atlas" aria-label="中国語の学習マップ">
-        <img class="kp-atlas-art" src="./assets/home/koepanda-home-atlas-301657.webp" alt="" width="724" height="2172" loading="eager" decoding="async" fetchpriority="high">
+        <img class="kp-atlas-art" src="./assets/home/koepanda-home-atlas-301658.webp" alt="" width="724" height="2172" loading="eager" decoding="async" fetchpriority="high">
         <div class="kp-atlas-fallback"><p role="status">学習マップを表示できませんでした。下の一覧から開けます。</p><button class="kp-atlas-retry" type="button">マップをもう一度読み込む</button></div>
         ${atlasEntries.map(atlasEntry).join('')}
       </nav>
