@@ -1,4 +1,4 @@
-import {voiceParts,playTownVoice} from './voice-sequence.mjs?v=301.574';
+import {voiceParts,playTownVoice} from './voice-sequence.mjs?v=301.659';
 import {judge} from './geometry.mjs';
 import {strokes as firstStrokes} from './writing-data.mjs';
 import {bank as secondStrokes} from '../workshop/bank-station-two.mjs?v=301.565';
@@ -120,14 +120,10 @@ function stopAudio(options){
  return draining;
 }
 const isContext=()=>queue[idx]?.type==='context';
-function pauseAtBlank(done){
- const timer=setTimeout(done,240);
- return ()=>clearTimeout(timer);
-}
-const readLabel=(type)=>type==='word'?'ことばを聞く':type==='full'?'全文を聞く':'文を聞く';
+const readLabel=(type)=>type==='word'?'ことばを聞く':'文を聞く';
 function buttonHear(label){$('#hear').textContent='♪ '+label;}
 function resetReadControls(){
- buttonHear(readLabel(isContext()?'gap':'word'));
+ buttonHear(readLabel(isContext()?'full':'word'));
  $('#hint').textContent=isContext()?'ヒントを聞く':'ヒント';
 }
 function voiceStatus(base,detail){
@@ -148,7 +144,7 @@ function speak(type,{automatic=false,after=null,last=null,answer=false}={}){
   btn.setAttribute('aria-busy','true');
   if(last)btn.textContent='♪ 再生中…';
   else if(btn.id==='hint')btn.textContent='単語を再生中…';
-  else if(type!=='full')buttonHear('再生中…');
+  else if(!answer)buttonHear('再生中…');
  }
  function end(failure=false,failurePath=''){
   if(my!==serial)return;
@@ -179,7 +175,7 @@ function speak(type,{automatic=false,after=null,last=null,answer=false}={}){
    if(!speak||(voices?.length&&!voices.some(v=>/^zh([-_]|$)/i.test(v.lang))))throw new Error('mandarin_unavailable');
    return speak(text,{...options,onStart,immediate:true});
   },
-  pause:pauseAtBlank,rate:short?0.82:0.66,onEnd:()=>end(),onError:()=>end(true)
+  rate:short?0.82:0.66,onEnd:()=>end(),onError:()=>end(true)
  });
  if(my===serial)stopSpeech=cancel;
 }
@@ -215,7 +211,7 @@ function render(){
  visibleProgress();const list=$('#choices');list.replaceChildren();
  for(const k of randomize(order)){const b=document.createElement('button');b.type='button';b.lang='zh-Hans';b.dataset.word=k;b.textContent=listen?words[k].label:(words[k].fill||words[k].label);b.onclick=()=>choose(k,b);list.append(b);}
  const h=houses.find(e=>e.dataset.stop===q.key);h?.classList.add('active');
- if(voiceReady)speak(listen?'word':'gap',{automatic:true});
+ if(voiceReady)speak(listen?'word':'full',{automatic:true});
  else if(idx===0)$('#hinttext').textContent=listen?'まず「ことばを聞く」を押してね。':'まず「文を聞く」を押してね。';
 }
 function stampArrival(q){
@@ -290,7 +286,7 @@ $('#hint').onclick=()=>{
 };
 $('#hear').onclick=()=>{
  if(mode!=='round')return;
- if(!locked)speak(isContext()?'gap':'word');
+ if(!locked)speak(isContext()?'full':'word');
 };
 $('#back').onclick=()=>{if(mode==='write'){draw=null;$('#live').replaceChildren();finish();return;}if(mode==='round'&&!window.confirm('今回の配達をやめて、町へ戻りますか？'))return;clearStep();houses.forEach(h=>h.classList.remove('lit','read'));$('#town').classList.remove('win');state('home');};
 function svg(tag,attrs){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;}
