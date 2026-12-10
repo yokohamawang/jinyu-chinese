@@ -133,14 +133,24 @@
     return route(unitId)+'&station='+(index+1);
   }
 
-  let stageMount=null,stageSequence=0,progressPromise=null,activeStage=null;
+  let progressPromise=null;
   const getProgress=()=>progressPromise||(progressPromise=window.KP_LESSON_UNLOCK.load('pre4-lessons').catch(error=>{progressPromise=null;throw error;}));
   const currentView=()=>{
     const q=new URLSearchParams(location.search),anchor=location.hash.slice(1);
-    const stage=stages.find(item=>item.units.some(id=>anchor==='pre4-'+id||anchor.startsWith('pre4-'+id+'-lesson-')))||
+    const stage=stages.find(item=>item.units.some(id=>anchor==='pre4-'+id||anchor==='pre4-'+id+'-supplement'||anchor.startsWith('pre4-'+id+'-lesson-')))||
       stages.find(item=>item.id===q.get('stage'));
     return {stage,anchor};
   };
+  function nextChapter(progress,areas){
+    const chapters=areas.flatMap(stage=>stage.units.map(unit=>{
+      const id='pre4-'+unit,lessons=window.KP_PRE4_STATIONS[id];
+      const passes=lessons.reduce((n,_l,i)=>n+Number(progress.done(id,i+1)),0);
+      return {stage,id,passes,total:lessons.length};
+    }));
+    // Prefer a chapter with real work in progress, then the next unfinished chapter.
+    return chapters.findLast(c=>c.passes>0&&c.passes<c.total)||
+      chapters.find(c=>c.passes<c.total)||chapters.at(-1);
+  }
   async function showMap() {
     main.classList.add('pre4-journey');
     const regions=stages.map(item=>({
@@ -155,76 +165,111 @@
         <a href="${route('practice')}">出題別練習 <span aria-hidden="true">›</span></a>
         <a href="${route('exam')}">模擬試験 <span aria-hidden="true">›</span></a>
       </nav>`;
-    const panel=document.createElement('section');
-    panel.id='pre4StagePanel';panel.className='kp-pre4-stage-panel';panel.hidden=true;
     const world=main.querySelector('.pre4-trail--world');
     world.classList.add('kp-pre4-world-inline');
-    world.append(panel);
     setBack('./index.html','トップの学習マップへ戻る');
-    const worldLinks=new Map(stages.map(stage=>{
-      const a=document.querySelector('#region-'+stage.id+' > .pre4-landmark');
-      a.dataset.kpRegion=stage.id;a.setAttribute('aria-controls',panel.id);a.setAttribute('aria-expanded','false');
-      return [stage.id,a];
+    const regionsById=new Map(stages.map(stage=>{
+      const link=document.querySelector('#region-'+stage.id+' > .pre4-landmark');
+      const panel=document.createElement('section');
+      panel.id='pre4StagePanel-'+stage.id;
+      panel.className='kp-pre4-stage-panel';panel.dataset.kpRegionPanel=stage.id;panel.hidden=true;
+      link.after(panel);
+      link.dataset.kpRegion=stage.id;link.setAttribute('aria-controls',panel.id);link.setAttribute('aria-expanded','false');
+      return [stage.id,{stage,link,panel,rendered:false,cleanup:null,ticket:0}];
     }));
+    const openIds=()=>[...regionsById].filter(([,r])=>!r.panel.hidden).map(([id])=>id);
+    const stateFor=ids=>({...history.state,kpPre4Open:ids});
+    let viewTicket=0;
+    if('scrollRestoration' in history)history.scrollRestoration='manual';
     window.KP_LONG_TRAIL.mount(main);
-    async function display(stage,stop='',keep=null,scrollToRegion=false){
-      const anchorY=keep?.getBoundingClientRect().top;
-      const restoreAnchor=()=>{
-        if(!keep)return;
-        const shift=keep.getBoundingClientRect().top-anchorY;
-        if(Math.abs(shift)>1)window.scrollBy({top:shift,behavior:'instant'});
-      };
-      const turn=++stageSequence;
-      stageMount?.();stageMount=null;activeStage=stage||null;
-      for(const [id,a] of worldLinks)a.setAttribute('aria-expanded',String(stage?.id===id));
-      if(!stage){
-        panel.hidden=true;panel.replaceChildren();panel.removeAttribute('aria-busy');
-        restoreAnchor();if(!keep)returnToStop(stop);return;
+
+    async function setOpen(region,open,stop=''){
+      const {stage,link,panel}=region;
+      const ticket=++region.ticket;
+      panel.hidden=!open;
+      link.setAttribute('aria-expanded',String(open));
+      if(!open){
+        panel.removeAttribute('aria-busy');
+        return;
       }
-      const region=worldLinks.get(stage.id);
-      region.after(panel);
-      panel.hidden=false;panel.setAttribute('aria-busy','true');panel.textContent='学習ロードを読み込んでいます…';
-      restoreAnchor();
-      try {
+      // Keep the actual DOM of an already visited region, including its inner chapter toggles.
+      if(region.rendered&&!stop)return;
+      if(!region.rendered){
+        panel.setAttribute('aria-busy','true');
+        panel.textContent='学習ロードを読み込んでいます…';
+      }
+      try{
         progress=await getProgress();
-        if(turn!==stageSequence)return;
-        stageMount=renderStage(panel,stage,stop);
-        if(scrollToRegion&&!stop)requestAnimationFrame(()=>returnToStop('region-'+stage.id));
+        if(ticket!==region.ticket||panel.hidden)return;
+        region.cleanup?.();
+        region.cleanup=renderStage(panel,stage,stop);
+        region.rendered=true;
       }catch(error){
-        if(turn===stageSequence)panel.textContent='学習ロードを読み込めませんでした。地図でエリアを押して、もう一度お試しください。';
+        if(ticket===region.ticket)panel.textContent='学習ロードを読み込めませんでした。いったん閉じて、開き直してください。';
       }finally{
-        if(turn===stageSequence)panel.removeAttribute('aria-busy');
+        if(ticket===region.ticket)panel.removeAttribute('aria-busy');
       }
     }
-    function requestView(initial=false){
-      const {stage,anchor}=currentView();return display(stage,anchor,null,initial===true);
+    async function requestView(initial=false){
+      const ticket=++viewTicket;
+      let {stage,anchor}=currentView();
+      const stored=history.state?.kpPre4Open;
+      if(initial===true&&!anchor&&(stage||!Array.isArray(stored))){
+        try{
+          progress=await getProgress();
+          if(ticket!==viewTicket)return;
+          const current=nextChapter(progress,stage?[stage]:stages);
+          if(current){stage=current.stage;anchor=current.id;}
+        }catch(_){ /* Leave the map usable when saved progress is unavailable. */ }
+      }
+      const ids=new Set(Array.isArray(stored)?stored:[]);
+      if(stage)ids.add(stage.id);
+      await Promise.all([...regionsById].map(([id,r])=>setOpen(r,ids.has(id))));
+      // Wait until any open panels above this stop have finished laying out.
+      if(ticket!==viewTicket)return;
+      if(stage&&anchor&&!anchor.startsWith('region-')){
+        await setOpen(regionsById.get(stage.id),true,anchor);
+      }else if(initial===true){
+        if(stage)requestAnimationFrame(()=>returnToStop('region-'+stage.id));
+        else returnToStop(anchor);
+      }
     }
     main.addEventListener('click',event=>{
       if(event.button||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
-      const lessonLink=event.target.closest('#pre4StagePanel a[href]');
+      const lessonLink=event.target.closest('.kp-pre4-stage-panel a[href]');
       const stop=lessonLink?.closest('.kp-trail-lesson')?.id||
         (lessonLink?.classList.contains('kp-trail-supplement')?lessonLink.id:'');
-      // Record the exact departure point for the browser's Back button as well.
-      if(stop&&activeStage)history.replaceState(null,'',mapHref(activeStage,stop));
+      const owner=regionsById.get(lessonLink?.closest('[data-kp-region-panel]')?.dataset.kpRegionPanel);
+      // Browser Back keeps the active lesson and the other expanded regions.
+      if(stop&&owner)history.replaceState(stateFor(openIds()),'',mapHref(owner.stage,stop));
       const link=event.target.closest('[data-kp-region]');
-      if(!link)return;
-      const stage=stages.find(x=>x.id===link.dataset.kpRegion);
-      if(!stage)return;
+      const region=regionsById.get(link?.dataset.kpRegion);
+      if(!region)return;
       event.preventDefault();
-      if(activeStage?.id===stage.id&&link===worldLinks.get(stage.id)){
-        history.pushState(null,'','./pre4.html#region-'+stage.id);display(null,'region-'+stage.id,link);
-      }else{
-        history.pushState(null,'',mapHref(stage));display(stage,'',link);
-      }
+      const ticket=++viewTicket;
+      const start=performance.now(),anchorY=link.getBoundingClientRect().top;
+      const keepAnchor=()=>{
+        if(ticket!==viewTicket||performance.now()-start>320)return;
+        const dy=link.getBoundingClientRect().top-anchorY;
+        if(Math.abs(dy)>1)window.scrollBy({top:dy,behavior:'instant'});
+      };
+      const open=region.panel.hidden;
+      const ids=open?openIds().concat(region.stage.id):openIds().filter(id=>id!==region.stage.id);
+      const last=regionsById.get(ids.at(-1));
+      history.pushState(stateFor(ids),'',open?mapHref(region.stage):last?mapHref(last.stage):'./pre4.html');
+      const update=setOpen(region,open);
+      keepAnchor();
+      update.then(()=>requestAnimationFrame(keepAnchor));
     });
     window.addEventListener('popstate',requestView);
     await requestView(true);
   }
 
   function renderStage(panel,stage,stopId){
+    const previousChapters=stages.slice(0,stages.indexOf(stage)).reduce((total,area)=>total+area.units.length,0);
     const chapters=stage.units.map((id,index)=>{
       const unitId='pre4-'+id,[title,goal]=chapterGoals[id];
-      return {id:unitId,number:index+1,title,goal,supplement:{title:window.KP_EXAM_SCENE_TITLES?.pre4[id]||title,href:id==='u01'?'./games/exam-support/pre4-first/index.html?v=301.607':'./games/exam-support/pre4-scenes/index.html?unit='+encodeURIComponent(id)+'&v=301.607'},lessons:window.KP_PRE4_STATIONS[unitId].map((item,i)=>({
+      return {id:unitId,number:index+1,colorIndex:previousChapters+index+1,title,goal,supplement:{title:window.KP_EXAM_SCENE_TITLES?.pre4[id]||title,href:id==='u01'?'./games/exam-support/pre4-first/index.html?v=301.607':'./games/exam-support/pre4-scenes/index.html?unit='+encodeURIComponent(id)+'&v=301.607'},lessons:window.KP_PRE4_STATIONS[unitId].map((item,i)=>({
         id:unitId+'-lesson-'+(i+1),title:item.title,icon:item.sentences?'💬':'◈',href:stationHref(unitId,i),
         locked:!progress.unlocked(unitId,i+1),done:progress.done(unitId,i+1)
       }))};

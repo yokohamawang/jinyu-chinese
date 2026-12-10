@@ -2,7 +2,7 @@
   'use strict';
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pathMarkup = () => '<svg class="kp-long-trail-path" aria-hidden="true" focusable="false"><path class="kp-path-edge"/><path class="kp-path-fill"/><path class="kp-path-dash"/></svg>';
-  const chapterTone=(chapter,index)=>((Math.max(1,Number(chapter.number)||index+1)-1)%4)+1;
+  const chapterTone=(chapter,index)=>((Math.max(1,Number(chapter.colorIndex??chapter.number)||index+1)-1)%4)+1;
   // All chapters and lessons share one ordered list and one vector path.
   function markup(label, chapters, palette, {accordion=false,opened=''}={}) {
     const stops = chapters.map((chapter, index) => {
