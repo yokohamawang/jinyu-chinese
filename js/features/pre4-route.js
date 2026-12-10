@@ -16,7 +16,7 @@
 
   function quiz(unit, mode, lesson) {
     const illustratedStation=mode==='station'&&window.KP_PRE4_STORY?.has(unit,window.KP_PRE4_STATIONS[unit]?.[lesson-1]?.title);
-    const query = new URLSearchParams({track:'pre4', unit, mode, v:illustratedStation?'301.672':'301.607'});
+    const query = new URLSearchParams({track:'pre4', unit, mode, v:illustratedStation?'301.673':'301.607'});
     if (lesson) query.set('lesson', lesson);
     return './practice-session.html?' + query.toString();
   }
@@ -466,7 +466,7 @@
           location.replace('./games/exam-support/pre4-school/lesson-'+i+'.html?v=301.672');return;
         }
         if(unitId==='pre4-extra-01' && i>=1 && i<=4 && params.get('layout')!=='classic'){
-          location.replace('./games/exam-support/pre4-family-talk/lesson-'+i+'.html?v=301.672');return;
+          location.replace('./games/exam-support/pre4-family-talk/lesson-'+i+'.html?v=301.673');return;
         }
         if(unitId==='pre4-extra-13' && i>=1 && i<=2 && params.get('layout')!=='classic'){
           location.replace('./games/exam-support/pre4-requests/lesson-'+i+'.html?v=301.672');return;

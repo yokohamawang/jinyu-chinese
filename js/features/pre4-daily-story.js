@@ -37,7 +37,8 @@
     if(additional){
       const [file,caption]=additional;
       const clock=file==='u08-01'
-        ?'<svg class="station-story-overlay" viewBox="0 0 510 340" aria-hidden="true"><ellipse cx="443" cy="240" rx="19" ry="22" fill="#ebd6a7"/><path d="M443 219v4m0 34v4m-18-21h3m30 0h3m-18 0v-16m0 16v10" stroke="#5b4c35" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="443" cy="240" r="1.8" fill="#5b4c35"/></svg>':'';
+        ?'<svg class="station-story-overlay" viewBox="0 0 510 340" aria-hidden="true"><ellipse cx="443" cy="240" rx="19" ry="22" fill="#ebd6a7"/><path d="M443 219v4m0 34v4m-18-21h3m30 0h3m-18 0v-16m0 16v10" stroke="#5b4c35" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="443" cy="240" r="1.8" fill="#5b4c35"/></svg>'
+        :file==='extra-18-03'?'<svg class="station-story-overlay" viewBox="0 0 510 340" aria-hidden="true"><ellipse cx="119" cy="55" rx="31" ry="38" fill="#e5dbc0"/><path d="M119 55V22M119 55H95" fill="none" stroke="#544d3e" stroke-width="3" stroke-linecap="round"/><circle cx="119" cy="55" r="3.5" fill="#544d3e"/></svg>':'';
 
       const reversed=['extra-03-02','extra-03-04'].includes(file);
       return '<figure class="pre4-station-story'+(reversed?' pre4-station-story--reverse':'')+'"><img src="'+laterBase+file+
