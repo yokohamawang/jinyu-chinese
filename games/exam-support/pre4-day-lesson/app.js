@@ -84,7 +84,9 @@ function playModel(file,finish=()=>{},failed=()=>{}){
 }
 model.addEventListener('timeupdate',()=>{
  if((i!==-1&&!reviewing)||model.paused||model.getAttribute('src')!=='audio/dialogue.wav')return;
- (reviewing?review:root).querySelectorAll('.bubble').forEach((e,n)=>e.classList.toggle('active',n===(model.currentTime<1.68?0:1)));
+ const activeLine=model.currentTime<1.68?0:1;
+ window.KP_GREETING_STORY?.line(activeLine);
+ (reviewing?review:root).querySelectorAll('.bubble').forEach((e,n)=>e.classList.toggle('active',n===activeLine));
 });
 function hideTranslations(){lesson.querySelectorAll('.ja').forEach(e=>e.hidden=!jp);}
 $('translation').onclick=()=>{jp=!jp;$('translation').setAttribute('aria-pressed',String(jp));hideTranslations();};
@@ -142,7 +144,7 @@ function drawExtraWords(card){
  for(const [word,py,context,file] of [["下午好","xiàwǔ hǎo","午後に会ったとき","../../../assets/audio/pre4-glossary/checked-word-4e0b-5348-597d.mp3"],["晚上好","wǎnshang hǎo","夜に会ったとき","../../../assets/audio/pre4-glossary/checked-word-665a-4e0a-597d.mp3"],["晚安","wǎn’ān","寝る前に別れるとき","../../../assets/audio/pre4-glossary/checked-word-665a-5b89.mp3"],["明天见","míngtiān jiàn","明日も会う人と別れるとき","../../../assets/audio/pre4-glossary/checked-word-660e-5929-89c1.mp3"]]){
   const line=elem('div','extra-teaching-row');
   const note=elem('p','note',context);
-  const sound=button('▶','line-play',()=>playModel(file));
+  const sound=button('▶','line-play',()=>{window.KP_GREETING_STORY?.word(word);playModel(file);});
   sound.setAttribute('aria-label',word+'の例を聞く');
   const words=elem('p','line');words.lang='zh-CN';
   const ruby=elem('ruby','',word);ruby.append(elem('rt','',py));words.append(ruby);
@@ -151,6 +153,7 @@ function drawExtraWords(card){
  card.append(extra);
 }
 function drawDialogue(card,isReview){
+ window.KP_GREETING_STORY?.teaching();
  for(const l of lines){
   const b=elem('div','bubble');const role=elem('div','role');
   role.append(elem('i'),elem('span','',l.speaker));b.append(role,withPinyin(l),elem('p','ja',l.ja));card.append(b);
@@ -165,6 +168,7 @@ function drawDialogue(card,isReview){
  controls.append(start,continued);card.append(controls,elem('p','note',isReview?'答えはそのまま。聞き直したら、同じ問題に戻れます。':'二つの文を続けて聞きます。'));drawExtraWords(card);hideTranslations();
 }
 function resumePractice(){
+ window.KP_GREETING_STORY?.practice();
  stopModel();$('audioError').textContent='';reviewing=false;
  review.hidden=true;review.replaceChildren();root.hidden=false;revisit.hidden=false;reviewBack.hidden=true;
  lesson.classList.add('practice');$('phase').textContent=savedPhase;
@@ -182,6 +186,7 @@ revisit.onclick=()=>{
 };
 function render(){
  const practice=i>=0&&i<questions.length;
+ if(i>=0)window.KP_GREETING_STORY?.practice();
  revisit.hidden=!practice;reviewBack.hidden=true;root.replaceChildren();delete $('dayScene').querySelector('.scene-mark').dataset.on;$('audioError').textContent='';locked=false;seq=[];
  lesson.classList.toggle('practice',i!==-1);
  $('bar').style.width=i<0?'0%':i>=questions.length?'100%':Math.round((i+1)/questions.length*100)+'%';

@@ -151,6 +151,7 @@ function drawExtraWords(card){
  card.append(extra);
 }
 function drawDialogue(card,isReview){
+ window.KP_GREETING_STORY?.teaching();
  for(const l of lines){
   const b=elem('div','bubble');const role=elem('div','role');
   role.append(elem('i'),elem('span','',l.speaker));b.append(role,withPinyin(l),elem('p','ja',l.ja));card.append(b);
@@ -165,6 +166,7 @@ function drawDialogue(card,isReview){
  controls.append(start,continued);card.append(controls,elem('p','note',isReview?'答えはそのまま。聞き直したら、同じ問題に戻れます。':'二つの文を続けて聞きます。'));drawExtraWords(card);hideTranslations();
 }
 function resumePractice(){
+ window.KP_GREETING_STORY?.practice();
  stopModel();$('audioError').textContent='';reviewing=false;
  review.hidden=true;review.replaceChildren();root.hidden=false;revisit.hidden=false;reviewBack.hidden=true;
  lesson.classList.add('practice');$('phase').textContent=savedPhase;
@@ -182,6 +184,7 @@ revisit.onclick=()=>{
 };
 function render(){
  const practice=i>=0&&i<questions.length;
+ if(i>=0)window.KP_GREETING_STORY?.practice();
  revisit.hidden=!practice;reviewBack.hidden=true;root.replaceChildren();delete $('dayScene').querySelector('.scene-mark').dataset.on;$('audioError').textContent='';locked=false;seq=[];
  lesson.classList.toggle('practice',i!==-1);
  $('bar').style.width=i<0?'0%':i>=questions.length?'100%':Math.round((i+1)/questions.length*100)+'%';

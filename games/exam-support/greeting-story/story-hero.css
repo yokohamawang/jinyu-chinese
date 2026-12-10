@@ -1,0 +1,9 @@
+.hero.story-hero{aspect-ratio:16/9;height:auto;max-height:240px;margin-block:10px 12px;isolation:isolate;background:#e8e4d4}
+.hero.story-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 36%}
+.hero.story-hero>span{top:auto;bottom:9px;left:10px;max-width:calc(100% - 20px)}
+.hero.story-hero>.scene-mark{display:none}
+main.practice .hero.story-hero{height:clamp(70px,14svh,104px);aspect-ratio:auto}
+main.practice .hero.story-hero>img{object-position:center 52%}
+.hero.story-hero[data-story-frame='foot']>img{object-position:center bottom}
+.hero.story-hero[data-story-frame='cup']>img{object-position:center 58%}
+.hero.story-hero[data-story-frame='morning']>img,.hero.story-hero[data-story-frame='afternoon']>img,.hero.story-hero[data-story-frame='apology']>img{object-position:center 10%}
