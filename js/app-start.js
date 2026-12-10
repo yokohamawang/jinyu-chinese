@@ -275,6 +275,16 @@ try {
       ctx.drawImage(patch,Math.round(x+(w-nw)/2),Math.round(y+(h-nh)/2)+offset);
     }
   }
+  function addReadableLearningSigns(map,canvas){
+    if(map.querySelector('.kp-learning-signs'))return;
+    const signs=document.createElement('div');
+    signs.className='kp-learning-signs';
+    signs.innerHTML=`<div class="kp-learning-sign kp-learning-sign--pinyin"><b>ピンインのぼうけん</b><small>はじめの一歩</small></div>
+      <div class="kp-learning-sign kp-learning-sign--hanzi"><b>漢字のたんけん</b><small>形・筆順・ことば</small></div>
+      <div class="kp-learning-sign kp-learning-sign--exam"><b>中国語検定ロード</b></div>`;
+    signs.setAttribute('aria-hidden','true');
+    canvas.after(signs);
+  }
   function spaceLearningMap(map,image){
     // Space out the bridges, not the islands or the lettering painted on them.
     const width=739, height=1454;
@@ -308,6 +318,7 @@ try {
     }
     enlargeLearningMapLabels(ctx,image,bands);
     if(!canvas.isConnected)image.after(canvas);
+    addReadableLearningSigns(map,canvas);
     // Original hit zones use the same offsets as their island artwork.
     const stops=[
       ['pinyin',10,141,0],['dictionary',211,null,1],['hanzi',157,125,1],
@@ -338,6 +349,7 @@ try {
     const recover=()=>{
       if(image.dataset.recoveryAttempt==='1'){
         map.querySelector('.kp-learning-spaced-art')?.remove();
+        map.querySelector('.kp-learning-signs')?.remove();
         map.style.removeProperty('aspect-ratio');
         map.classList.add('is-failed');return;
       }

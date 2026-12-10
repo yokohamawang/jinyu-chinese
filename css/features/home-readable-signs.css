@@ -1,0 +1,32 @@
+/* Keep the upper route signs legible over the illustration on a phone. */
+.kp-learning-map { container-type:inline-size }
+.kp-learning-signs { position:absolute; inset:0; z-index:1; pointer-events:none }
+.kp-learning-sign {
+  position:absolute; transform:translateX(-50%); box-sizing:border-box;
+  display:grid; place-items:center; gap:1px;
+  inline-size:max-content; max-inline-size:80%;
+  min-inline-size:27%; padding:3px clamp(8px, 1.8cqw, 14px);
+  padding-block:clamp(3px, 1.08cqw, 9px);
+  border:1px solid #c38146; border-radius:7px 7px 5px 5px;
+  background:linear-gradient(155deg,#fffdf4,#fff5df);
+  box-shadow:0 2px 0 #95563099, inset 0 0 0 2px #fffaf1;
+  color:#342316; text-align:center; white-space:nowrap;
+  font-size:clamp(14px, 3.45cqw, 27px); line-height:1.14;
+}
+.kp-learning-sign b { font-weight:800 }
+.kp-learning-sign small {
+  color:#624b36; font-size:clamp(10px, 2.45cqw, 19px); font-weight:700;
+}
+.kp-learning-sign--pinyin {
+  inset-inline-start:41.2%; top:.2%; gap:0; line-height:1;
+  padding-block:clamp(2px, .52cqw, 5px);
+}
+@container (min-width: 530px) {
+  .kp-learning-sign--pinyin { top:.42%; padding-block:clamp(4px, 1.08cqw, 9px) }
+}
+.kp-learning-sign--hanzi { inset-inline-start:68.9%; top:10.78% }
+.kp-learning-sign--exam {
+  inset-inline-start:40%; top:18.97%; min-inline-size:28%;
+  padding-block:clamp(5px, 1.5cqw, 12px);
+  color:#21396c; font-size:clamp(15px, 3.7cqw, 28px);
+}
