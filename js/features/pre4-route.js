@@ -321,34 +321,88 @@
       [item.ask,item.reply,...supportingExamples.map(([text])=>sentenceTokens(text,glosses))];
     const translations = item.sentences ? item.sentences.map(([,translation])=>translation) : [item.jaAsk,item.jaReply,...supportingExamples.map(([,translation])=>translation)];
     const endings = item.sentences ? lines.map(()=>'') : item.endings ||[item.ask.some(w=>['谁','什么','吗','几','哪儿','几本','几口','几杯','几斤','几点','几月','几号','是不是','哪','多久','多少','怎么','怎么样','星期几','呢','还是','哪只'].includes(w))?'？':'。','。'];
+    const texts=lines.map((line,i)=>line.join('')+(endings[i]||''));
     const sections=lines.map((line,i)=>{
-      let offset=0;const py=window.KP_PRE4_PINYIN;const aligned=py.pairs(line.join(''));
-      const tokens=line.map(w=>{const n=Array.from(w).length;const body=py.html(w,aligned.slice(offset,offset+n));offset+=n;return glosses.has(w)?'<button type="button" class="station-word" data-word="'+escape(w)+'">'+body+'</button>':body;}).join('');
-      return '<div class="station-line"><p lang="zh-CN">'+tokens+py.html(endings[i] || '')+'</p><button type="button" class="pre4-button" data-play="'+i+'">🔊 聞く</button><details><summary>日本語</summary>'+escape(translations[i])+'</details><p class="station-gloss" role="status"></p></div>';
+      const py=window.KP_PRE4_PINYIN;
+      return '<div class="station-line"><div class="station-utterance"><p lang="zh-CN">'+py.html(line.join(''))+py.html(endings[i]||'')+
+        '</p><button type="button" class="line-play" aria-label="文 '+(i+1)+' を聞く" data-play="'+i+'">▶</button></div><details><summary>日本語</summary>'+
+        escape(translations[i])+'</details></div>';
     });
-    const quizCount = item.sentences ? item.sentences.length*3 : 6;
-    main.innerHTML=heading(item.title,'レッスン '+number+' ／ '+window.KP_PRE4_STATIONS[unit.unit_id].length+'　·　約5分')+'<section class="pre4-card station-card">'+sections.join('')+'<p class="station-instruction">文の中のことばを押すと、日本語の意味と読み方を確認できます。</p>'+
-      '<label>再生速度 <select id="stationRate"><option value=".88">ふつう</option><option value=".65">ゆっくり</option></select></label>' +
-      (item.tip?'<details><summary>ことばのヒント</summary>'+window.KP_PRE4_PINYIN.explanation(item.tip)+'</details>':'') +
-      '<a class="pre4-button pre4-primary" href="'+quiz(unit.unit_id,'station',number)+'&amp;autolisten=1">'+quizCount+'問にチャレンジ</a></section>';
-    main.querySelectorAll('[data-word]').forEach(b=>b.onclick=()=>{
-      const word=b.dataset.word;b.closest('.station-line').querySelector('[role=status]').textContent=word+'　'+glosses.get(word).join('　');
-    });
-    if(lines[0])window.KP_COURSE_NARRATION.prefetch(lines[0].join('')+(endings[0]||''));
+    // Reuse reviewed standalone files only. Entries without a checked clip stay readable
+    // as pinyin and meaning; a system voice is not substituted for a word.
+    const wordClips={"下午好":"checked-word-4e0b-5348-597d.mp3","八":"checked-word-516b.mp3","六":"checked-word-516d.mp3","再见":"checked-word-518d-89c1.mp3","咱们":"checked-word-54b1-4eec.mp3","哥哥":"checked-word-54e5-54e5.mp3","多大":"checked-word-591a-5927.mp3","姐姐":"checked-word-59d0-59d0.mp3","岁":"checked-word-5c81.mp3","已经":"checked-word-5df2-7ecf.mp3","护士":"checked-word-62a4-58eb.mp3","早上好":"checked-word-65e9-4e0a-597d.mp3","明天见":"checked-word-660e-5929-89c1.mp3","晚上好":"checked-word-665a-4e0a-597d.mp3","晚安":"checked-word-665a-5b89.mp3","爸爸":"checked-word-7238-7238.mp3","老师":"checked-word-8001-5e08.mp3","不小心":"excerpt-word-4e0d-5c0f-5fc3.mp3","外公":"excerpt-word-5916-516c.mp3","姨妈":"yima-mandarin-rising.wav","弄坏":"excerpt-word-5f04-574f.mp3","拿错":"nacuo-clear-v1.mp3","男孩":"nanhai-clear-v1.mp3"};
+    const terms=[...new Set(lines.flat().filter(w=>glosses.has(w)))];
+    const wordList=terms.map((word,i)=>{
+      const [pinyin,meaning]=glosses.get(word);
+      const ruby='<ruby lang="zh-CN">'+escape(word)+'<rt>'+escape(pinyin)+'</rt></ruby>';
+      return '<div><dt>'+(Object.hasOwn(wordClips,word)?
+        '<button type="button" class="pre4-button" aria-label="'+escape(word)+'の発音を聞く" data-station-word="'+i+'">'+ruby+' <span aria-hidden="true">▶</span></button>':ruby)+
+        '</dt><dd>'+escape(meaning)+'</dd></div>';
+    }).join('');
+    main.innerHTML=heading(item.title,'レッスン '+number+' ／ '+window.KP_PRE4_STATIONS[unit.unit_id].length+'　·　約5分')+
+      '<section class="pre4-card station-card">'+sections.join('')+
+      '<div class="station-controls"><button type="button" class="pre4-button pre4-primary" id="stationDialogue">▶ 会話を聞く</button>'+
+      '<a class="pre4-button" href="'+quiz(unit.unit_id,'station',number)+'&amp;autolisten=1">練習へ</a></div>'+
+      (terms.length?'<button type="button" class="pre4-button" id="stationGlossary">ことばの意味</button>'+
+      '<dialog class="station-word-dialog" aria-labelledby="stationWordTitle"><header><h2 id="stationWordTitle">ことばの意味</h2>'+
+      '<form method="dialog"><button class="pre4-button" autofocus>閉じる</button></form></header><dl>'+wordList+
+      '</dl><p id="stationWordStatus" role="status" hidden></p><audio preload="none" playsinline></audio></dialog>':'')+
+      '<label>再生速度 <select id="stationRate"><option value=".88">ふつう</option><option value=".65">ゆっくり</option></select></label>'+
+      (item.tip?'<details><summary>ことばのヒント</summary>'+window.KP_PRE4_PINYIN.explanation(item.tip)+'</details>':'')+
+      '<p id="stationAudioStatus" role="status" hidden></p></section>';
+    const narration=window.KP_COURSE_NARRATION;
+    const status=main.querySelector('#stationAudioStatus');
+    const whole=main.querySelector('#stationDialogue');
+    const rate=main.querySelector('#stationRate');
+    const setError=el=>{el.hidden=false;el.textContent='音声を再生できませんでした。もう一度お試しください。';};
+    if(texts[0])narration.prefetch(texts[0]);
+    whole.onclick=()=>{
+      status.hidden=true;
+      narration.play(texts,{
+        rate:Number(rate.value),
+        onStart:()=>whole.textContent='↻ 最初から聞く',
+        onEnd:()=>whole.textContent='▶ 会話を聞く',
+        onError:()=>setError(status)
+      });
+    };
     main.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{
-      const status=b.closest('.station-line').querySelector('[role=status]');
       const i=Number(b.dataset.play);
-      status.textContent='';
+      status.hidden=true;
       const line=b.closest('.station-line');const glyphs=Array.from(line.querySelectorAll('.pre4-ruby'));
       const clear=()=>{line.classList.remove('is-speaking');glyphs.forEach(el=>el.classList.remove('is-reading'));};
-      window.KP_COURSE_NARRATION.play(lines[i].join('')+(endings[i] || ''),{
-        rate:Number(document.getElementById('stationRate').value),
+      narration.play(texts[i],{
+        rate:Number(rate.value),
         onStart:()=>line.classList.add('is-speaking'),
         onBoundary:(event,words)=>{const offset=Array.from(words.slice(0,event.charIndex)).filter(c=>/\p{Script=Han}/u.test(c)).length;glyphs.forEach((el,j)=>el.classList.toggle('is-reading',j===offset));},
         onEnd:clear,
-        onError:()=>{if(status.isConnected)status.textContent='音声を再生できませんでした。もう一度お試しください。';},
+        onError:()=>setError(status)
       });
     });
+    const glossary=main.querySelector('.station-word-dialog');
+    if(glossary){
+      const open=main.querySelector('#stationGlossary');
+      const audio=glossary.querySelector('audio');
+      const wordStatus=glossary.querySelector('#stationWordStatus');
+      let wordAttempt=0;
+      const stopWord=()=>{++wordAttempt;audio.onerror=null;audio.pause();};
+      open.onclick=()=>{narration.stop();stopWord();wordStatus.hidden=true;glossary.showModal();};
+      glossary.onclose=()=>{stopWord();open.focus({preventScroll:true});};
+      window.addEventListener('pagehide',stopWord);
+      glossary.querySelectorAll('[data-station-word]').forEach(b=>b.onclick=()=>{
+        stopWord();
+        window.KP_AUDIO_SESSION?.preparePlayback();
+        const attempt=wordAttempt;
+        wordStatus.hidden=true;
+        const file='./assets/audio/pre4-glossary/'+wordClips[terms[Number(b.dataset.stationWord)]];
+        if(audio.getAttribute('src')!==file)audio.setAttribute('src',file);
+        else if(audio.error)audio.load();
+        else audio.currentTime=0;
+        audio.playbackRate=rate.value==='.65'?.8:1;
+        const failed=()=>{if(attempt===wordAttempt&&glossary.open)setError(wordStatus);};
+        audio.onerror=failed;
+        audio.play().catch(failed);
+      });
+    }
   }
 
   async function start() {
@@ -390,31 +444,31 @@
         if(!stations[i-1])throw Error('レッスンが見つかりません。');
         if(!progress.unlocked(unitId,i)){location.replace(mapHref(stage,unitId+'-lesson-'+i));return;}
         if(unitId==='pre4-u01' && i===1 && params.get('layout')!=='classic'){
-          location.replace('./games/exam-support/pre4-name-lesson/index.html?v=301.666');return;
+          location.replace('./games/exam-support/pre4-name-lesson/index.html?v=301.668');return;
         }
         if(unitId==='pre4-u01' && i===2 && params.get('layout')!=='classic'){
-          location.replace('./games/exam-support/pre4-thanks-lesson/index.html?v=301.666');return;
+          location.replace('./games/exam-support/pre4-thanks-lesson/index.html?v=301.668');return;
         }
         if(unitId==='pre4-u01' && i===3 && params.get('layout')!=='classic'){
-          location.replace('./games/exam-support/pre4-day-lesson/index.html?v=301.667');return;
+          location.replace('./games/exam-support/pre4-day-lesson/index.html?v=301.668');return;
         }
         if(unitId==='pre4-u01' && i===4 && params.get('layout')!=='classic'){
-          location.replace('./games/exam-support/pre4-apology-lesson/index.html?v=301.667');return;
+          location.replace('./games/exam-support/pre4-apology-lesson/index.html?v=301.668');return;
         }
         if(unitId==='pre4-u01' && i>=5 && i<=7 && params.get('layout')!=='classic'){
-          location.replace('./games/exam-support/pre4-context/lesson-'+i+'.html?v=301.667');return;
+          location.replace('./games/exam-support/pre4-context/lesson-'+i+'.html?v=301.668');return;
         }
         if(unitId==='pre4-u02' && i>=1 && i<=6 && params.get('layout')!=='classic'){
-          location.replace('./games/exam-support/pre4-family/lesson-'+i+'.html?v=301.666');return;
+          location.replace('./games/exam-support/pre4-family/lesson-'+i+'.html?v=301.668');return;
         }
         if(unitId==='pre4-u06' && i>=1 && i<=5 && params.get('layout')!=='classic'){
-          location.replace('./games/exam-support/pre4-school/lesson-'+i+'.html?v=301.666');return;
+          location.replace('./games/exam-support/pre4-school/lesson-'+i+'.html?v=301.668');return;
         }
         if(unitId==='pre4-extra-01' && i>=1 && i<=4 && params.get('layout')!=='classic'){
-          location.replace('./games/exam-support/pre4-family-talk/lesson-'+i+'.html?v=301.666');return;
+          location.replace('./games/exam-support/pre4-family-talk/lesson-'+i+'.html?v=301.668');return;
         }
         if(unitId==='pre4-extra-13' && i>=1 && i<=2 && params.get('layout')!=='classic'){
-          location.replace('./games/exam-support/pre4-requests/lesson-'+i+'.html?v=301.666');return;
+          location.replace('./games/exam-support/pre4-requests/lesson-'+i+'.html?v=301.668');return;
         }
         showStation(unit,i,stations[i-1]);return;
       }

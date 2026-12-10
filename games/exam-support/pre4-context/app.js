@@ -125,7 +125,9 @@ function drawDialogue(card,isReview){
  window.KP_GREETING_STORY?.teaching();
  for(const l of lines){
   const b=elem('div','bubble');const role=elem('div','role');
-  role.append(elem('i'),elem('span','',l.speaker));b.append(role,withPinyin(l),elem('p','ja',l.ja));card.append(b);
+  const linePlay=button('▶','line-play',()=>{window.KP_GREETING_STORY?.line(lines.indexOf(l));playModel(l.file);});
+  linePlay.setAttribute('aria-label',l.speaker+'の文を聞く');
+  role.append(elem('i'),elem('span','',l.speaker),linePlay);b.append(role,withPinyin(l),elem('p','ja',l.ja));card.append(b);
  }
  const controls=elem('div','controls');
  const start=button('▶ 会話を聞く','primary',()=>{

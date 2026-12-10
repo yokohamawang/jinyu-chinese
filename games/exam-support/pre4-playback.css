@@ -1,0 +1,29 @@
+/* Pre-4 only: one consistent icon and a usable touch target. */
+.role .line-play,.station-line .line-play {
+  display:inline-grid;place-items:center;flex:none;margin-inline-start:auto;
+  min-inline-size:44px;min-block-size:44px;padding:0;
+  border:1px solid #b1c7b5;border-radius:.6rem;
+  background:#fffdf1;color:#16493d;cursor:pointer;font-size:1rem;
+}
+.role .line-play:focus-visible,.station-line .line-play:focus-visible {outline:3px solid #bc8625;outline-offset:2px}
+.station-line .station-utterance {display:flex;align-items:flex-start;gap:.5rem}
+.station-line .station-utterance p {flex:1;min-width:0}
+.station-line.is-speaking .line-play {background:#e4f4ea}
+.station-controls {display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.station-controls .pre4-primary {flex:1 1 auto}
+.station-word-dialog {
+  max-inline-size:min(32rem,calc(100% - 2rem));width:100%;max-block-size:80dvh;
+  padding:1rem;border:1px solid #adc5b3;border-radius:1rem;background:#fffdf6;color:#16372c;box-sizing:border-box;
+}
+.station-word-dialog::backdrop {background:#142d2790}
+.station-word-dialog header {display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.station-word-dialog h2 {margin:0;font-size:1.2rem}
+.station-word-dialog .pre4-button {min-height:44px}
+.station-word-dialog dl>div {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;
+  gap:.6rem;border-bottom:1px solid #cdded4;padding:.65rem 0;
+}
+.station-word-dialog dd {margin:0;overflow-wrap:anywhere}
+.station-word-dialog dt {font-weight:750;font-size:1.15rem}
+.station-word-dialog ruby {white-space:normal}
+.station-word-dialog rt {font-size:.7em}

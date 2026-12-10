@@ -146,7 +146,9 @@ function move(n){if(i<0&&n===0)firstListeningPending=true;cancelAdvance();stopMo
 function drawDialogue(card,isReview){
  for(const l of lines){
   const b=elem('div','bubble');const role=elem('div','role');
-  role.append(elem('i'),elem('span','',l.speaker));b.append(role,pinyin(l),elem('p','ja',l.ja));card.append(b);
+  const linePlay=button('▶','line-play',()=>{playModel(l.file);});
+  linePlay.setAttribute('aria-label',l.speaker+'の文を聞く');
+  role.append(elem('i'),elem('span','',l.speaker),linePlay);b.append(role,pinyin(l),elem('p','ja',l.ja));card.append(b);
  }
  const controls=elem('div','controls');
  const start=button('▶ 会話を聞く','primary',()=>{
