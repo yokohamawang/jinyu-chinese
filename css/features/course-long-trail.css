@@ -98,3 +98,40 @@
  padding:2px 8px;justify-self:start;border-radius:6px;background:var(--chapter-ink,#315d4a);
  color:#fff;font-weight:800;letter-spacing:.045em;line-height:1.4;font-variant-numeric:tabular-nums;
 }
+
+/* Only the Pre-4 disclosure view uses these controls. */
+.kp-pre4-stage-panel {margin-block:22px 12px;scroll-margin-top:12px}
+.kp-pre4-stage-panel[hidden],.kp-chapter-accordion [hidden] {display:none!important}
+.kp-chapter-accordion .kp-trail-chapter .pre4-landmark-label {
+ position:relative;pointer-events:auto;padding-inline-end:clamp(31px,8vw,42px);
+}
+.kp-chapter-accordion .kp-trail-chapter .pre4-landmark-label:has(.kp-chapter-toggle[aria-expanded="true"]) {
+ padding-inline-end:clamp(8px,2.4vw,14px);
+}
+.kp-chapter-toggle {
+ appearance:none;display:block;text-align:start;font:inherit;color:inherit;line-height:inherit;
+ background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;
+}
+.kp-chapter-toggle[aria-expanded="true"] {padding-inline-end:24px}
+.kp-chapter-toggle::after {content:"";position:absolute;inset:0;border-radius:inherit}
+.kp-chapter-toggle:focus-visible {outline:0}
+.kp-chapter-toggle:focus-visible::after {outline:3px solid var(--chapter-ink);outline-offset:2px}
+.kp-chapter-toggle i {
+ position:absolute;top:14px;inset-inline-end:13px;width:9px;height:9px;
+ border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none;
+}
+.kp-chapter-toggle[aria-expanded="true"] i {transform:translateY(4px) rotate(225deg)}
+.kp-chapter-accordion .kp-trail-supplement {position:relative;z-index:1}
+.kp-long-trail .kp-trail-chapter .pre4-landmark-label .kp-chapter-cleared {
+ justify-self:start;background:#dceee0;color:#225a38;font-weight:800;font-size:.875rem;
+ border-radius:6px;padding:2px 8px;
+}
+
+.pre4-trail--world a[data-kp-region] .pre4-landmark-label {position:relative;padding-inline-end:24px}
+.pre4-trail--world a[data-kp-region] .pre4-landmark-label::after {
+ content:"";position:absolute;inset-inline-end:10px;top:13px;width:7px;height:7px;
+ border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none;
+}
+.pre4-trail--world a[data-kp-region][aria-expanded="true"] .pre4-landmark-label::after {
+ transform:translateY(4px) rotate(225deg);
+}
