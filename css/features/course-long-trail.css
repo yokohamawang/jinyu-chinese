@@ -79,3 +79,22 @@
 .kp-trail-guide select {font-size:1rem}
 .kp-long-trail .kp-trail-supplement {font-size:1rem;padding-inline:7px}
 .kp-long-trail .kp-trail-supplement>span:last-child {flex:none}
+
+/* One solid field per chapter. Chapter numbers identify the section without color. */
+.kp-long-trail [data-kp-chapter-tone="1"] {--chapter-field:#edf2dc;--chapter-paper:#f9fbf0;--chapter-ink:#304c34;--chapter-edge:#85a57d;--chapter-depth:#62875f}
+.kp-long-trail [data-kp-chapter-tone="2"] {--chapter-field:#dfedf3;--chapter-paper:#f4fafd;--chapter-ink:#284c65;--chapter-edge:#7ea9bf;--chapter-depth:#537b93}
+.kp-long-trail [data-kp-chapter-tone="3"] {--chapter-field:#f8ebd7;--chapter-paper:#fffbf1;--chapter-ink:#654a25;--chapter-edge:#c5a071;--chapter-depth:#987647}
+.kp-long-trail [data-kp-chapter-tone="4"] {--chapter-field:#ece6f6;--chapter-paper:#fcf8ff;--chapter-ink:#55436d;--chapter-edge:#aa97c1;--chapter-depth:#7e699c}
+.kp-long-trail .kp-chapter-fields rect {fill:var(--chapter-field)}
+.kp-long-trail .kp-trail-chapter[data-kp-chapter-tone] .pre4-landmark-pin {
+ color:var(--chapter-ink);border-color:var(--chapter-edge);
+ background:radial-gradient(ellipse at 40% 24%, #fffdf6, var(--chapter-field) 76%);
+ box-shadow:0 5px 0 var(--chapter-depth),0 9px 12px #243a301c,inset 0 -4px 0 #fff8;
+}
+.kp-long-trail .kp-trail-chapter[data-kp-chapter-tone] .pre4-landmark-label {
+ color:var(--chapter-ink);background:var(--chapter-paper);border-color:var(--chapter-edge);
+}
+.kp-long-trail .kp-trail-chapter .kp-trail-chapter-number {
+ padding:2px 8px;justify-self:start;border-radius:6px;background:var(--chapter-ink,#315d4a);
+ color:#fff;font-weight:800;letter-spacing:.045em;line-height:1.4;font-variant-numeric:tabular-nums;
+}
