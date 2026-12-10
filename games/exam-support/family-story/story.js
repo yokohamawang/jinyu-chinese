@@ -49,7 +49,7 @@
   });
   return (line,listen) => {
    if(listen)host.dataset.familyListen='1';else delete host.dataset.familyListen;
-   const selected=listen?null:mapping[(line??-1)+1];
+   const selected=listen?'family-neutral':(mapping[(line??-1)+1]||mapping[0]);
    if(caption)caption.textContent=listen?'音声を聞こう':(captions[selected]??originalCaption);
    if(!selected){
     delete host.dataset.familyPicture;
@@ -58,8 +58,8 @@
    }
    if(current!==selected||picture.complete&&!picture.naturalWidth){
     current=selected;
-    picture.alt=pictures[selected];
-    picture.src=new URL(selected+'.webp',directory).href;
+    picture.alt=listen?'':(pictures[selected]||'');
+    picture.src=selected==='family-neutral'?new URL('../../../assets/illustrations/pre4-course-stories-v1/family-neutral.webp',directory).href:new URL(selected+'.webp',directory).href;
    }
    host.dataset.familyPicture='1';
    picture.hidden=false;

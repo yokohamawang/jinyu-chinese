@@ -44,3 +44,5 @@
 }
 .pre4-station-story--practice svg {display:block;inline-size:100%;block-size:100%}
 .pre4-station-story--practice figcaption {inset:.38rem auto auto .45rem}
+
+.pre4-station-story--reverse img {transform:scaleX(-1)}

@@ -3,4 +3,6 @@
 #dayScene[data-family-picture="1"]>.family-story-picture{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 49%!important}
 #dayScene[data-family-picture="1"]>:is(img:not(.family-story-picture),svg,.scene-mark){visibility:hidden}
 #dayScene[data-family-listen="1"]{height:76px;min-height:0;aspect-ratio:auto;background:radial-gradient(ellipse at 68% 30%,#427b74,#1d4140 75%)}
-#dayScene[data-family-listen="1"]>:is(img,svg,.scene-mark){visibility:hidden}
+#dayScene[data-family-listen="1"]>:is(img:not(.family-story-picture),svg,.scene-mark){visibility:hidden}
+
+#dayScene[data-family-listen="1"]>.family-story-picture{object-position:50% 39%!important;visibility:visible}

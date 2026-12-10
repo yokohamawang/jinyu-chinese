@@ -30,7 +30,20 @@
     ['食事と買い物',['rice-tea','ごはんとお茶','二人が食堂でごはんを食べ、お茶を分け合っています。']],
   ])],
   ]);
+  const laterBase='./assets/illustrations/pre4-course-stories-v1/';
+  const later=(unit,title)=>window.KP_PRE4_COURSE_SCENES?.[unit]?.[title];
   function teaching(unit,title){
+    const additional=later(unit,title);
+    if(additional){
+      const [file,caption]=additional;
+      const clock=file==='u08-01'
+        ?'<svg class="station-story-overlay" viewBox="0 0 510 340" aria-hidden="true"><ellipse cx="443" cy="240" rx="19" ry="22" fill="#ebd6a7"/><path d="M443 219v4m0 34v4m-18-21h3m30 0h3m-18 0v-16m0 16v10" stroke="#5b4c35" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="443" cy="240" r="1.8" fill="#5b4c35"/></svg>':'';
+
+      const reversed=['extra-03-02','extra-03-04'].includes(file);
+      return '<figure class="pre4-station-story'+(reversed?' pre4-station-story--reverse':'')+'"><img src="'+laterBase+file+
+        '.webp" width="510" height="340" decoding="async" alt="">'+clock+'<figcaption>'+
+        escape(caption)+'</figcaption></figure>';
+    }
     const scene=stationStories.get(unit)?.get(title);
     if(!scene)return '';
     const [file,caption,alt]=scene;
@@ -68,14 +81,15 @@
     'rice-tea':[[108,72,562,150],'休憩時間'],
   };
   function practice(unit,title){
-    const file=stationStories.get(unit)?.get(title)?.[0];
-    const frame=file&&practiceFrames[file];
+    const additional=later(unit,title);
+    const file=additional?.[0]||stationStories.get(unit)?.get(title)?.[0];
+    const frame=additional?[additional[2],'会話のひとコマ']:(file&&practiceFrames[file]);
     if(!frame)return '';
     const [view,caption]=frame;
     return '<figure class="pre4-station-story pre4-station-story--practice" data-story-frame="'+file+'">'+
       '<svg viewBox="'+view.join(' ')+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'+
-      '<image href="'+base+file+'.webp" width="720" height="480"/></svg>'+
+      '<image href="'+(additional?laterBase:base)+file+'.webp" '+(additional?'width="510" height="340"':'width="720" height="480"')+'/></svg>'+
       '<figcaption>'+escape(caption)+'</figcaption></figure>';
   }
-  window.KP_PRE4_STORY={teaching,practice};
+  window.KP_PRE4_STORY={teaching,practice,has:(unit,title)=>Boolean(later(unit,title)||stationStories.get(unit)?.has(title))};
 })();

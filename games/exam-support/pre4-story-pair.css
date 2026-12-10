@@ -1,0 +1,6 @@
+.hero[data-course-story] {background:#edf1e7}
+#lesson:not(.practice) .hero[data-course-story] {aspect-ratio:3 / 2;max-height:240px}
+.hero[data-course-story] > img {display:block;width:100%;height:100%;object-fit:cover;object-position:50% 48%}
+#lesson.practice .hero[data-course-story] > img {object-position:50% 34%}
+#lesson.practice .hero[data-course-story][data-listen="1"] > img {visibility:visible}
+#lesson.practice .hero[data-course-story][data-listen="1"]::after {content:none}
