@@ -28,13 +28,13 @@
     const picker=chapters.length>1?`<label>章へ移動 <select data-kp-chapter-jump><option value="">章を選ぶ</option>${chapters.map((c,i)=>`<option value="${esc(c.id)}">第${esc(c.number??i+1)}章 · ${esc(c.title)}</option>`).join('')}</select></label>`:'';
     return `<div class="kp-trail-guide"><span>色つきのノード：学習できる　✓ 完了　🔒 未解放</span><small>${accordion?'章の見出しを押すと、レッスンが開きます。':'各章の最初のレッスンから始められます。'}</small>${picker}</div><section class="pre4-trail kp-long-trail${accordion?' kp-chapter-accordion':''}" aria-label="${esc(label)}">${pathMarkup()}<ol class="pre4-trail-stops" role="list">${stops}</ol></section>`;
   }
-  function mount(root, anchor) {
+  function mount(root, anchor, {inlinePanels=false}={}) {
     const trail=root.querySelector('.kp-long-trail, .pre4-trail--world');
     if(!trail)return;
     const svg=trail.querySelector(':scope > svg');
     const list=trail.querySelector(':scope > .pre4-trail-stops');
     const pins=[...list.querySelectorAll(':scope > li > .pre4-landmark > .pre4-landmark-pin')];
-    const chapters=[...list.querySelectorAll(':scope > .kp-trail-chapter[data-kp-chapter-tone]')];
+    const chapters=[...list.querySelectorAll(inlinePanels?':scope > li[data-kp-chapter-tone]':':scope > .kp-trail-chapter[data-kp-chapter-tone]')];
     const createSvg=name=>document.createElementNS('http://www.w3.org/2000/svg',name);
     const bands=chapters.map(row=>{
       const band=createSvg('rect');
@@ -60,11 +60,15 @@
         band.setAttribute('width',rect.width);
         band.setAttribute('height',Math.max(0,boundaries[n+1]-boundaries[n]));
       });
-      const points=pins.filter(pin=>!pin.closest('li')?.hidden).map(pin=>{const p=pin.getBoundingClientRect();const row=pin.closest('.pre4-landmark').getBoundingClientRect();const panel=pin.closest('li').querySelector(':scope > .kp-pre4-stage-panel:not([hidden])');return [p.left-rect.left+p.width/2,p.top-rect.top+p.height/2,Math.max(0,row.height/2-23),panel?.getBoundingClientRect()];});
+      const visiblePins=inlinePanels?pins.flatMap(pin=>{
+        const panel=pin.closest('li').querySelector(':scope > .kp-pre4-stage-panel:not([hidden])');
+        return panel?[pin,...panel.querySelectorAll('.kp-trail-lesson > .pre4-landmark > .pre4-landmark-pin')]:[pin];
+      }):pins;
+      const points=visiblePins.filter(pin=>!pin.closest('li')?.hidden).map(pin=>{const p=pin.getBoundingClientRect();const row=pin.closest('.pre4-landmark').getBoundingClientRect();const panel=inlinePanels?null:pin.closest('li').querySelector(':scope > .kp-pre4-stage-panel:not([hidden])');return [p.left-rect.left+p.width/2,p.top-rect.top+p.height/2,Math.max(0,row.height/2-23),panel?.getBoundingClientRect(),pin];});
       let d='';
       points.forEach(([x,y,approach],i)=>{
         if(!i){d=`M ${x} ${y}`;return;}
-        const [a,b,departure,panel]=points[i-1];
+        const [a,b,departure,panel,previousPin]=points[i-1];
         // The overview trail must not cross behind an expanded lesson trail.
         if(panel){
           const head=Math.max(b,panel.top-rect.top-4);
@@ -73,8 +77,12 @@
           return;
         }
         // Follow the side of a tall description before bending across to the next stop.
-        const from=b+departure,to=y-approach,dy=to-from;
-        if(departure)d+=` L ${a} ${from}`;
+        const tools=inlinePanels&&previousPin.closest('.g4-subtrail')&&
+          !points[i][4].closest('.g4-subtrail')?previousPin.closest('.g4-stage-panel').querySelector('.g4-chapter-tools'):null;
+        const to=y-approach;
+        const from=Math.max(b+departure,tools?Math.min(to-12,tools.getBoundingClientRect().bottom-rect.top):b);
+        const dy=to-from;
+        if(from>b)d+=` L ${a} ${from}`;
         d+=` C ${a} ${from+dy*.62}, ${x} ${to-dy*.62}, ${x} ${to}`;
         if(approach)d+=` L ${x} ${y}`;
       });

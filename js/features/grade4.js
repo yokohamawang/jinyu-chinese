@@ -27,7 +27,7 @@ const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 
   function trailMap(level, label, stops) {
     return `<section class="pre4-trail pre4-trail--${level}${level==='lessons'?' kp-long-trail g4-subtrail':''}" aria-label="${escape(label)}">
-      ${window.KP_LONG_TRAIL.pathMarkup()}
+      ${level==='world'?window.KP_LONG_TRAIL.pathMarkup():''}
       <ol class="pre4-trail-stops" role="list">${stops.map(landmark).join('')}</ol>
     </section>`;
   }
@@ -86,7 +86,7 @@ function renderStage(panel,n){
     <a href="?words=${n}">ことばの教室 · ${grade4Vocabulary[n].length}語 <span aria-hidden="true">›</span></a>
     <a href="?challenge=${n}">章末チャレンジ · ${escape(stories[n][0])} <span aria-hidden="true">›</span></a>
   </nav>`;
- window.KP_LONG_TRAIL.mount(panel);
+
 }
 async function map(){
  progress??=await window.KP_LESSON_UNLOCK.load('grade4-lessons');
@@ -104,12 +104,13 @@ async function map(){
  const chapters=stages.map((_,i)=>{
    const row=document.getElementById(stageId(i)),header=row.querySelector(':scope > a'),panel=document.createElement('section');
    row.dataset.g4Tone=String(stageTone(i));
+   row.dataset.kpChapterTone=row.dataset.g4Tone;
    panel.id='grade4StagePanel-'+i;panel.className='kp-pre4-stage-panel g4-stage-panel';
    panel.dataset.g4Panel=String(i);panel.hidden=true;row.append(panel);
    header.dataset.kpRegion=String(i);header.setAttribute('aria-expanded','false');header.setAttribute('aria-controls',panel.id);
    return {header,panel,ready:false};
  });
- window.KP_LONG_TRAIL.mount(main);
+ window.KP_LONG_TRAIL.mount(main,undefined,{inlinePanels:true});
  function setOpen(i,open){
    const c=chapters[i];c.panel.hidden=!open;c.header.setAttribute('aria-expanded',String(open));
    if(open&&!c.ready){renderStage(c.panel,i);c.ready=true;}
