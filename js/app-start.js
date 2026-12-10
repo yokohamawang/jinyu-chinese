@@ -245,44 +245,63 @@ try {
   const GOAL_KEY='koepanda.learning-goal-target.v1';
   let dashboardStatus='idle',dashboardUserId=null,cloudStickers=null,cloudDays=null,activeContext=null,requestSeq=0;
   const recentAwardStickers=new Map(),recentActivityDays=new Set();
-  function enlargeLearningMapLabels(ctx,image,bands){
-    // Reference boxes contain only the printed lettering and a small paper margin.
-    // Keep the sign frames, island artwork and the existing tap bounds untouched.
-    const labels=[
-      [223,18,162,25,0,1.075,1.17],[263,43,87,19,0,1.16,1.13],
-      [445,174,132,23,1,1.16,1.20],[464,198,91,17,1,1.17,1.15],
-      [361,413,68,30,2,1.28,1.22],[400,549,46,31,3,1.30,1.23],
-      [320,693,47,29,4,1.31,1.24],[394,842,46,30,5,1.30,1.24],
-      [312,987,72,31,6,1.25,1.20],[338,1180,54,39,7,1.30,1.16]
-    ];
+  const LEARNING_MAP_SIGNS=[
+    // The printable area of each original parchment sign: x, y, width, height,
+    // bridge band count, and the short label used on the artwork.
+    [219,17,172,45,0,'ピンイン','foundation'],
+    [442,173,135,43,1,'漢字','foundation'],
+    [229,303,130,23,1,'中国語検定','heading'],
+    [355,413,80,29,2,'準4級','level'],
+    [397,549,48,30,3,'4級','level'],
+    [317,692,51,30,4,'3級','level'],
+    [391,842,51,30,5,'2級','level'],
+    [310,987,76,32,6,'準1級','level'],
+    [336,1179,57,37,7,'1級','final']
+  ];
+  function letterLearningMap(map,canvas,ctx,bands){
     const patch=document.createElement('canvas');
     const brush=patch.getContext('2d');
     if(!brush)return;
-    for(const [x,y,w,h,after,sx,sy] of labels){
-      const nw=Math.round(w*sx),nh=Math.round(h*sy);
-      patch.width=nw;patch.height=nh;
-      brush.imageSmoothingQuality='high';
-      brush.drawImage(image,x,y,w,h,0,0,nw,nh);
-      // Blend the edges into the surrounding parchment without doubling any strokes.
-      brush.globalCompositeOperation='destination-in';
-      for(const [dx,dy,length] of [[nw,0,nw],[0,nh,nh]]){
-        const edge=brush.createLinearGradient(0,0,dx,dy),feather=2.5/length;
-        edge.addColorStop(0,'transparent');edge.addColorStop(feather,'black');
-        edge.addColorStop(1-feather,'black');edge.addColorStop(1,'transparent');
-        brush.fillStyle=edge;brush.fillRect(0,0,nw,nh);
-      }
-      const offset=bands.slice(0,after).reduce((sum,band)=>sum+band[2],0);
-      ctx.drawImage(patch,Math.round(x+(w-nw)/2),Math.round(y+(h-nh)/2)+offset);
-    }
-  }
-  function addReadableLearningSigns(map,canvas){
-    if(map.querySelector('.kp-learning-signs'))return;
+    // Add type directly onto the paper. No second sign surface or frame.
     const signs=document.createElement('div');
     signs.className='kp-learning-signs';
-    signs.innerHTML=`<div class="kp-learning-sign kp-learning-sign--pinyin"><b>ピンインのぼうけん</b><small>はじめの一歩</small></div>
-      <div class="kp-learning-sign kp-learning-sign--hanzi"><b>漢字のたんけん</b><small>形・筆順・ことば</small></div>
-      <div class="kp-learning-sign kp-learning-sign--exam"><b>中国語検定ロード</b></div>`;
+    signs.lang='ja';
     signs.setAttribute('aria-hidden','true');
+    for(const [x,sourceY,w,h,after,label,kind] of LEARNING_MAP_SIGNS){
+      const y=sourceY+bands.slice(0,after).reduce((sum,band)=>sum+band[2],0);
+      patch.width=w;patch.height=h;
+      const original=ctx.getImageData(x,y,w,h).data;
+      const paper=brush.createImageData(w,h);
+      for(let row=0;row<h;row++){
+        const left=row*w*4;
+        // Average the paper at the sides so the frame's shaded pixels
+        // don't produce horizontal lines through the cleared area.
+        const edges=[[],[]];
+        for(let c=0;c<3;c++){
+          for(let edge=0;edge<2;edge++){
+            let sum=0,n=0;
+            for(let r=Math.max(0,row-4);r<=Math.min(h-1,row+4);r++){
+              sum+=original[4*(r*w+(edge?w-1:0))+c];n++;
+            }
+            edges[edge][c]=sum/n;
+          }
+        }
+        for(let col=0;col<w;col++){
+          const i=left+col*4,t=col/(w-1);
+          for(let c=0;c<3;c++)paper.data[i+c]=edges[0][c]*(1-t)+edges[1][c]*t;
+          paper.data[i+3]=255*Math.min(1,col/2,(w-1-col)/2,row/2,(h-1-row)/2);
+        }
+      }
+      brush.putImageData(paper,0,0);
+      ctx.drawImage(patch,x,y);
+      const text=document.createElement('span');
+      text.className='kp-learning-sign kp-learning-sign--'+kind;
+      text.style.insetInlineStart=100*(x+w/2)/canvas.width+'%';
+      text.style.top=100*(y+h/2+(kind==='heading'?2:0))/canvas.height+'%';
+      text.textContent=label;
+      signs.append(text);
+    }
+    map.querySelector('.kp-learning-signs')?.remove();
     canvas.after(signs);
   }
   function spaceLearningMap(map,image){
@@ -316,9 +335,8 @@ try {
       }
       ctx.drawImage(image,x,source,1,height-source,x,destination,1,height-source);
     }
-    enlargeLearningMapLabels(ctx,image,bands);
     if(!canvas.isConnected)image.after(canvas);
-    addReadableLearningSigns(map,canvas);
+    letterLearningMap(map,canvas,ctx,bands);
     // Original hit zones use the same offsets as their island artwork.
     const stops=[
       ['pinyin',10,141,0],['dictionary',211,null,1],['hanzi',157,125,1],
