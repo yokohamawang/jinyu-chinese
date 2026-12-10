@@ -10,12 +10,14 @@ const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
     </header>`;
   }
 
-  function landmark({href, anchor, palette, icon, title, note, topic, locked, done}) {
-    return `<li${anchor ? ` id="${escape(anchor)}"` : ''} data-landscape="${palette}">
+  function landmark({href, anchor, palette, icon, title, note, topic, locked, done, chapter, cleared, isLesson}) {
+    return `<li${anchor ? ` id="${escape(anchor)}"` : ''}${isLesson?` class="kp-trail-lesson ${locked?'is-locked':done?'is-done':'is-open'}"`:''} data-landscape="${palette}">
       <a class="pre4-landmark" ${locked?'aria-disabled="true"':'href="'+href+'"'}>
         <span class="pre4-landmark-pin" aria-hidden="true">${locked?'🔒':done?'✓':icon}</span>
         <span class="pre4-landmark-label">
+          ${chapter?'<span class="g4-chapter-number">'+escape(chapter)+'</span>':''}
           <strong>${escape(title)}</strong>
+          ${cleared?'<span class="g4-chapter-cleared">✓ クリア</span>':''}
           ${topic ? `<span>${escape(topic)}</span>` : ''}
           ${locked?'<small>前のレッスンに合格すると開きます</small>':note ? `<small>${escape(note)}</small>` : ''}
         </span>
@@ -24,7 +26,7 @@ const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
   }
 
   function trailMap(level, label, stops) {
-    return `<section class="pre4-trail pre4-trail--${level}" aria-label="${escape(label)}">
+    return `<section class="pre4-trail pre4-trail--${level}${level==='lessons'?' kp-long-trail g4-subtrail':''}" aria-label="${escape(label)}">
       ${window.KP_LONG_TRAIL.pathMarkup()}
       <ol class="pre4-trail-stops" role="list">${stops.map(landmark).join('')}</ol>
     </section>`;
@@ -66,15 +68,101 @@ function speak(text,onError,singleWord=false){
  })});
 }
 let progress;
-function map(){
- const world=stage<0;
- const stops=(world?stages:lessons.slice(stage*4,stage*4+4).map(row=>row[0])).map((title,i)=>({
-   locked:!world&&!progress.unlocked(stage,i+1),done:!world&&progress.done(stage,i+1),href:world?'?stage='+i:'?lesson='+(stage*4+i),icon:world?icons[i]:['🌱','🍃','🌼','🍀'][i],
-   palette:palettes[world?i:stage],title,note:world?'4つの小さな旅':lessons[stage*4+i][1]
+const stageHref=(n,stop='')=>'./grade4.html?stage='+n+(stop?'#'+stop:'');
+const stageId=i=>'grade4-chapter-'+i;
+const lessonId=i=>'grade4-lesson-'+i;
+const stageTone=i=>i%4+1;
+function renderStage(panel,n){
+ const chapterLessons=lessons.slice(n*4,n*4+4);
+ const stops=chapterLessons.map((row,i)=>({
+   anchor:lessonId(n*4+i),locked:!progress.unlocked(n,i+1),done:progress.done(n,i+1),href:'?lesson='+(n*4+i),
+   icon:['🌱','🍃','🌼','🍀'][i],palette:palettes[n],title:row[0],note:row[1],isLesson:true
  }));
- back.href=world?'./index.html?open=learn':'./grade4.html';
- show(mapHeader(world?'4級のぼうけん':stages[stage],world?'今日のテーマを選ぼう':'気になる場面から始めよう',world?'':icons[stage])+(world?(window.KP_COURSE_OVERVIEW?.markup('grade4')||''):'')+(world?trailMap('world','学習ルート',stops):window.KP_LONG_TRAIL.markup('学習ルート',[{id:'grade4-chapter-'+stage,number:stage+1,title:stages[stage],supplement:{title:window.KP_EXAM_SCENE_TITLES?.grade4[stage]||stages[stage],href:stage===0?"./games/exam-support/grade4-first/index.html?v=301.607":"./games/exam-support/grade4-scenes/index.html?chapter="+stage+"&v=301.607"},lessons:stops.map((stop,i)=>({...stop,id:'grade4-lesson-'+(stage*4+i)}))}],palettes[stage]))+
- (world?'<nav class="pre4-journey-links"><a href="./practice-routes.html?track=scenario&amp;learn=grade4">実用会話 · 場面で学ぼう <span aria-hidden="true">›</span></a></nav><nav class="pre4-journey-links"><a href="?exam=1">4級の模擬試験</a></nav>':'<nav class="pre4-journey-links"><a href="?words='+stage+'">ことばの教室 · '+grade4Vocabulary[stage].length+'語</a><a href="?challenge='+stage+'">章末チャレンジ · '+stories[stage][0]+'</a></nav>')+'<nav class="pre4-journey-links"><a href="?review=1">まちがえた問題を復習</a></nav>');if(world)window.KP_LONG_TRAIL.mount(main);else window.KP_LONG_TRAIL.mount(main,location.hash.slice(1));
+ const supplement=n===0?'./games/exam-support/grade4-first/index.html?v=301.607':'./games/exam-support/grade4-scenes/index.html?chapter='+n+'&v=301.607';
+ const title=window.KP_EXAM_SCENE_TITLES?.grade4[n]||stages[n];
+ panel.innerHTML=trailMap('lessons',stages[n]+'のレッスン',stops)+
+  `<nav class="pre4-journey-links g4-chapter-tools" aria-label="${escape(stages[n])}の練習">
+    <a href="${escape(supplement)}">${escape(title)} <span aria-hidden="true">›</span></a>
+    <a href="?words=${n}">ことばの教室 · ${grade4Vocabulary[n].length}語 <span aria-hidden="true">›</span></a>
+    <a href="?challenge=${n}">章末チャレンジ · ${escape(stories[n][0])} <span aria-hidden="true">›</span></a>
+  </nav>`;
+ window.KP_LONG_TRAIL.mount(panel);
+}
+async function map(){
+ progress??=await window.KP_LESSON_UNLOCK.load('grade4-lessons');
+ const counts=stages.map((_,i)=>Array.from({length:4},(_,l)=>progress.done(i,l+1)).filter(Boolean).length);
+ const stops=stages.map((title,i)=>({
+   href:stageHref(i),anchor:stageId(i),icon:icons[i],palette:palettes[i],title,
+   chapter:'第'+(i+1)+'章',note:counts[i]+' / 4 レッスン完了',cleared:counts[i]===4
+ }));
+ back.href='./index.html?open=learn';back.setAttribute('aria-label','トップの学習マップへ戻る');
+ show(mapHeader('4級のぼうけん','章の見出しを押すと、すぐ下にレッスンが開きます。')+
+  (window.KP_COURSE_OVERVIEW?.markup('grade4')||'')+trailMap('world','学習ルート',stops)+
+  '<nav class="pre4-journey-links"><a href="./practice-routes.html?track=scenario&amp;learn=grade4">実用会話 · 場面で学ぼう <span aria-hidden="true">›</span></a></nav>'+
+  '<nav class="pre4-journey-links"><a href="?exam=1">4級の模擬試験</a><a href="?review=1">まちがえた問題を復習</a></nav>');
+ const world=main.querySelector('.pre4-trail--world');world.classList.add('kp-pre4-world-inline','g4-world-inline');
+ const chapters=stages.map((_,i)=>{
+   const row=document.getElementById(stageId(i)),header=row.querySelector(':scope > a'),panel=document.createElement('section');
+   row.dataset.g4Tone=String(stageTone(i));
+   panel.id='grade4StagePanel-'+i;panel.className='kp-pre4-stage-panel g4-stage-panel';
+   panel.dataset.g4Panel=String(i);panel.hidden=true;row.append(panel);
+   header.dataset.kpRegion=String(i);header.setAttribute('aria-expanded','false');header.setAttribute('aria-controls',panel.id);
+   return {header,panel,ready:false};
+ });
+ window.KP_LONG_TRAIL.mount(main);
+ function setOpen(i,open){
+   const c=chapters[i];c.panel.hidden=!open;c.header.setAttribute('aria-expanded',String(open));
+   if(open&&!c.ready){renderStage(c.panel,i);c.ready=true;}
+ }
+ const openIds=()=>chapters.flatMap((c,i)=>c.panel.hidden?[]:[i]);
+ const stateFor=ids=>({...history.state,kpGrade4Open:ids});
+ let viewTicket=0;
+ if('scrollRestoration' in history)history.scrollRestoration='manual';
+ function requestView(initial=false){
+   const ticket=++viewTicket,query=new URLSearchParams(location.search),anchor=location.hash.slice(1);
+   const leaf=/^grade4-lesson-(\d+)$/.exec(anchor),leafIndex=leaf?Number(leaf[1]):-1;
+   const raw=query.get('stage'),stored=history.state?.kpGrade4Open;
+   let selected=leafIndex>=0&&leafIndex<lessons.length?Math.floor(leafIndex/4):
+    raw!==null&&/^\d+$/.test(raw)&&Number(raw)<stages.length?Number(raw):-1;
+   if(initial===true&&selected<0&&!anchor&&!Array.isArray(stored)){
+     const partial=counts.map((count,i)=>({count,i})).reverse().find(c=>c.count>0&&c.count<4);
+     if(partial)selected=partial.i;
+     else {selected=counts.findIndex(n=>n<4);if(selected<0)selected=stages.length-1;}
+   }
+   const ids=new Set(Array.isArray(stored)?stored:[]);
+   if(selected>=0)ids.add(selected);
+   chapters.forEach((_,i)=>setOpen(i,ids.has(i)));
+   const stop=anchor||(initial===true&&selected>=0?stageId(selected):'');
+   if(stop)requestAnimationFrame(()=>{
+     if(ticket===viewTicket)document.getElementById(stop)?.scrollIntoView({block:'center',behavior:'auto'});
+   });
+ }
+ main.addEventListener('click',event=>{
+   if(event.button||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+   const panelLink=event.target.closest('.g4-stage-panel a[href]');
+   if(panelLink){
+     const owner=Number(panelLink.closest('[data-g4-panel]').dataset.g4Panel);
+     const stop=panelLink.closest('.kp-trail-lesson')?.id||stageId(owner);
+     history.replaceState(stateFor(openIds()),'',stageHref(owner,stop));
+     return;
+   }
+   const header=event.target.closest('.g4-world-inline a[data-kp-region]');
+   if(!header)return;
+   event.preventDefault();
+   const i=Number(header.dataset.kpRegion),open=chapters[i].panel.hidden,ticket=++viewTicket;
+   const top=header.getBoundingClientRect().top;
+   const keep=()=>{
+     if(ticket!==viewTicket)return;
+     const shift=header.getBoundingClientRect().top-top;
+     if(Math.abs(shift)>1)window.scrollBy({top:shift,behavior:'instant'});
+   };
+   const ids=open?openIds().concat(i):openIds().filter(n=>n!==i);
+   const last=ids.at(-1);
+   history.pushState(stateFor(ids),'',open?stageHref(i):last!==undefined?stageHref(last):'./grade4.html');
+   setOpen(i,open);keep();requestAnimationFrame(keep);
+ });
+ window.addEventListener('popstate',requestView);
+ requestView(true);
 }
 function study(){
  const [title,word,py,meaning,a,ja,b,jb,,,,,tip]=lessons[lesson];
@@ -380,6 +468,6 @@ else if(lesson===0 && params.get('layout')==='classic' && params.get('practice')
  back.href='?stage=0#grade4-lesson-0';
  await startLesson();
 }
-else if(lesson>=0)study();else map();
+else if(lesson>=0)study();else await map();
 }
 start().catch(()=>show(card('学習記録を読み込めませんでした。'+link(location.search,'もう一度読み込む'))));

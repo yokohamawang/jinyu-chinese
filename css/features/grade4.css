@@ -11,3 +11,26 @@
 .g4-reading + h3{font-size:1rem;margin:1rem 0 .3rem}
 
 .g4-vocab>div{display:grid;grid-template-columns:1fr auto;padding:.45rem 0;border-bottom:1px solid #d9e4d9}.g4-vocab dd{margin:0;grid-column:1}.g4-vocab button{grid-column:2;grid-row:span 2}.g4-vocab-actions{display:flex;flex-wrap:wrap}.g4-card button.g4-correct{background:#daeddf}.g4-card button.g4-wrong{background:#ffe5dc}
+
+/* The Grade 4 overview card is its chapter heading, not a duplicate header. */
+.g4-world-inline [data-g4-tone="1"] {--g4-field:#edf2dc;--g4-paper:#f9fbf0;--g4-ink:#304c34;--g4-edge:#85a57d}
+.g4-world-inline [data-g4-tone="2"] {--g4-field:#dfedf3;--g4-paper:#f4fafd;--g4-ink:#284c65;--g4-edge:#7ea9bf}
+.g4-world-inline [data-g4-tone="3"] {--g4-field:#f8ebd7;--g4-paper:#fffbf1;--g4-ink:#654a25;--g4-edge:#c5a071}
+.g4-world-inline [data-g4-tone="4"] {--g4-field:#ece6f6;--g4-paper:#fcf8ff;--g4-ink:#55436d;--g4-edge:#aa97c1}
+.g4-world-inline > .pre4-trail-stops > li > .pre4-landmark > .pre4-landmark-label {
+ background:var(--g4-paper);border-color:var(--g4-edge);color:var(--g4-ink);
+}
+.g4-world-inline > .pre4-trail-stops > li > .pre4-landmark .g4-chapter-number,
+.g4-world-inline > .pre4-trail-stops > li > .pre4-landmark .g4-chapter-cleared {
+ justify-self:start;border-radius:6px;padding:2px 8px;background:var(--g4-ink);color:white;
+}
+.g4-world-inline > .pre4-trail-stops > li > .pre4-landmark .g4-chapter-cleared {
+ background:#dceee0;color:#225a38;
+}
+.g4-world-inline .g4-stage-panel .g4-subtrail {
+ border-color:var(--g4-edge);background:var(--g4-field);border-radius:15px;
+}
+.g4-world-inline .g4-stage-panel .g4-chapter-tools {
+ margin:9px 0 0;gap:6px;
+}
+.g4-world-inline .g4-stage-panel .g4-chapter-tools a {min-height:44px;font-size:.875rem}
