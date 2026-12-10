@@ -108,8 +108,16 @@ function resumeAdvance(){
  advanceTimer=setTimeout(tick,job.delay);
 }
 document.addEventListener('visibilitychange',resumeAdvance);
-function move(n){cancelAdvance();stopModel();recorded.pause();if(stopRecording){stopRecording(false);stopRecording=null;}if(recordURL){URL.revokeObjectURL(recordURL);recordURL=null;recorded.removeAttribute('src');}
+let firstListeningPending=false;
+function move(n){if(i<0&&n===0)firstListeningPending=true;cancelAdvance();stopModel();recorded.pause();if(stopRecording){stopRecording(false);stopRecording=null;}if(recordURL){URL.revokeObjectURL(recordURL);recordURL=null;recorded.removeAttribute('src');}
  i=n;render();
+ // Only the first listening prompt in this run. Review keeps this question's state.
+ const prompt=questions[i];
+ if(firstListeningPending&&(prompt?.listen||prompt?.kind==='order')){
+  firstListeningPending=false;
+  // Invoke the same full-sentence playback as a manual tap, on the existing player.
+  root.querySelector('#listen')?.click();
+ }
 }
 const familyStory=window.KPFamilyStory?.(document.getElementById('dayScene'));
 function drawDialogue(card,isReview){
@@ -169,7 +177,7 @@ function render(){
   row.append(button('▶ 例文を聞く','primary',()=>playModel(dialogue)),button('最初から','sub',()=>{attempts=corrections=spoken=0;move(-1);}));
   const route=elem('a','back','学習ロードに戻る');route.href=$('routeBack').href;
   const confirm=elem('a','back primary','確認問題へ');
-  confirm.href='../../../practice-session.html?track=pre4&unit=pre4-u02&mode=station&lesson='+number+'&v=301.607';
+  confirm.href='../../../practice-session.html?track=pre4&unit=pre4-u02&mode=station&lesson='+number+'&autolisten=1&v=301.666';
   card.append(row,confirm,route,elem('p','note','学習記録は確認問題を終えると保存されます。'));return;
  }
  const q=questions[i],l=lines[q.line];

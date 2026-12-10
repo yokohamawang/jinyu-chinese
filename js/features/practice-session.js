@@ -278,7 +278,8 @@ function playReferenceFile(url,onError,automatic=false){
 }
 function listenReference(q,automatic=false){
  stopReference();
- if(automatic&&!(navigator.userActivation?.hasBeenActive??false))return;
+ const fromTeaching=pre4Quiz&&mode==='station'&&position===0&&params.get('autolisten')==='1';
+ if(automatic&&!(navigator.userActivation?.hasBeenActive??false)&&!fromTeaching)return;
  const feedback=document.getElementById('feedback');
  const fail=()=>{if(feedback?.isConnected&&questions[position]===q&&!answered)feedback.textContent='音声を再生できませんでした。もう一度お試しください。';};
  if(feedback?.textContent==='音声を再生できませんでした。もう一度お試しください。')feedback.textContent='';

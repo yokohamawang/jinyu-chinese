@@ -132,8 +132,16 @@ function resumeAdvance(){
  advanceTimer=setTimeout(tick,job.delay);
 }
 document.addEventListener('visibilitychange',resumeAdvance);
-function move(n){cancelAdvance();stopModel();recorded.pause();if(stopRecording){stopRecording(false);stopRecording=null;}if(recordURL){URL.revokeObjectURL(recordURL);recordURL=null;recorded.removeAttribute('src');}
+let firstListeningPending=false;
+function move(n){if(i<0&&n===0)firstListeningPending=true;cancelAdvance();stopModel();recorded.pause();if(stopRecording){stopRecording(false);stopRecording=null;}if(recordURL){URL.revokeObjectURL(recordURL);recordURL=null;recorded.removeAttribute('src');}
  i=n;render();
+ // Only the first listening prompt in this run. Review keeps this question's state.
+ const prompt=questions[i];
+ if(firstListeningPending&&(prompt?.listen||prompt?.kind==='order')){
+  firstListeningPending=false;
+  // Invoke the same full-sentence playback as a manual tap, on the existing player.
+  root.querySelector('#listen')?.click();
+ }
 }
 function drawDialogue(card,isReview){
  for(const l of lines){
@@ -180,7 +188,7 @@ function render(){
   card.append(elem('h2','','会話をもう一度、通して聞こう。'),elem('p','status','2文の漢字を一字ずつ確認し、声調・語順'+(spoken?'と、録音した'+spoken+'文の聞き返し':'')+'を練習しました。'));
   for(const l of lines)card.append(pinyin(l));
   const row=elem('div','controls');row.append(button('▶ 会話を聞く','primary',()=>playModel('dialogue-original.wav')),button('最初から','sub',()=>{attempts=corrections=spoken=0;move(-1);}));card.append(row);
-  const test=elem('a','back primary','確認問題へ');test.href='../../../practice-session.html?track=pre4&unit=pre4-u01&mode=station&lesson=1&v=301.607';card.append(test,elem('p','note','いつもの確認問題で学習を記録できます。'));return;
+  const test=elem('a','back primary','確認問題へ');test.href='../../../practice-session.html?track=pre4&unit=pre4-u01&mode=station&lesson=1&autolisten=1&v=301.666';card.append(test,elem('p','note','いつもの確認問題で学習を記録できます。'));return;
  }
  const q=questions[i],l=lines[q.line];
  $('phase').textContent=q.kind==='speak'?'03 · まねして話す':q.kind==='order'?'02 · 会話を組み立てる':'01 · 音とピンイン';
