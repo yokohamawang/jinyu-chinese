@@ -127,7 +127,17 @@
          play.className='kp354-branch-review kp557-post-link';
          play.dataset.lessonId=g.lessonId;
          play.href='./games/hanzi-station/'+game[0];
-         play.textContent=game[1];
+         const [gameName,gameKind]=game[1].split(' · ');
+         const gameNameLabel=document.createElement('strong');
+         gameNameLabel.className='kp-hanzi-game-name';
+         gameNameLabel.textContent=gameName;
+         play.append(gameNameLabel);
+         if(gameKind){
+           const hint=document.createElement('span');
+           hint.className='kp-hanzi-game-kind';
+           hint.textContent=gameKind;
+           play.append(document.createTextNode(' '),hint);
+         }
          stop.append(play);
        }
        if(theme.previewOnly){slots.append(stop);return;}

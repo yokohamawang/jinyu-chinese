@@ -248,6 +248,10 @@
       ${recordCard()}
       ${pinyinContinueCard(safe)}
       ${stampCard(state,STICKERS,img,safe)}
+      <header class="kp-map-welcome">
+        <div class="kp-map-welcome-copy"><span>小音といっしょに</span><strong>中国語の<br>学習マップ</strong></div>
+        <div class="kp-map-welcome-art"><img src="./assets/brand/xiaoyin-brand-mascot-301166.png" alt="手を振る小音" width="640" height="460" decoding="async"></div>
+      </header>
       <div class="kp-learning-map">
         <img class="kp-learning-art" src="./assets/home/koepanda-learning-roadmap.png?v=301.266" alt="ピンイン、漢字、中国語検定の学習ロード" width="739" height="1454" loading="eager" decoding="async" fetchpriority="high">
         <section class="kp-map-recovery" role="status"><p>学習マップを表示できませんでした。</p><button type="button" data-action="retry-home-map">マップをもう一度読み込む</button><button type="button" data-action="pinyin-course">ピンインのぼうけんへ</button><a href="./pre4.html">準4級のぼうけんへ</a><a href="./hanzi-practice.html">漢字のたんけんへ</a><a href="./help-station.html?v=10.108.301.64">手書き漢字辞典へ</a></section>

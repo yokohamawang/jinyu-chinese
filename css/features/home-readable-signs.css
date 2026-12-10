@@ -1,21 +1,51 @@
-/* One lettering system, printed into the map's original parchment frames. */
+/* A single focal point, followed by consistent wayfinding on the illustration. */
+.kp-map-welcome {
+  position:relative; display:flex; align-items:center; isolation:isolate; overflow:hidden;
+  width:100%; box-sizing:border-box; min-inline-size:0;
+  min-block-size:clamp(116px,33vw,190px);
+  margin:0 0 9px; padding:clamp(14px,4.5vw,30px);
+  border:1px solid #cfdfd2; border-radius:22px;
+  background:linear-gradient(110deg,#fffaf0 7%,#f2faf0 48%,#d8f2f2 100%);
+}
+.kp-map-welcome-copy { position:relative; z-index:1; color:#224639; }
+.kp-map-welcome-copy span {
+  display:block; margin-block-end:5px; font-size:clamp(13px,3.4vw,17px);
+  letter-spacing:.035em; font-weight:680;
+}
+.kp-map-welcome-copy strong {
+  display:block; font-size:clamp(21px,6.5vw,41px); line-height:1.16; font-weight:820;
+}
+.kp-map-welcome-art {
+  position:absolute; inset-inline-end:0; inset-block:0; width:57%; pointer-events:none;
+  -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 24%);
+  mask-image:linear-gradient(to right,transparent 0%,#000 24%);
+}
+.kp-map-welcome-art img {
+  position:absolute; right:-8px; bottom:-22%; height:122%; width:auto; max-width:none;
+}
 .kp-learning-map { container-type:inline-size }
 .kp-learning-signs { position:absolute; inset:0; z-index:1; pointer-events:none }
 .kp-learning-sign {
-  position:absolute;
-  transform:translate(-50%,-52%);
-  white-space:nowrap;
-  color:#203f36;
+  position:absolute; transform:translate(-50%,-51%); white-space:nowrap;
+  display:grid; place-items:center; min-inline-size:10%; box-sizing:border-box;
+  padding:.16em .38em .17em;
+  color:#fffdf1; background:#235044;
+  border-radius:.29em;
   font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans CJK JP",sans-serif;
-  font-size:clamp(16px,4.25cqw,32px);
-  font-weight:800;
-  line-height:1;
-  letter-spacing:-.025em;
+  font-size:clamp(13px,3.85cqw,28px); font-weight:800; line-height:1.05;
+  letter-spacing:0;
 }
-.kp-learning-sign--foundation { font-size:clamp(17px,4.65cqw,35px); letter-spacing:0 }
-.kp-learning-sign--heading { font-size:clamp(14px,3.7cqw,28px); letter-spacing:-.055em }
-.kp-learning-sign--final { font-size:clamp(18px,4.8cqw,36px) }
-@container (max-width: 340px) {
-  .kp-learning-sign--heading { transform:translate(-50%,-52%) scaleX(.88); }
-  .kp-learning-sign--level { font-size:15.5px }
+.kp-learning-sign--foundation { min-inline-size:17% }
+.kp-learning-sign--heading { padding-inline:.33em; transform:translate(-50%,-51%) scaleX(.91) }
+.kp-learning-sign--final { min-inline-size:12% }
+@container (max-width: 310px) {
+  .kp-learning-sign--heading { transform:translate(-50%,-51%) scaleX(.80) }
 }
+@media (max-width:360px) {
+  .kp-map-welcome-copy strong { font-size:22px }
+}
+
+/* Keep first paint at the device width while the legacy shell styles load. */
+.kp-feature-root:has(.kp-map-welcome),
+.kp-feature-root:has(.kp-map-welcome) .kp-feature-frame,
+.kp-feature-main:has(.kp-map-welcome) { min-inline-size:0; max-inline-size:100vw; }

@@ -178,3 +178,15 @@
 #pre4RouteList .pre4-route-item[aria-expanded="true"]::after {
   transform: translateY(2px) rotate(225deg);
 }
+
+/* Make the route readable without reducing touch targets on narrow phones. */
+#pre4RouteList .pre4-route-title {font-size:clamp(18px,4.8vw,22px);line-height:1.34}
+#pre4RouteList .pre4-route-count {font-size:14px;line-height:1.4}
+#pre4RouteList .kp354-branch-copy strong {font-size:clamp(17px,4.7vw,20px);line-height:1.35;text-wrap:balance}
+#pre4RouteList .kp354-branch-copy small {font-size:14px}
+#pre4RouteList .hanzi-small-stop {width:min(75%,330px);min-width:0}
+#pre4RouteList .kp354-branch-review {font-size:clamp(15px,4.1vw,17px);line-height:1.42;padding:8px 10px;max-width:100%;text-wrap:balance}
+#pre4RouteList .kp354-branch-review.kp557-post-link {display:block}
+#pre4RouteList .kp356-lesson-test {min-height:46px}
+#pre4RouteList .kp-hanzi-game-name,#pre4RouteList .kp-hanzi-game-kind {display:block}
+#pre4RouteList .kp-hanzi-game-kind {margin-block-start:2px;font-size:14px;color:#496052;font-weight:650}
