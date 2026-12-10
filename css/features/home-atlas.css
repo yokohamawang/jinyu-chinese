@@ -1,0 +1,45 @@
+/* Fixed coordinate system for the approved KoePanda homepage map. */
+.kp-feature-root:has(.kp-home-atlas),
+.kp-feature-root:has(.kp-home-atlas) .kp-feature-frame,
+.kp-feature-main:has(.kp-home-atlas) {min-inline-size:0;max-inline-size:100vw}
+.kp-home-atlas {
+  display:block;position:relative;isolation:isolate;inline-size:100%;
+  aspect-ratio:724 / 2172;border-radius:18px;overflow:hidden;background:#e7f3ef;
+}
+.kp-home-atlas>.kp-atlas-art {
+  position:absolute;inset:0;display:block;inline-size:100%;block-size:100%;
+  object-fit:contain;pointer-events:none;user-select:none;
+}
+.kp-home-atlas>.kp-atlas-fallback,.kp-home-atlas>.kp-atlas-entry {display:none}
+.kp-home-atlas.is-ready>.kp-atlas-entry {
+  display:block;position:absolute;left:var(--x);top:var(--y);
+  inline-size:var(--w);block-size:var(--h);min-inline-size:0;min-block-size:0;
+  margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;
+  clip-path:var(--shape);touch-action:manipulation;cursor:pointer;transform:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.kp-home-atlas.is-ready>.kp-atlas-entry>span {
+  position:absolute;inline-size:1px;block-size:1px;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;
+}
+.kp-home-atlas.is-ready>.kp-atlas-entry:focus-visible {
+  background:#16452b24;outline:0;
+}
+.kp-home-atlas.is-ready>.kp-atlas-entry:focus-visible::after {
+  content:"";position:absolute;inset:37% 39%;border-radius:10px;
+  border:3px solid white;box-shadow:0 0 0 3px #194c37;
+}
+.kp-home-atlas.is-ready>.kp-atlas-entry:active {background:#16452b12;transform:none}
+.kp-home-atlas.is-failed {
+  display:grid;aspect-ratio:auto;gap:8px;padding:14px;box-sizing:border-box;
+}
+.kp-home-atlas.is-failed>.kp-atlas-art {display:none}
+.kp-home-atlas.is-failed>.kp-atlas-fallback {display:grid;gap:8px;text-align:center;color:#254b3a}
+.kp-home-atlas.is-failed>.kp-atlas-entry,.kp-home-atlas .kp-atlas-retry {
+  display:block;min-block-size:44px;padding:10px;text-align:center;color:#254b3a;
+  border:1px solid #c6dbce;border-radius:12px;background:#fff;text-decoration:none;
+  cursor:pointer;font:700 16px/1.5 system-ui;
+}
+
+/* The legacy mouth popover is inactive on home, even before deferred CSS loads. */
+body:has(.kp-home-atlas) #mouthPop[aria-hidden="true"] {display:none}

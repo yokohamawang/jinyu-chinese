@@ -245,138 +245,64 @@ try {
   const GOAL_KEY='koepanda.learning-goal-target.v1';
   let dashboardStatus='idle',dashboardUserId=null,cloudStickers=null,cloudDays=null,activeContext=null,requestSeq=0;
   const recentAwardStickers=new Map(),recentActivityDays=new Set();
-  const LEARNING_MAP_SIGNS=[
-    // The printable area of each original parchment sign: x, y, width, height,
-    // bridge band count, and the short label used on the artwork.
-    [219,17,172,45,0,'ピンイン','foundation'],
-    [442,173,135,43,1,'漢字','foundation'],
-    [229,303,130,23,1,'中国語検定','heading'],
-    [355,413,80,29,2,'準4級','level'],
-    [397,549,48,30,3,'4級','level'],
-    [317,692,51,30,4,'3級','level'],
-    [391,842,51,30,5,'2級','level'],
-    [310,987,76,32,6,'準1級','level'],
-    [336,1179,57,37,7,'1級','final']
+  // Pixel coordinates on koepanda-home-atlas-301657.webp. Keep the art and
+  // targets on the same aspect ratio; every polygon includes its own plaque.
+  const ATLAS_WIDTH=724,ATLAS_HEIGHT=2172;
+  const atlasEntries=[
+    {label:'ピンイン',action:'pinyin-course',area:[[40,366],[58,253],[123,164],[264,127],[401,171],[473,228],[412,357],[386,418],[135,418],[129,386]]},
+    {label:'漢字',href:'./hanzi-practice.html',area:[[243,541],[268,480],[358,433],[460,394],[624,390],[699,470],[680,581],[670,625],[566,643],[560,668],[313,668],[311,638],[232,613]]},
+    {label:'手書き辞典',href:'./help-station.html?v=10.108.301.64',area:[[369,684],[684,684],[684,798],[369,798]]},
+    {label:'準4級',href:'./pre4.html',area:[[67,1022],[86,918],[149,876],[249,860],[385,873],[455,921],[441,1011],[410,1033],[400,1091],[158,1091],[147,1058]]},
+    {label:'4級',level:'4級',href:'./grade4.html',area:[[245,1220],[269,1152],[343,1103],[449,1068],[551,1091],[628,1128],[661,1215],[639,1264],[549,1276],[539,1305],[303,1305],[297,1265],[246,1253]]},
+    {label:'3級',level:'3級',area:[[62,1418],[86,1323],[156,1291],[274,1308],[351,1320],[433,1376],[443,1434],[397,1458],[387,1499],[161,1499],[148,1467],[73,1461]]},
+    {label:'2級',level:'2級',area:[[235,1607],[254,1551],[356,1511],[472,1488],[596,1496],[677,1556],[638,1622],[630,1653],[563,1668],[551,1693],[310,1693],[297,1655],[232,1637]]},
+    {label:'準1級',level:'準1級',area:[[63,1826],[92,1737],[163,1688],[257,1680],[350,1704],[439,1760],[432,1826],[407,1847],[398,1887],[160,1887],[147,1849]]},
+    {label:'1級',level:'1級',area:[[162,2007],[219,1955],[293,1910],[451,1864],[548,1900],[648,1950],[644,2021],[542,2052],[525,2086],[280,2086],[273,2054],[170,2040]]}
   ];
-  function letterLearningMap(map,canvas,ctx,bands){
-    const patch=document.createElement('canvas');
-    const brush=patch.getContext('2d');
-    if(!brush)return;
-    // Add type directly onto the paper. No second sign surface or frame.
-    const signs=document.createElement('div');
-    signs.className='kp-learning-signs';
-    signs.lang='ja';
-    signs.setAttribute('aria-hidden','true');
-    for(const [x,sourceY,w,h,after,label,kind] of LEARNING_MAP_SIGNS){
-      const y=sourceY+bands.slice(0,after).reduce((sum,band)=>sum+band[2],0);
-      patch.width=w;patch.height=h;
-      const original=ctx.getImageData(x,y,w,h).data;
-      const paper=brush.createImageData(w,h);
-      for(let row=0;row<h;row++){
-        const left=row*w*4;
-        // Average the paper at the sides so the frame's shaded pixels
-        // don't produce horizontal lines through the cleared area.
-        const edges=[[],[]];
-        for(let c=0;c<3;c++){
-          for(let edge=0;edge<2;edge++){
-            let sum=0,n=0;
-            for(let r=Math.max(0,row-4);r<=Math.min(h-1,row+4);r++){
-              sum+=original[4*(r*w+(edge?w-1:0))+c];n++;
-            }
-            edges[edge][c]=sum/n;
-          }
-        }
-        for(let col=0;col<w;col++){
-          const i=left+col*4,t=col/(w-1);
-          for(let c=0;c<3;c++)paper.data[i+c]=edges[0][c]*(1-t)+edges[1][c]*t;
-          paper.data[i+3]=255*Math.min(1,col/2,(w-1-col)/2,row/2,(h-1-row)/2);
-        }
-      }
-      brush.putImageData(paper,0,0);
-      ctx.drawImage(patch,x,y);
-      const text=document.createElement('span');
-      text.className='kp-learning-sign kp-learning-sign--'+kind;
-      text.style.insetInlineStart=100*(x+w/2)/canvas.width+'%';
-      text.style.top=100*(y+h/2+(kind==='heading'?2:0))/canvas.height+'%';
-      text.textContent=label;
-      signs.append(text);
-    }
-    map.querySelector('.kp-learning-signs')?.remove();
-    canvas.after(signs);
-  }
-  function spaceLearningMap(map,image){
-    // Space out the bridges, not the islands or the lettering painted on them.
-    const width=739, height=1454;
-    if(image.naturalWidth!==width||image.naturalHeight!==height)return;
-    // Entries: bridge/water band start and end, added space, optional slant.
-    const bands=[[172,183,18,[335,430,26]],[351,378,20],
-      [517,529,60,[429,465,20]],[655,665,20],[797,806,18,[409,452,20]],
-      [939,953,18,[246,424,-10]],[1113,1158,14]];
-    const added=bands.reduce((sum,band)=>sum+band[2],0);
-    const canvas=map.querySelector('.kp-learning-spaced-art')||document.createElement('canvas');
-    canvas.className='kp-learning-spaced-art';
-    canvas.width=width;
-    canvas.height=height+added;
-    canvas.setAttribute('aria-hidden','true');
-    canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
-    const ctx=canvas.getContext('2d');
-    if(!ctx)return;
-    for(let x=0;x<width;x++){
-      let source=0,destination=0;
-      for(const [start,end,extra,slant] of bands){
-        const shift=slant?Math.round(slant[2]*Math.min(1,Math.max(0,(x-slant[0])/(slant[1]-slant[0])))):0;
-        const from=start-shift,to=end-shift,stretch=to-from;
-        const before=from-source;
-        ctx.drawImage(image,x,source,1,before,x,destination,1,before);
-        destination+=before;
-        ctx.drawImage(image,x,from,1,stretch,x,destination,1,stretch+extra);
-        destination+=stretch+extra;
-        source=to;
-      }
-      ctx.drawImage(image,x,source,1,height-source,x,destination,1,height-source);
-    }
-    if(!canvas.isConnected)image.after(canvas);
-    letterLearningMap(map,canvas,ctx,bands);
-    // Original hit zones use the same offsets as their island artwork.
-    const stops=[
-      ['pinyin',10,141,0],['dictionary',211,null,1],['hanzi',157,125,1],
-      ['pre4',359,145,2],['grade4',519,131,3],['grade3',665,126,4],
-      ['grade2',798,136,5],['grade-pre1',951,136,6],['grade1',1135,275,7]
-    ];
-    const pct=v=>100*v/(height+added)+'%';
-    for(const [stop,top,tall,after] of stops){
-      const hotspot=map.querySelector(stop==='dictionary'?'.kp-help-station':'.kp-home-'+stop);
-      if(!hotspot)continue;
-      const offset=bands.slice(0,after).reduce((sum,band)=>sum+band[2],0);
-      hotspot.style.top=pct(top+offset);
-      if(tall!==null)hotspot.style.height=pct(tall);
-    }
-    map.style.aspectRatio=width+' / '+(height+added);
-    image.style.opacity='0';
+  function atlasEntry({label,href,level,action,area},index){
+    const xs=area.map(p=>p[0]),ys=area.map(p=>p[1]);
+    const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y;
+    const pct=(n,d)=>(100*n/d).toFixed(4)+'%';
+    const clip=area.map(([i,j])=>pct(i-x,w)+' '+pct(j-y,h)).join(',');
+    const style='--x:'+pct(x,ATLAS_WIDTH)+';--y:'+pct(y,ATLAS_HEIGHT)+';--w:'+pct(w,ATLAS_WIDTH)+';--h:'+pct(h,ATLAS_HEIGHT)+';--shape:polygon('+clip+')';
+    const content='<span>'+label+'</span>';
+    const attrs=' class="kp-atlas-entry" data-atlas-stop="'+index+'" style="'+style+'"';
+    if(href)return '<a'+attrs+' href="'+href+'">'+content+'</a>';
+    return '<button'+attrs+' type="button" data-action="'+(action||'roadmap-coming')+'"'+(level?' data-level="'+level+'"':'')+'>'+content+'</button>';
   }
   function mountMap(main){
-    const image=main.querySelector('.kp-learning-art');
+    const image=main.querySelector('.kp-atlas-art');
     if(!image||image.dataset.recoveryBound)return;
     image.dataset.recoveryBound='1';
-    const map=image.closest('.kp-learning-map');
-    const loaded=()=>{
-      map.classList.remove('is-failed');
-      try{spaceLearningMap(map,image);}catch(error){console.warn('[Koepanda] Using original home map.',error);}
-    };
-    image.addEventListener('load',loaded);
-    const recover=()=>{
-      if(image.dataset.recoveryAttempt==='1'){
-        map.querySelector('.kp-learning-spaced-art')?.remove();
-        map.querySelector('.kp-learning-signs')?.remove();
-        map.style.removeProperty('aspect-ratio');
-        map.classList.add('is-failed');return;
-      }
-      image.dataset.recoveryAttempt='1';
-      const url=new URL(image.getAttribute('src'),document.baseURI);
+    const map=image.closest('.kp-home-atlas');
+    const retry=()=>{
+      const url=new URL('./assets/home/koepanda-home-atlas-301657.webp',document.baseURI);
       url.searchParams.set('kp_image_retry',String(Date.now()));
       image.src=url.href;
     };
+    const recover=()=>{
+      if(image.dataset.recoveryAttempt!=='1'){
+        image.dataset.recoveryAttempt='1';
+        retry();
+        return;
+      }
+      map.classList.remove('is-ready');
+      map.classList.add('is-failed');
+    };
+    const loaded=()=>{
+      if(image.naturalWidth!==ATLAS_WIDTH||image.naturalHeight!==ATLAS_HEIGHT){
+        recover();
+        return;
+      }
+      map.classList.remove('is-failed');
+      map.classList.add('is-ready');
+    };
+    image.addEventListener('load',loaded);
     image.addEventListener('error',recover);
+    map.querySelector('.kp-atlas-retry').addEventListener('click',()=>{
+      image.dataset.recoveryAttempt='1';
+      retry();
+    });
     if(image.complete){if(image.naturalWidth)loaded();else recover();}
   }
   function localDateKey(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');}
@@ -489,25 +415,11 @@ try {
       ${recordCard()}
       ${pinyinContinueCard(safe)}
       ${stampCard(state,STICKERS,img,safe)}
-      <header class="kp-map-welcome">
-        <div class="kp-map-welcome-copy"><span>小音といっしょに</span><strong>中国語の<br>学習マップ</strong></div>
-        <div class="kp-map-welcome-art"><img src="./assets/brand/xiaoyin-brand-mascot-301166.png" alt="手を振る小音" width="640" height="460" decoding="async"></div>
-      </header>
-      <div class="kp-learning-map">
-        <img class="kp-learning-art" src="./assets/home/koepanda-learning-roadmap.png?v=301.266" alt="ピンイン、漢字、中国語検定の学習ロード" width="739" height="1454" loading="eager" decoding="async" fetchpriority="high">
-        <section class="kp-map-recovery" role="status"><p>学習マップを表示できませんでした。</p><button type="button" data-action="retry-home-map">マップをもう一度読み込む</button><button type="button" data-action="pinyin-course">ピンインのぼうけんへ</button><a href="./pre4.html">準4級のぼうけんへ</a><a href="./hanzi-practice.html">漢字のたんけんへ</a><a href="./help-station.html?v=10.108.301.64">手書き漢字辞典へ</a></section>
-        <button type="button" class="kp-home-hotspot kp-home-pinyin" data-action="pinyin-course" aria-label="ピンインのぼうけんを始める"></button>
-        <a class="kp-home-hotspot kp-help-station" href="./help-station.html?v=10.108.301.64" aria-label="小音の手書き漢字辞典：手書きで文字を調べる">
-          <img src="./assets/home/help-station-handwriting-dictionary.svg?v=301.197" alt="" width="128" height="77">
-        </a>
-        <a class="kp-home-hotspot kp-home-hanzi" href="./hanzi-practice.html" aria-label="漢字のたんけんを開く"></a>
-        <a class="kp-home-hotspot kp-home-pre4" href="./pre4.html" aria-label="準4級のぼうけんを開く"></a>
-        <a class="kp-home-hotspot kp-home-grade4" href="./grade4.html" aria-label="4級のぼうけんを開く"></a>
-        <button type="button" class="kp-home-hotspot kp-home-grade3" data-action="roadmap-coming" data-level="3級" aria-label="3級コースの案内"></button>
-        <button type="button" class="kp-home-hotspot kp-home-grade2" data-action="roadmap-coming" data-level="2級" aria-label="2級コースの案内"></button>
-        <button type="button" class="kp-home-hotspot kp-home-grade-pre1" data-action="roadmap-coming" data-level="準1級" aria-label="準1級コースの案内"></button>
-        <button type="button" class="kp-home-hotspot kp-home-grade1" data-action="roadmap-coming" data-level="1級" aria-label="1級コースの案内"></button>
-      </div>
+      <nav class="kp-home-atlas" aria-label="中国語の学習マップ">
+        <img class="kp-atlas-art" src="./assets/home/koepanda-home-atlas-301657.webp" alt="" width="724" height="2172" loading="eager" decoding="async" fetchpriority="high">
+        <div class="kp-atlas-fallback"><p role="status">学習マップを表示できませんでした。下の一覧から開けます。</p><button class="kp-atlas-retry" type="button">マップをもう一度読み込む</button></div>
+        ${atlasEntries.map(atlasEntry).join('')}
+      </nav>
     </section>`;
   };
   feature.mount=async ctx=>{
@@ -541,11 +453,6 @@ try {
     }
   };
   feature.actions={
-    'retry-home-map':ctx=>{
-      const image=ctx.root.querySelector('.kp-learning-art');if(!image)return;
-      image.dataset.recoveryAttempt='0';
-      const url=new URL(image.getAttribute('src'),document.baseURI);url.searchParams.set('kp_image_retry',String(Date.now()));image.src=url.href;
-    },
     'select-goal':(ctx,button)=>{goalModel.choose(Number(button.dataset.goal),displayedDays()||dailyRecord().days);ctx.render();},
     'open-records':(ctx,button,event)=>{event.preventDefault();ctx.setPage('records');ctx.render();},
     'open-rewards':(ctx,button,event)=>{event.preventDefault();ctx.setPage('rewards');ctx.render();},
