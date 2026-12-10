@@ -145,6 +145,7 @@ if(firstScene){
  $('#title').textContent='友だちに会ったよ。';
  $('#home h1 + p').textContent='音を聞いて漢字を選ぼう。小音と一緒にあいさつしたり、お礼を言ったりしよう。';
  $('#start').textContent='練習をはじめる';
+ $('#done .eyebrow').textContent='練習クリア';
  $('#result-title').textContent='あいさつとお礼ができた！';
 }
 const emit=(type,detail={})=>{if(window.parent!==window)window.parent.postMessage({type,...detail},location.origin);};
@@ -303,7 +304,7 @@ function choose(picked,button){
   shownAnswer=true;paintPinyin();$('#hint').hidden=true;
   $('#hinttext').textContent=firstScene?'文を聞いてみよう。':final?'さいごの手紙を届けよう。':'配達が終わると、次の手紙へ進みます。';
  }
- $('#delivery').textContent=q.type==='context'?'✓ とどいた！':'✓ '+d.label+' '+d.py;$('#delivery').classList.add('good');
+ $('#delivery').textContent=q.type==='context'?(firstScene?'✓ 正解！':'✓ とどいた！'):'✓ '+d.label+' '+d.py;$('#delivery').classList.add('good');
  if(firstScene){
   storyImage(frame);
   if(q.type==='listen'){
