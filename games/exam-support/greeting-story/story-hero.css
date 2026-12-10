@@ -7,3 +7,6 @@ main.practice .hero.story-hero>img{object-position:center 52%}
 .hero.story-hero[data-story-frame='foot']>img{object-position:center bottom}
 .hero.story-hero[data-story-frame='cup']>img{object-position:center 58%}
 .hero.story-hero[data-story-frame='morning']>img,.hero.story-hero[data-story-frame='afternoon']>img,.hero.story-hero[data-story-frame='apology']>img{object-position:center 10%}
+
+/* Keep the scene aligned with the dialogue and quiz cards at wide breakpoints. */
+#lesson .hero.story-hero {inline-size:100%;min-inline-size:0;box-sizing:border-box}

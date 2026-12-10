@@ -1,8 +1,10 @@
-/* Scene art is confined to the lesson, never carried into a listening question. */
+/* Full-width lesson scene and a separate answer-safe practice crop. */
 .pre4-station-story {
   position: relative;
   margin: -.15rem auto .85rem;
-  max-inline-size: 44rem;
+  inline-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;
   overflow: hidden;
   border: 1px solid #d4e1d9;
   border-radius: 1.25rem;
