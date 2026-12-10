@@ -35,3 +35,12 @@
   color:#6d3a28;font-size:clamp(.82rem,4vw,1.55rem);font-weight:800;white-space:nowrap;
   letter-spacing:.08em;line-height:1;pointer-events:none;
 }
+/* Match the narrow scene strips in the first Pre-4 lessons. */
+.pre4-station-story--practice {
+  inline-size:100%;
+  block-size:clamp(74px,24vw,106px);
+  margin:0 auto .45rem;
+  border-radius:.9rem;
+}
+.pre4-station-story--practice svg {display:block;inline-size:100%;block-size:100%}
+.pre4-station-story--practice figcaption {inset:.38rem auto auto .45rem}

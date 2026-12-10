@@ -80,11 +80,10 @@ function prepareQuestionLayout(){
  document.body.append(document.querySelector('.ps-action-dock'));
 }
 function revealQuestion(){
- const card=main.querySelector('.ps-question-card');
- if(!card)return;
- // Skip the decorative heading on later questions, keeping the prompt and
- // answer rows together. Only the question pane scrolls; the action stays put.
- main.scrollTop=Math.max(0,card.offsetTop-main.offsetTop-8);
+ const top=main.querySelector('.pre4-station-story--practice')||main.querySelector('.ps-question-card');
+ if(!top)return;
+ // Keep the compact scene visible above subsequent questions without moving the action dock.
+ main.scrollTop=Math.max(0,top.offsetTop-main.offsetTop-8);
 }
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -549,7 +548,13 @@ async function start(){
    if(!window.KP_PRE4_STATIONS[unitId]?.[lesson-1] || !stationProgress.unlocked(unitId,lesson)){
      location.replace('./pre4.html?unit='+encodeURIComponent(unitId));return;
    }
- }const b=await fetch('./data/practice-catalog-0.1.json?v=301.470');if(!b.ok)throw Error('練習データを読み込めません');catalog=await b.json();if(!reviewLesson&&(track==='scenario'||reviewKey.startsWith('dialogue:'))){await window.KoepandaScenarioDialogue.start({main,catalog,activityId,reviewKey,backHref:backHref()});return}if(!reviewLesson&&(track==='daily'||reviewKey.startsWith('daily:'))){await window.KoepandaDailyPhrase.start({main,catalog,activityId,reviewKey,backHref:backHref()});return}prepareQuestionLayout();const a=await fetch('./data/pre4-content-package-0.1.json');if(!a.ok)throw Error('練習データを読み込めません');courseData=await a.json();if(pre4Quiz||pre4Review||reviewLesson==='scheduled')courseData=await pre4.extend(courseData);courseData.vocabulary_entries.forEach(e=>entriesById.set(e.entry_id,e));(catalog.support_tokens||[]).forEach(e=>entriesById.set(e.id,e));catalog.daily_phrase_bank.forEach(e=>entriesById.set(e.id,e));if(reviewLesson)questions=await buildReviewLesson();else if(reviewKey)questions=buildReview(reviewKey);else if(pre4Quiz){questions=pre4.build(courseData,unitId,lesson,mode,shuffle);if(mode==='station'){adaptiveBaseTotal=questions.length;questions=await addStationReview(questions);}}else if(track==='chapter')questions=buildChapter();else if(track==='theme')questions=buildTheme();else if(track==='daily')questions=buildDaily();else if(track==='scenario')questions=buildScenario();if(!questions.length)throw Error('このルートには問題がありません');document.title=document.getElementById('practiceTopTitle').textContent+' | KoePanda';document.getElementById('sessionTitle').textContent=reviewOnly?'もういちどチャレンジ':pageTitles[track]||'練習';if(pre4Quiz){quizMarkup=main.innerHTML;quizDock=document.querySelector('.ps-action-dock');}loadQuestion(questions[0]);if(mockPaper)startMockClock();}catch(e){const locked=String(e.message).startsWith('unlock:');document.querySelector('.ps-action-dock')?.remove();main.innerHTML=`<div class="ps-error"><b>${locked?'この章はまだ開いていません':'練習を開けませんでした'}</b><p>${locked?'学習ルートで前の章を学んでから、もう一度開いてください。':esc(e.message||'データを読み込めませんでした。')}</p><a class="ps-secondary ps-return" href="${backHref()}">${pre4Review||pre4Quiz?'準4級へ戻る':reviewLesson?'練習ひろばに戻る':'ルートに戻る'}</a></div>`}}
+ }const b=await fetch('./data/practice-catalog-0.1.json?v=301.470');if(!b.ok)throw Error('練習データを読み込めません');catalog=await b.json();if(!reviewLesson&&(track==='scenario'||reviewKey.startsWith('dialogue:'))){await window.KoepandaScenarioDialogue.start({main,catalog,activityId,reviewKey,backHref:backHref()});return}if(!reviewLesson&&(track==='daily'||reviewKey.startsWith('daily:'))){await window.KoepandaDailyPhrase.start({main,catalog,activityId,reviewKey,backHref:backHref()});return}prepareQuestionLayout();const a=await fetch('./data/pre4-content-package-0.1.json');if(!a.ok)throw Error('練習データを読み込めません');courseData=await a.json();if(pre4Quiz||pre4Review||reviewLesson==='scheduled')courseData=await pre4.extend(courseData);courseData.vocabulary_entries.forEach(e=>entriesById.set(e.entry_id,e));(catalog.support_tokens||[]).forEach(e=>entriesById.set(e.id,e));catalog.daily_phrase_bank.forEach(e=>entriesById.set(e.id,e));if(reviewLesson)questions=await buildReviewLesson();else if(reviewKey)questions=buildReview(reviewKey);else if(pre4Quiz){questions=pre4.build(courseData,unitId,lesson,mode,shuffle);if(mode==='station'){adaptiveBaseTotal=questions.length;questions=await addStationReview(questions);}}else if(track==='chapter')questions=buildChapter();else if(track==='theme')questions=buildTheme();else if(track==='daily')questions=buildDaily();else if(track==='scenario')questions=buildScenario();if(!questions.length)throw Error('このルートには問題がありません');document.title=document.getElementById('practiceTopTitle').textContent+' | KoePanda';document.getElementById('sessionTitle').textContent=reviewOnly?'もういちどチャレンジ':pageTitles[track]||'練習';if(pre4Quiz){
+  if(mode==='station'){
+   const banner=window.KP_PRE4_STORY?.practice(unitId,window.KP_PRE4_STATIONS[unitId]?.[lesson-1]?.title);
+   if(banner)main.querySelector('.ps-question-card').insertAdjacentHTML('beforebegin',banner);
+  }
+  quizMarkup=main.innerHTML;quizDock=document.querySelector('.ps-action-dock');
+ }loadQuestion(questions[0]);if(mockPaper)startMockClock();}catch(e){const locked=String(e.message).startsWith('unlock:');document.querySelector('.ps-action-dock')?.remove();main.innerHTML=`<div class="ps-error"><b>${locked?'この章はまだ開いていません':'練習を開けませんでした'}</b><p>${locked?'学習ルートで前の章を学んでから、もう一度開いてください。':esc(e.message||'データを読み込めませんでした。')}</p><a class="ps-secondary ps-return" href="${backHref()}">${pre4Review||pre4Quiz?'準4級へ戻る':reviewLesson?'練習ひろばに戻る':'ルートに戻る'}</a></div>`}}
 window.addEventListener('pagehide',()=>{stopReference();if(window.speechSynthesis)speechSynthesis.cancel()});
 start();
 })();
