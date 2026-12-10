@@ -26,13 +26,16 @@
       const rect=svg.getBoundingClientRect();
       if(!rect.width||!rect.height)return;
       svg.setAttribute('viewBox',`0 0 ${rect.width} ${rect.height}`);
-      const points=pins.map(pin=>{const p=pin.getBoundingClientRect();return [p.left-rect.left+p.width/2,p.top-rect.top+p.height/2];});
+      const points=pins.map(pin=>{const p=pin.getBoundingClientRect();const row=pin.closest('.pre4-landmark').getBoundingClientRect();return [p.left-rect.left+p.width/2,p.top-rect.top+p.height/2,Math.max(0,row.height/2-23)];});
       let d='';
-      points.forEach(([x,y],i)=>{
+      points.forEach(([x,y,approach],i)=>{
         if(!i){d=`M ${x} ${y}`;return;}
-        const [a,b]=points[i-1], dy=y-b;
-        // Vertically ordered stops: keep the curve descending through every turn.
-        d+=` C ${a} ${b+dy*.47}, ${x} ${y-dy*.47}, ${x} ${y}`;
+        const [a,b,departure]=points[i-1];
+        // Follow the side of a tall description before bending across to the next stop.
+        const from=b+departure,to=y-approach,dy=to-from;
+        if(departure)d+=` L ${a} ${from}`;
+        d+=` C ${a} ${from+dy*.62}, ${x} ${to-dy*.62}, ${x} ${to}`;
+        if(approach)d+=` L ${x} ${y}`;
       });
       svg.querySelectorAll('path').forEach(p=>p.setAttribute('d',d));
     };

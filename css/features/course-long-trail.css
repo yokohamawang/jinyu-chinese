@@ -28,12 +28,12 @@
 .kp-long-trail .kp-trail-supplement small{display:block;margin-top:2px;color:#3b6558;font-size:12px;font-weight:640}
 .kp-long-trail .kp-trail-supplement:focus-visible{outline:2px solid #1b5b52;outline-offset:2px}
 
-/* One stop per row. The center trail bends between alternating title cards. */
+/* One stop per row. Use the opposite side's spare space for wider text cards. */
 .pre4-journey {width:min(calc(100% - 20px),780px)}
 .pre4-map-heading p {font-size:clamp(.875rem,3.4vw,1rem)}
 .pre4-trail--world .pre4-trail-stops,.kp-long-trail .pre4-trail-stops {
  grid-template-columns:minmax(0,1fr);
- row-gap:clamp(43px,12vw,68px);
+ row-gap:clamp(57px,18vw,96px);
  max-width:34rem;
  margin-inline:auto;
  padding:clamp(26px,7vw,44px) clamp(12px,4vw,32px) clamp(34px,9vw,55px);
@@ -43,13 +43,14 @@
  margin:0;
 }
 :is(.pre4-trail--world,.kp-long-trail) .pre4-landmark {
- --trail-lane:clamp(60px,16vw,90px);
+ --trail-lane:clamp(56px,16vw,86px);
+ --trail-shoulder:clamp(9px,8%,44px);
  display:grid;
- grid-template-columns:minmax(0,.95fr) var(--trail-lane) minmax(0,1.65fr);
+ grid-template-columns:var(--trail-shoulder) var(--trail-lane) minmax(0,1fr);
  align-items:center; gap:clamp(7px,2vw,13px); width:100%; text-align:start;
 }
 :is(.pre4-trail--world,.kp-long-trail) .pre4-trail-stops>li:nth-child(even) .pre4-landmark {
- grid-template-columns:minmax(0,1.65fr) var(--trail-lane) minmax(0,.95fr);
+ grid-template-columns:minmax(0,1fr) var(--trail-lane) var(--trail-shoulder);
 }
 :is(.pre4-trail--world,.kp-long-trail) .pre4-landmark-pin {
  grid-area:1/2; justify-self:center;
@@ -61,7 +62,7 @@
  grid-column:1;
 }
 .pre4-trail--world .pre4-landmark-label,.kp-long-trail .kp-trail-lesson .pre4-landmark-label {
- width:min(100%,19rem); min-height:52px; align-content:center; padding:9px clamp(8px,2.4vw,12px); line-height:1.35; gap:4px;
+ width:100%; min-height:52px; align-content:center; padding:9px clamp(8px,2.4vw,12px); line-height:1.35; gap:4px;
 }
 .pre4-trail--world .pre4-landmark-label strong,.kp-long-trail .kp-trail-lesson .pre4-landmark-label strong {
  font-size:clamp(1rem,4.4vw,1.235rem); font-weight:760; line-break:strict;
@@ -70,7 +71,7 @@
  font-size:clamp(.8125rem,3.6vw,.9375rem); line-height:1.4;
 }
 .kp-long-trail .pre4-trail-stops>.kp-trail-chapter:not(:first-child) {margin-block-start:12px}
-.kp-long-trail .kp-trail-chapter .pre4-landmark-label {width:min(100%,29rem);gap:7px;padding:12px clamp(8px,2.4vw,14px)}
+.kp-long-trail .kp-trail-chapter .pre4-landmark-label {width:100%;gap:7px;padding:12px clamp(8px,2.4vw,14px)}
 .kp-long-trail .kp-trail-chapter .pre4-landmark-label h2 {font-size:clamp(1.125rem,4.8vw,1.4rem)}
 .kp-long-trail .kp-trail-chapter .pre4-landmark-label :is(small,.kp-trail-chapter-number) {font-size:.875rem}
 .kp-trail-guide,.kp-trail-guide>small {font-size:.875rem}
