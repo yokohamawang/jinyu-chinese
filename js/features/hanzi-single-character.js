@@ -598,7 +598,8 @@
       const fixedByReading={
         '乐/yuè':'games/hanzi-station/town/assets/yue4-301.693.mp3',
         '晚/wǎn':'games/hanzi-station/town/assets/wan3-301.694.mp3',
-        '去/qù':'games/hanzi-station/town/assets/qu4-301.694.mp3'
+        '去/qù':'games/hanzi-station/town/assets/qu4-301.694.mp3',
+        '也/yě':'games/hanzi-station/town/assets/ye3-301.695.mp3'
       };
       const listenContexts={
         '们':{url:'assets/audio/pre4-glossary/checked-word-54b1-4eec.mp3',
