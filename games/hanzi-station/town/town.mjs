@@ -113,15 +113,20 @@ let stopStoryAudio=null;
 function storyImage(frame){
  if(custom){
   if(!deckLoaded)return;
-  const img=$('#first-story-art'),town=$('#town');
+  const img=$('#first-story-art'),town=$('#town'),tile=$('#kp692-tile');
   // The opening illustration is fixed for a station, never a clue keyed to
   // the current answer. The matching scene is shown only after answering.
   const scene=words[frame==='intro'?order[0]:frame]?.scene;if(!scene)return;
-  town.classList.add('kp687-reveal');img.hidden=false;
-  img.src=new URL('../../../'+scene.src,location.href).href;
-  img.classList.toggle('kp687-reel',!!scene.tile);
-  img.style.setProperty('--tile-x',scene.tile?.[0]||0);
-  img.style.setProperty('--tile-y',scene.tile?.[1]||0);
+  town.classList.add('kp687-reveal');
+  const url=new URL('../../../'+scene.src,location.href).href;
+  town.style.setProperty('--scene-art', 'url('+JSON.stringify(url)+')');
+  town.style.setProperty('--scene-x',(scene.tile?.[0]||0)*50+'%');
+  town.style.setProperty('--scene-y',(scene.tile?.[1]||0)*100/3+'%');
+  town.classList.toggle('kp692-tiled',!!scene.tile);
+  town.classList.toggle('kp692-mural',scene.src.endsWith('/mural/greet.webp'));
+  tile.hidden=!scene.tile;
+  img.hidden=!!scene.tile;
+  if(!scene.tile&&img.src!==url)img.src=url;
   const cast=$('#kp687-cast');
   cast.hidden=!scene.cast;
   if(scene.cast)cast.src=new URL('../../../'+scene.cast,location.href).href;
@@ -248,7 +253,7 @@ function speak(type,{automatic=false,after=null,last=null,answer=false}={}){
   voiceTimeout=setTimeout(()=>end(true,'recording-timeout'),full?7500:8500);
   // Complete sentence recordings and neutral-tone cues in real words are not
   // substituted. Bare syllables use the very same route as the chapter quiz.
-  const shared=!full&&!word.listenPrompt&&window.parent!==window
+  const shared=!full&&!word.listenPrompt&&!word.fixedRecording&&window.parent!==window
     ? window.parent.KP_HANZI_UNIT_TEST?.playLearningPrompt : null;
   if(shared)stopSpeech=shared({char:word.character,pinyin:word.py},{
     onStart,onEnd:()=>end(),onError:()=>end(true,'single-audio'),playStatic
@@ -486,13 +491,14 @@ if(window.parent!==window){
     const take=(start,end)=>a.slice(start,end).flatMap((glyph,j)=>/\p{Script=Han}/u.test(glyph)?[syllables[start+j]||'']:[]);
     const key='c'+i;
     words[key]={label:row.char,character:row.char,meaning:row.meaning,py:row.py,
-      x:[23,49,74.5][i],scene:row.scene,recording:row.recording,recordingUrl:row.recordingUrl,listenPrompt:row.listenPrompt,
+      x:[23,49,74.5][i],scene:row.scene,recording:row.recording,recordingUrl:row.recordingUrl,listenPrompt:row.listenPrompt,fixedRecording:row.fixedRecording,
       lines:[[a.slice(0,n).join(''),a.slice(n+1).join(''),row.scene.ja]]};
     reading[key]=[[take(0,n),[syllables[n]||row.py],take(n+1,a.length)]];
    }
    order=Object.keys(words);
    houses.forEach((h,i)=>h.dataset.stop=order[i]);
    app.classList.add('kp687-deck','first-scene','followup-scene');
+   const tile=document.createElement('div');tile.id='kp692-tile';tile.hidden=true;tile.setAttribute('aria-hidden','true');$('#town').append(tile);
    const cast=document.createElement('img');cast.id='kp687-cast';cast.alt='';cast.hidden=true;$('#town').append(cast);
    $('#result-title').textContent='ことばの練習クリア！';
    $('.brand span').textContent=d.title;

@@ -76,27 +76,34 @@
 /* A small amount of extra height keeps the follow-up gestures in frame. */
 #app.followup-scene #town {aspect-ratio:3.15 / 1}
 
-/* Curriculum-fed stations use the same Town layout, with a neutral header
-   before the answer and the matching scene revealed afterward. */
+/* Keep the Town strip the same height; fit the sharp scene rather than
+   cutting it to the box. Soft edge color comes from this scene (never an
+   adjacent storyboard frame). The first four stations keep their template. */
 .kp687-deck #town {isolation:isolate;position:relative;overflow:hidden}
-.kp687-deck #first-story-art[hidden],.kp687-deck #kp687-cast[hidden]{display:none!important}
-.kp687-deck #town.kp687-reveal #first-story-art {
- position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
- object-fit:cover!important;z-index:2!important;
+.kp687-deck #town.kp687-reveal::before {
+ content:"";position:absolute;inset:-3%;background-image:var(--scene-art);
+ background-size:cover;background-position:center;
+ filter:blur(19px);opacity:.64;pointer-events:none;
 }
-.kp687-deck #town.kp687-reveal #first-story-art.kp687-reel {
- inset:auto!important;width:300%!important;height:400%!important;max-width:none!important;
- top:calc(var(--tile-y)*-100%)!important;left:calc(var(--tile-x)*-100%)!important;object-fit:fill!important;
+.kp687-deck #town.kp692-tiled::before {
+ inset:0;background-size:300% 400%;background-position:var(--scene-x) var(--scene-y);
+}
+.kp687-deck #first-story-art[hidden],.kp687-deck #kp687-cast[hidden],.kp687-deck #kp692-tile[hidden]{display:none!important}
+.kp687-deck #town.kp687-reveal #first-story-art {
+ position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;
+}
+.kp687-deck #town.kp692-mural #first-story-art {
+ inset:0 auto 0 50%;transform:translateX(-50%);width:55%;
+ object-fit:cover;object-position:center 34%;
+}
+.kp687-deck #kp692-tile {
+ position:absolute;inset:0 auto 0 50%;transform:translateX(-50%);
+ width:auto;height:100%;max-width:100%;aspect-ratio:45 / 22;
+ background-image:var(--scene-art);background-size:300% 400%;
+ background-position:var(--scene-x) var(--scene-y);z-index:2;
 }
 .kp687-deck #kp687-cast {
  position:absolute;inset:0 12%;width:76%;height:100%;object-fit:contain;
  object-position:center bottom;z-index:3;pointer-events:none;
 }
 .kp687-deck .kp687-full-pinyin {flex-basis:100%;font-size:14px;font-weight:650;color:#41695f}
-@supports(width:1cqw){
- .kp687-deck #town {container-type:inline-size}
- .kp687-deck #town.kp687-reveal #first-story-art.kp687-reel{
-  height:auto!important;
-  top:calc(50% - (var(--tile-y) + .5) * 48.889cqw)!important;
- }
-}
