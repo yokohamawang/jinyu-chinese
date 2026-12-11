@@ -610,7 +610,10 @@
         if(!item?.medians?.length||!scene?.audio||Array.from(scene.zh).length!==scene.ruby?.length)return null;
         // Anchor the multiple reading to this lesson's example, not an OS voice or a homophone string.
         const glyphIndex=Array.from(scene.zh).indexOf(ch);
-        const isolated=fixedByReading[ch+'/'+scene.ruby[glyphIndex]]||fixedSingles[ch];
+        // Hear the standalone 一 (yī); the full 一张票 sentence keeps yì.
+        const stationSingle=scope.lessonId==='pre4-u03-l02'&&ch==='一'
+          ? 'games/hanzi-station/town/assets/yi1-301.700.wav' : null;
+        const isolated=stationSingle||fixedByReading[ch+'/'+scene.ruby[glyphIndex]]||fixedSingles[ch];
         return {char:ch,py:item.pinyin,meaning:String(item.meaning||'').split('：')[0],
           recording:isolated||standalone[ch]||listenContexts[ch]?null:window.KP_HANZI_MEDIA_RECORDINGS?.[ch],
           recordingUrl:isolated||listenContexts[ch]?.url||(standalone[ch]?'games/hanzi-station/town/assets/'+standalone[ch]+'.mp3':null),
