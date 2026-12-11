@@ -602,7 +602,9 @@
         '也/yě':'games/hanzi-station/town/assets/ye3-301.697.mp3',
         '小/xiǎo':'games/exam-support/pre4-name-lesson/pinyin-human/clean615/xiao3.mp3?v=301.615',
         '打/dǎ':'games/hanzi-station/town/assets/da3-301.705.wav',
-        '米/mǐ':'games/hanzi-station/town/assets/mi3-301.705.wav'
+        '米/mǐ':'games/hanzi-station/town/assets/mi3-301.705.wav',
+        '买/mǎi':'games/hanzi-station/town/assets/mai3-301.706.wav',
+        '音/yīn':'games/hanzi-station/town/assets/yin1-301.706.wav'
       };
       const listenContexts={
         '们':{url:'assets/audio/pre4-glossary/checked-word-54b1-4eec.mp3',
