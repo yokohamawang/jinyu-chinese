@@ -23,7 +23,7 @@
   frame.src='./games/hanzi-station/'+(which==='sort'?'post':which)+'/index.html?v='+(which==='town'?(reviews?(fourth()?'301.584':second()?'301.586':'301.579'):'301.677'):which==='workshop'?'301.575':'301.577')+(which==='sort'?'':fourth()?'&station=04':third()?'&station=03':second()?'&station=02':'')+(reviews?'&review=1':'');
   // Bust only the adapted Town page; Workshop and the approved first four stay on their existing paths.
   if(customDeck){
-   frame.src='./games/hanzi-station/'+which+'/index.html?v='+(which==='town'?'301.699':'301.691')+'&deck='+encodeURIComponent(scope.lessonId);
+   frame.src='./games/hanzi-station/'+which+'/index.html?v='+(which==='town'?'301.703':'301.691')+'&deck='+encodeURIComponent(scope.lessonId);
    const active=frame;
    clearTimeout(frameTimer);
    frameTimer=setTimeout(()=>{

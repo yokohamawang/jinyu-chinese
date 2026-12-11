@@ -300,6 +300,7 @@ function visibleProgress(){
  const strip=$('#pips');strip.replaceChildren();strip.style.gridTemplateColumns='repeat('+queue.length+',1fr)';
  for(let i=0;i<queue.length;i++){const e=document.createElement('i');e.className= i<idx?'done':i===idx?'active':'';strip.append(e);}
 }
+const listenFeedback=word=>'✓ '+word.label+' '+word.py;
 function render({readFromAnswer=false}={}){
  clearStep();listenTapAfter=readFromAnswer?performance.now()+200:0;
  if(idx>=queue.length){finish();return;}
@@ -316,7 +317,9 @@ function render({readFromAnswer=false}={}){
  for(const k of randomize(order)){const b=document.createElement('button');b.type='button';b.lang='zh-Hans';b.dataset.word=k;b.textContent=listen?words[k].label:(words[k].fill||words[k].label);b.onclick=()=>choose(k,b);list.append(b);}
  const h=houses.find(e=>e.dataset.stop===q.key);h?.classList.add('active');
  if(readFromAnswer){
-  $('#delivery').textContent='✓ 正解！';$('#delivery').classList.add('good');
+  // Show the previous answer while the new prompt plays, never its target.
+  const answered=words[results.at(-1).key];
+  $('#delivery').textContent=listenFeedback(answered);$('#delivery').classList.add('good');
  }
  if(readFromAnswer||voiceReady||(custom&&!listen))speak(listen?'word':'full',{automatic:true});
  else if(idx===0)$('#hinttext').textContent=listen?'まず「ことばを聞く」を押してね。':'まず「文を聞く」を押してね。';
@@ -329,6 +332,7 @@ function choose(picked,button){
  if(picked!==key()){
   errors.set(key(),1+(errors.get(key())||0));
   queue[idx].missed=true;reviewEvent(queue[idx],'miss',picked);
+  if(custom)$('#delivery').classList.remove('good');
   $('#delivery').textContent='おしい。手がかりを見直そう。';
   button.classList.remove('miss');requestAnimationFrame(()=>button.classList.add('miss'));
   return;
@@ -370,7 +374,7 @@ function choose(picked,button){
   shownAnswer=true;paintPinyin();$('#hint').hidden=true;
   $('#hinttext').textContent=storyMode?'文を聞いてみよう。':final?'さいごの手紙を届けよう。':'配達が終わると、次の手紙へ進みます。';
  }
- $('#delivery').textContent=q.type==='context'?(storyMode?'✓ 正解！':'✓ とどいた！'):'✓ '+d.label+' '+d.py;$('#delivery').classList.add('good');
+ $('#delivery').textContent=q.type==='context'?(storyMode?'✓ 正解！':'✓ とどいた！'):listenFeedback(d);$('#delivery').classList.add('good');
  if(custom)storyImage(q.key);
  if(story){
   storyImage(frame);
