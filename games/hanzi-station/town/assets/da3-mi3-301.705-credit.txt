@@ -1,0 +1,8 @@
+Mandarin dǎ and mǐ, recorded by Chen Wang (王琛) for zh_syllabs.
+Copyright © 2013 Wang Chen, Hugo Lopez, Nicolas Vion.
+Licensed under Creative Commons Attribution-ShareAlike 3.0 Unported:
+https://creativecommons.org/licenses/by-sa/3.0/
+Sources (audio-cmn):
+https://github.com/hugolpz/audio-cmn/blob/f759a0f18f27690742957619e1248ed91e9b3f2c/64k/syllabs/cmn-da3.mp3
+https://github.com/hugolpz/audio-cmn/blob/f759a0f18f27690742957619e1248ed91e9b3f2c/64k/syllabs/cmn-mi3.mp3
+Changes in these WAV adaptations (also CC BY-SA 3.0): shortened leading/trailing silence, gently faded trailing background, and attenuated by 2 dB (dǎ) or 4 dB (mǐ). No change to pitch or duration of either syllable. No endorsement implied.

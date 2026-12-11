@@ -1,0 +1,6 @@
+Mandarin bù, recorded by Chen Wang (王琛) for zh_syllabs.
+Copyright © 2013 Wang Chen, Hugo Lopez, Nicolas Vion.
+Licensed under Creative Commons Attribution-ShareAlike 3.0 Unported:
+https://creativecommons.org/licenses/by-sa/3.0/
+Source: https://github.com/hugolpz/audio-cmn/blob/f759a0f18f27690742957619e1248ed91e9b3f2c/64k/syllabs/cmn-bu4.mp3
+Changes in this WAV adaptation (also CC BY-SA 3.0): shortened head/tail silence, gently faded trailing background, and attenuated by 4.5 dB. Pitch and the actual syllable duration unchanged. No endorsement implied.

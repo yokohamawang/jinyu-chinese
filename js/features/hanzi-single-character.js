@@ -594,13 +594,15 @@
       // Dedicated Town single-character prompts; do not replace word or sentence audio.
       const standalone={'爸':'ba4-301.689','朋':'peng2-301.689','妈':'ma1-301.689','医':'yi1-301.690','老':'lao3-301.690','师':'shi1-301.690','日':'ri4-301.691','本':'ben3-301.691','人':'ren2-301.691','中':'zhong1-301.691','国':'guo2-301.691','咱':'zan2-301.691'};
       // Reuse the pronunciation course's isolated shén for 什么, not the device's default shí for 什.
-      const fixedSingles={'什':'games/exam-support/pre4-name-lesson/pinyin-human/clean615/shen2.mp3?v=301.615'};
+      const fixedSingles={'什':'games/exam-support/pre4-name-lesson/pinyin-human/clean615/shen2.mp3?v=301.615','不':'games/hanzi-station/town/assets/bu4-301.705.wav'};
       const fixedByReading={
         '乐/yuè':'games/hanzi-station/town/assets/yue4-301.693.mp3',
         '晚/wǎn':'games/hanzi-station/town/assets/wan3-301.698.mp3',
         '去/qù':'games/hanzi-station/town/assets/qu4-301.694.mp3',
         '也/yě':'games/hanzi-station/town/assets/ye3-301.697.mp3',
-        '小/xiǎo':'games/exam-support/pre4-name-lesson/pinyin-human/clean615/xiao3.mp3?v=301.615'
+        '小/xiǎo':'games/exam-support/pre4-name-lesson/pinyin-human/clean615/xiao3.mp3?v=301.615',
+        '打/dǎ':'games/hanzi-station/town/assets/da3-301.705.wav',
+        '米/mǐ':'games/hanzi-station/town/assets/mi3-301.705.wav'
       };
       const listenContexts={
         '们':{url:'assets/audio/pre4-glossary/checked-word-54b1-4eec.mp3',
