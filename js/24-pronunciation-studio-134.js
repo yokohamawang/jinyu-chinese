@@ -43,7 +43,7 @@
   // changes must not make a sustained monophthong open and close repeatedly.
   function activity(root,key,state,tone,referenceVisual){studios(root,key).forEach(function(s){
     var mono=/^(a|o|e|i|u|ü)$/.test(key),rev=(s._kpActivityRevision||0)+1;s._kpActivityRevision=rev;if(reduced.matches&&mono&&state==='ended')state='ready';
-    s.querySelectorAll('.kp-reference-reset').forEach(function(e){e.classList.remove('kp-reference-reset')});s.dataset.playback=state;s.dataset.kpReferenceVisual=String(referenceVisual!==false);if(tone)s.dataset.kpSelectedTone=String(tone);s.querySelectorAll('[data-kp-tone-repeat]').forEach(function(b){var selected=b.dataset.kpToneRepeat===s.dataset.kpSelectedTone;b.setAttribute('aria-pressed',String(selected));b.classList.toggle('is-sounding',selected&&state==='playing'&&referenceVisual!==false);if(selected&&referenceVisual!==false&&(state==='playing'||state==='loading'))b.setAttribute('aria-busy','true');else b.removeAttribute('aria-busy')});var status=s.querySelector('.kp-playback-status');
+    s.dataset.playback=state;s.dataset.kpReferenceVisual=String(referenceVisual!==false);if(tone)s.dataset.kpSelectedTone=String(tone);s.querySelectorAll('[data-kp-tone-repeat]').forEach(function(b){var selected=b.dataset.kpToneRepeat===s.dataset.kpSelectedTone;b.setAttribute('aria-pressed',String(selected));b.classList.toggle('is-sounding',selected&&state==='playing'&&referenceVisual!==false);if(selected&&referenceVisual!==false&&(state==='playing'||state==='loading'))b.setAttribute('aria-busy','true');else b.removeAttribute('aria-busy')});var status=s.querySelector('.kp-playback-status');
     if(!status){s.querySelector('.kp134-toolbar').insertAdjacentHTML('afterend',playbackStatus());status=s.querySelector('.kp-playback-status')}
     var own=referenceVisual===false,prefix=own?'自分の録音 · ':tone&&state!=='ready'?tone+'声 · ':'';
     status.querySelector('.kp-playback-copy').textContent=prefix+({loading:'音声を準備中',playing:own?'再生中':'お手本を再生中',ended:mono?'力を抜いて、ひと休み':'もう一度聞けます',ready:'構えの見本',error:'再生できません・もう一度',idle:'お手本で確かめよう'}[state]||'お手本で確かめよう');
@@ -51,14 +51,15 @@
     s.querySelectorAll('canvas[data-kp144-key]').forEach(function(c){if(window.KP144.activity&&!own)window.KP144.activity(c,state==='ready'?'idle':state,reduced.matches)});
     // Mirror the same bounded open/relax cycle in the side view, including
     // audio padding where the phonetic fraction stays at zero.
-    if(mono&&!own&&!reduced.matches&&(state==='playing'||state==='ended')){var until=performance.now()+280;requestAnimationFrame(function mirror(now){if(!s.isConnected||s._kpActivityRevision!==rev)return;if(s.dataset.view==='position')setProgress(s.parentElement,key,Number(s.dataset.kp139Progress)||0);if(now<until)requestAnimationFrame(mirror)})}
-    // After one real preparation/hold/relaxation, return to an explicitly
-    // labelled reference still so the learner can study the shape in silence.
-    if(mono&&state==='ended'&&!own)setTimeout(function(){if(!s.isConnected||s._kpActivityRevision!==rev||s.dataset.playback!=='ended')return;
-      s.dataset.playback='ready';status.querySelector('.kp-playback-copy').textContent='構えの見本';s.dataset.phase='0';s.querySelector('.kp134-state').textContent='発音の構えを確かめよう';
-      var faces=s.querySelectorAll('.kp144-front');faces.forEach(function(e){e.classList.add('kp-reference-reset')});
-      setTimeout(function(){if(!s.isConnected||s._kpActivityRevision!==rev)return;if(caption)caption.firstChild.nodeValue=data[key].title;s.querySelectorAll('canvas[data-kp144-key]').forEach(function(c){window.KP144.activity(c,'idle',true)});setProgress(s.parentElement,key,0);requestAnimationFrame(function(){faces.forEach(function(e){e.classList.remove('kp-reference-reset')})})},90);
-    },650);
+    if(mono&&!own&&!reduced.matches&&(state==='playing'||state==='ended')){var until=performance.now()+380;requestAnimationFrame(function mirror(now){if(!s.isConnected||s._kpActivityRevision!==rev)return;if(s.dataset.view==='position')setProgress(s.parentElement,key,Number(s.dataset.kp139Progress)||0);if(now<until)requestAnimationFrame(mirror)})}
+    // Leave the relaxed pose in place so the image never blanks or visibly
+    // opens a second time without an accompanying sound.
+    if(mono&&state==='ended'&&!own)setTimeout(function(){
+      if(!s.isConnected||s._kpActivityRevision!==rev||s.dataset.playback!=='ended')return;
+      s.dataset.playback='ready';status.querySelector('.kp-playback-copy').textContent='もう一度聞けます';
+      s.dataset.phase='0';s.querySelector('.kp134-state').textContent='発音の構えを確かめよう';
+      if(caption)caption.firstChild.nodeValue=data[key].title;
+    },520);
   })}
   function setProgress(root,key,fraction,state,mode){studios(root,key).forEach(function(s){
     var f=Math.max(0,Math.min(1,fraction)),sequence=mode==='sequence',step=mode==='step',side=s.dataset.view==='position',ref=window.KP139.referenceFrame(key),following=s.dataset.kpReferenceVisual!=='false'&&/^(loading|playing|ended)$/.test(s.dataset.playback||''),shown=step||!reduced.matches&&(sequence||following)?f:ref,phase=window.KP139.model(key,side?shown:f).stage;if(/^(a|o|e|i|u|ü)$/.test(key))phase=s.dataset.playback==='playing'?1:s.dataset.playback==='ended'?2:0;

@@ -88,14 +88,57 @@
  }
  // Drive the fallback from the same phonetic progress, without nested SMIL clocks.
  function fallbackSeek(canvas,f){var svg=canvas.closest('.kp144-front')?.querySelector('.kp150-emergency svg');if(!svg)return;var key=canvas.dataset.kp144Key,pose=window.KP139.lipPose(window.KP134_DATA[key],clamp(f));if(canvas.dataset.kpOpening!==undefined)pose[1]*=clamp(Number(canvas.dataset.kpOpening));var g=window.KP134.geometry(pose,key==='f');[['.kp134-opening','opening'],['clipPath path','opening'],['.kp134-upper','upper'],['.kp134-lower','lower'],['.kp134-teeth','teeth'],['.kp134-highlight','highlight']].forEach(function(x){var p=svg.querySelector(x[0]);if(p)p.setAttribute('d',g[x[1]])});svg.querySelector('.kp134-teeth').setAttribute('opacity',pose[1]<1?'0':pose[2]?'.18':'.9');svg.dataset.kp152Progress=String(clamp(f))}
- function seek(canvas,f){fallbackSeek(canvas,f);canvas.dataset.kp144Progress=String(clamp(f));if(!ready||(canvas.dataset.kp144Key==='f'&&!source.f)||(/^(b|p|m)$/.test(canvas.dataset.kp144Key)&&!restReady)){if(!failed)pending.add(canvas);return}if(!canvas.isConnected){pending.delete(canvas);return}var key=canvas.dataset.kp144Key,opening=restReady&&canvas.dataset.kpOpening!==undefined?Number(canvas.dataset.kpOpening):undefined,bin=staticLip(key)?0:Math.round(clamp(f)*32),tag=key+':'+bin+':'+(opening===undefined?'':Math.round(opening*24));if(canvas.dataset.kp144Frame===tag)return;var ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(render(key,f,opening),0,0,canvas.width,canvas.height);canvas.dataset.kp144Frame=tag;canvas.dataset.kp144Ready='true';var fallback=canvas.closest('.kp144-front').querySelector('.kp144-fallback');if(fallback)fallback.style.visibility='hidden';pending.delete(canvas)}
- // One preparation and one relaxation, independent of tone. During the vowel
- // the opening is held; this is a teaching illustration, not a filmed take.
- function activity(canvas,state,reduced){if(!/^(a|o|e|i|u|ü)$/.test(canvas.dataset.kp144Key))return;var token=Number(canvas.dataset.kpCycle||0)+1;canvas.dataset.kpCycle=String(token);var from=Number(canvas.dataset.kpOpening===undefined?1:canvas.dataset.kpOpening),target=state==='ended'?0:1;
-  if(state==='loading'){canvas.dataset.kpOpening=reduced?'1':'0';seek(canvas,0);return}
-  if(reduced||!restReady||state==='idle'||state==='error'){canvas.dataset.kpOpening='1';seek(canvas,Number(canvas.dataset.kp144Progress)||0);return}
-  var start=performance.now(),duration=state==='ended'?220:160;
-  function tick(now){if(!canvas.isConnected||Number(canvas.dataset.kpCycle)!==token)return;var t=clamp((now-start)/duration);canvas.dataset.kpOpening=String(from+(target-from)*smooth(t));seek(canvas,Number(canvas.dataset.kp144Progress)||0);if(t<1)requestAnimationFrame(tick)}requestAnimationFrame(tick)
+ var vowelRest=.28,vowelSheets=new Map(),prefersStill=matchMedia('(prefers-reduced-motion: reduce)');
+ function isMonophthong(key){return /^(a|o|e|i|u|ü)$/.test(key)}
+ function sheetFor(key){
+  if(!vowelSheets.has(key)){
+   var tile=new Image(),entry={image:tile,ready:false};vowelSheets.set(key,entry);
+   tile.onload=function(){
+    entry.ready=tile.naturalWidth===W*4&&tile.naturalHeight===H*3;
+    if(entry.ready)document.querySelectorAll('canvas[data-kp144-key]').forEach(function(c){if(c.dataset.kp144Key===key)seek(c,Number(c.dataset.kp144Progress)||0)});
+   };
+   tile.src=new URL('../assets/articulation/vowel-motion-683-'+(key==='ü'?'uu':key)+'.webp',scriptUrl).href;
+  }
+  return vowelSheets.get(key);
+ }
+ function seek(canvas,f){
+  var key=canvas.dataset.kp144Key,mono=isMonophthong(key);
+  if(mono&&canvas.dataset.kpOpening===undefined)canvas.dataset.kpOpening=String(prefersStill.matches?1:vowelRest);
+  fallbackSeek(canvas,f);canvas.dataset.kp144Progress=String(clamp(f));
+  if(!canvas.isConnected){pending.delete(canvas);return}
+  var tile=mono&&sheetFor(key),opening=canvas.dataset.kpOpening===undefined?undefined:Number(canvas.dataset.kpOpening);
+  var picture,tag,column,row;
+  if(tile&&tile.ready){
+   var n=Math.round(clamp((opening-vowelRest)/(1-vowelRest))*11);
+   tag=key+':sheet:'+n;picture=tile.image;column=n%4;row=Math.floor(n/4);
+  }else{
+   if(!ready||(key==='f'&&!source.f)||(/^(b|p|m)$/.test(key)&&!restReady)){if(!failed)pending.add(canvas);return}
+   if(!restReady)opening=undefined;
+   var bin=staticLip(key)?0:Math.round(clamp(f)*32);
+   tag=key+':'+bin+':'+(opening===undefined?'':Math.round(opening*24));
+  }
+  if(canvas.dataset.kp144Frame===tag)return;
+  var ctx=canvas.getContext('2d',{willReadFrequently:true});
+  // The rendered frames are opaque and have identical face framing; replace the
+  // previous frame directly rather than ever clearing or fading the portrait.
+  if(picture)ctx.drawImage(picture,column*W,row*H,W,H,0,0,canvas.width,canvas.height);
+  else ctx.drawImage(render(key,f,opening),0,0,canvas.width,canvas.height);
+  canvas.dataset.kp144Frame=tag;canvas.dataset.kp144Ready='true';
+  var fallback=canvas.closest('.kp144-front').querySelector('.kp144-fallback');
+  if(fallback)fallback.style.visibility='hidden';pending.delete(canvas);
+ }
+ function activity(canvas,state,reduced){
+  if(!isMonophthong(canvas.dataset.kp144Key))return;
+  // Loading is not an articulation event. Keep the current image until
+  // native audio actually begins, including while iOS buffers the clip.
+  if(state==='loading')return;
+  var token=Number(canvas.dataset.kpCycle||0)+1;canvas.dataset.kpCycle=String(token);
+  var from=Number(canvas.dataset.kpOpening??vowelRest),target=state==='playing'||reduced?1:vowelRest;
+  function paint(value){canvas.dataset.kpOpening=String(value);seek(canvas,Number(canvas.dataset.kp144Progress)||0)}
+  if(reduced||state==='idle'||state==='error'){paint(target);return}
+  var start=performance.now(),duration=state==='ended'?330:235;
+  function tick(now){if(!canvas.isConnected||Number(canvas.dataset.kpCycle)!==token)return;var t=clamp((now-start)/duration);paint(from+(target-from)*smooth(t));if(t<1)requestAnimationFrame(tick)}
+  requestAnimationFrame(tick);
  }
  function hydrate(root){root.querySelectorAll('canvas[data-kp144-key]').forEach(function(c){seek(c,Number(c.dataset.kp144Progress)||0)})}
  function front(key,live,id){var f=live?0:1,m=sample(key,f),closed=/^(b|p|m)$/.test(key),s=closed?source.a:source[m.t<.5?m.a:m.b],x=s.crop[0]/(1312-W)*100,y=s.crop[1]/(1199-H)*100;return '<div class="kp134-front kp144-front" data-kp134-key="'+esc(key)+'" role="img" aria-label="'+esc(key)+' の口形。鼻・頬・あごを含むイラスト" style="display:block;position:relative;max-width:100%;aspect-ratio:412/378;overflow:hidden;border-radius:18px;isolation:isolate"><span class="kp150-emergency" aria-hidden="true">'+window.KP134.front(key,false,(id||'kp150')+'-vector',true)+'</span><span class="kp144-fallback" aria-hidden="true" style="position:absolute;inset:0;display:block;background-image:url(&quot;./assets/articulation/'+(key==='f'?'f-portrait-147.webp':'vowel-'+(closed?'rest':'mouth')+'-101.png')+'&quot;);background-size:'+(key==='f'?'100% 100%':'318.4466019417% 317.1957671958%')+';background-position:'+x+'% '+y+'%;background-repeat:no-repeat"></span><canvas class="kp144-canvas" width="412" height="378" data-kp144-key="'+esc(key)+'" data-kp144-progress="'+f+'" aria-hidden="true" style="display:block;position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%"></canvas></div>'}
