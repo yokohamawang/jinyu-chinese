@@ -60,10 +60,7 @@ function paintPinyin(finalRound=null){
   }
  }
  append(a,pa,'');append(fill,pfill,shownAnswer||finalRound?'answer':'blank');append(b,pb,'');
- if(custom&&pinyin&&(shownAnswer||finalRound)&&!item.scene.ruby&&item.scene.py){
-  const full=document.createElement('span');full.className='kp687-full-pinyin';full.textContent=item.scene.py;
-  sentence.append(full);
- }
+
 }
 const houses=$$('.house'),board=$('#board'),app=$('#app'),ns='http://www.w3.org/2000/svg';
 let order=Object.keys(words);
@@ -204,6 +201,7 @@ function speak(type,{automatic=false,after=null,last=null,answer=false}={}){
  const q=last||queue[idx];
  if(!q||(last?mode!=='done':mode!=='round'))return;
  const draining=stopAudio(answer?{drain:true}:undefined);
+ const short=type==='word'||type==='hint';
  const my=serial, btn=last?$('#final-hear'):type==='hint'?$('#hint'):$('#hear');
  if(!last)resetReadControls();
  else{$('#final-voice-status').textContent='';btn.textContent='♪ さいごの文を聞く';}
@@ -211,7 +209,7 @@ function speak(type,{automatic=false,after=null,last=null,answer=false}={}){
  function onStart(){
   if(my!==serial||started)return;
   started=true;voiceReady=true;clearTimeout(voiceTimeout);
-  if(!answer&&!last)voiceTimeout=setTimeout(()=>end(true),short?6500:11000);
+  if(custom||!answer&&!last)voiceTimeout=setTimeout(()=>end(true),short?6500:11000);
   btn.setAttribute('aria-busy','true');
   if(last)btn.textContent='♪ 再生中…';
   else if(btn.id==='hint')btn.textContent='単語を再生中…';
@@ -229,14 +227,25 @@ function speak(type,{automatic=false,after=null,last=null,answer=false}={}){
   after?.({failure,started,failurePath});
  }
  const word=words[q.key];
- if(custom&&type==='word'&&word.recording){
-  customVoice.onplaying=onStart;customVoice.onended=()=>end();customVoice.onerror=()=>end(true);
-  customVoice.src='data:audio/mpeg;base64,'+word.recording;
-  voiceTimeout=setTimeout(()=>end(true),2800);
-  customVoice.play().catch(()=>end(true));
+ if(custom){
+  // Town always uses its matching source recording in the adaptable stations.
+  // For full sentences use the original complete line, including the blank.
+  const full=type!=='word'&&type!=='hint';
+  const clip=full?word.scene.audio:word.recordingUrl;
+  const href=clip?new URL('../../../'+clip,location.href).href:
+    !full&&word.recording?'data:audio/mpeg;base64,'+word.recording:'';
+  if(!href){end(true,'recording-missing');return;}
+  customVoice.preload='auto';customVoice.playsInline=true;
+  customVoice.onplaying=onStart;
+  customVoice.onended=()=>end();
+  customVoice.onerror=()=>end(true,'recording-load');
+  if(customVoice.src!==href)customVoice.src=href;
+  else customVoice.currentTime=0;
+  voiceTimeout=setTimeout(()=>end(true,'recording-timeout'),full?7500:2800);
+  try{customVoice.play().catch(e=>end(true,e?.name==='NotAllowedError'?'autoplay-blocked':'recording-play'));}catch(_){end(true,'recording-play');}
   return;
  }
- const parts=voiceParts(type,word,word.lines[q.variant??0]),short=type==='word'||type==='hint';
+ const parts=voiceParts(type,word,word.lines[q.variant??0]);
  if(answer||last){
   const session=window.KP_AUDIO_SESSION;
   const voices=window.speechSynthesis?.getVoices?.();
@@ -290,7 +299,7 @@ function render(){
  visibleProgress();const list=$('#choices');list.replaceChildren();
  for(const k of randomize(order)){const b=document.createElement('button');b.type='button';b.lang='zh-Hans';b.dataset.word=k;b.textContent=listen?words[k].label:(words[k].fill||words[k].label);b.onclick=()=>choose(k,b);list.append(b);}
  const h=houses.find(e=>e.dataset.stop===q.key);h?.classList.add('active');
- if(voiceReady)speak(listen?'word':'full',{automatic:true});
+ if(voiceReady||(custom&&!listen))speak(listen?'word':'full',{automatic:true});
  else if(idx===0)$('#hinttext').textContent=listen?'まず「ことばを聞く」を押してね。':'まず「文を聞く」を押してね。';
 }
 function stampArrival(q){
@@ -452,18 +461,21 @@ if(window.parent!==window){
  if(custom){
   $('#home').hidden=true;
   const rowsValid=rows=>Array.isArray(rows)&&rows.length===3&&rows.every(r=>
-    /^\p{Script=Han}$/u.test(r.char)&&typeof r.scene?.zh==='string'&&r.scene.zh.includes(r.char)&&typeof r.scene?.src==='string');
+    /^\p{Script=Han}$/u.test(r.char)&&typeof r.scene?.zh==='string'&&r.scene.zh.includes(r.char)&&typeof r.scene?.src==='string'&&
+    typeof r.scene?.audio==='string'&&Array.from(r.scene.zh).length===r.scene.ruby?.length&&
+    Array.from(r.scene.zh).every((c,i)=>!/^\p{Script=Han}$/u.test(c)||r.scene.ruby[i])&&
+    !!(r.recordingUrl||r.recording));
   addEventListener('message',e=>{
    const d=e.data;if(deckLoaded||e.source!==parent||e.origin!==location.origin||
       d?.type!=='kp687-deck'||d.lessonId!==requested||!rowsValid(d.rows))return;
    words=Object.create(null);reading=Object.create(null);
    for(const [i,row] of d.rows.entries()){
     const a=Array.from(row.scene.zh),n=a.indexOf(row.char);
-    const syllables=row.scene.ruby?.length===a.length?row.scene.ruby:a.map(()=>null);
+    const syllables=row.scene.ruby;
     const take=(start,end)=>a.slice(start,end).flatMap((glyph,j)=>/\p{Script=Han}/u.test(glyph)?[syllables[start+j]||'']:[]);
     const key='c'+i;
     words[key]={label:row.char,character:row.char,meaning:row.meaning,py:row.py,
-      x:[23,49,74.5][i],scene:row.scene,recording:row.recording,
+      x:[23,49,74.5][i],scene:row.scene,recording:row.recording,recordingUrl:row.recordingUrl,
       lines:[[a.slice(0,n).join(''),a.slice(n+1).join(''),row.scene.ja]]};
     reading[key]=[[take(0,n),[syllables[n]||row.py],take(n+1,a.length)]];
    }

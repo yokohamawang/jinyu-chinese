@@ -593,9 +593,10 @@
       const scenes=id&&window.KP_HANZI_MAIN_STORY_MAP?.[id[1]+'-'+id[2]];
       return scope.characters.map(ch=>{
         const item=entry(ch),scene=scenes?.[ch];
-        if(!item?.medians?.length||!scene)return null;
+        if(!item?.medians?.length||!scene?.audio||Array.from(scene.zh).length!==scene.ruby?.length)return null;
         return {char:ch,py:item.pinyin,meaning:String(item.meaning||'').split('：')[0],
-          recording:window.KP_HANZI_MEDIA_RECORDINGS?.[ch],scene,
+          recording:ch==='爸'?null:window.KP_HANZI_MEDIA_RECORDINGS?.[ch],
+          recordingUrl:ch==='爸'?'games/hanzi-station/town/assets/ba4-301.688.mp3':null,scene,
           strokes:item.strokes,medians:item.medians,review:scope.reviewCharacters?.includes(ch)};
       }).filter(Boolean);
     },
