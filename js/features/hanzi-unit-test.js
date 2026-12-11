@@ -11,15 +11,48 @@
  const shuffle=arr=>{const result=arr.slice();for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result};
  const add=(tag,cls,text,parent=body)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;parent.append(n);return n};
  const button=(label,fn,cls='')=>{const n=add('button','kp351-action '+cls,label);n.type='button';n.onclick=fn;return n};
- // Isolated prompts for the mini-test only; lesson/workshop audio is untouched.
- const promptFiles=new Map([['见','jian4'],['再','zai4'],['起','qi3']]);
- function quizAudio(launch,char,onEnd,onError){
-   const file=promptFiles.get(char);
-   if(!file)return launch(char,onEnd,onError);
-   const key='quiz:'+char, bank=window.KP_HANZI_MEDIA_RECORDINGS;
-   if(!bank)return launch(char,onEnd,onError);
-   bank[key]='/assets/audio/hanzi-quiz/301.678/'+file+'.mp3';
-   return launch(key,onEnd,onError);
+ // Historic quiz speech used the same Mandarin voice selected in the course.
+ // Do not replace a usable course voice with the older bundled quiz recordings.
+ const explicitReadings=new Map([
+   ['乐',{pinyin:'yuè',speech:'月',file:'yue4'}],
+   ['兴',{pinyin:'xìng',speech:'姓',file:'xing4'}],
+   ['便',{pinyin:'pián',speech:'骈',file:'pian2'}],
+   ['个',{pinyin:'gè',speech:'各',file:'ge4'}]
+ ]);
+ function quizAudio(launch,item,onEnd,onError){
+   const explicit=explicitReadings.get(item.char);
+   const reading=explicit?.pinyin===item.pinyin?explicit:null;
+   const bank=window.KP_HANZI_MEDIA_RECORDINGS;
+   let active=true,stopSpeech,stopMedia;
+   let sourceKey=item.char;
+   if(reading&&bank){
+     sourceKey='quiz679:'+item.char;
+     bank[sourceKey]='/assets/audio/hanzi-quiz/301.679/'+reading.file+'.mp3';
+   }
+   const finish=cb=>{if(active){active=false;cb();}};
+   const fallback=()=>{
+     if(!active)return;
+     try{stopMedia=launch(sourceKey,()=>finish(onEnd),()=>finish(onError));}
+     catch(_){finish(onError);}
+   };
+   try{
+     const synth=window.speechSynthesis,session=window.KP_AUDIO_SESSION;
+     const voices=synth?.getVoices?.()||[];
+     // If a handset exposes voices, only select Mandarin Simplified. When
+     // Safari hasn't enumerated them yet, ask for zh-CN just as the course does.
+     const canSpeak=synth&&session?.speakMandarinWithRecovery&&
+       (!voices.length||voices.some(v=>/^zh[-_](CN|Hans)/i.test(v.lang)));
+     if(canSpeak)stopSpeech=session.speakMandarinWithRecovery(reading?.speech||item.char,{
+       rate:.66,onStart:()=>{},onResult:({failure,started})=>{
+         if(!active)return;
+         if(!failure)finish(onEnd);
+         else if(!started)fallback();
+         else finish(onError);
+       }
+     });
+     else fallback();
+   }catch(_){fallback();}
+   return ()=>{active=false;stopSpeech?.();stopMedia?.();};
  }
  const answerKey=q=>q.type==='pinyin'?q.item.pinyin:q.type==='stroke'?String(q.stroke+1):q.item.char;
  const normalize=value=>{
@@ -152,7 +185,7 @@
          stopQuizAudio?.();
          if(window.KP_HANZI_QUIZ_AUDIO){
            status.textContent='';
-           stopQuizAudio=quizAudio(window.KP_HANZI_QUIZ_AUDIO,q.item.char,()=>{},()=>{
+           stopQuizAudio=quizAudio(window.KP_HANZI_QUIZ_AUDIO,q.item,()=>{},()=>{
              status.textContent='音声を再生できませんでした。もう一度お試しください。';
            });
          }else play(q.item.char);
@@ -184,8 +217,14 @@
    const display=add('div','kp351-stimulus');
    if(q.type==='listen'){
      const audio=add('button','kp351-audio','🔊',display);audio.type='button';audio.setAttribute('aria-label','発音を聞く');
-     const others=shuffle(entries.filter(x=>x.char!==q.item.char)).map(x=>x.char);
-     choices(shuffle([q.item.char,...others].slice(0,3)),q.item.char,q);
+     // A listening question must never have two identically pronounced answers.
+     const distinct=new Set([normalize(q.item.pinyin)]);
+     const others=shuffle(entries).filter(x=>{
+       const sound=normalize(x.pinyin);
+       if(x.char===q.item.char||distinct.has(sound))return false;
+       distinct.add(sound);return true;
+     }).slice(0,2).map(x=>x.char);
+     choices(shuffle([q.item.char,...others]),q.item.char,q);
      const launch=window.KP_HANZI_QUIZ_AUDIO;
      if(launch){
        const options=body.querySelectorAll('.kp351-options button');
@@ -194,7 +233,7 @@
        options.forEach(option=>{option.disabled=true;});
        audio.onclick=()=>{
          stopQuizAudio?.();audio.disabled=true;status.textContent='音声を再生しています…';
-         stopQuizAudio=quizAudio(launch,q.item.char,()=>{
+         stopQuizAudio=quizAudio(launch,q.item,()=>{
            heard=true;audio.disabled=false;status.textContent='';
            options.forEach(option=>{option.disabled=false;});
          },()=>{
