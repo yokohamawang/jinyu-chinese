@@ -282,6 +282,7 @@
     if(!entry(ch))return;
     if(state.character&&state.character!==ch&&!state.returnTo)state.returnTo=state.character;
     state.character=ch;
+    window.KP_HANZI_MAIN_STORY?.show(window.KP_HANZI_SCOPE,ch);
     const i=HANZI_LESSONS.findIndex(x=>x.char===ch);
     render(i);undoHistory=[];pendingTrace=null;resetTraceNotice();updateUndo();updateNavigation();
     if(stage)selectStage(stage);

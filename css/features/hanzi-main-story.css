@@ -1,0 +1,15 @@
+/* Illustrated context in the native lesson only; never insert into dialogs. */
+.kp684-main-story[hidden],.kp684-main-story [hidden],body.focus-write .kp684-main-story{display:none!important}
+.kp684-main-story{margin:0 auto 12px;max-width:690px;overflow:hidden;color:#244e42;background:#fbf8ec;border:1px solid #d2dfd1;border-radius:20px;box-shadow:0 4px 12px #3f614916;text-align:left}
+.kp684-main-art{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:2.05;background:#e2ebe0}
+.kp684-main-art .kp684-main-image{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center 48%;max-width:none}
+.kp684-main-art[data-reel] .kp684-main-image{inset:auto;width:300%;height:400%;top:calc(-100% * var(--kp684-y));left:calc(-100% * var(--kp684-x));object-fit:fill}
+.kp684-main-cast{position:absolute;inset:7% 16% 0;display:block;width:68%;height:93%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 6px #1d30294d)}
+.kp684-main-badge{position:absolute;left:10px;top:9px;padding:4px 9px;color:#fff;background:#163d35e8;border-radius:99px;font-size:12px;font-weight:800}
+.kp684-main-clock{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;filter:drop-shadow(1px 2px 2px #351b07a0)}
+.kp684-main-story figcaption{padding:9px 13px 10px;line-height:1.45;}
+.kp684-main-line{font-size:clamp(17px,4.8vw,21px);font-weight:750;line-height:1.5;color:#24483e;}
+.kp684-main-line rt{font-size:.65em;font-weight:650;color:#4c6659;}
+.kp684-main-line em{padding:0 .09em;color:#155548;font-style:normal;background:#d8edde;border-radius:.16em}
+.kp684-main-roman{display:block;font-size:14px;line-height:1.4;color:#4c6659;}
+.kp684-main-ja{display:block;margin-top:4px;font-size:14px;color:#4f6255;}
