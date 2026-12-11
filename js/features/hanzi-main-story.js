@@ -56,6 +56,8 @@
    });
   }
   active=data;
+  fig.querySelector('.kp684-main-badge').textContent=scope.reviewCharacters?.includes(ch)
+    ? '復習 · 漢字を使う場面':'漢字を使う場面';
   art.toggleAttribute('data-reel',!!data.tile);
   if(data.tile){art.style.setProperty('--kp684-x',String(data.tile[0]));art.style.setProperty('--kp684-y',String(data.tile[1]));}
   load(image,data.src);

@@ -307,6 +307,9 @@
   const quizPanel=quiz.querySelector('.kp316-quiz-panel');
   const quizChoices=$('kp316Choices');
   const quizPrompt=$('kp316QuizPrompt');
+  const readProgress=document.createElement('span');
+  readProgress.className='kp686-recognition-progress';readProgress.hidden=true;
+  quiz.querySelector('.kp316-quiz-head strong').after(readProgress);
   const choosePicturePrompt='意味に合う絵を選んでね';
   let wrongChoices=0,readingAdvance=null;
   function cancelReadingAdvance(){
@@ -338,6 +341,11 @@
   function openQuiz(){
     cancelReadingAdvance();
     const right=state.character,bank=semanticBank();
+    readProgress.hidden=!document.body.classList.contains('kp685-main-study');
+    if(!readProgress.hidden){
+      readProgress.textContent=(index()+1)+' / '+scoped().length;
+      readProgress.setAttribute('aria-label',scoped().length+'問中'+(index()+1)+'問目');
+    }
     if(!entry(right))return;
     const theme=window.KP_HANZI_UNIT_ENTRIES||[];
     const anchor=(theme.find(e=>(e.character_sequence||[]).includes(right))||
@@ -513,7 +521,7 @@
     // Restoring a historical pass must not finish a route-launched retake.
     if(window.KP_HANZI_UNIT_TEST?.isOpen?.()||
        (lesson.hasAttribute('data-route-quiz')&&!passConfirmedHere))return;
-    if(window.KP_HANZI_SCOPE?.stationPreview||!unitIsReady()||!unitTestPassed||finishPending||finishedHere)return;
+    if(window.KP_HANZI_SCOPE?.testUnlocked||window.KP_HANZI_SCOPE?.stationPreview||!unitIsReady()||!unitTestPassed||finishPending||finishedHere)return;
     const completedLesson=activeLesson();
     finishPending=true;
     const status=$('kp350SaveStatus'),close=$('kp350FinishClose');
@@ -567,6 +575,7 @@
   }
   // Navigation must wait for queued stage writes before rebuilding the lesson tree.
   window.KP_HANZI_LESSON_FLUSH=async()=>{
+    if(window.KP_HANZI_SCOPE?.testUnlocked)return true;
     try{
       await saves;
       if(pendingTown.length&&!await savePendingTown())return false;
@@ -644,6 +653,11 @@
     const existing=state.completed.get(char)||new Set();
     const isNewStage=!existing.has(n);
     if(isNewStage){existing.add(n);state.completed.set(char,existing);}
+    if(window.KP_HANZI_SCOPE?.testUnlocked){
+      // Test mode shows feedback in this view only; never write verified stages.
+      updateUnitProgress();
+      return;
+    }
     // Guest stages must be visible to the lesson tree as soon as verified.
     // Do not depend on a later navigation/flush to persist volatile progress.
     syncGuestStages();
@@ -705,7 +719,7 @@
     if(total>0&&strokeIndex===total)markStage(2);
   }).observe(strokeCounter,{childList:true,characterData:true,subtree:true});
   async function restoreStages(){
-    const scope=window.KP_HANZI_SCOPE,unit=scope?.unitId;if(!unit)return;
+    const scope=window.KP_HANZI_SCOPE,unit=scope?.unitId;if(!unit||scope.testUnlocked)return;
     try{
       const client=await window.KP_ACCOUNT_API?.getClient?.();const auth=client?(await client.auth.getUser()).data:null;
       const guest=!auth?.user;
