@@ -103,7 +103,7 @@ if(fourth){
  $('#result-title').textContent='また会うことばを届けた！';
 }
 let mode='home',queue=[],idx=0,locked=false,errors=new Map(),results=[],serial=0,voiceTimeout=0,nextId=0,landId=0,run=-1;
-let stopSpeech=null,reviewRows=null,voiceReady=false;
+let stopSpeech=null,reviewRows=null,voiceReady=false,listenTapAfter=0;
 const waitReview=new URLSearchParams(location.search).has('review')&&window.parent!==window;
 const profileKey=station||'01';
 const story=!custom&&!waitReview&&Object.hasOwn(storyProfiles,profileKey)?storyProfiles[profileKey]:null;
@@ -283,9 +283,9 @@ function speak(type,{automatic=false,after=null,last=null,answer=false}={}){
  });
  if(my===serial)stopSpeech=cancel;
 }
-function advance(expected){
+function advance(expected,{readFromAnswer=false}={}){
  if(mode!=='round'||!locked||idx!==expected)return;
- stampArrival(queue[idx]);idx++;render();
+ stampArrival(queue[idx]);idx++;render({readFromAnswer});
 }
 function clearStep(){stopAudio();clearTimeout(landId);clearTimeout(nextId);locked=false;$('#flight').classList.remove('run');for(const h of houses)h.classList.remove('hit','active');}
 function start(){
@@ -300,8 +300,8 @@ function visibleProgress(){
  const strip=$('#pips');strip.replaceChildren();strip.style.gridTemplateColumns='repeat('+queue.length+',1fr)';
  for(let i=0;i<queue.length;i++){const e=document.createElement('i');e.className= i<idx?'done':i===idx?'active':'';strip.append(e);}
 }
-function render(){
- clearStep();
+function render({readFromAnswer=false}={}){
+ clearStep();listenTapAfter=readFromAnswer?performance.now()+200:0;
  if(idx>=queue.length){finish();return;}
  const q=queue[idx],d=current(),listen=q.type==='listen',pic=$('#clue'),hear=$('#hear');
  shownAnswer=false;paintPinyin();if(storyMode)storyImage(custom?'intro':story.intro);
@@ -315,14 +315,17 @@ function render(){
  visibleProgress();const list=$('#choices');list.replaceChildren();
  for(const k of randomize(order)){const b=document.createElement('button');b.type='button';b.lang='zh-Hans';b.dataset.word=k;b.textContent=listen?words[k].label:(words[k].fill||words[k].label);b.onclick=()=>choose(k,b);list.append(b);}
  const h=houses.find(e=>e.dataset.stop===q.key);h?.classList.add('active');
- if(voiceReady||(custom&&!listen))speak(listen?'word':'full',{automatic:true});
+ if(readFromAnswer){
+  $('#delivery').textContent='✓ 正解！';$('#delivery').classList.add('good');
+ }
+ if(readFromAnswer||voiceReady||(custom&&!listen))speak(listen?'word':'full',{automatic:true});
  else if(idx===0)$('#hinttext').textContent=listen?'まず「ことばを聞く」を押してね。':'まず「文を聞く」を押してね。';
 }
 function stampArrival(q){
  const h=houses.find(x=>x.dataset.stop===q?.key);h?.classList.add('lit','hit');if(q?.type==='context')h?.classList.add('read');
 }
 function choose(picked,button){
- if(locked||mode!=='round')return;
+ if(locked||mode!=='round'||performance.now()<listenTapAfter)return;
  if(picked!==key()){
   errors.set(key(),1+(errors.get(key())||0));
   queue[idx].missed=true;reviewEvent(queue[idx],'miss',picked);
@@ -335,6 +338,14 @@ function choose(picked,button){
  const cue=story?.cue[q.key];
  const frame=q.type==='context'?story?.context[q.key]?.[q.variant??0]:cue?.[0];
  locked=true;
+ // A transition timer is not a reliable playback gesture on mobile.
+ // Only adjacent listen questions in main adapted lessons can move now.
+ // Keep the same prompt player and show the result on the next question.
+ if(custom&&!reviewRows&&q.type==='listen'&&queue[expected+1]?.type==='listen'){
+  results.push(q);emit('kp-first-stage',{stage:1,char:d.character});
+  advance(expected,{readFromAnswer:true});
+  return;
+ }
  // Start whole-sentence speech directly in the choice's user gesture, before
  // rendering the answer or launching delivery effects. Last and other replies
  // follow the same speech path.
