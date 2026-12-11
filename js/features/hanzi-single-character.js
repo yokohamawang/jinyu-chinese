@@ -486,7 +486,7 @@
     try{
       await saves;
       const already=window.KP_HANZI_PROGRESS?.completed()?.has(activeLesson());
-      if(already){finishedHere=true;unitFinish.hidden=true;updateUnitProgress();return;}
+      if(already){finishedHere=true;unitFinish.hidden=true;updateUnitProgress();if(lesson.hasAttribute('data-route-quiz'))returnToHanziRoute();return;}
       const synced=await syncVerifiedFirstUnit();
       if(!synced){
         unitFinish.hidden=false;
@@ -706,13 +706,20 @@
         const reviewOnly=Array.isArray(scope.reviewRows);
         if(!unitIsReady()&&!scope.testUnlocked&&!reviewOnly){
           const missing=scoped().filter(ch=>![1,2,3].every(n=>state.completed.get(ch)?.has(n)));
+          returnToHanziRoute();
           showDailyToast('先に '+missing.join('・')+' の学習を終えよう');
           return;
         }
         taskPopup.hidden=true;quiz.hidden=true;overlay.hidden=true;
         resetModeSelection();
-        window.KP_HANZI_UNIT_TEST?.open?.(scoped(),{lessonId:activeLesson(),lessonTitle:reviewOnly?'まちがい復習':lessonLabel(),previewOnly:scope.testUnlocked,reviewOnly,reviewRows:scope.reviewRows,resumeCorrected:scope.resumeCorrected,onExit:scope.themeTest?returnToHanziRoute:undefined});
-      }).catch(error=>console.warn('[Koepanda] lesson test entry failed',error));
+        window.KP_HANZI_UNIT_TEST?.open?.(scoped(),{lessonId:activeLesson(),lessonTitle:reviewOnly?'まちがい復習':lessonLabel(),previewOnly:scope.testUnlocked,reviewOnly,reviewRows:scope.reviewRows,resumeCorrected:scope.resumeCorrected,onExit:returnToHanziRoute});
+      }).catch(error=>{
+        console.warn('[Koepanda] lesson test entry failed',error);
+        if(window.KP_HANZI_SCOPE===scope){
+          returnToHanziRoute();
+          showDailyToast('テストを開けませんでした。もう一度お試しください。');
+        }
+      });
     }
   }
   // Intercept the old unit-wide recognition autostart; preserve legacy routes outside units.

@@ -75,7 +75,8 @@
    stopQuizAudio?.();
    popup.hidden=true;
    awaitingWriting=false;
-   onExit?.();
+   hideAnswerFeedback();
+   const leave=onExit;onExit=undefined;leave?.();
  }
  popup.querySelector('#kp351Close').onclick=exitTest;
  function makeQuestions(){
@@ -300,7 +301,7 @@
      body.replaceChildren();add('h3','kp351-title','記録を読み込めませんでした');
      button('もう一度確認する',recoverCorrectedTest,'primary');
    }finally{
-     saving=false;button('戻る',()=>{popup.hidden=true});
+     saving=false;button(onExit?'単元一覧へ戻る':'戻る',exitTest);
    }
  }
  async function result(){
@@ -349,6 +350,6 @@
      if(entries.length!==chars.length||entries.some(e=>!e.pinyin||!Array.isArray(e.strokes)||!e.strokes.length))return;
      hideAnswerFeedback();subtitle.textContent=options.lessonTitle||'今日の漢字';previewOnly=!!options.previewOnly;reviewOnly=!!options.reviewOnly;reviewRows=options.reviewRows||[];onExit=options.onExit;popup.hidden=false;
      if(options.resumeCorrected&&reviewOnly&&!previewOnly)void recoverCorrectedTest();else intro();
-   },close(){stopQuizAudio?.();popup.hidden=true;awaitingWriting=false},isWriting:()=>awaitingWriting,isOpen:()=>!popup.hidden||awaitingWriting
+   },close(){stopQuizAudio?.();popup.hidden=true;awaitingWriting=false;hideAnswerFeedback();onExit=undefined},isWriting:()=>awaitingWriting,isOpen:()=>!popup.hidden||awaitingWriting
  };
 })();
