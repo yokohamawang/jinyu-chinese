@@ -597,7 +597,7 @@
       const fixedSingles={'什':'games/exam-support/pre4-name-lesson/pinyin-human/clean615/shen2.mp3?v=301.615'};
       const fixedByReading={
         '乐/yuè':'games/hanzi-station/town/assets/yue4-301.693.mp3',
-        '晚/wǎn':'games/hanzi-station/town/assets/wan3-301.696.mp3',
+        '晚/wǎn':'games/hanzi-station/town/assets/wan3-301.698.mp3',
         '去/qù':'games/hanzi-station/town/assets/qu4-301.694.mp3',
         '也/yě':'games/hanzi-station/town/assets/ye3-301.697.mp3'
       };
