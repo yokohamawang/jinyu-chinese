@@ -11,6 +11,16 @@
  const shuffle=arr=>{const result=arr.slice();for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result};
  const add=(tag,cls,text,parent=body)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;parent.append(n);return n};
  const button=(label,fn,cls='')=>{const n=add('button','kp351-action '+cls,label);n.type='button';n.onclick=fn;return n};
+ // Isolated prompts for the mini-test only; lesson/workshop audio is untouched.
+ const promptFiles=new Map([['见','jian4'],['再','zai4'],['起','qi3']]);
+ function quizAudio(launch,char,onEnd,onError){
+   const file=promptFiles.get(char);
+   if(!file)return launch(char,onEnd,onError);
+   const key='quiz:'+char, bank=window.KP_HANZI_MEDIA_RECORDINGS;
+   if(!bank)return launch(char,onEnd,onError);
+   bank[key]='/assets/audio/hanzi-quiz/301.678/'+file+'.mp3';
+   return launch(key,onEnd,onError);
+ }
  const answerKey=q=>q.type==='pinyin'?q.item.pinyin:q.type==='stroke'?String(q.stroke+1):q.item.char;
  const normalize=value=>{
    // Accept both tone marks (nǐ) and numbered Hanyu pinyin (ni3).
@@ -142,7 +152,7 @@
          stopQuizAudio?.();
          if(window.KP_HANZI_QUIZ_AUDIO){
            status.textContent='';
-           stopQuizAudio=window.KP_HANZI_QUIZ_AUDIO(q.item.char,()=>{},()=>{
+           stopQuizAudio=quizAudio(window.KP_HANZI_QUIZ_AUDIO,q.item.char,()=>{},()=>{
              status.textContent='音声を再生できませんでした。もう一度お試しください。';
            });
          }else play(q.item.char);
@@ -184,7 +194,7 @@
        options.forEach(option=>{option.disabled=true;});
        audio.onclick=()=>{
          stopQuizAudio?.();audio.disabled=true;status.textContent='音声を再生しています…';
-         stopQuizAudio=launch(q.item.char,()=>{
+         stopQuizAudio=quizAudio(launch,q.item.char,()=>{
            heard=true;audio.disabled=false;status.textContent='';
            options.forEach(option=>{option.disabled=false;});
          },()=>{
