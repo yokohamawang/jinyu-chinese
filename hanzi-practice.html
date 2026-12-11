@@ -290,7 +290,6 @@ $('#speak').onclick=playHanziPronunciation;function showToast(message){$('#toast
  }
   window.KP_HANZI_MARK_UNIT_COMPLETE=async unitId=>{if(isTestUnlocked()||!data.units.some(u=>u.unit_id===unitId))return false;const saved=await window.KP_HANZI_PROGRESS?.markComplete(unitId);if(saved)renderRoute();return !!saved};window.addEventListener('koepandaDevModeChanged',()=>renderRoute());window.addEventListener('kp-hanzi-progress-changed',()=>renderRoute());window.addEventListener('storage',event=>{if(event.key==='koepandaDevUnlock12')renderRoute()});
   function startUnit(u, chosen){
-   const explicitStation=!!chosen;
    const entries=data.vocabulary_entries.filter(e=>e.unit_id===u.unit_id);
    const characters=[...new Set(entries.flatMap(e=>e.character_sequence||[]))];
    const launch=selection=>{
@@ -305,16 +304,24 @@ $('#speak').onclick=playHanziPronunciation;function showToast(message){$('#toast
      const studyCharacters=reviewCharacters.length&&selection.newChars?.length
        ? [...selection.newChars,...reviewCharacters] : selection?.chars||characters;
      window.KP_HANZI_SCOPE={unitId:u.unit_id,title:u.title_ja,characters:studyCharacters,reviewCharacters,
-       lessonId:selection?.lessonId||null,lessonTitle:selection?.lessonTitle||'',themeCharacters:characters,launchTest:!!selection?.launchTest,themeTest:!!selection?.themeTest,testUnlocked:isTestUnlocked(),townReviews:selection?.townReviews,reviewRows:selection?.reviewRows,resumeCorrected:!!selection?.resumeCorrected};
+       modernMain:!!selection&&!selection.launchTest&&!selection.reviewRows,lessonId:selection?.lessonId||null,lessonTitle:selection?.lessonTitle||'',themeCharacters:characters,launchTest:!!selection?.launchTest,themeTest:!!selection?.themeTest,testUnlocked:isTestUnlocked(),townReviews:selection?.townReviews,reviewRows:selection?.reviewRows,resumeCorrected:!!selection?.resumeCorrected};
      const routeQuiz=!!selection?.launchTest;
      route.hidden=!routeQuiz;route.inert=routeQuiz;
      learning.toggleAttribute('data-route-quiz',routeQuiz);
      learning.hidden=false;document.body.classList.toggle('pre4-map-mode',routeQuiz);
      document.getElementById('pre4LessonProgress').textContent=u.title_ja+(selection?' · '+selection.lessonTitle:'');
      renderEntry();window.dispatchEvent(new CustomEvent('kp:open-hanzi-recognition'));
-     if(explicitStation&&window.KP_HANZI_TOWN_REVIEW?.supports(selection?.lessonId)&&!selection.launchTest&&!selection.reviewRows){
-       window.KP_HANZI_FIRST_STATION?.open({townReviews:selection.townReviews,
+     if(window.KP_HANZI_SCOPE.modernMain){
+       const ready=window.KP_HANZI_FIRST_STATION?.open({townReviews:selection.townReviews,
          onTest:()=>startUnit(u,{...selection,townReviews:undefined,launchTest:true})});
+       if(!ready){
+         document.body.classList.add('kp-first-active');
+         const notice=document.createElement('div');notice.className='kp-first';notice.setAttribute('role','status');
+         notice.textContent='教習を読み込めませんでした。';
+         const back=document.createElement('button');back.textContent='学習ロードに戻る';back.type='button';
+         back.onclick=()=>{notice.remove();document.body.classList.remove('kp-first-active');document.getElementById('backToPre4Route').click()};
+         notice.append(back);route.after(notice);
+       }
      }
    };
    if(!chosen&&window.KP_HANZI_LESSON_PLAN){const group=window.KP_HANZI_LESSON_PLAN.split(characters,u.unit_id)[0];chosen={...group,lessonTitle:window.KP_HANZI_LESSON_PLAN.stationLabel(group),lessonIndex:0};}
@@ -459,4 +466,4 @@ $('#speak').onclick=playHanziPronunciation;function showToast(message){$('#toast
  soundToggle.onclick=()=>setSoundEnabled(!soundEnabled);document.getElementById('rgAudio').onclick=()=>playTargetCharacter();
   next.onclick=()=>{if(!answered||index+1>=round.length)return;index++;render()};document.getElementById('rgReplayRound').onclick=()=>{index=0;render()};document.getElementById('rgGoStroke').onclick=()=>{game.hidden=true;document.body.style.overflow='';setStudyStep(2)};window.addEventListener('kp:open-hanzi-recognition',openGame);
 })();
-</script><script src="./js/features/hanzi-completion.js?v=10.108.301.359"></script><script src="./js/36-fixed-home-back-102.js?v=10.108.301.102"></script><link rel="stylesheet" href="./css/features/hanzi-single-character.css?v=301.555"><link rel="stylesheet" href="./css/features/hanzi-main-story.css?v=301.686"><script src="./js/features/hanzi-main-story-map.js?v=301.684"></script><script src="./js/features/hanzi-main-story.js?v=301.686"></script><script src="./js/features/hanzi-single-character.js?v=301.686"></script><link rel="stylesheet" href="./css/features/hanzi-unit-test.css?v=10.108.301.362"><script src="./js/features/hanzi-unit-test.js?v=301.681"></script><link rel="stylesheet" href="./css/features/hanzi-lesson-plan.css?v=10.108.301.390"><script src="./js/features/hanzi-lesson-plan.js?v=301.599"></script><link rel="stylesheet" href="./css/features/hanzi-first-station.css?v=301.557"><script src="./js/features/hanzi-town-review.js?v=301.575"></script><script src="./js/features/hanzi-first-station.js?v=301.677"></script></body></html>
+</script><script src="./js/features/hanzi-completion.js?v=10.108.301.359"></script><script src="./js/36-fixed-home-back-102.js?v=10.108.301.102"></script><link rel="stylesheet" href="./css/features/hanzi-single-character.css?v=301.555"><script src="./js/features/hanzi-main-story-map.js?v=301.684"></script><script src="./js/features/hanzi-single-character.js?v=301.687"></script><link rel="stylesheet" href="./css/features/hanzi-unit-test.css?v=10.108.301.362"><script src="./js/features/hanzi-unit-test.js?v=301.681"></script><link rel="stylesheet" href="./css/features/hanzi-lesson-plan.css?v=10.108.301.390"><script src="./js/features/hanzi-lesson-plan.js?v=301.599"></script><link rel="stylesheet" href="./css/features/hanzi-first-station.css?v=301.557"><script src="./js/features/hanzi-town-review.js?v=301.575"></script><script src="./js/features/hanzi-first-station.js?v=301.687"></script></body></html>

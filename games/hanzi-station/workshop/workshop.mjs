@@ -4,10 +4,12 @@ import {bank as thirdBank} from './bank-station-three.mjs?v=301.568';
 import {bank as fourthBank} from './bank-station-four.mjs?v=301.575';
 const station=new URLSearchParams(location.search).get('station');
 const second=station==='02',third=station==='03',fourth=station==='04';
-const bank=fourth?fourthBank:third?thirdBank:second?secondBank:firstBank;
+const requested=new URLSearchParams(location.search).get('deck')||'';
+const custom=/^pre4-u\d{2}-l\d{2}$/.test(requested);
+let bank=fourth?fourthBank:third?thirdBank:second?secondBank:firstBank;
 import {judge} from './geometry.mjs';
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
-const chars=fourth?[
+let chars=fourth?[
  {char:'起',tail:'床',pinyin:'qǐ',hint:'起きる',key:'qi3'},
  {char:'再',tail:'见',pinyin:'zài',hint:'また',key:'zai'},
  {char:'见',tail:'面',pinyin:'jiàn',hint:'会う',key:'jian'}
@@ -178,7 +180,21 @@ $('#stay').onclick=()=>dialog.close();$('#discard').onclick=()=>{dialog.close();
 addEventListener('pagehide',stopAudio);
 if(embedded){
  document.documentElement.classList.add('embedded');
- start();
+ if(custom){
+  $('#lobby').hidden=true;
+  addEventListener('message',e=>{
+   const d=e.data;if(e.origin!==location.origin||e.source!==parent||d?.type!=='kp687-deck'||d.lessonId!==requested||!Array.isArray(d.rows)||d.rows.length!==3)return;
+   if(d.rows.some(row=>!/^\p{Script=Han}$/u.test(row.char)||!row.strokes?.length||row.medians?.length!==row.strokes.length))return;
+   bank=Object.fromEntries(d.rows.map(row=>[row.char,{strokes:row.strokes,medians:row.medians.map(line=>line.map(([x,y])=>[x,900-y]))}]));
+   chars=d.rows.map(row=>({char:row.char,tail:'',pinyin:row.py,hint:row.meaning,key:''}));
+   document.title=d.title+'の漢字工房 | KoePanda';
+   $('.gold-label').textContent=d.title;
+   all('.front-signs span').forEach((el,i)=>el.textContent=chars[i]?.char||'');
+   start();
+   parent.postMessage({type:'kp687-deck-ready'},location.origin);
+  },false);
+  parent.postMessage({type:'kp687-deck-request',view:'workshop',lessonId:requested},location.origin);
+ }else start();
  const measure=()=>window.parent.postMessage({type:'kp-first-lesson-size',height:Math.ceil(app.getBoundingClientRect().height)},location.origin);
  new ResizeObserver(measure).observe(app);
  // The parent shows the original quiz entry when all three verified stages are ready.

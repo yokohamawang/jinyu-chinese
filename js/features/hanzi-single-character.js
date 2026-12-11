@@ -284,7 +284,6 @@
     cancelReadingAdvance();
     if(state.character&&state.character!==ch&&!state.returnTo)state.returnTo=state.character;
     state.character=ch;
-    window.KP_HANZI_MAIN_STORY?.show(window.KP_HANZI_SCOPE,ch);
     const i=HANZI_LESSONS.findIndex(x=>x.char===ch);
     render(i);undoHistory=[];pendingTrace=null;resetTraceNotice();updateUndo();updateNavigation();
     if(stage)selectStage(stage);
@@ -307,45 +306,14 @@
   const quizPanel=quiz.querySelector('.kp316-quiz-panel');
   const quizChoices=$('kp316Choices');
   const quizPrompt=$('kp316QuizPrompt');
-  const readProgress=document.createElement('span');
-  readProgress.className='kp686-recognition-progress';readProgress.hidden=true;
-  quiz.querySelector('.kp316-quiz-head strong').after(readProgress);
   const choosePicturePrompt='意味に合う絵を選んでね';
   let wrongChoices=0,readingAdvance=null;
   function cancelReadingAdvance(){
     clearTimeout(readingAdvance);readingAdvance=null;
   }
-  function queueReadingAdvance(){
-    const scope=window.KP_HANZI_SCOPE;
-    if(!document.body.classList.contains('kp685-main-study')||scope?.launchTest)return;
-    const character=state.character,question=selectedMeaning;
-    cancelReadingAdvance();
-    readingAdvance=setTimeout(()=>{
-      readingAdvance=null;
-      if(window.KP_HANZI_SCOPE!==scope||quiz.hidden||state.stage!==1||
-         state.character!==character||selectedMeaning!==question||!state.answered||
-         window.KP_HANZI_UNIT_TEST?.isOpen?.())return;
-      const next=scoped()[index()+1];
-      if(next){
-        switchCharacter(next,1);
-        if(!quiz.hidden) $('kp316QuizClose').focus({preventScroll:true});
-      }else{
-        // Finish this activity, not the station: stroke and tracing are still separate.
-        quiz.hidden=true;overlay.hidden=true;
-        document.body.classList.remove('kp316-read');resetModeSelection();
-        stageButton(1).focus({preventScroll:true});
-        showDailyToast('認読が終わりました。');
-      }
-    },1200);
-  }
   function openQuiz(){
     cancelReadingAdvance();
     const right=state.character,bank=semanticBank();
-    readProgress.hidden=!document.body.classList.contains('kp685-main-study');
-    if(!readProgress.hidden){
-      readProgress.textContent=(index()+1)+' / '+scoped().length;
-      readProgress.setAttribute('aria-label',scoped().length+'問中'+(index()+1)+'問目');
-    }
     if(!entry(right))return;
     const theme=window.KP_HANZI_UNIT_ENTRIES||[];
     const anchor=(theme.find(e=>(e.character_sequence||[]).includes(right))||
@@ -441,7 +409,6 @@
     quizPrompt.dataset.result='correct';
     quizPrompt.textContent='正解！ '+selectedMeaning.word+' · '+selectedMeaning.meaning;
     markStage(1);
-    queueReadingAdvance();
   }
   let saves=Promise.resolve(),lastSaveError=null,finishPending=false,finishedHere=false,unitTestPassed=false,unitTestScore=0,passConfirmedHere=false;
   let dailySteps=new Map(),todayChars=new Set(),dailyToastTimer=null,lastPracticeDay='';
@@ -617,11 +584,24 @@
       pendingTown.splice(0,batch.length);if(!pendingTown.length)pendingTownOwner=undefined;return true;
     }).catch(error=>{console.warn('[Koepanda] town review not saved',error);return false;});
   }
+  const modernStudy=scope=>scope?.modernMain||window.KP_HANZI_TOWN_REVIEW?.supports(scope?.lessonId);
   window.KP_HANZI_FIRST_STUDY={
-    ready:()=>window.KP_HANZI_TOWN_REVIEW?.supports(window.KP_HANZI_SCOPE?.lessonId)&&unitIsReady(),
+    ready:()=>modernStudy(window.KP_HANZI_SCOPE)&&unitIsReady(),
+    deck(scope){
+      if(scope!==window.KP_HANZI_SCOPE||!scope?.modernMain)return [];
+      const id=/^pre4-u(\d{2})-l(\d{2})$/.exec(scope.lessonId||'');
+      const scenes=id&&window.KP_HANZI_MAIN_STORY_MAP?.[id[1]+'-'+id[2]];
+      return scope.characters.map(ch=>{
+        const item=entry(ch),scene=scenes?.[ch];
+        if(!item?.medians?.length||!scene)return null;
+        return {char:ch,py:item.pinyin,meaning:String(item.meaning||'').split('：')[0],
+          recording:window.KP_HANZI_MEDIA_RECORDINGS?.[ch],scene,
+          strokes:item.strokes,medians:item.medians,review:scope.reviewCharacters?.includes(ch)};
+      }).filter(Boolean);
+    },
     stage(char,n){
       const scope=window.KP_HANZI_SCOPE;
-      if(!window.KP_HANZI_TOWN_REVIEW?.supports(scope?.lessonId)||scope.testUnlocked||scope.townReviews||!scoped().includes(char)||![1,2,3].includes(n))return;
+      if(!modernStudy(scope)||scope.testUnlocked||scope.townReviews||!scoped().includes(char)||![1,2,3].includes(n))return;
       markStage(n,char);
     },
     review(event){
