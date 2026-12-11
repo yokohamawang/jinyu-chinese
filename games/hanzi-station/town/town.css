@@ -72,3 +72,6 @@
 #app.first-scene #round-title {font-size:clamp(15px,4.1vw,19px)}
 #app.first-scene #delivery:empty {display:none}
 #app.first-scene #delivery .story-word {color:#174d40;font-size:1.1em;margin-inline-start:.2em}
+
+/* A small amount of extra height keeps the follow-up gestures in frame. */
+#app.followup-scene #town {aspect-ratio:3.15 / 1}

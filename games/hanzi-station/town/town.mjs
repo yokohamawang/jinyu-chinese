@@ -1,3 +1,4 @@
+import {frames as storyFrames,profiles as storyProfiles} from './story-profiles.mjs?v=301.677';
 import {voiceParts,playTownVoice} from './voice-sequence.mjs?v=301.659';
 import {judge} from './geometry.mjs';
 import {strokes as firstStrokes} from './writing-data.mjs';
@@ -99,26 +100,19 @@ if(fourth){
 let mode='home',queue=[],idx=0,locked=false,errors=new Map(),results=[],serial=0,voiceTimeout=0,nextId=0,landId=0,run=-1;
 let stopSpeech=null,reviewRows=null,voiceReady=false;
 const waitReview=new URLSearchParams(location.search).has('review')&&window.parent!==window;
-const firstScene=(!station||station==='01')&&!waitReview;
-const storyFrames={
- arrival:['arrival','校門で小音と友だちが出会います。'],
- greeting:['greeting','二人が手を振ってあいさつします。'],
- thanks:['thanks','ノートを受け取った小音がお礼を言います。']
-};
-const storyWords={
- greeting:{word:'你好',py:'nǐ hǎo',audio:'nihao.mp3'},
- thanks:{word:'谢谢你',py:'xièxie nǐ',audio:'xiexieni.mp3'}
-};
-const storyAudio=firstScene?new Audio():null;
+const profileKey=station||'01';
+const story=!waitReview&&Object.hasOwn(storyProfiles,profileKey)?storyProfiles[profileKey]:null;
+const storyMode=Boolean(story);
+const storyAudio=storyMode?new Audio():null;
 let stopStoryAudio=null;
 function storyImage(frame){
- if(!firstScene)return;
+ if(!storyMode)return;
  const img=$('#first-story-art'),[file,scene]=storyFrames[frame];
  img.classList.remove('reveal');
  if(img.dataset.frame!==frame){
-  img.src='assets/first-story/'+file+'.webp';
+  img.src='assets/'+file+'.webp';
   img.dataset.frame=frame;
-  if(frame!=='arrival'){void img.offsetWidth;img.classList.add('reveal');}
+  if(frame!==story.intro){void img.offsetWidth;img.classList.add('reveal');}
  }
  img.hidden=false;
  $('#town').setAttribute('aria-label',scene);
@@ -132,21 +126,24 @@ function playStoryWord(word,after){
  audio.addEventListener('ended',end);
  audio.addEventListener('error',end);
  // Existing, fixed Mandarin clips. Advance safely if the browser cannot play one.
- audio.src='../post/audio/sentences-zh/'+word.audio;
+ audio.src='../post/audio/'+word.audio;
  timer=setTimeout(end,3500);
  audio.play().catch(end);
 }
-if(firstScene){
+if(storyMode){
  app.classList.add('first-scene');
+ if(profileKey!=='01')app.classList.add('followup-scene');
  $('#town').setAttribute('role','img');
- storyImage('arrival');
- for(const frame of ['greeting','thanks']){const img=new Image();img.src='assets/first-story/'+storyFrames[frame][0]+'.webp';}
- $('#home .eyebrow').textContent='小音の一日 · 校門で';
- $('#title').textContent='友だちに会ったよ。';
- $('#home h1 + p').textContent='音を聞いて漢字を選ぼう。小音と一緒にあいさつしたり、お礼を言ったりしよう。';
+ storyImage(story.intro);
+ const assetKeys=new Set([...Object.values(story.cue).map(([frame])=>frame),...Object.values(story.context).flat()]);
+ for(const frame of assetKeys){const img=new Image();img.src='assets/'+storyFrames[frame][0]+'.webp';}
+ const [eyebrow,title,summary,resultTitle]=story.home;
+ $('#home .eyebrow').textContent=eyebrow;
+ $('#title').textContent=title;
+ $('#home h1 + p').textContent=summary;
  $('#start').textContent='練習をはじめる';
  $('#done .eyebrow').textContent='練習クリア';
- $('#result-title').textContent='あいさつとお礼ができた！';
+ $('#result-title').textContent=resultTitle;
 }
 const emit=(type,detail={})=>{if(window.parent!==window)window.parent.postMessage({type,...detail},location.origin);};
 function reviewEvent(q,action,wrong){
@@ -159,8 +156,8 @@ function state(which){
  mode=which;app.dataset.mode=which;
  for(const el of ['home','round','done','write'])$('#'+el).hidden=which!==el;
  $('#back').hidden=which==='home';$('#caption').hidden=which!=='home';
- $('#back').textContent=which==='write'?'結果へ戻る':firstScene?'はじめに戻る':'町へ戻る';
- if(which==='home')storyImage('arrival');
+ $('#back').textContent=which==='write'?'結果へ戻る':storyMode?'はじめに戻る':'町へ戻る';
+ if(which==='home'&&storyMode)storyImage(story.intro);
  window.scrollTo({top:0,left:0,behavior:'instant'});
 }
 function stopAudio(options){
@@ -250,14 +247,14 @@ function render(){
  clearStep();
  if(idx>=queue.length){finish();return;}
  const q=queue[idx],d=current(),listen=q.type==='listen',pic=$('#clue'),hear=$('#hear');
- shownAnswer=false;paintPinyin();storyImage('arrival');
- $('#prompt').dataset.type=q.type;$('#stage').textContent=reviewRows?'まちがい復習':listen?(firstScene?'音と漢字':'絵と音'):(firstScene?'会話':'会話で届ける');
- $('#round-title').textContent=listen?'聞こえた漢字を選ぼう。':firstScene?'空欄に入る漢字を選ぼう。':'ことばを入れて、カードを届けよう。';
+ shownAnswer=false;paintPinyin();if(storyMode)storyImage(story.intro);
+ $('#prompt').dataset.type=q.type;$('#stage').textContent=reviewRows?'まちがい復習':listen?(storyMode?'音と漢字':'絵と音'):(storyMode?'会話':'会話で届ける');
+ $('#round-title').textContent=listen?'聞こえた漢字を選ぼう。':storyMode?'空欄に入る漢字を選ぼう。':'ことばを入れて、カードを届けよう。';
  $('#delivery').textContent='';$('#delivery').classList.remove('good');
  $('#hinttext').textContent=listen?'ことばを一つ選んでね。':'空欄に入ることばを選ぼう。';
  $('#hint').disabled=false;$('#hint').hidden=false;hear.hidden=false;hear.disabled=false;hear.style.visibility='';resetReadControls();
- pic.hidden=!listen||firstScene;
- if(listen&&!firstScene){pic.src=picture(q.key);pic.alt=second||third||fourth?pictureHint[q.key]:'';}
+ pic.hidden=!listen||storyMode;
+ if(listen&&!storyMode){pic.src=picture(q.key);pic.alt=second||third||fourth?pictureHint[q.key]:'';}
  visibleProgress();const list=$('#choices');list.replaceChildren();
  for(const k of randomize(order)){const b=document.createElement('button');b.type='button';b.lang='zh-Hans';b.dataset.word=k;b.textContent=listen?words[k].label:(words[k].fill||words[k].label);b.onclick=()=>choose(k,b);list.append(b);}
  const h=houses.find(e=>e.dataset.stop===q.key);h?.classList.add('active');
@@ -278,7 +275,8 @@ function choose(picked,button){
  }
  const q=queue[idx],d=current(),expected=idx,final=expected===queue.length-1;
  const revealStarted=performance.now();
- const frame=q.key==='xie'?'thanks':'greeting';
+ const cue=story?.cue[q.key];
+ const frame=q.type==='context'?story?.context[q.key]?.[q.variant??0]:cue?.[0];
  locked=true;
  // Start whole-sentence speech directly in the choice's user gesture, before
  // rendering the answer or launching delivery effects. Last and other replies
@@ -291,7 +289,7 @@ function choose(picked,button){
   }});
  }else{
   stopAudio();resetReadControls();
-  if(firstScene)playStoryWord(storyWords[frame],started=>{nextId=setTimeout(()=>advance(expected),Math.max(180,1550-(performance.now()-started)));});
+  if(storyMode)playStoryWord(cue[1],started=>{nextId=setTimeout(()=>advance(expected),Math.max(180,1550-(performance.now()-started)));});
   else nextId=setTimeout(()=>advance(expected),1240);
  }
  $('#hear').disabled=true;$('#hint').disabled=true;
@@ -302,14 +300,14 @@ function choose(picked,button){
  else if(q.type==='listen')emit('kp-first-stage',{stage:1,char:d.character});
  if(q.type==='context'){
   shownAnswer=true;paintPinyin();$('#hint').hidden=true;
-  $('#hinttext').textContent=firstScene?'文を聞いてみよう。':final?'さいごの手紙を届けよう。':'配達が終わると、次の手紙へ進みます。';
+  $('#hinttext').textContent=storyMode?'文を聞いてみよう。':final?'さいごの手紙を届けよう。':'配達が終わると、次の手紙へ進みます。';
  }
- $('#delivery').textContent=q.type==='context'?(firstScene?'✓ 正解！':'✓ とどいた！'):'✓ '+d.label+' '+d.py;$('#delivery').classList.add('good');
- if(firstScene){
+ $('#delivery').textContent=q.type==='context'?(storyMode?'✓ 正解！':'✓ とどいた！'):'✓ '+d.label+' '+d.py;$('#delivery').classList.add('good');
+ if(storyMode){
   storyImage(frame);
   if(q.type==='listen'){
-   const w=storyWords[frame],span=document.createElement('span');
-   span.className='story-word';span.lang='zh-Hans';span.textContent=w.word+' · '+w.py;
+   const w=cue[1],span=document.createElement('span');
+   span.className='story-word';span.lang='zh-Hans';span.textContent=w.text+' · '+w.py;
    $('#delivery').replaceChildren(document.createTextNode('✓ '+d.label+' '+d.py+'　→'),span);
   }
  }
@@ -328,7 +326,7 @@ function finish(){
   $('#result-copy').textContent=queue.some(q=>q.missed)?'まちがえた問題は、復習に残ります。':'できた問題は、訂正済みになります。';
   $('#tickets').replaceChildren();return;
  }
- $('#result-copy').textContent=fourth?'「見」ではなく簡体字の「见」。再见を使ってまた会う約束ができたね。':third?'「对不起」や「再见」が言えたね。あいさつで、また会う約束をしよう。':second?'「不客气」や「客人」を使って、案内所のお手伝いができたね。':firstScene?'「你好」と「谢谢」を、友だちに会ったときのことばとして使えたね。':'三軒に手紙が届きました。絵と音、会話、どちらでもことばを使えたね。';
+ $('#result-copy').textContent=storyMode?story.home[4]:fourth?'「見」ではなく簡体字の「见」。再见を使ってまた会う約束ができたね。':third?'「对不起」や「再见」が言えたね。あいさつで、また会う約束をしよう。':second?'「不客气」や「客人」を使って、案内所のお手伝いができたね。':'三軒に手紙が届きました。絵と音、会話、どちらでもことばを使えたね。';
  const t=$('#tickets');t.replaceChildren();
  for(const k of order){const d=words[k],x=document.createElement('div'),b=document.createElement('b'),p=document.createElement('span');b.lang='zh-Hans';b.textContent=d.label;p.textContent=d.py+' · '+d.meaning;x.append(b,p);t.append(x);}
  writing=[...order].sort((a,b)=>(errors.get(b)||0)-(errors.get(a)||0))[0];
@@ -342,13 +340,13 @@ $('#hint').onclick=()=>{
  if(isContext()){
   $('#hinttext').textContent='文のヒント：'+phrase()[2];
   speak('hint');
- }else $('#hinttext').textContent=(firstScene?'字の意味：':'絵の意味：')+current().meaning;
+ }else $('#hinttext').textContent=(storyMode?'字の意味：':'絵の意味：')+current().meaning;
 };
 $('#hear').onclick=()=>{
  if(mode!=='round')return;
  if(!locked)speak(isContext()?'full':'word');
 };
-$('#back').onclick=()=>{if(mode==='write'){draw=null;$('#live').replaceChildren();finish();return;}if(mode==='round'&&!window.confirm(firstScene?'今回の練習をやめて、はじめに戻りますか？':'今回の配達をやめて、町へ戻りますか？'))return;clearStep();houses.forEach(h=>h.classList.remove('lit','read'));$('#town').classList.remove('win');state('home');};
+$('#back').onclick=()=>{if(mode==='write'){draw=null;$('#live').replaceChildren();finish();return;}if(mode==='round'&&!window.confirm(storyMode?'今回の練習をやめて、はじめに戻りますか？':'今回の配達をやめて、町へ戻りますか？'))return;clearStep();houses.forEach(h=>h.classList.remove('lit','read'));$('#town').classList.remove('win');state('home');};
 function svg(tag,attrs){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;}
 const path=p=>p.map(([x,y],i)=>(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)).join(' ');
 const line=(points,live=false)=>svg('path',{d:path(points),class:'ink'+(live?' live':'')});
@@ -393,7 +391,7 @@ board.onpointerup=e=>{
  $('#write-status').textContent=lines.length===target.length?'配達印ができました！':'✓ '+lines.length+'画目。';
 };
 addEventListener('pagehide',stopAudio);
-if(!firstScene)for(const k of order){const im=new Image();im.src=picture(k);}
+if(!storyMode)for(const k of order){const im=new Image();im.src=picture(k);}
 
 if(window.parent!==window){
  document.documentElement.classList.add('embedded');
