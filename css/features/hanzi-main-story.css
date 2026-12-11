@@ -13,3 +13,84 @@
 .kp684-main-line em{padding:0 .09em;color:#155548;font-style:normal;background:#d8edde;border-radius:.16em}
 .kp684-main-roman{display:block;font-size:14px;line-height:1.4;color:#4c6659;}
 .kp684-main-ja{display:block;margin-top:4px;font-size:14px;color:#4f6255;}
+
+/* Compact station view. Scope only to native study stations with a story;
+   the original four stations, route, writing dialog and tests keep their UI. */
+body.kp685-main-study:not(.focus-write) .app {
+  --kp685-rule:#c2d8ca;--kp685-paper:#fbfcf5;--kp685-green:#185a50;
+  padding-top:max(6px,env(safe-area-inset-top));overflow-anchor:none;
+}
+body.kp685-main-study:not(.focus-write) .app > .top {display:none!important}
+body.kp316-active.kp685-main-study:not(.focus-write) .pre4-learning-nav {
+  display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;
+  grid-template-rows:auto!important;gap:10px!important;align-items:center!important;
+  min-height:54px!important;margin:0 0 8px!important;padding:4px 8px!important;
+  border:1px solid var(--kp685-rule);border-radius:14px;background:var(--kp685-paper);
+}
+body.kp316-active.kp685-main-study:not(.focus-write) #backToPre4Route {
+  grid-column:1!important;grid-row:1!important;justify-self:start!important;
+  min-height:44px!important;min-width:0!important;padding:0 9px!important;margin:0!important;
+  width:auto!important;transform:none!important;white-space:nowrap;
+  font-size:13px!important;color:var(--kp685-green)!important;
+  border-radius:10px!important;background:#e7f3eb!important;box-shadow:none!important;
+}
+body.kp316-active.kp685-main-study:not(.focus-write) #pre4LessonProgress {
+  grid-column:2!important;grid-row:1!important;justify-self:start!important;text-align:left!important;
+  margin:0!important;padding:0!important;font-size:clamp(15px,4.15vw,19px)!important;
+  line-height:1.26!important;color:#194b42!important;
+}
+body.kp316-active.kp685-main-study:not(.focus-write) .pre4-learning-nav .kp330-nav-teacher {
+  display:none!important;
+}
+body.kp685-main-study .kp684-main-story {
+  max-width:none;margin:0 0 8px;border-radius:14px;background:var(--kp685-paper);
+  border-color:var(--kp685-rule);box-shadow:none;
+}
+body.kp685-main-study .kp684-main-art {
+  height:clamp(92px,19svh,126px);aspect-ratio:auto;
+}
+body.kp685-main-study .kp684-main-art[data-picture-error] {display:none}
+body.kp685-main-study .kp684-main-art[data-reel] .kp685-scene-frame {
+  position:absolute;inset-inline:0;top:50%;transform:translateY(-50%);
+  aspect-ratio:45 / 22;
+}
+/* A short banner crops the frame, not the proportions of its illustration. */
+body.kp685-main-study .kp684-main-art[data-reel] .kp685-scene-frame:has(.kp684-main-clock:not([hidden])) {
+  transform:translateY(var(--kp685-clock-anchor,-50%));
+}
+body.kp685-main-study .kp684-main-art:not([data-reel]) .kp685-scene-frame {
+  position:absolute;inset:0;
+}
+body.kp685-main-study .kp684-main-art .kp684-main-cast {
+  inset:0 11% 0;width:78%;height:100%;
+}
+body.kp685-main-study .kp684-main-badge {left:8px;top:6px;font-size:11px}
+body.kp685-main-study .kp684-main-story figcaption {padding:5px 10px 7px}
+body.kp685-main-study .kp684-main-line {font-size:clamp(17px,4.7vw,21px);line-height:1.33}
+body.kp685-main-study .kp684-main-roman {font-size:13px;line-height:1.28}
+body.kp685-main-study .kp684-main-ja {margin-top:3px;font-size:13px;line-height:1.32}
+body.kp316-active.kp685-main-study:not(.focus-write) .lesson {
+  grid-template-columns:clamp(64px,19vw,86px) minmax(0,1fr) 46px!important;
+  gap:10px!important;min-height:0!important;margin:0 0 7px!important;padding:8px 11px!important;
+  border-radius:14px!important;background:var(--kp685-paper)!important;
+  border:1px solid var(--kp685-rule)!important;box-shadow:none!important;
+}
+body.kp316-active.kp685-main-study:not(.focus-write) .lesson .hanzi {
+  width:100%!important;height:auto!important;aspect-ratio:1;
+  font-size:clamp(44px,13vw,62px)!important;border-radius:12px!important;
+}
+body.kp316-active.kp685-main-study:not(.focus-write) .lesson .reading {
+  font-size:clamp(20px,6vw,27px)!important;
+}
+body.kp316-active.kp685-main-study:not(.focus-write) .lesson .meaning {
+  font-size:15px!important;line-height:1.35!important;
+}
+body.kp316-active.kp685-main-study:not(.focus-write) .lesson #speak {
+  width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;
+}
+body.kp316-active.kp685-main-study:not(.focus-write) :is(.kp316-character-nav,.progress) {
+  margin:7px 0!important;gap:6px!important;
+}
+body.kp316-active.kp685-main-study:not(.focus-write) .progress .phase {
+  min-height:44px!important;border-radius:12px!important;font-size:14px!important;padding:3px!important;
+}

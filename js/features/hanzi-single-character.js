@@ -248,6 +248,7 @@
     [1,2,3].forEach(n=>{stageButton(n).classList.remove('on');stageButton(n).setAttribute('aria-pressed','false')});
   }
   function selectStage(n){
+    cancelReadingAdvance();
     clearTimeout(window.koepandaPraiseTimer);
     resetTraceNotice();
     state.stage=n;
@@ -280,6 +281,7 @@
   }
   function switchCharacter(ch,stage=1){
     if(!entry(ch))return;
+    cancelReadingAdvance();
     if(state.character&&state.character!==ch&&!state.returnTo)state.returnTo=state.character;
     state.character=ch;
     window.KP_HANZI_MAIN_STORY?.show(window.KP_HANZI_SCOPE,ch);
@@ -306,8 +308,35 @@
   const quizChoices=$('kp316Choices');
   const quizPrompt=$('kp316QuizPrompt');
   const choosePicturePrompt='意味に合う絵を選んでね';
-  let wrongChoices=0;
+  let wrongChoices=0,readingAdvance=null;
+  function cancelReadingAdvance(){
+    clearTimeout(readingAdvance);readingAdvance=null;
+  }
+  function queueReadingAdvance(){
+    const scope=window.KP_HANZI_SCOPE;
+    if(!document.body.classList.contains('kp685-main-study')||scope?.launchTest)return;
+    const character=state.character,question=selectedMeaning;
+    cancelReadingAdvance();
+    readingAdvance=setTimeout(()=>{
+      readingAdvance=null;
+      if(window.KP_HANZI_SCOPE!==scope||quiz.hidden||state.stage!==1||
+         state.character!==character||selectedMeaning!==question||!state.answered||
+         window.KP_HANZI_UNIT_TEST?.isOpen?.())return;
+      const next=scoped()[index()+1];
+      if(next){
+        switchCharacter(next,1);
+        if(!quiz.hidden) $('kp316QuizClose').focus({preventScroll:true});
+      }else{
+        // Finish this activity, not the station: stroke and tracing are still separate.
+        quiz.hidden=true;overlay.hidden=true;
+        document.body.classList.remove('kp316-read');resetModeSelection();
+        stageButton(1).focus({preventScroll:true});
+        showDailyToast('認読が終わりました。');
+      }
+    },1200);
+  }
   function openQuiz(){
+    cancelReadingAdvance();
     const right=state.character,bank=semanticBank();
     if(!entry(right))return;
     const theme=window.KP_HANZI_UNIT_ENTRIES||[];
@@ -404,6 +433,7 @@
     quizPrompt.dataset.result='correct';
     quizPrompt.textContent='正解！ '+selectedMeaning.word+' · '+selectedMeaning.meaning;
     markStage(1);
+    queueReadingAdvance();
   }
   let saves=Promise.resolve(),lastSaveError=null,finishPending=false,finishedHere=false,unitTestPassed=false,unitTestScore=0,passConfirmedHere=false;
   let dailySteps=new Map(),todayChars=new Set(),dailyToastTimer=null,lastPracticeDay='';
@@ -748,7 +778,7 @@
   };
   $('kp316Close').onclick=()=>{overlay.hidden=true;quiz.hidden=false;state.answered=false;openQuiz()};
   $('kp316Retry').onclick=()=>{overlay.hidden=true;openQuiz()};
-  $('kp316QuizClose').onclick=()=>{quiz.hidden=true;overlay.hidden=true;resetModeSelection()};
+  $('kp316QuizClose').onclick=()=>{cancelReadingAdvance();quiz.hidden=true;overlay.hidden=true;resetModeSelection()};
   const closeStrokePopup=()=>{
     if(taskPopup.hidden)return;
     // Hide the modal first: a touch must not fall through to the canvas.
@@ -780,6 +810,7 @@
     e.stopImmediatePropagation();const ch=scoped()[index()+delta];if(ch)switchCharacter(ch,state.stage);
   },true);
   window.addEventListener('kp:leave-hanzi-lesson',()=>{
+    cancelReadingAdvance();
     document.body.classList.remove('kp316-active','focus-write');
     quiz.hidden=true;
     overlay.hidden=true;
