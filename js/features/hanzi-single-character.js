@@ -599,7 +599,8 @@
         '乐/yuè':'games/hanzi-station/town/assets/yue4-301.693.mp3',
         '晚/wǎn':'games/hanzi-station/town/assets/wan3-301.698.mp3',
         '去/qù':'games/hanzi-station/town/assets/qu4-301.694.mp3',
-        '也/yě':'games/hanzi-station/town/assets/ye3-301.697.mp3'
+        '也/yě':'games/hanzi-station/town/assets/ye3-301.697.mp3',
+        '小/xiǎo':'games/exam-support/pre4-name-lesson/pinyin-human/clean615/xiao3.mp3?v=301.615'
       };
       const listenContexts={
         '们':{url:'assets/audio/pre4-glossary/checked-word-54b1-4eec.mp3',
