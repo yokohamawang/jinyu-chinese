@@ -595,6 +595,7 @@
       const standalone={'爸':'ba4-301.689','朋':'peng2-301.689','妈':'ma1-301.689','医':'yi1-301.690','老':'lao3-301.690','师':'shi1-301.690','日':'ri4-301.691','本':'ben3-301.691','人':'ren2-301.691','中':'zhong1-301.691','国':'guo2-301.691','咱':'zan2-301.691'};
       // Reuse the pronunciation course's isolated shén for 什么, not the device's default shí for 什.
       const fixedSingles={'什':'games/exam-support/pre4-name-lesson/pinyin-human/clean615/shen2.mp3?v=301.615'};
+      const musicYue='games/hanzi-station/town/assets/yue4-301.693.mp3';
       const listenContexts={
         '们':{url:'assets/audio/pre4-glossary/checked-word-54b1-4eec.mp3',
              prompt:'「咱＿」の最後の漢字を選ぼう。'}
@@ -602,10 +603,13 @@
       return scope.characters.map(ch=>{
         const item=entry(ch),scene=scenes?.[ch];
         if(!item?.medians?.length||!scene?.audio||Array.from(scene.zh).length!==scene.ruby?.length)return null;
+        // Anchor the multiple reading to this lesson's example, not an OS voice or a homophone string.
+        const glyphIndex=Array.from(scene.zh).indexOf(ch);
+        const isolated=ch==='乐'&&scene.ruby[glyphIndex]==='yuè'?musicYue:fixedSingles[ch];
         return {char:ch,py:item.pinyin,meaning:String(item.meaning||'').split('：')[0],
-          recording:fixedSingles[ch]||standalone[ch]||listenContexts[ch]?null:window.KP_HANZI_MEDIA_RECORDINGS?.[ch],
-          recordingUrl:fixedSingles[ch]||listenContexts[ch]?.url||(standalone[ch]?'games/hanzi-station/town/assets/'+standalone[ch]+'.mp3':null),
-          listenPrompt:listenContexts[ch]?.prompt||null,fixedRecording:!!fixedSingles[ch],scene,
+          recording:isolated||standalone[ch]||listenContexts[ch]?null:window.KP_HANZI_MEDIA_RECORDINGS?.[ch],
+          recordingUrl:isolated||listenContexts[ch]?.url||(standalone[ch]?'games/hanzi-station/town/assets/'+standalone[ch]+'.mp3':null),
+          listenPrompt:listenContexts[ch]?.prompt||null,fixedRecording:!!isolated,scene,
           strokes:item.strokes,medians:item.medians,review:scope.reviewCharacters?.includes(ch)};
       }).filter(Boolean);
     },
