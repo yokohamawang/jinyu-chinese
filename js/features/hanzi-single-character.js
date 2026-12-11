@@ -605,7 +605,8 @@
         '米/mǐ':'games/hanzi-station/town/assets/mi3-301.705.wav',
         '买/mǎi':'games/hanzi-station/town/assets/mai3-301.706.wav',
         '音/yīn':'games/hanzi-station/town/assets/yin1-301.706.wav',
-        '语/yǔ':'assets/audio/course-134/yu3.wav'
+        '语/yǔ':'assets/audio/course-134/yu3.wav',
+        '起/qǐ':'games/hanzi-station/town/assets/qi3-301.709.wav'
       };
       const listenContexts={
         '们':{url:'assets/audio/pre4-glossary/checked-word-54b1-4eec.mp3',

@@ -11,9 +11,9 @@ import {bank as fourthStrokes} from '../workshop/bank-station-four.mjs?v=301.575
 const params=new URLSearchParams(location.search);
 const station=params.get('station'),requested=params.get('deck')||'';
 const custom=/^pre4-u\d{2}-l\d{2}$/.test(requested);
-const customVoice=custom?new Audio():null;
 let deckLoaded=false;
 const second=station==='02',third=station==='03',fourth=station==='04';
+const customVoice=custom||third?new Audio():null;
 const strokes=fourth?fourthStrokes:third?thirdStrokes:second?secondStrokes:firstStrokes;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const firstWords={
@@ -232,11 +232,12 @@ function speak(type,{automatic=false,after=null,last=null,answer=false}={}){
   after?.({failure,started,failurePath});
  }
  const word=words[q.key];
- if(custom){
+ const fixedEarlyQi=third&&!reviewRows&&type==='word'&&word.character==='起';
+ if(custom||fixedEarlyQi){
   // Town always uses its matching source recording in the adaptable stations.
   // For full sentences use the original complete line, including the blank.
   const full=type!=='word'&&type!=='hint';
-  const clip=full?word.scene.audio:word.recordingUrl;
+  const clip=fixedEarlyQi?'games/hanzi-station/town/assets/qi3-301.709.wav':full?word.scene.audio:word.recordingUrl;
   const href=clip?new URL('../../../'+clip,location.href).href:
     !full&&word.recording?'data:audio/mpeg;base64,'+word.recording:'';
   function playStatic(started,done,failed){
@@ -253,7 +254,7 @@ function speak(type,{automatic=false,after=null,last=null,answer=false}={}){
   voiceTimeout=setTimeout(()=>end(true,'recording-timeout'),full?7500:8500);
   // Complete sentence recordings and neutral-tone cues in real words are not
   // substituted. Bare syllables use the very same route as the chapter quiz.
-  const shared=!full&&!word.listenPrompt&&!word.fixedRecording&&window.parent!==window
+  const shared=!fixedEarlyQi&&!full&&!word.listenPrompt&&!word.fixedRecording&&window.parent!==window
     ? window.parent.KP_HANZI_UNIT_TEST?.playLearningPrompt : null;
   if(shared)stopSpeech=shared({char:word.character,pinyin:word.py},{
     onStart,onEnd:()=>end(),onError:()=>end(true,'single-audio'),playStatic
