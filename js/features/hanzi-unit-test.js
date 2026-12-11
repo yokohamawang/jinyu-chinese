@@ -19,7 +19,7 @@
    ['便',{pinyin:'pián',speech:'骈',file:'pian2'}],
    ['个',{pinyin:'gè',speech:'各',file:'ge4'}]
  ]);
- function quizAudio(launch,item,onEnd,onError){
+ function quizAudio(launch,item,onEnd,onError,onStart=()=>{}){
    const explicit=explicitReadings.get(item.char);
    const reading=explicit?.pinyin===item.pinyin?explicit:null;
    const bank=window.KP_HANZI_MEDIA_RECORDINGS;
@@ -43,7 +43,7 @@
      const canSpeak=synth&&session?.speakMandarinWithRecovery&&
        (!voices.length||voices.some(v=>/^zh[-_](CN|Hans)/i.test(v.lang)));
      if(canSpeak)stopSpeech=session.speakMandarinWithRecovery(reading?.speech||item.char,{
-       rate:.66,onStart:()=>{},onResult:({failure,started})=>{
+       rate:.66,onStart,onResult:({failure,started})=>{
          if(!active)return;
          if(!failure)finish(onEnd);
          else if(!started)fallback();
@@ -342,6 +342,15 @@
 
  }
  window.KP_HANZI_UNIT_TEST={
+   // Town uses this same Mandarin voice and polyphone mapping for bare prompts.
+   // The quiz itself still calls the original function with its original fallback.
+   playLearningPrompt(item,{onStart,onEnd,onError,playStatic}){
+     const launch=window.KP_HANZI_QUIZ_AUDIO;
+     if(!launch||!item?.char)return playStatic(onStart,onEnd,onError);
+     return quizAudio((key,done,fail)=>key.startsWith('quiz679:')
+       ? launch(key,done,fail)
+       : playStatic(onStart,done,fail),item,onEnd,onError,onStart);
+   },
    open(chars,options={}){
      if(saving||!Array.isArray(chars)||chars.length<3)return;
      originalPass=null;immediateReview=false;alreadyPassed=!!options.alreadyPassed;

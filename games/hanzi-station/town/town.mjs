@@ -234,15 +234,26 @@ function speak(type,{automatic=false,after=null,last=null,answer=false}={}){
   const clip=full?word.scene.audio:word.recordingUrl;
   const href=clip?new URL('../../../'+clip,location.href).href:
     !full&&word.recording?'data:audio/mpeg;base64,'+word.recording:'';
-  if(!href){end(true,'recording-missing');return;}
-  customVoice.preload='auto';customVoice.playsInline=true;
-  customVoice.onplaying=onStart;
-  customVoice.onended=()=>end();
-  customVoice.onerror=()=>end(true,'recording-load');
-  if(customVoice.src!==href)customVoice.src=href;
-  else customVoice.currentTime=0;
-  voiceTimeout=setTimeout(()=>end(true,'recording-timeout'),full?7500:2800);
-  try{customVoice.play().catch(e=>end(true,e?.name==='NotAllowedError'?'autoplay-blocked':'recording-play'));}catch(_){end(true,'recording-play');}
+  function playStatic(started,done,failed){
+   if(!href){failed();return;}
+   customVoice.preload='auto';customVoice.playsInline=true;
+   customVoice.onplaying=started;
+   customVoice.onended=done;
+   customVoice.onerror=failed;
+   if(customVoice.src!==href)customVoice.src=href;
+   else customVoice.currentTime=0;
+   try{customVoice.play().catch(failed);}catch(_){failed();}
+   return ()=>{customVoice.onplaying=customVoice.onended=customVoice.onerror=null;customVoice.pause();};
+  }
+  voiceTimeout=setTimeout(()=>end(true,'recording-timeout'),full?7500:8500);
+  // Complete sentence recordings and neutral-tone cues in real words are not
+  // substituted. Bare syllables use the very same route as the chapter quiz.
+  const shared=!full&&!word.listenPrompt&&window.parent!==window
+    ? window.parent.KP_HANZI_UNIT_TEST?.playLearningPrompt : null;
+  if(shared)stopSpeech=shared({char:word.character,pinyin:word.py},{
+    onStart,onEnd:()=>end(),onError:()=>end(true,'single-audio'),playStatic
+  });
+  else playStatic(onStart,()=>end(),()=>end(true,'recording-play'));
   return;
  }
  const parts=voiceParts(type,word,word.lines[q.variant??0]);
@@ -290,7 +301,7 @@ function render(){
  const q=queue[idx],d=current(),listen=q.type==='listen',pic=$('#clue'),hear=$('#hear');
  shownAnswer=false;paintPinyin();if(storyMode)storyImage(custom?'intro':story.intro);
  $('#prompt').dataset.type=q.type;$('#stage').textContent=reviewRows?'まちがい復習':listen?(storyMode?'音と漢字':'絵と音'):(storyMode?'会話':'会話で届ける');
- $('#round-title').textContent=listen?'聞こえた漢字を選ぼう。':storyMode?'空欄に入る漢字を選ぼう。':'ことばを入れて、カードを届けよう。';
+ $('#round-title').textContent=listen?(custom&&d.listenPrompt?d.listenPrompt:'聞こえた漢字を選ぼう。'):storyMode?'空欄に入る漢字を選ぼう。':'ことばを入れて、カードを届けよう。';
  $('#delivery').textContent='';$('#delivery').classList.remove('good');
  $('#hinttext').textContent=listen?'ことばを一つ選んでね。':'空欄に入ることばを選ぼう。';
  $('#hint').disabled=false;$('#hint').hidden=false;hear.hidden=false;hear.disabled=false;hear.style.visibility='';resetReadControls();
@@ -475,7 +486,7 @@ if(window.parent!==window){
     const take=(start,end)=>a.slice(start,end).flatMap((glyph,j)=>/\p{Script=Han}/u.test(glyph)?[syllables[start+j]||'']:[]);
     const key='c'+i;
     words[key]={label:row.char,character:row.char,meaning:row.meaning,py:row.py,
-      x:[23,49,74.5][i],scene:row.scene,recording:row.recording,recordingUrl:row.recordingUrl,
+      x:[23,49,74.5][i],scene:row.scene,recording:row.recording,recordingUrl:row.recordingUrl,listenPrompt:row.listenPrompt,
       lines:[[a.slice(0,n).join(''),a.slice(n+1).join(''),row.scene.ja]]};
     reading[key]=[[take(0,n),[syllables[n]||row.py],take(n+1,a.length)]];
    }
