@@ -96,8 +96,9 @@ body.focus-write .animation-hint{max-width:calc(100% - 24px);white-space:nowrap;
   .rg-card .rg-pinyin{min-height:22px;margin-top:5px;font-size:18px;line-height:1.2}
   .reading-game .rg-options{width:78%;margin:0 auto 4px;gap:6px}
 }
-/* Route quizzes keep the map in view. The quiz's writing pad is a separate modal. */
-#pre4Learning[data-route-quiz],body.focus-write.kp316-active #pre4Learning[data-route-quiz]{display:none!important}
+/* A visible route must not expose any of the legacy lesson's sibling panels.
+   The quiz and its writing pad are separate dialogs, outside .app. */
+#pre4Route:not([hidden]) ~ :is(.pre4-entry-trigger,#pre4Learning,.lesson,.character-nav,.kp316-shell,.progress,#kp350UnitProgress,.board,.controls,.kp316-next,.tip){display:none!important}
 </style>
 <script src="./js/audio-session.js?v=10.108.301.386"></script>
 <script src="./js/features/course-narration-index.js?v=301.603"></script>
@@ -294,7 +295,7 @@ $('#speak').onclick=playHanziPronunciation;function showToast(message){$('#toast
      const routeQuiz=!!selection?.launchTest;
      route.hidden=!routeQuiz;route.inert=routeQuiz;
      learning.toggleAttribute('data-route-quiz',routeQuiz);
-     learning.hidden=false;document.body.classList.remove('pre4-map-mode');
+     learning.hidden=false;document.body.classList.toggle('pre4-map-mode',routeQuiz);
      document.getElementById('pre4LessonProgress').textContent=u.title_ja+(selection?' · '+selection.lessonTitle:'');
      renderEntry();window.dispatchEvent(new CustomEvent('kp:open-hanzi-recognition'));
      if(explicitStation&&window.KP_HANZI_TOWN_REVIEW?.supports(selection?.lessonId)&&!selection.launchTest&&!selection.reviewRows){
