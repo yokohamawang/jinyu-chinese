@@ -612,7 +612,9 @@
         const glyphIndex=Array.from(scene.zh).indexOf(ch);
         // Hear the standalone 一 (yī); the full 一张票 sentence keeps yì.
         const stationSingle=scope.lessonId==='pre4-u03-l02'&&ch==='一'
-          ? 'games/hanzi-station/town/assets/yi1-301.700.wav' : null;
+          ? 'games/hanzi-station/town/assets/yi1-301.700.wav'
+          // Reuse the pronunciation course's complete recorded wǔ.
+          : scope.lessonId==='pre4-u03-l08'&&ch==='五' ? 'assets/audio/course-134/wu3.wav' : null;
         const isolated=stationSingle||fixedByReading[ch+'/'+scene.ruby[glyphIndex]]||fixedSingles[ch];
         return {char:ch,py:item.pinyin,meaning:String(item.meaning||'').split('：')[0],
           recording:isolated||standalone[ch]||listenContexts[ch]?null:window.KP_HANZI_MEDIA_RECORDINGS?.[ch],
