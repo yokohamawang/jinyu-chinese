@@ -7,7 +7,7 @@
  popup.innerHTML='<div class="kp351-test-card"><header><div><small id="kp353TestLesson">今日の漢字</small><h2>ミニテスト</h2></div><button type="button" id="kp351Close" aria-label="テストを閉じる">×</button></header><div id="kp351TestBody" class="kp351-test-body" aria-live="polite"></div></div>';
  document.body.append(popup);
  const body=popup.querySelector('#kp351TestBody'),subtitle=popup.querySelector('#kp353TestLesson');
- let feedbackOverlay=null,entries=[],questions=[],index=0,score=0,errors=[],corrects=[],locked=false,awaitingWriting=false,writingMistake=false,writingWrongStroke=0,lessonId='',reviewOnly=false,reviewRows=[],saving=false,previewOnly=false,onExit,originalPass=null,immediateReview=false,stopQuizAudio=null;
+ let feedbackOverlay=null,entries=[],questions=[],index=0,score=0,errors=[],corrects=[],locked=false,awaitingWriting=false,writingMistake=false,writingWrongStroke=0,lessonId='',reviewOnly=false,reviewRows=[],saving=false,previewOnly=false,onExit,originalPass=null,immediateReview=false,stopQuizAudio=null,alreadyPassed=false;
  const shuffle=arr=>{const result=arr.slice();for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result};
  const add=(tag,cls,text,parent=body)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;parent.append(n);return n};
  const button=(label,fn,cls='')=>{const n=add('button','kp351-action '+cls,label);n.type='button';n.onclick=fn;return n};
@@ -311,7 +311,7 @@
    if(!saved){body.replaceChildren();add('h3','kp351-title','記録を保存できませんでした');add('p','kp351-description','ログインと通信を確認して、もう一度保存しよう。');button('保存を再試行',result,'primary');return}
    const passed=reviewOnly?saved.correctedPass:score>=passingScore();
    body.replaceChildren();add('div','kp351-mascot',passed?'🎉':'🌱');
-   const title=previewOnly?'テストモードの結果':passed?'合格！ レッスンクリア！':
+   const title=previewOnly?'テストモードの結果':alreadyPassed&&!reviewOnly?'復習テストの結果':passed?'合格！ レッスンクリア！':
      reviewOnly?(errors.length?'もう一度、まちがいを確認しよう':immediateReview?'まちがえた問題を直せたね！':'復習ができました'):'あと少し！ 復習してみよう';
    add('h3','kp351-title',title);
    add('div','kp351-score',score+' / '+questions.length+'問 正解');
@@ -319,7 +319,7 @@
      if(!previewOnly)add('p','kp351-description','まちがえた問題は復習ノートに記録しました。');
      const review=add('div','kp351-review');errors.forEach(e=>add('span','',e.char+' · '+e.type+' · '+e.correct,review));
    }
-   if(passed&&!previewOnly&&!reviewOnly)originalPass={score,total:questions.length};
+   if(passed&&!previewOnly&&!reviewOnly&&!alreadyPassed)originalPass={score,total:questions.length};
    if(errors.length){
      button('まちがえた問題だけ練習',()=>{
        const seen=new Set();
@@ -333,18 +333,18 @@
      },passed?'':'primary');
    }
    if(originalPass)confirmPass(originalPass.score,originalPass.total);
-   else if(passed&&!previewOnly){
+   else if(passed&&!previewOnly&&!alreadyPassed){
      const total=passingScore()===8?10:6;
      confirmPass(total,total);
    }
-   else if(reviewOnly||previewOnly)button(onExit?'単元一覧へ戻る':'戻る',exitTest,errors.length?'':'primary');
+   else if(reviewOnly||previewOnly||alreadyPassed)button(onExit?'単元一覧へ戻る':'戻る',exitTest,errors.length?'':'primary');
    else{button('もう一度チャレンジ',()=>{makeQuestions();renderQuestion()},errors.length?'':'primary');button(onExit?'単元一覧へ戻る':'学習に戻る',exitTest)}
 
  }
  window.KP_HANZI_UNIT_TEST={
    open(chars,options={}){
      if(saving||!Array.isArray(chars)||chars.length<3)return;
-     originalPass=null;immediateReview=false;
+     originalPass=null;immediateReview=false;alreadyPassed=!!options.alreadyPassed;
      lessonId=options.lessonId||'pre4-u01';
      entries=chars.map(char=>{const source=HANZI_LESSONS.find(x=>x.char===char);return source?{char,pinyin:source.pinyin,strokes:source.strokes}:null}).filter(Boolean);
      if(entries.length!==chars.length||entries.some(e=>!e.pinyin||!Array.isArray(e.strokes)||!e.strokes.length))return;

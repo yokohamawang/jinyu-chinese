@@ -404,7 +404,7 @@
     quizPrompt.textContent='正解！ '+selectedMeaning.word+' · '+selectedMeaning.meaning;
     markStage(1);
   }
-  let saves=Promise.resolve(),lastSaveError=null,finishPending=false,finishedHere=false,unitTestPassed=false,unitTestScore=0;
+  let saves=Promise.resolve(),lastSaveError=null,finishPending=false,finishedHere=false,unitTestPassed=false,unitTestScore=0,passConfirmedHere=false;
   let dailySteps=new Map(),todayChars=new Set(),dailyToastTimer=null,lastPracticeDay='';
   function tokyoDay(){
     const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
@@ -473,7 +473,15 @@
     if(writeError)throw writeError;
     return true;
   }
+  function scheduleCompletion(delay){
+    const scope=window.KP_HANZI_SCOPE;
+    if(!scope)return;
+    setTimeout(()=>{if(window.KP_HANZI_SCOPE===scope)void completeFirstUnit();},delay);
+  }
   async function completeFirstUnit(){
+    // Restoring a historical pass must not finish a route-launched retake.
+    if(window.KP_HANZI_UNIT_TEST?.isOpen?.()||
+       (lesson.hasAttribute('data-route-quiz')&&!passConfirmedHere))return;
     if(window.KP_HANZI_SCOPE?.stationPreview||!unitIsReady()||!unitTestPassed||finishPending||finishedHere)return;
     const completedLesson=activeLesson();
     finishPending=true;
@@ -593,7 +601,7 @@
   }
   window.addEventListener('kp-hanzi-unit-test-passed',event=>{
     if(!firstUnitActive()||!unitIsReady()||unitTestPassed||event.detail?.lessonId!==activeLesson())return;
-    unitTestPassed=true;
+    unitTestPassed=true;passConfirmedHere=true;
     unitTestScore=Number(event.detail?.score)||5;
     window.KP_HANZI_UNIT_TEST?.close?.();
     updateUnitProgress();
@@ -666,11 +674,12 @@
     if(total>0&&strokeIndex===total)markStage(2);
   }).observe(strokeCounter,{childList:true,characterData:true,subtree:true});
   async function restoreStages(){
-    const unit=window.KP_HANZI_SCOPE?.unitId;if(!unit)return;
+    const scope=window.KP_HANZI_SCOPE,unit=scope?.unitId;if(!unit)return;
     try{
       const client=await window.KP_ACCOUNT_API?.getClient?.();const auth=client?(await client.auth.getUser()).data:null;
       const guest=!auth?.user;
       const data=guest?{review_checks:window.KP_HANZI_GUEST?.checks(unit)||{}}:(await client.from('course_progress').select('review_checks').eq('user_id',auth.user.id).eq('course_id','hanzi-pre4-course').eq('unit_id',unit).maybeSingle()).data;
+      if(window.KP_HANZI_SCOPE!==scope)return;
       unitTestPassed=!!data?.review_checks?.['unitTest:'+activeLesson()]?.passed_at;
       unitTestScore=Number(data?.review_checks?.['unitTest:'+activeLesson()]?.score)||0;
       const today=tokyoDay();lastPracticeDay=today;
@@ -685,14 +694,14 @@
       });
       updateUnitProgress();
       window.dispatchEvent(new Event('kp:hanzi-stage-updated'));
-      if(unitIsReady()&&unitTestPassed&&!finishedHere)setTimeout(completeFirstUnit,700);
+      if(!lesson.hasAttribute('data-route-quiz')&&unitIsReady()&&unitTestPassed&&!finishedHere)scheduleCompletion(700);
     }catch(e){console.warn('[Koepanda] stage restore unavailable',e)}
   }
   function launch(){
     if(state.legacyTest||!window.KP_HANZI_SCOPE?.characters?.length)return;
     game.hidden=true;document.body.style.overflow='';
     document.body.classList.add('kp316-active');
-    state.returnTo='';state.completed.clear();unitTestPassed=false;unitTestScore=0;finishedHere=false;
+    state.returnTo='';state.completed.clear();unitTestPassed=false;unitTestScore=0;finishedHere=false;passConfirmedHere=false;
     dailySteps=new Map();todayChars=new Set();lastPracticeDay=tokyoDay();dailyToast.hidden=true;
     const restore=restoreStages();
     switchCharacter(scoped()[0],0);
@@ -704,7 +713,7 @@
         if(!firstUnitActive()||window.KP_HANZI_SCOPE!==scope||!scope.launchTest)return;
         scope.launchTest=false;
         const reviewOnly=Array.isArray(scope.reviewRows);
-        if(!unitIsReady()&&!scope.testUnlocked&&!reviewOnly){
+        if(!unitIsReady()&&!unitTestPassed&&!scope.testUnlocked&&!reviewOnly){
           const missing=scoped().filter(ch=>![1,2,3].every(n=>state.completed.get(ch)?.has(n)));
           returnToHanziRoute();
           showDailyToast('先に '+missing.join('・')+' の学習を終えよう');
@@ -712,7 +721,7 @@
         }
         taskPopup.hidden=true;quiz.hidden=true;overlay.hidden=true;
         resetModeSelection();
-        window.KP_HANZI_UNIT_TEST?.open?.(scoped(),{lessonId:activeLesson(),lessonTitle:reviewOnly?'まちがい復習':lessonLabel(),previewOnly:scope.testUnlocked,reviewOnly,reviewRows:scope.reviewRows,resumeCorrected:scope.resumeCorrected,onExit:returnToHanziRoute});
+        window.KP_HANZI_UNIT_TEST?.open?.(scoped(),{lessonId:activeLesson(),lessonTitle:reviewOnly?'まちがい復習':lessonLabel(),previewOnly:scope.testUnlocked,reviewOnly,reviewRows:scope.reviewRows,resumeCorrected:scope.resumeCorrected,alreadyPassed:unitTestPassed,onExit:returnToHanziRoute});
       }).catch(error=>{
         console.warn('[Koepanda] lesson test entry failed',error);
         if(window.KP_HANZI_SCOPE===scope){
@@ -777,6 +786,6 @@
     window.KP_HANZI_UNIT_TEST?.close?.();
   });
   window.addEventListener('kp-account-state-changed',()=>{
-    if(unitIsReady()&&!finishedHere)setTimeout(completeFirstUnit,400);
+    if(unitIsReady()&&!finishedHere)scheduleCompletion(400);
   });
 })();
