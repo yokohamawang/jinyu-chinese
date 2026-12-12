@@ -27,7 +27,9 @@
     if(island===1)return allSingleVowelsComplete();
     if(island===2)return allInitialsComplete();
     if(island===3)return allCompoundVowelsComplete();
-    return false;
+    // Optional mixed practice (island 9) has no pass requirement.
+    var unit={4:'P16',5:'P17',6:'P14',7:'P15',8:'P19',10:'P21'}[island];
+    return unit ? chapterComplete(unit) : false;
   }
 
   function refreshIslandCompletion(){
@@ -579,6 +581,7 @@
   }
   window.addEventListener('koepandaInitialProgressChanged',refreshAfterLessonProgress);
   window.addEventListener('koepandaCompoundProgressChanged',refreshAfterLessonProgress);
+  window.addEventListener('kp-pinyin-chapter-state-changed',refreshIslandCompletion);
 
   window.addEventListener('koepandaVowelProgressChanged',function(){
     refreshIslandCompletion();
@@ -592,7 +595,9 @@
     if(id==='P18')return openLesson({id:'P18',title:'総合練習'},null)===true;
     var stage=null,unit=null;
     course.stages.some(function(candidate){var found=candidate.units.find(function(item){return item.id===id});if(found){stage=candidate;unit=found;return true}return false});
-    if(!unit||!targetForUnit(id)||unitLocked(unit,effectiveStageStatus(stage)))return false;
+    if(!unit||!targetForUnit(id))return false;
+    // The map already offers these islands independently; recent lesson links do the same.
+    if(id!=='P19'&&id!=='P21'&&unitLocked(unit,effectiveStageStatus(stage)))return false;
     return openLesson(unit,null)===true;
   };
   function startRoadmap(){

@@ -1,9 +1,12 @@
 /* The recommended schedule follows the lessons actually available on the course map. */
 (function(){
   'use strict';
+  const vowels=window.KOEPANDA_PINYIN_COURSE?.stages.find(stage=>stage.id==='P1-P2')?.units;
+  const vowelTitle=(id,fallback)=>vowels?.find(unit=>unit.id===id)?.title||fallback;
   const groups=[
     {name:'四声と単母音',goal:'四声の違いを聞き取り、6つの母音を声調つきでまねできる',units:[
-      ['P0-U1','四声の感じ',2],['P1','a・o・e',3],['P2','i・u・ü',3]
+      ['P0-U1','四声の感じ',2],['P1',vowelTitle('P1','a・o'),2],['P2',vowelTitle('P2','e・i'),2],
+      ['P3V',vowelTitle('P3V','u・ü'),2],['P4V',vowelTitle('P4V','単母音チャレンジ'),1]
     ]},
     {name:'声母',goal:'息の強さと舌の位置に注意して、似た子音を聞き分ける',units:[
       ['P3','b・p・m・f',2],['P4','d・t・n・l',2],['P5','g・k・h',2],

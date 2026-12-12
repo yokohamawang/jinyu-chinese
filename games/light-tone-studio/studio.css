@@ -27,3 +27,12 @@
  .embedded .instrument{min-height:130px}
  .embedded .info{gap:4px}
 }
+
+/* Optional comparison. The existing lesson and challenge keep their original layout. */
+.sandhi-card{border:1px solid var(--stroke);border-radius:12px;background:var(--glass);color:var(--green);font-size:13px}
+.sandhi-card summary{padding:11px 12px;min-height:44px;cursor:pointer;font-weight:750}
+.sandhi-body{padding:0 12px 10px;display:grid;gap:8px;line-height:1.45;color:var(--ink)}
+.sandhi-audio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.sandhi-audio button{min-height:52px;display:grid;place-items:center;gap:2px;padding:5px 4px;border:1px solid #95b0a5;border-radius:9px;background:#eef5ee;color:var(--green);font:inherit;cursor:pointer}
+.sandhi-audio button small{color:var(--mute)}
+#sandhi-status:empty{display:none}

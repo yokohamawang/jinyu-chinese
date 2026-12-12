@@ -2,7 +2,7 @@
 (function(){
   'use strict';
   const COURSE='pinyin-main-course';
-  const VALID=new Set(['P0-U1',...Array.from({length:21},(_,i)=>'P'+(i+1))]);
+  const VALID=new Set(['P0-U1','P3V','P4V',...Array.from({length:21},(_,i)=>'P'+(i+1))]);
   const MS_DAY=86400000;
   let snapshot={lastUnit:null,units:{}};
   let rows=new Map(),userId=null,client=null,loading=null,queue=Promise.resolve();

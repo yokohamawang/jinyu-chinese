@@ -10,6 +10,12 @@ const words={
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], root=$('#studio'), gear=$('.instrument'), answers=$$('[data-guess]'), syl=[$('#s1'),$('#s2')];
 const audio=$('#voice'),correction=$('#correction'), correctionListen=$('#correction-listen');
 audio.playsInline=true;
+const sandhiCard=$('#sandhi-card'), sandhiStatus=$('#sandhi-status');
+const sandhiClips={
+ solo:'../exam-support/pre4-name-lesson/pinyin-human/clean615/ni3.mp3',
+ pair:'../hanzi-station/post/audio/sentences-zh/nihao.mp3'
+};
+let comparing=false;
 const namespace='http://www.w3.org/2000/svg';
 function art(container,name,attrs){const x=document.createElementNS(namespace,name);for(const [k,v] of Object.entries(attrs))x.setAttribute(k,v);$(container).append(x);return x;}
 for(const cx of [105,315])for(const r of [36,52,68])art('#loops','circle',{cx,cy:90,r,class:'loop'});
@@ -19,6 +25,7 @@ const embedded=window.parent!==window;if(embedded)document.documentElement.class
 let fullAttempt=false, view='learn', phase='idle',key=examples[0],round=[],index=0,mistakes=new Set(),lastMistakes=[],first=0,wrongThis=false,serial=0,frame=0,timer=0,mediaTimer=0,revealed=false;
 function setPhase(p){phase=p;root.dataset.phase=p;const locked=['playing','correct'].includes(p);$('#listen').disabled=locked;answers.forEach(b=>b.disabled=p!=='pick');}
 function stop(){
+ if(comparing){comparing=false;sandhiStatus.textContent='';}
  serial++;clearTimeout(timer);clearTimeout(mediaTimer);cancelAnimationFrame(frame);audio.pause();audio.onended=null;audio.onerror=null;gear.classList.remove('on');
  syl.forEach(x=>x.classList.remove('current'));bars.forEach(b=>b.classList.remove('played'));
 }
@@ -35,6 +42,7 @@ function draw(){
  $("#word").textContent=show?w.han:'聴きとり';$('#gloss').textContent=show?w.gloss:'まず音だけ';
  syl.forEach((x,j)=>{x.className='syllable'+(j===1&&w.light&&show?' secondary':'');x.textContent=show?w.py[j]:('0'+(j+1));});
  $('#syllables').setAttribute('aria-hidden',String(!show));
+ sandhiCard.hidden=view!=='learn';if(view!=='learn')sandhiCard.open=false;
  $('#examples').hidden=view!=='learn';$('#answers').hidden=view==='learn';$('#ribbon').hidden=view==='learn';$('#listen').hidden=false;$('#result-actions').hidden=true;
  $('#listen-label').textContent='ことばを聞く';
  $('#headline').textContent=view==='learn'?(w.light?'後ろの音を、そっと。':'二つとも、声調がある。'):'軽声はどこ？';
@@ -112,6 +120,20 @@ $('#redo').addEventListener('click',()=>{if(lastMistakes.length)start(lastMistak
 $('#listen').addEventListener('click',()=>{if(!['playing','correct','done'].includes(phase))play();});
 addEventListener('pagehide',()=>select(examples[0]));select(examples[0]);
 
+sandhiCard.addEventListener('toggle',()=>{if(!sandhiCard.open&&comparing)stop();});
+sandhiCard.querySelectorAll('[data-sandhi]').forEach(button=>button.addEventListener('click',()=>{
+ if(view!=='learn'||phase!=='idle')return;
+ const url=sandhiClips[button.dataset.sandhi];
+ stop();comparing=true;const rev=serial;
+ sandhiStatus.textContent='再生中…';
+ const done=(failed)=>{
+  if(rev!==serial)return;
+  stop();if(failed)sandhiStatus.textContent='再生できませんでした。もう一度押してください。';
+ };
+ audio.onended=()=>done(false);audio.onerror=()=>done(true);
+ mediaTimer=setTimeout(()=>done(true),6500);
+ audio.src=url;try{audio.play().catch(()=>done(true));}catch(_){done(true);}
+}));
 function advance(){index++;next();}
 function showCorrection(w){
  $('#correction-han').textContent=w.han;
