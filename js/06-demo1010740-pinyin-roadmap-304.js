@@ -260,6 +260,7 @@
     if(isCurrent)b.classList.add('is-current'); if(locked)b.classList.add('is-locked'); if(!locked&&!hasBody)b.classList.add('is-upcoming');
     b.disabled=locked||(!hasBody&&!isCurrent);
     var note=locked&&unit.id==='P2'?'a・o をクリアすると開く':(locked&&unit.id==='P3V'?'e・i をクリアすると開く':(locked&&unit.id==='P4V'?'u・ü をクリアすると開く':(locked&&unit.id==='P4'?'b・p・m・f をクリアすると開く':(locked&&unit.id==='P5'?'d・t・n・l をクリアすると開く':(locked&&unit.id==='P6'?'g・k・h をクリアすると開く':(locked&&unit.id==='P7'?'j・q・x をクリアすると開く':(locked&&unit.id==='P8'?'zh・ch・sh・r をクリアすると開く':(!locked&&!hasBody?'次に学ぶレッスン':(unit.reward?'クリアで「'+unit.reward+'」':'音・口・声調をいっしょに練習')))))))));
+    if(!locked&&unit.id==='P4V')note='6つの母音・4つの声調（24問）';
     var completedNotes={P1:'a・o の音をもう一度遊ぼう',P2:'e・i の音をもう一度遊ぼう',P3V:'u・ü の聞き分けをもう一度遊ぼう',P4V:'6つの単母音をまとめて遊ぼう',P5:'舌の奥と息の違いを復習しよう',P6:'舌の前面と息の違いを復習しよう',P7:'舌先と息・声の違いを復習しよう',P8:'歯の裏と息の違いを復習しよう',P9:'ai・ei・ui のつながりを復習しよう',P10:'ao・ou・iu のつながりを復習しよう',P11:'ie・üe・er の音色を復習しよう',P12:'前鼻韻母の音色を復習しよう',P13:'舌の後ろ側と鼻の響きを復習しよう',P14:'7つの音を聞き分けよう',P15:'9つの音を聞き分けよう'};
     var lockedNotes={P2:'a・o をクリアすると開く',P3V:'e・i をクリアすると開く',P4V:'u・ü をクリアすると開く',P10:'ai・ei・ui をクリアすると開く',P11:'ao・ou・iu をクリアすると開く',P12:'ie・üe・er をクリアすると開く',P13:'前鼻韻母をクリアすると開く',P15:'zhi〜si をクリアすると開く'};
     if(chapterComplete(unit.id)){b.classList.add('is-complete');if(completedNotes[unit.id])note='クリア！ '+completedNotes[unit.id]}

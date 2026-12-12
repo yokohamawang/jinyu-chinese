@@ -39,7 +39,7 @@
   heading.focus({preventScroll:true});
  }
  listen.onclick=listenQuestion;next.onclick=()=>{if(!done)return;n++;if(n<qs.length){render();listenQuestion()}else{showResult()}};window.KPGameViewport.open(d,listen);window.KPGameViewport.bind(next);render()}
- function arcade(title,letters){
+ function arcade(title,letters,startNow=false){
  close();const d=document.createElement('dialog');dialog=d;d.id='kpVowelActivity';d.className='kv-arcade';d.innerHTML='<div class="kv-head"><strong></strong><button class="kv-close" aria-label="閉じる">×</button></div><p class="kv-count"></p><div class="kv-meter"><i></i></div><div class="kv-field"></div><div class="kv-status" aria-live="polite"></div><button class="kv-next">▶ スタート</button><div class="kv-particles" aria-hidden="true"></div>';document.body.appendChild(d);d.querySelector('strong').textContent=title;d.querySelector('.kv-close').onclick=close;d.addEventListener('cancel',e=>{e.preventDefault();close()});
  const pool=letters.flatMap(l=>Array.from(marks[l],(m,i)=>({l,m,t:i+1}))),qs=shuffle(pool.slice()),field=d.querySelector('.kv-field'),status=d.querySelector('.kv-status'),control=d.querySelector('.kv-next'),count=d.querySelector('.kv-count'),fx=d.querySelector('.kv-particles'),meter=d.querySelector('.kv-meter i');let n=0,score=0,wrong=false,ready=false,finished=false,epoch=0;
  const colors=['#ff497c','#ffac28','#25c5f2','#8c68ff','#31d7a0','#ff6c36','#e64ecb','#a4db26','#3979ff'];
@@ -75,9 +75,26 @@
  playFinish();later(()=>fx.replaceChildren(),10000)
  }
  function play(){if(!live()||finished)return;ready=false;field.querySelectorAll('button').forEach(b=>b.disabled=true);status.textContent='音をよく聞いてね';const q=qs[n],e=++epoch;const fail=()=>{if(!live()||e!==epoch)return;status.textContent='音声を再生できませんでした';control.hidden=false;control.textContent='もう一度';control.onclick=()=>{control.hidden=true;play()}};try{Promise.resolve(window.KP134.play(q.l,{tone:q.t,root:d,onEnded(){if(live()&&e===epoch){ready=true;field.querySelectorAll('button:not(.is-miss)').forEach(b=>b.disabled=false);status.textContent='ぴったりの泡をタップ！'}},onError:fail})).catch(fail)}catch(_){fail()}}
- function render(){if(!live())return;ready=false;wrong=false;field.replaceChildren();hud();const q=qs[n],palette=shuffle(colors.slice());shuffle([q,...shuffle(pool.filter(x=>x!==q)).slice(0,5)]).forEach((x,j)=>{const b=document.createElement('button');b.className='kv-answer';b.textContent=x.m;b.dataset.color=palette[j];b.style.setProperty('--bubble',palette[j]);b.style.setProperty('--phase',(-j*.47)+'s');b.disabled=true;b.onclick=()=>{if(!ready||finished)return;if(x!==q){wrong=true;b.disabled=true;b.classList.add('is-miss');status.textContent='おしい！';later(play,550);ready=false;return}ready=false;if(!wrong)score++;hud();field.querySelectorAll('button').forEach(z=>z.disabled=true);b.classList.add('is-exploded');playPop();burst(b);status.textContent='正解！ '+q.m;later(()=>{n++;if(n<qs.length){render();play()}else{finished=true;field.replaceChildren();meter.style.width='100%';count.textContent='チャレンジ終了';status.textContent='★ '+score+' / '+qs.length+' 初回正解';control.hidden=false;control.textContent='もう一度';control.onclick=()=>arcade(title,letters);finale()}},1880)};field.appendChild(b)})}
- window.KPGameViewport.open(d,control);render();status.textContent='スタートを押して冒険へ！';control.onclick=()=>{unlockPop();control.hidden=true;play()};
+ function render(){if(!live())return;ready=false;wrong=false;field.replaceChildren();hud();const q=qs[n],palette=shuffle(colors.slice());shuffle([q,...shuffle(pool.filter(x=>x!==q)).slice(0,5)]).forEach((x,j)=>{const b=document.createElement('button');b.className='kv-answer';b.textContent=x.m;b.dataset.color=palette[j];b.style.setProperty('--bubble',palette[j]);b.style.setProperty('--phase',(-j*.47)+'s');b.disabled=true;b.onclick=()=>{if(!ready||finished)return;if(x!==q){wrong=true;b.disabled=true;b.classList.add('is-miss');status.textContent='おしい！';later(play,550);ready=false;return}ready=false;if(!wrong)score++;hud();field.querySelectorAll('button').forEach(z=>z.disabled=true);b.classList.add('is-exploded');playPop();burst(b);status.textContent='正解！ '+q.m;later(()=>{n++;if(n<qs.length){render();play()}else{finished=true;field.replaceChildren();meter.style.width='100%';count.textContent='チャレンジ終了';status.textContent='★ '+score+' / '+qs.length+' 初回正解';control.hidden=false;control.textContent='もう一度';control.onclick=()=>arcade(title,letters,startNow);finale()}},1880)};field.appendChild(b)})}
+ window.KPGameViewport.open(d,control);render();
+ const begin=()=>{unlockPop();control.hidden=true;play()};
+ if(startNow)begin();
+ else{status.textContent='スタートを押して冒険へ！';control.onclick=begin}
  }
- function mount(box,id,letters,unlocked){let types=id==='P4V'?[['🏆','総合チャレンジ',true]]:[['🎧','まとめ練習',false],['🫧','音のバブルゲーム',true]];types.forEach(([icon,title,game])=>{let b=document.createElement('button');b.type='button';b.className='kp-vowel-stop';b.disabled=!unlocked;b.innerHTML='<span class="kp-vowel-stop-icon">'+icon+'</span><span class="kp-vowel-stop-copy"><small>'+ (game?'ミニゲーム':'復習')+'</small><strong>'+title+'</strong><span>'+(unlocked?(id==='P4V'?'聞き分けにチャレンジ':game?'正しい音のバブルを割ろう':'音を聞いて声調を選ぼう'):'文字のレッスンをクリアすると開く')+'</span></span><span class="kp-vowel-arrow">'+(unlocked?'›':'🔒')+'</span>';b.onclick=()=>start(title,letters,game);box.appendChild(b)})}
+ function mountChallenge(box,letters,unlocked){
+  const intro=document.createElement('section');
+  intro.className='kv-challenge-intro';
+  intro.innerHTML='<span class="kv-challenge-kicker">声のお花畑</span><h2>単母音の総合練習</h2><p>6つの母音と4つの声調。音を聞いて、合う泡をタップしよう。</p><ul aria-label="練習する母音"></ul><button type="button" class="kv-challenge-start">スタート <span aria-hidden="true">→</span></button>';
+  const list=intro.querySelector('ul');
+  letters.forEach(letter=>{const item=document.createElement('li');item.textContent=letter;list.appendChild(item)});
+  const button=intro.querySelector('button');
+  button.disabled=!unlocked;
+  if(!unlocked){
+   const hint=document.createElement('small');hint.textContent='6つの母音のレッスンをクリアすると開くよ';intro.appendChild(hint);
+  }
+  button.onclick=()=>arcade('単母音の総合練習',letters,true);
+  box.appendChild(intro);
+ }
+ function mount(box,id,letters,unlocked){if(id==='P4V'){mountChallenge(box,letters,unlocked);return}const types=[['🎧','まとめ練習',false],['🫧','音のバブルゲーム',true]];types.forEach(([icon,title,game])=>{let b=document.createElement('button');b.type='button';b.className='kp-vowel-stop';b.disabled=!unlocked;b.innerHTML='<span class="kp-vowel-stop-icon">'+icon+'</span><span class="kp-vowel-stop-copy"><small>'+ (game?'ミニゲーム':'復習')+'</small><strong>'+title+'</strong><span>'+(unlocked?(game?'正しい音のバブルを割ろう':'音を聞いて声調を選ぼう'):'文字のレッスンをクリアすると開く')+'</span></span><span class="kp-vowel-arrow">'+(unlocked?'›':'🔒')+'</span>';b.onclick=()=>start(title,letters,game);box.appendChild(b)})}
  window.KPVowelTrailActivities={mount,close};
 })();
