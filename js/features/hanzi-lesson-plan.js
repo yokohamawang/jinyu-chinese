@@ -4,6 +4,7 @@
  const routeChecks=new Map();
  const COURSE='hanzi-pre4-course';
  const arcadeModule=new URL('./hanzi-station-arcade.mjs?v=301.720',document.currentScript.src);
+ const blocksLauncher=new URL('./hanzi-blocks-launcher.mjs?v=301.721',document.currentScript.src);
  const arcadeStyle=new URL('../../css/features/hanzi-station-arcade.css?v=301.720',arcadeModule);
  let arcadeAssets;
  function loadArcade(){
@@ -179,17 +180,22 @@
        const arcade=document.createElement('button');
        arcade.type='button';arcade.className='kp354-branch-review kp-hanzi-arcade-entry';
        arcade.dataset.arcadeLesson=g.lessonId;
-       arcade.setAttribute('aria-label',station+' 漢字ミニゲーム');
+       const isAfterSchool=g.lessonId==='pre4-u08-l04'&&g.newChars.join('')==='说写读';
+       const arcadeName=isAfterSchool?'ことばの放課後パズル':'漢字ミニゲーム';
+       arcade.setAttribute('aria-label',station+' '+arcadeName);
        arcade.disabled=!unlocked;
-       arcade.textContent=unlocked?'◈ 漢字ミニゲーム　›':'◈ 漢字ミニゲーム（チャレンジと同時に解放）';
+       const arcadeText='◈ '+arcadeName+'　›';
+       arcade.textContent=unlocked?arcadeText:'◈ '+arcadeName+'（チャレンジと同時に解放）';
        arcade.onclick=async()=>{
          arcade.disabled=true;arcade.setAttribute('aria-busy','true');
          arcade.textContent='ゲームを読み込み中…';
          try{
-           const game=await loadArcade();
-           if(arcade.isConnected&&arcade.getClientRects().length)
-             game.openStationArcade({lessonId:g.lessonId,chars:g.chars,title:station,trigger:arcade});
-           arcade.textContent='◈ 漢字ミニゲーム　›';
+           const game=await (isAfterSchool?import(blocksLauncher.href):loadArcade());
+           if(arcade.isConnected&&arcade.getClientRects().length){
+             if(isAfterSchool)game.openAfterSchoolPuzzle(arcade);
+             else game.openStationArcade({lessonId:g.lessonId,chars:g.chars,title:station,trigger:arcade});
+           }
+           arcade.textContent=arcadeText;
          }catch(error){
            console.warn('[KoePanda] optional Hanzi arcade unavailable',error);
            arcade.textContent='ミニゲームをもう一度読み込む　›';

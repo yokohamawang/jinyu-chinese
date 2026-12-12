@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#152a33"><title>ことばの放課後パズル | KoePanda</title><link rel="stylesheet" href="./blocks.css?v=board7"></head>
+<body><main class="shell">
+<header class="brand"><a href="../../../hanzi-practice.html" aria-label="KoePanda へ戻る">KoePanda <small>漢字の島</small></a><span>说・写・读</span></header>
+<section class="intro" id="intro">
+<p class="eyebrow">ことばの教室</p><h1>ことばの放課後パズル</h1>
+<div class="rules"><h2>遊び方</h2><p>金色のマスに漢字を左から並べよう。青いマスも埋めて、横一列を完成させよう。暗いマスには置かなくていいよ。</p>
+<div class="example" aria-label="例：先に入っているブロックの隣に日と本を並べ、後ろの空きも埋めると一列が完成">
+<div class="ex-label">たとえば「日本」</div><div class="ex-row ex-before" aria-hidden="true"><b class="stone"></b><b class="gold">·</b><b class="gold">·</b><b class="open"></b><b class="open"></b><b class="stone"></b><strong>↓</strong></div><div class="ex-row" aria-hidden="true"><b class="stone"></b><b class="gold">日</b><b class="gold">本</b><b class="filled"></b><b class="filled"></b><b class="stone"></b><strong>✓</strong></div></div>
+<div class="legend"><span><i class="gold"></i>漢字</span><span><i class="open"></i>埋める</span><span><i class="stone"></i>置かなくていい</span></div>
+<p class="muted">ドラッグでも、ブロックとマスを順にタップしても置けます。置いたブロックはまとめて動かしたり、手元に戻したりできます。</p></div>
+<button type="button" class="primary" id="start">パズルを始める</button></section>
+<section id="play" hidden aria-label="ことばの放課後パズル">
+<header class="round"><div><p class="eyebrow" id="stage"></p><h1 id="level-title"></h1></div><button type="button" class="small" id="rules">遊び方</button></header>
+<div class="clues" id="clues"></div>
+<div class="board" id="board" aria-label="パズル盤面"></div>
+<div class="tray" id="tray" aria-label="使えるブロック"></div>
+<p role="status" id="status" class="status"></p>
+<footer class="tools"><button type="button" id="undo">一手戻す</button><button type="button" id="reset">やり直す</button><button type="button" id="hint">ヒント</button></footer>
+</section>
+<section class="result" id="result" hidden><p class="eyebrow" id="result-stage"></p><h1 id="result-title"></h1><div id="result-words"></div><button type="button" class="primary" id="next"></button></section>
+<dialog id="help"><div id="help-content"></div><form method="dialog"><button type="submit" class="primary">閉じる</button></form></dialog>
+</main><script type="module" src="./blocks.mjs?v=board7"></script></body></html>
