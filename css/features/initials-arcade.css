@@ -125,11 +125,23 @@ html body dialog.kp-game-stable.kia-dialog[open]{--kp-game-cap:560px}
 .kia-dialog .is-opening .kia-chest i{animation:kia-open-lid .44s ease both}
 .kia-dialog .is-opening .kia-chest em{animation:kia-prize .54s ease both}
 @keyframes kia-open-lid{0%{transform:none}42%{transform:translateY(-14px) scaleY(.62)}100%{transform:translateY(-6px) scaleY(.4)}}
-@keyframes kia-prize{0%,22%{opacity:0;transform:translateY(18px) scale(.4)}65%{opacity:1;transform:translateY(-17px) scale(1.35)}100%{opacity:1;transform:none}}
+@keyframes kia-prize{0%,22%{opacity:0;transform:translateY(18px) scale(.4)}65%{opacity:1;transform:translateY(var(--kia-prize-lift,-17px)) scale(var(--kia-prize-bloom,1.35))}100%{opacity:1;transform:none}}
 @media(max-height:420px){
   [data-kia-mode="boxes"] .kia-board{width:min(260px,100%);gap:3px}
   [data-kia-mode="boxes"] .kia-tile{min-height:45px;padding-bottom:4px}
   .kia-chest{inset:2px 8% 3px}
+}
+
+/* Give the treasure more presence without shifting the four chests or the rack. */
+@media (orientation:portrait), (min-height:421px){
+  [data-kia-mode="boxes"] .kia-chest em{
+    --kia-prize-lift:-7px;--kia-prize-bloom:1.15;top:-5px;
+    font-size:clamp(27px,9.4vw,43px);line-height:1.05;text-shadow:0 2px 2px #45222885;
+  }
+  [data-kia-mode="boxes"] .kia-pockets .has-prize{font-size:clamp(15px,4.8vw,20px);line-height:1}
+}
+@media (orientation:portrait) and (max-height:470px){
+  [data-kia-mode="boxes"] .kia-chest em{font-size:clamp(24px,6.8vh,30px)}
 }
 
 /* Each mole is clipped behind the front lip of its own burrow. */
