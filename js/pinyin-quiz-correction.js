@@ -103,7 +103,7 @@
     if(!pairs.length)return false;
     const box=panel(owner);
     const launch=button('まちがえた問題だけ復習（'+pairs.length+'）',()=>draw(0));
-    function draw(index){
+    function draw(index,autoplay=false){
       stop();
       if(index===pairs.length){
         box.replaceChildren(node('strong','復習ができたね！'),launch);launch.focus();return;
@@ -112,7 +112,7 @@
       status.setAttribute('role','status');
       const heading=node('strong','復習 '+(index+1)+' / '+pairs.length);
       const options=node('div');
-      const next=button(index+1===pairs.length?'復習を終える':'次へ',()=>draw(index+1));
+      const next=button(index+1===pairs.length?'復習を終える':'次へ',()=>draw(index+1,true));
       next.hidden=true;
       function choose(item){
         if(item===pair.correct){
@@ -130,11 +130,15 @@
         const option=button(item.label,()=>choose(item));option.disabled=listen;options.append(option);
       });
       box.replaceChildren(heading,node('p',pair.prompt||'音を聞いて選ぼう。'));
-      if(listen)box.append(button('▶ 問題の音を聞く',()=>play(pair.correct.url,status,()=>{
-        if(next.hidden)options.querySelectorAll('button').forEach(option=>{option.disabled=false;});
-      })));
+      function hear(){
+        play(pair.correct.url,status,()=>{
+          if(next.hidden)options.querySelectorAll('button').forEach(option=>{option.disabled=false;});
+        });
+      }
+      if(listen)box.append(button('▶ 問題の音を聞く',hear));
       box.append(options,status,next,button('結果に戻る',()=>{stop();box.replaceChildren(launch);launch.focus();}));
       box.querySelector('button')?.focus();
+      if(autoplay&&listen)hear();
     }
     box.append(launch);return true;
   }
