@@ -6,7 +6,7 @@ const modes={
  dial:['◷','時間のダイヤル','文字盤を回して、ことばの空欄に合う字を合わせよう。','#7b4c24','#ebbc65'],
  maze:['⌖','ことばの小路','小音を一歩ずつ動かして、順番に文字を集めよう。','#37616a','#a5c37e'],
  crane:['♜','ことばクレーン','クレーンを横に動かし、荷札に合う文字をつかもう。','#844230','#edb179'],
- forge:['▦','漢字ブロック工房','札を選んで、ことばを左から組み立てよう。','#344e77','#78b8ba']
+ forge:['▦','漢字ブロック工房','字をタップするか空いている枠へドラッグして、左から並べよう。','#344e77','#78b8ba']
 };
 const themes=[
  ['あいさつ広場','flip','wire','forge'],['家族のアルバム','wire','flip','forge'],
@@ -24,6 +24,20 @@ const unique=xs=>[...new Set(xs)];
 const masked=row=>row.word.replace(row.ch,'□');
 const syllables=(rows,row)=>{const py=row.py||row.ja;const clue=masked(row);return rows.some(r=>r!==row&&r.py===row.py&&masked(r)===clue)?py+' · '+row.ja:row.word===row.ch?py:py+' · '+clue};
 let active=null;
+function lockForgePage(){
+ const body=document.body, html=document.documentElement, x=window.scrollX,y=window.scrollY;
+ const props=['position','top','left','width','overflow'];
+ const copy=props.map(k=>[k,body.style.getPropertyValue(k),body.style.getPropertyPriority(k)]);
+ const overscroll=[html.style.getPropertyValue('overscroll-behavior'),html.style.getPropertyPriority('overscroll-behavior')];
+ Object.assign(body.style,{position:'fixed',top:-y+'px',left:-x+'px',width:'100%',overflow:'hidden'});
+ html.style.setProperty('overscroll-behavior','none');
+ return ()=>{
+  for(const [k,v,p] of copy){if(v)body.style.setProperty(k,v,p);else body.style.removeProperty(k);}
+  if(overscroll[0])html.style.setProperty('overscroll-behavior',...overscroll);else html.style.removeProperty('overscroll-behavior');
+  window.scrollTo({left:x,top:y,behavior:'instant'});
+ };
+}
+
 
 export function profile(lessonId){
  const m=/^pre4-u(\d{2})-l(\d{2})$/.exec(lessonId);
@@ -152,16 +166,56 @@ export function openStationArcade({lessonId,chars,title,trigger}){
   const tiles=$('div','khg-slots'),stock=$('div','khg-stock');
   const choices=shuffle([...word,...unique(rows.map(r=>r.ch)).filter(x=>!word.includes(x)).slice(0,2)]);
   const picked=[];
+  let held=null;
   const undo=button('一つ戻す',()=>{if(!locked&&picked.length){const b=picked.pop();b.disabled=false;renderTiles();announce('') }},'khg-quiet');
   const help=button('読みのヒント',()=>announce(row.wordPy),'khg-quiet');
-  function renderTiles(){tiles.replaceChildren(...word.map((_,j)=>zh(picked[j]?.textContent||'','khg-slot')));undo.disabled=!picked.length||locked;}
-  choices.forEach(ch=>{
-   const b=button(ch,()=>{
-    if(locked)return;
-    if(ch!==word[picked.length]){fail('次の場所に入る字を選び直そう。');return;}
+  function renderTiles(){tiles.replaceChildren(...word.map((_,j)=>zh(picked[j]?.textContent||'','khg-slot'+(j===picked.length?' khg-slot-next':''))));undo.disabled=!picked.length||locked;}
+  function choose(b){
+    if(locked||b.disabled)return;
+    if(b.textContent!==word[picked.length]){fail('次の場所に入る字を選び直そう。');return;}
     picked.push(b);b.disabled=true;renderTiles();
     if(picked.length===word.length){undo.disabled=true;help.disabled=true;forward(row.word+' · '+row.wordPy);}
-   },'khg-block');b.lang='zh-Hans';stock.append(b)
+  }
+  function inSlot(x,y){
+   const r=tiles.children[picked.length]?.getBoundingClientRect();
+   return !!r&&x>=r.left-8&&x<=r.right+8&&y>=r.top-9&&y<=r.bottom+9;
+  }
+  function stopHolding(){
+   if(!held)return;
+   const h=held;held=null;
+   h.b.classList.remove('khg-source');h.ghost?.remove();
+   tiles.classList.remove('khg-forge-over');
+   if(h.b.hasPointerCapture(h.id))h.b.releasePointerCapture(h.id);
+  }
+  choices.forEach(ch=>{
+   const b=button(ch,()=>choose(b),'khg-block');b.lang='zh-Hans';stock.append(b);
+   b.addEventListener('pointerdown',e=>{
+    if(held||locked||b.disabled||!e.isPrimary||e.button!==0)return;
+    held={b,id:e.pointerId,x:e.clientX,y:e.clientY};
+    b.setPointerCapture(e.pointerId);
+   });
+   b.addEventListener('pointermove',e=>{
+    const h=held;if(h?.id!==e.pointerId||h.b!==b)return;
+    if(!h.ghost){
+     if(Math.hypot(e.clientX-h.x,e.clientY-h.y)<5)return;
+     h.ghost=zh(ch,'khg-forge-ghost');h.ghost.setAttribute('aria-hidden','true');
+     d.append(h.ghost);b.classList.add('khg-source');
+    }
+    h.ghost.style.transform='translate3d('+e.clientX+'px,'+(e.clientY-17)+'px,0) translate(-50%,-50%)';
+    tiles.classList.toggle('khg-forge-over',inSlot(e.clientX,e.clientY));
+   });
+   b.addEventListener('pointerup',e=>{
+    if(held?.id!==e.pointerId||held.b!==b)return;
+    const dragged=!!held.ghost,ok=dragged&&inSlot(e.clientX,e.clientY);
+    stopHolding();
+    if(!dragged)return;
+    const swallow=ev=>ev.stopImmediatePropagation();
+    b.addEventListener('click',swallow,true);setTimeout(()=>b.removeEventListener('click',swallow,true),0);
+    if(ok)choose(b);else announce('光っている枠に置こう。');
+   });
+   const cancel=e=>{if(held?.id===e.pointerId&&held.b===b)stopHolding();};
+   b.addEventListener('pointercancel',cancel);b.addEventListener('lostpointercapture',cancel);
+   b.addEventListener('contextmenu',e=>e.preventDefault());
   });
   view.append(tiles,stock);bar.append(undo,help);renderTiles();
  }
@@ -246,7 +300,8 @@ export function openStationArcade({lessonId,chars,title,trigger}){
   announce('隣のマスか矢印で移動できます。');
  }
  d.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){e.preventDefault();keys(e.key)}});
- d.addEventListener('close',()=>{dead=true;clear();d.remove();if(active===d)active=null;if(trigger?.isConnected)trigger.focus({preventScroll:true});},{once:true});
+ const unlockPage=p.mode==='forge'?lockForgePage():()=>{};
+ d.addEventListener('close',()=>{unlockPage();dead=true;clear();d.remove();if(active===d)active=null;if(trigger?.isConnected)trigger.focus({preventScroll:true});},{once:true});
  d.showModal();start();closer.focus();
  return d;
 }

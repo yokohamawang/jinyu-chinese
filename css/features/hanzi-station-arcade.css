@@ -89,3 +89,8 @@ dialog.khg-dialog::backdrop{background:#132629a8}
 @media(max-height:500px){.khg-shell{gap:5px}.khg-room{padding:5px}.khg-maze-grid{width:min(100%,210px)}}
 @media(prefers-reduced-motion:reduce){.khg-dialog *{animation:none!important;transition:none!important}}
 .khg-pawn img{width:122%;height:122%;object-fit:contain;transform:translateY(-5%);filter:drop-shadow(0 2px 2px #19445080)}
+dialog.khg-dialog[data-mode="forge"] .khg-block{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+dialog.khg-dialog[data-mode="forge"] .khg-source{opacity:.45}
+dialog.khg-dialog[data-mode="forge"] .khg-slot-next{border-color:#668f82;background:#f3fbef}
+dialog.khg-dialog[data-mode="forge"] .khg-forge-over .khg-slot-next{outline:3px solid #379277;outline-offset:1px}
+dialog.khg-dialog .khg-forge-ghost{position:fixed;left:0;top:0;width:44px;height:44px;display:grid;place-items:center;pointer-events:none;z-index:2;background:#f6e9b8;color:#344e77;border:1px solid #baa46b;border-radius:9px;box-shadow:0 5px 14px #26354560;font-size:26px;will-change:transform}

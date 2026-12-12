@@ -3,9 +3,9 @@
  'use strict';
  const routeChecks=new Map();
  const COURSE='hanzi-pre4-course';
- const arcadeModule=new URL('./hanzi-station-arcade.mjs?v=301.720',document.currentScript.src);
+ const arcadeModule=new URL('./hanzi-station-arcade.mjs?v=301.722',document.currentScript.src);
  const blocksLauncher=new URL('./hanzi-blocks-launcher.mjs?v=301.721',document.currentScript.src);
- const arcadeStyle=new URL('../../css/features/hanzi-station-arcade.css?v=301.720',arcadeModule);
+ const arcadeStyle=new URL('../../css/features/hanzi-station-arcade.css?v=301.722',arcadeModule);
  let arcadeAssets;
  function loadArcade(){
    if(arcadeAssets)return arcadeAssets;
