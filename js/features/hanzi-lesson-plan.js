@@ -3,6 +3,22 @@
  'use strict';
  const routeChecks=new Map();
  const COURSE='hanzi-pre4-course';
+ const arcadeModule=new URL('./hanzi-station-arcade.mjs?v=301.720',document.currentScript.src);
+ const arcadeStyle=new URL('../../css/features/hanzi-station-arcade.css?v=301.720',arcadeModule);
+ let arcadeAssets;
+ function loadArcade(){
+   if(arcadeAssets)return arcadeAssets;
+   const link=document.createElement('link');
+   link.rel='stylesheet';link.href=arcadeStyle;
+   const ready=new Promise((resolve,reject)=>{
+     link.addEventListener('load',resolve,{once:true});link.addEventListener('error',reject,{once:true});
+     document.head.append(link);
+   });
+   arcadeAssets=Promise.all([import(arcadeModule.href),ready]).then(([game])=>game).catch(error=>{
+     link.remove();arcadeAssets=null;throw error;
+   });
+   return arcadeAssets;
+ }
  const STATION_GAMES=Object.freeze({
    'pre4-u01-l01':['post/index.html?v=301.593','✉ 小音の郵便局 · 自由にあそぶ'],
    'pre4-u01-l02':['word-rush/index.html?v=301.593','ことばエクスプレス · 自由にあそぶ'],
@@ -158,6 +174,28 @@
        testCopy.append(testTitle,testHint);test.append(marker,testCopy);
        test.onclick=()=>onSelect({...theme,...g,lessonTitle:station,lessonIndex:i,lessonCount:groups.length,launchTest:true});
        stop.append(test);
+       // A station game is independent of instruction, scores and progression.
+       // Keep it directly after this station's challenge, including in TEST mode.
+       const arcade=document.createElement('button');
+       arcade.type='button';arcade.className='kp354-branch-review kp-hanzi-arcade-entry';
+       arcade.dataset.arcadeLesson=g.lessonId;
+       arcade.setAttribute('aria-label',station+' 漢字ミニゲーム');
+       arcade.disabled=!unlocked;
+       arcade.textContent=unlocked?'◈ 漢字ミニゲーム　›':'◈ 漢字ミニゲーム（チャレンジと同時に解放）';
+       arcade.onclick=async()=>{
+         arcade.disabled=true;arcade.setAttribute('aria-busy','true');
+         arcade.textContent='ゲームを読み込み中…';
+         try{
+           const game=await loadArcade();
+           if(arcade.isConnected&&arcade.getClientRects().length)
+             game.openStationArcade({lessonId:g.lessonId,chars:g.chars,title:station,trigger:arcade});
+           arcade.textContent='◈ 漢字ミニゲーム　›';
+         }catch(error){
+           console.warn('[KoePanda] optional Hanzi arcade unavailable',error);
+           arcade.textContent='ミニゲームをもう一度読み込む　›';
+         }finally{arcade.disabled=false;arcade.removeAttribute('aria-busy');}
+       };
+       stop.append(arcade);
        const records=checks['mistakes:'+g.lessonId]||[];
        const mistakes=records.filter(m=>!m.reviewed_at);
        const canRecover=ready&&previousPassed&&!done&&records.length>0&&!mistakes.length&&
