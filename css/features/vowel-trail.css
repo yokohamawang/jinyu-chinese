@@ -101,3 +101,38 @@ html body dialog#kpVowelActivity.kv-practice.kp-game-stable[open]{
 @media (prefers-reduced-motion:reduce){
   #kpVowelActivity.kv-practice .kv-answer.is-hit{animation:none}
 }
+
+/* The finished round has its own score view, not an empty question grid. */
+html body dialog#kpVowelActivity.kv-practice.kp-game-stable.kv-complete[open]{
+  --kp-game-h:min(456px,calc(100svh - 16px));
+  grid-template:"head" auto "field" minmax(0,1fr) "next" auto / minmax(0,1fr);
+}
+#kpVowelActivity.kv-practice.kv-complete [hidden]{display:none}
+#kpVowelActivity.kv-practice.kv-complete .kv-field{
+  display:grid;grid-template:1fr / 1fr;place-items:center;padding:8px;
+  background:radial-gradient(ellipse at 50% 44%,#fefffb 0%,#e9f6ee 58%,#e0f0e8 100%);
+  border:1px solid #c9e4d6;
+}
+#kpVowelActivity.kv-practice .kv-result{
+  width:100%;display:grid;justify-items:center;gap:clamp(4px,4cqh,14px);text-align:center;
+}
+#kpVowelActivity.kv-practice .kv-result-title{
+  margin:0;color:#174e40;font-size:clamp(15px,9cqh,25px);font-weight:850;line-height:1.14;
+}
+#kpVowelActivity.kv-practice .kv-result-title:focus{outline:none}
+#kpVowelActivity.kv-practice .kv-result-ring{
+  position:relative;width:min(76cqh,158px,78%);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#fafffb;
+  box-shadow:0 6px 24px #225f4514;
+}
+#kpVowelActivity.kv-practice .kv-result-ring svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#kpVowelActivity.kv-practice .kv-result-ring circle{fill:none;stroke:#d5ebe1;stroke-width:6}
+#kpVowelActivity.kv-practice .kv-result-ring .kv-result-arc{stroke:#3b9077;stroke-linecap:round}
+#kpVowelActivity.kv-practice .kv-result-score{position:relative;display:grid;gap:2px;color:#235c4d;line-height:1.12}
+#kpVowelActivity.kv-practice .kv-result-score span{font-size:clamp(10px,5.5cqh,14px);font-weight:700}
+#kpVowelActivity.kv-practice .kv-result-score strong{font-size:clamp(17px,16cqh,37px);font-variant-numeric:tabular-nums}
+@media (orientation:landscape) and (max-height:350px){
+  #kpVowelActivity.kv-practice .kv-result-ring{width:min(70cqh,132px,78%)}
+}
+@media (max-height:245px){
+  html body dialog#kpVowelActivity.kv-practice.kp-game-stable.kv-complete[open]{overflow:auto;grid-template-rows:auto minmax(96px,1fr) auto}
+}

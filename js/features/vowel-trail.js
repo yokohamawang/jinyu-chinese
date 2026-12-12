@@ -25,7 +25,20 @@
   field.querySelectorAll('button').forEach(b=>{b.disabled=true;b.classList.remove('is-fade')});
   try{Promise.resolve(window.KP134.play(q.l,{tone:q.t,root:d,onEnded(){if(live()){heard=true;field.querySelectorAll('button').forEach(b=>b.disabled=false)}},onError:fail})).catch(fail)}catch(_){fail()}
  }
- listen.onclick=listenQuestion;next.onclick=()=>{if(!done)return;n++;if(n<qs.length){render();listenQuestion()}else{field.replaceChildren();count.textContent='チャレンジ終了';status.classList.remove('is-correct');status.textContent='★ '+score+' / '+qs.length+' 初回正解';listen.disabled=true;next.textContent='もう一度';next.onclick=()=>start(title,letters,game)}};window.KPGameViewport.open(d,listen);window.KPGameViewport.bind(next);render()}
+ function showResult(){
+  d.classList.add('kv-complete');
+  count.hidden=true;listen.hidden=true;listen.disabled=true;status.hidden=true;
+  field.innerHTML='<div class="kv-result"><h2 class="kv-result-title" tabindex="-1" aria-describedby="kvVowelResultScore"></h2><div class="kv-result-ring"><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle cx="60" cy="60" r="53"/><circle class="kv-result-arc" cx="60" cy="60" r="53" pathLength="100" transform="rotate(-90 60 60)"/></svg><div class="kv-result-score" id="kvVowelResultScore"><span>初回正解</span><strong></strong></div></div></div>';
+  const heading=field.querySelector('.kv-result-title');
+  heading.textContent=title==='まとめチェック'?'チェック完了':'練習完了';
+  field.querySelector('.kv-result-score strong').textContent=score+' / '+qs.length;
+  const arc=field.querySelector('.kv-result-arc');
+  arc.setAttribute('stroke-dasharray',(score*100/qs.length)+' 100');
+  if(!score)arc.setAttribute('visibility','hidden');
+  next.textContent='もう一度';next.onclick=()=>start(title,letters,game);
+  heading.focus({preventScroll:true});
+ }
+ listen.onclick=listenQuestion;next.onclick=()=>{if(!done)return;n++;if(n<qs.length){render();listenQuestion()}else{showResult()}};window.KPGameViewport.open(d,listen);window.KPGameViewport.bind(next);render()}
  function arcade(title,letters){
  close();const d=document.createElement('dialog');dialog=d;d.id='kpVowelActivity';d.className='kv-arcade';d.innerHTML='<div class="kv-head"><strong></strong><button class="kv-close" aria-label="閉じる">×</button></div><p class="kv-count"></p><div class="kv-meter"><i></i></div><div class="kv-field"></div><div class="kv-status" aria-live="polite"></div><button class="kv-next">▶ スタート</button><div class="kv-particles" aria-hidden="true"></div>';document.body.appendChild(d);d.querySelector('strong').textContent=title;d.querySelector('.kv-close').onclick=close;d.addEventListener('cancel',e=>{e.preventDefault();close()});
  const pool=letters.flatMap(l=>Array.from(marks[l],(m,i)=>({l,m,t:i+1}))),qs=shuffle(pool.slice()),field=d.querySelector('.kv-field'),status=d.querySelector('.kv-status'),control=d.querySelector('.kv-next'),count=d.querySelector('.kv-count'),fx=d.querySelector('.kv-particles'),meter=d.querySelector('.kv-meter i');let n=0,score=0,wrong=false,ready=false,finished=false,epoch=0;
