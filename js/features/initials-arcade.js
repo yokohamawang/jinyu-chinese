@@ -54,19 +54,33 @@
     </svg>`;
   const raceArt = `
     <i class="kia-race-dust"></i><i class="kia-race-flame"></i>
-    <svg class="kia-race-car" viewBox="0 0 76 106" focusable="false">
-      <g fill="#162330" stroke="#101b26" stroke-width="2.5">
-        <rect x="8" y="27" width="15" height="23" rx="5"/><rect x="53" y="27" width="15" height="23" rx="5"/>
-        <rect x="5" y="68" width="18" height="28" rx="6"/><rect x="53" y="68" width="18" height="28" rx="6"/>
+    <svg class="kia-race-car" viewBox="0 0 76 106" focusable="false" aria-hidden="true">
+      <defs>
+        <linearGradient id="kia-race-body-metal" x1="0" x2="1" y1="0" y2=".9" gradientUnits="objectBoundingBox">
+          <stop stop-color="#baf6ff"/><stop offset=".34" stop-color="#42d3dd"/><stop offset=".7" stop-color="#008ba7"/><stop offset="1" stop-color="#115572"/>
+        </linearGradient>
+        <linearGradient id="kia-race-canopy" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#122036"/><stop offset=".58" stop-color="#263f6a"/><stop offset="1" stop-color="#557cab"/>
+        </linearGradient>
+      </defs>
+      <g fill="#0c1623" stroke="#6d8393" stroke-width="1.7">
+        <rect x="4" y="23" width="15" height="24" rx="5"/><rect x="57" y="23" width="15" height="24" rx="5"/>
+        <rect x="2" y="68" width="18" height="25" rx="6"/><rect x="56" y="68" width="18" height="25" rx="6"/>
       </g>
-      <path d="M9 19 23 15h30l14 4-2 11-22-2H33l-22 2z" fill="#f86d4b" stroke="#833945" stroke-width="2.4"/>
-      <path d="M38 9c8 0 11 11 12 24l2 15 8 16-5 20-6 9H27l-6-9-5-20 8-16 2-15C27 20 30 9 38 9z" fill="#f27345" stroke="#813840" stroke-width="3"/>
-      <path d="M38 12c4 3 7 12 8 24l3 15-22-1 3-15c1-12 4-21 8-23z" fill="#ffdf83"/>
-      <path d="M27 52c4-9 18-9 22 0l-1 14c-3 8-17 8-20 0z" fill="#29384f" stroke="#783849" stroke-width="2.6"/>
-      <path d="M30 53c5-6 10-6 16 0l-3 5H33z" fill="#66dbf5"/>
-      <path d="M16 77c7 2 12 2 15 0l5-8h4l5 8c4 2 9 2 15 0l1 11H15z" fill="#ff9a56"/>
-      <path d="m13 86 15 2h20l15-2-1 12-13 3H27l-13-3z" fill="#ef5255" stroke="#7e3a47" stroke-width="2.6"/>
-      <path d="M19 92h9m20 0h9" stroke="#fff6ad" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M9 27v16m5-16v15m48-15v16m5-16v15M7 73v14m6-14v14m50-14v14m6-14v14" stroke="#ceeff5" stroke-opacity=".25" stroke-width="1.4"/>
+      <path d="M7 16 28 13l10 4 10-4 21 3 3 9-16 3-18-6-18 6-16-3z" fill="#102338" stroke="#b7f9fa" stroke-width="2.2"/>
+      <path d="M8 20 28 17l10 4 10-4 20 3" fill="none" stroke="#77e5ee" stroke-width="2.4"/>
+      <path d="M36 8h4l6 16 2 22 10 10 1 23-8 17H25l-8-17 1-23 10-10 2-22z" fill="url(#kia-race-body-metal)" stroke="#072939" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M36 11h4l4 13 2 20-8 5-8-5 2-20z" fill="#e5fbff"/>
+      <path d="M38 13v28m-16 20 8-8m24 8-8-8" stroke="#ffbc53" stroke-width="3" stroke-linecap="round"/>
+      <path d="m30 48 8-6 8 6 3 11-5 15H32l-5-15z" fill="url(#kia-race-canopy)" stroke="#0c3856" stroke-width="2.2"/>
+      <path d="m31 51 7-5 6 5-1 7-10 2z" fill="#a4ecff" fill-opacity=".78"/>
+      <path d="m21 64 6 8 1 14H20l-2-11zm34 0-6 8-1 14h8l2-11z" fill="#103748" stroke="#6de8ed" stroke-width="1.4"/>
+      <path d="M26 89 32 76h12l6 13" fill="none" stroke="#bff8ff" stroke-opacity=".9" stroke-width="1.8"/>
+      <path d="M10 87h56l-3 12-9 4H22l-9-4z" fill="#152a3a" stroke="#91d7e8" stroke-width="2.3" stroke-linejoin="round"/>
+      <path d="M16 91h44" stroke="#d6f4ff" stroke-width="2" stroke-linecap="round"/>
+      <path d="M17 96h12m18 0h12" stroke="#ff855f" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M34 97h8" stroke="#ffd46e" stroke-width="2.3" stroke-linecap="round"/>
     </svg>`;
   const treasureRooms = [
     ['おやつの部屋', '🍓','🍩','🧁','🍬'],
@@ -215,6 +229,45 @@
       if (audio.state === 'running') whenReady();
       else if (audio.state !== 'closed') audio.resume().then(whenReady).catch(() => {});
     }
+    function raceEngine() {
+      const muted = () => {
+        try { return localStorage.getItem('kp-lab-muted') === '1'; }
+        catch (_) { return false; }
+      };
+      if (!audio || muted()) return;
+      const token = inputToken, deadline = performance.now() + (reduced.matches ? 30 : 260);
+      const current = () => phase === 'feedback' && token === inputToken && performance.now() <= deadline &&
+        !document.hidden && !muted() && audio.state === 'running';
+      const playEngine = () => {
+        if (!current() || (!player.paused && !player.ended)) return;
+        try {
+          const t = audio.currentTime + .005;
+          const mix = audio.createGain();
+          mix.gain.setValueAtTime(.0001,t);
+          mix.gain.exponentialRampToValueAtTime(.22,t+.035);
+          mix.gain.exponentialRampToValueAtTime(.0001,t+.158);
+          mix.connect(audio.destination);
+          [['triangle',94,176,118,.86],['sine',188,354,237,.32]].forEach(([wave,low,peak,tail,level],i)=>{
+            const motor = audio.createOscillator(), gain = audio.createGain();
+            motor.type = wave;
+            gain.gain.value = level;
+            motor.frequency.setValueAtTime(low,t);
+            motor.frequency.exponentialRampToValueAtTime(peak,t+.073);
+            motor.frequency.exponentialRampToValueAtTime(tail,t+.156);
+            motor.connect(gain); gain.connect(mix);
+            motor.onended = () => { motor.disconnect(); gain.disconnect(); if (i === 1) mix.disconnect(); };
+            motor.start(t); motor.stop(t+.163);
+          });
+        } catch (_) {}
+      };
+      const whenReady = () => {
+        if (!current()) return;
+        if (player.paused || player.ended) playEngine();
+        else player.addEventListener('ended',playEngine,{once:true});
+      };
+      if (audio.state === 'running') whenReady();
+      else if (audio.state !== 'closed') audio.resume().then(whenReady).catch(() => {});
+    }
     function fanfare() {
       if (!audio || audio.state !== 'running') return;
       const at = audio.currentTime;
@@ -350,8 +403,12 @@
         return;
       }
       phase = 'feedback';
+      const previousLane = raceLane;
       paintActor(selected);
-      if (mode === 'race') delete scene.dataset.raceEnter;
+      if (mode === 'race') {
+        delete scene.dataset.raceEnter;
+        if (Math.abs(raceLane - previousLane) > .015) raceEngine();
+      }
       scene.dataset.reply = 'hit';
       const item = tile.firstElementChild.textContent;
       const spark = {boxes:'🎊',race:'⚡',space:'✷',trail:'✨'}[mode];
