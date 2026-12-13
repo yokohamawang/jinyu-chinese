@@ -25,7 +25,8 @@
   const COVERS_PER_PAGE=9;
   const LAST_COVER_PAGE=Math.ceil(COVERS.length/COVERS_PER_PAGE)-1;
   const MAX_TRAILING_EMPTY_PAGES=2;
-  let drag=null, dragGhost=null, suppressInventoryClick='', suppressPlacedClick='', suppressClickUntil=0, loadSequence=0, saveTimer=0, account=null;
+  let drag=null, dragGhost=null, suppressPlacedClick='', suppressClickUntil=0, loadSequence=0, saveTimer=0, account=null;
+  const mutations=new WeakSet();
   const feature=window.KoepandaFeatures.sticker_book=function({state,safe}){
     if(!state.bookReady)return `<section class="kp-book-loading"><span>📖</span><b>シール帳を準備中…</b></section>`;
     if(state.bookLoadError)return `<section class="kp-book-login"><span>☁️</span><h1>データに接続できません</h1><p>ネットワークを確認して、もう一度お試しください。</p><button class="kp-primary" data-action="retry">再読み込み</button></section>`;
@@ -33,8 +34,12 @@
     if(!state.bookOpen)return renderCover(state);
     const pages=state.bookPages||[], page=pages[state.bookPage]||{items:[]},items=page.items||[];
     const emptyTail=trailingEmptyPageCount(pages),pageAddDisabled=emptyTail>=MAX_TRAILING_EMPTY_PAGES||state.bookPageCreating;
-    const owned=state.bookInventory||[], used=new Set(items.map(i=>i.userStickerId));
-    return `<section class="kp-book-shell ${coverById(state.bookCover).className}"><div class="kp-open-book-head"><button class="kp-book-back" data-action="close-book" aria-label="自分のページへ戻る"><span aria-hidden="true">←</span> 自分のページへ戻る</button><div><span>MY STICKER BOOK</span><b>${escapeText(page.title||`シールページ ${state.bookPage+1}`)}</b></div><button class="kp-cover-change-mini" data-action="show-covers" aria-label="表紙を変更">表紙を変更</button></div>${owned.length?`<aside class="kp-book-inventory-notice" role="status"><span>🎁</span><div><b>シールケースに${owned.length}枚あるよ</b><small>ケースからタップして貼るか、ページへ直接ドラッグ。</small></div><button data-action="jump-to-inventory">シールケース ↓</button></aside>`:''}<div class="kp-book-page-wrap"><div class="kp-page-spine" aria-hidden="true">⋮</div><div class="kp-sticker-book" id="kpStickerBook" aria-label="シールを置くページ"><div class="kp-page-caption">${state.bookPage===0?'わたしのお気に入り':'シールコレクション'}</div>${items.map((it,i)=>{const s=state.bookCatalog.find(x=>x.id===it.stickerKey);if(!s)return'';return `<button class="kp-placed-sticker ${state.selectedBookSticker===it.id?'selected':''}" data-action="select-sticker" data-index="${i}" style="left:${it.x}%;top:${it.y}%" aria-label="${safe(s.name)}"><img draggable="false" src="./assets/stickers/${safe(s.art)}" alt="${safe(s.name)}"></button>`;}).join('')}${!items.length&&owned.length?'<div class="kp-empty-page-hint">このページはまだ空です。下のシールケースからタップするか、シールを直接ドラッグして貼れます。</div>':''}<div class="kp-book-hint">空いているマスへドラッグ／貼ったシールも移動できます</div></div></div>${state.selectedBookSticker?'<div class="kp-selected-sticker-bar"><span>シールを選択中</span><button data-action="remove-sticker">このシールをはがす</button></div>':''}<div class="kp-page-navigation"><button class="kp-page-arrow" data-action="previous-page" ${state.bookPage===0?'disabled':''} aria-label="前のページ">‹</button><span><b>${state.bookPage+1}</b><small> / ${pages.length} ページ</small></span><button class="kp-page-arrow" data-action="next-page" ${state.bookPage>=pages.length-1?'disabled':''} aria-label="次のページ">›</button><button class="kp-add-page" data-action="add-page" ${pageAddDisabled?'disabled':''}>${state.bookPageCreating?'ページ作成中…':'＋ 新しいページ'}</button></div>${emptyTail>=MAX_TRAILING_EMPTY_PAGES?'<p class="kp-page-limit-note" role="status">空白ページは2ページまでです。貼りはじめると追加できます。</p>':''}<div class="kp-inventory-heading" id="kpStickerInventory"><div><b>シールケース</b><small>${owned.length} 枚</small></div><span>タップで貼る／ドラッグで移動</span></div><div class="kp-sticker-inventory">${owned.map(st=>{const s=state.bookCatalog.find(x=>x.id===st.sticker_key);if(!s)return'';return `<button class="kp-inventory-sticker ${used.has(st.id)?'is-used':''}" data-action="place-sticker" data-sticker-instance="${safe(st.id)}" aria-label="${safe(s.name)}を貼る"><img src="./assets/stickers/${safe(s.art)}" alt=""><small>${safe(s.name)}</small></button>`;}).join('')||'<div class="kp-empty-stickers"><b>シールはまだありません</b><br>シールを受け取ると、ここに追加されます。ログイン中のアカウントに保存されます。</div>'}</div>${state.coversOpen?renderCoverPicker(state.bookCover,state.bookCoverOptionPage):''}<div class="kp-book-save-state" aria-live="polite">${state.bookSaving?'保存中…':state.bookError?'保存できませんでした。通信を確認してください。':'変更は自動で保存されます'}</div></section>`;
+    const owned=state.bookInventory||[];
+    const used=new Set(pages.flatMap(p=>(p.items||[]).map(i=>i.userStickerId)));
+    const available=owned.filter(st=>!used.has(st.id));
+    const selected=items.find(it=>it.id===state.selectedBookSticker);
+    const selectedInOtherPage=selected&&pages.some(p=>p!==page&&p.items.some(it=>it.userStickerId===selected.userStickerId));
+    return `<section class="kp-book-shell ${coverById(state.bookCover).className}"><div class="kp-open-book-head"><button class="kp-book-back" data-action="close-book" aria-label="自分のページへ戻る"><span aria-hidden="true">←</span> 自分のページへ戻る</button><div><span>MY STICKER BOOK</span><b>${escapeText(page.title||`シールページ ${state.bookPage+1}`)}</b></div><button class="kp-cover-change-mini" data-action="show-covers" aria-label="表紙を変更">表紙を変更</button></div>${available.length?`<aside class="kp-book-inventory-notice" role="status"><span>🎁</span><div><b>シールケースに${available.length}枚あるよ</b><small>貼りたいシールをタップすると、このページに貼れます。</small></div><button data-action="jump-to-inventory">シールケース ↓</button></aside>`:''}<div class="kp-book-page-wrap"><div class="kp-page-spine" aria-hidden="true">⋮</div><div class="kp-sticker-book" id="kpStickerBook" aria-label="シールを置くページ"><div class="kp-page-caption">${state.bookPage===0?'わたしのお気に入り':'シールコレクション'}</div>${items.map((it,i)=>{const s=state.bookCatalog.find(x=>x.id===it.stickerKey);if(!s)return'';return `<button class="kp-placed-sticker ${state.selectedBookSticker===it.id?'selected':''}" data-action="select-sticker" data-index="${i}" style="left:${it.x}%;top:${it.y}%" aria-label="${safe(s.name)}"><img draggable="false" src="./assets/stickers/${safe(s.art)}" alt="${safe(s.name)}"></button>`;}).join('')}${!items.length&&available.length?'<div class="kp-empty-page-hint">シールケースで好きなシールをタップして貼ろう。</div>':''}<div class="kp-book-hint">ドラッグで並べ替え・タップで選択</div></div></div>${selected?`<div class="kp-selected-sticker-bar"><button data-action="remove-sticker">${selectedInOtherPage?'このページからはがす':'ケースに戻す'}</button><button class="kp-discard-sticker" data-action="ask-discard-sticker">削除する</button></div>`:''}<div class="kp-page-navigation"><button class="kp-page-arrow" data-action="previous-page" ${state.bookPage===0?'disabled':''} aria-label="前のページ">‹</button><span><b>${state.bookPage+1}</b><small> / ${pages.length} ページ</small></span><button class="kp-page-arrow" data-action="next-page" ${state.bookPage>=pages.length-1?'disabled':''} aria-label="次のページ">›</button><button class="kp-add-page" data-action="add-page" ${pageAddDisabled?'disabled':''}>${state.bookPageCreating?'ページ作成中…':'＋ 新しいページ'}</button></div>${emptyTail>=MAX_TRAILING_EMPTY_PAGES?'<p class="kp-page-limit-note" role="status">空白ページは2ページまでです。貼りはじめると追加できます。</p>':''}<div class="kp-inventory-heading" id="kpStickerInventory"><div><b>シールケース</b><small>${available.length} 枚</small></div><span>タップで貼る</span></div><div class="kp-sticker-inventory">${available.map(st=>{const s=state.bookCatalog.find(x=>x.id===st.sticker_key);if(!s)return'';return `<button class="kp-inventory-sticker" data-action="place-sticker" data-sticker-instance="${safe(st.id)}" aria-label="${safe(s.name)}を貼る"><img draggable="false" src="./assets/stickers/${safe(s.art)}" alt=""><small>${safe(s.name)}</small></button>`;}).join('')||`<div class="kp-empty-stickers"><b>${owned.length?'ケースに未使用のシールはありません':'ケースは空です'}</b><br>新しく受け取ったシールがここに入ります。</div>`}</div>${state.coversOpen?renderCoverPicker(state.bookCover,state.bookCoverOptionPage):''}<div class="kp-book-save-state" aria-live="polite">${state.bookSaving?'保存中…':state.bookError?'保存できませんでした。通信を確認してください。':'変更は自動で保存されます'}</div></section>`;
   };
   feature.mount=ctx=>{if(ctx.state.bookReady)return;const seq=++loadSequence;loadBook(ctx,seq).catch(e=>{if(seq!==loadSequence)return;console.warn('[Koepanda] sticker book sync failed',e);ctx.state.bookReady=true;ctx.state.bookLoadError=true;ctx.render();});};
   feature.actions={
@@ -51,74 +56,60 @@
     'jump-to-inventory':ctx=>ctx.root.querySelector('#kpStickerInventory')?.scrollIntoView({behavior:'smooth',block:'center'}),
     'place-sticker':(ctx,b)=>place(ctx,b.dataset.stickerInstance),
     'select-sticker':(ctx,b)=>{const item=ctx.state.bookPages[ctx.state.bookPage].items[+b.dataset.index];if(suppressPlacedClick===item?.id&&Date.now()<suppressClickUntil){suppressPlacedClick='';return;}ctx.state.selectedBookSticker=item?.id;ctx.setSelectedSticker(ctx.state.selectedBookSticker);ctx.render();},
-    'remove-sticker':ctx=>removeSelected(ctx)
+    'remove-sticker':ctx=>removeSelected(ctx),
+    'ask-discard-sticker':ctx=>{
+      const item=selectedItem(ctx);
+      if(!item||mutations.has(ctx.state))return;
+      const name=ctx.state.bookCatalog.find(st=>st.id===item.stickerKey)?.name||'このシール';
+      ctx.modal('シール帳から削除しますか？',`<p>「${escapeText(name)}」はシール帳のすべてのページとシールケースから消えます。この操作は取り消せません。</p><div class="kp-book-discard-actions"><button type="button" class="kp-secondary" data-action="modal-close" autofocus>キャンセル</button><button type="button" class="kp-discard-sticker" data-action="confirm-discard-sticker" data-sticker-instance="${escapeText(item.userStickerId)}">削除する</button></div>`);
+    },
+    'confirm-discard-sticker':(ctx,b)=>discardSelected(ctx,b.dataset.stickerInstance)
   };
   feature.pointerDown=(ctx,e)=>{
     const placed=e.target.closest('.kp-placed-sticker');
-    const inventory=e.target.closest('.kp-inventory-sticker');
+    if(!placed||drag||e.button!==0||mutations.has(ctx.state))return;
     const pageEl=ctx.root.querySelector('#kpStickerBook');
-    if(!pageEl)return;
-    if(placed){
-      const page=ctx.state.bookPages[ctx.state.bookPage],item=page.items[+placed.dataset.index];if(!item)return;
-      e.preventDefault();
-      const rect=placed.getBoundingClientRect();ctx.state.selectedBookSticker=item.id;placed.classList.add('selected');
-      const repaired=separateOverlappedAt(ctx,page,pageEl,+placed.dataset.index);
-      drag={kind:'move',el:placed,item,page,pageEl,pointer:e.pointerId,startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastY:e.clientY,offsetX:e.clientX-rect.left,offsetY:e.clientY-rect.top,moved:false,repaired};
-      placed.setPointerCapture?.(e.pointerId);return;
-    }
-    if(inventory){
-      const instanceId=inventory.dataset.stickerInstance,sticker=ctx.state.bookInventory.find(x=>x.id===instanceId);if(!sticker)return;
-      e.preventDefault();
-      drag={kind:'place',instanceId,sticker,pageEl,pointer:e.pointerId,startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};
-      inventory.setPointerCapture?.(e.pointerId);
-    }
+    const page=ctx.state.bookPages[ctx.state.bookPage],item=page?.items[+placed.dataset.index];
+    if(!pageEl||!item)return;
+    e.preventDefault();
+    const rect=placed.getBoundingClientRect();
+    drag={el:placed,item,page,pageEl,pointer:e.pointerId,startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastY:e.clientY,offsetX:e.clientX-rect.left,offsetY:e.clientY-rect.top,moved:false,repaired:false};
+    placed.setPointerCapture?.(e.pointerId);
   };
   feature.pointerMove=(ctx,e)=>{
     if(!drag||drag.pointer!==e.pointerId)return;
     drag.lastX=e.clientX;drag.lastY=e.clientY;
-    const moved=Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>6;
-    if(moved)drag.moved=true;
-    if(drag.kind==='move'){
-      if(!drag.moved)return;
-      drag.el.classList.add('is-dragging');
-      if(!dragGhost){dragGhost=drag.el.querySelector('img').cloneNode();dragGhost.className='kp-sticker-drag-ghost is-placed-ghost';dragGhost.alt='';ctx.root.appendChild(dragGhost);}
-      dragGhost.style.left=e.clientX+'px';dragGhost.style.top=e.clientY+'px';
-      const r=drag.pageEl.getBoundingClientRect(),inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
-      drag.pageEl.classList.toggle('is-drop-target',inside);return;
+    if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>6){
+      drag.moved=true;
+      drag.repaired=separateOverlappedAt(ctx,drag.page,drag.pageEl,+drag.el.dataset.index);
     }
     if(!drag.moved)return;
-    if(!dragGhost){dragGhost=document.createElement('img');dragGhost.className='kp-sticker-drag-ghost';dragGhost.alt='';dragGhost.src=stickerImage(ctx,drag.sticker.sticker_key);ctx.root.appendChild(dragGhost);}
+    drag.el.classList.add('is-dragging');
+    if(!dragGhost){dragGhost=drag.el.querySelector('img').cloneNode();dragGhost.className='kp-sticker-drag-ghost is-placed-ghost';dragGhost.alt='';ctx.root.appendChild(dragGhost);}
     dragGhost.style.left=e.clientX+'px';dragGhost.style.top=e.clientY+'px';
-    const bounds=drag.pageEl.getBoundingClientRect(),inside=e.clientX>=bounds.left&&e.clientX<=bounds.right&&e.clientY>=bounds.top&&e.clientY<=bounds.bottom;
+    const r=drag.pageEl.getBoundingClientRect(),inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
     drag.pageEl.classList.toggle('is-drop-target',inside);
   };
   feature.pointerUp=(ctx,e)=>{
     if(!drag||e&&drag.pointer!==e.pointerId)return;
-    const current=drag;if(e&&Number.isFinite(e.clientX)&&Number.isFinite(e.clientY)){current.lastX=e.clientX;current.lastY=e.clientY;}drag=null;clearDragPreview(ctx);
-    if(current.kind==='move'){
-      current.el.classList.remove('is-dragging');
-      if(current.moved){
-        const bounds=pageMetrics(current.pageEl),width=current.el.offsetWidth,height=current.el.offsetHeight;
-        const left=clamp(current.lastX-current.offsetX-bounds.left,0,Math.max(0,bounds.width-width));
-        const top=clamp(current.lastY-current.offsetY-bounds.top,0,Math.max(0,bounds.height-height));
-        const preferred={x:left/bounds.width*100,y:top/bounds.height*100};
-        const position=nearestFreeCell(current.page.items.filter(item=>item.id!==current.item.id),bounds,width,height,preferred);
-        if(!position){clearPlacedSelection(ctx);ctx.toast('このページはいっぱいです。新しいページを追加してください');return;}
-        current.item.x=position.x;current.item.y=position.y;current.el.style.left=position.x+'%';current.el.style.top=position.y+'%';
-        clearPlacedSelection(ctx);suppressPlacedClick=current.item.id;suppressClickUntil=Date.now()+450;saveLayout(ctx);
-      }else if(current.repaired)saveLayout(ctx);return;
+    const current=drag;drag=null;clearDragPreview(ctx);
+    if(!current.el.isConnected||ctx.state.bookPages[ctx.state.bookPage]!==current.page)return;
+    if(e?.type==='pointercancel'){if(current.repaired)saveLayout(ctx);return;}
+    if(e&&Number.isFinite(e.clientX)&&Number.isFinite(e.clientY)){current.lastX=e.clientX;current.lastY=e.clientY;}
+    suppressPlacedClick=current.item.id;suppressClickUntil=Date.now()+450;
+    if(!current.moved){
+      ctx.state.selectedBookSticker=current.item.id;ctx.setSelectedSticker(current.item.id);ctx.render();
+      return;
     }
-    if(current.moved){
-      suppressInventoryClick=current.instanceId;suppressClickUntil=Date.now()+450;
-      const bounds=pageMetrics(current.pageEl),r=current.pageEl.getBoundingClientRect();
-      if(current.lastX>=r.left&&current.lastX<=r.right&&current.lastY>=r.top&&current.lastY<=r.bottom){
-        const stickerSize=getStickerSize();
-        const x=clamp(current.lastX-bounds.left-stickerSize/2,0,Math.max(0,bounds.width-stickerSize))/bounds.width*100;
-        const y=clamp(current.lastY-bounds.top-stickerSize/2,0,Math.max(0,bounds.height-stickerSize))/bounds.height*100;
-        const position=nearestFreeCell(ctx.state.bookPages[ctx.state.bookPage].items,bounds,stickerSize,stickerSize,{x,y});
-        if(position)placeAt(ctx,current.instanceId,position.x,position.y);else ctx.toast('このページはいっぱいです。新しいページを追加してください');
-      }
-    }
+    const bounds=pageMetrics(current.pageEl),width=current.el.offsetWidth,height=current.el.offsetHeight;
+    const left=clamp(current.lastX-current.offsetX-bounds.left,0,Math.max(0,bounds.width-width));
+    const top=clamp(current.lastY-current.offsetY-bounds.top,0,Math.max(0,bounds.height-height));
+    const preferred={x:left/bounds.width*100,y:top/bounds.height*100};
+    const position=nearestFreeCell(current.page.items.filter(item=>item.id!==current.item.id),bounds,width,height,preferred);
+    clearPlacedSelection(ctx);
+    if(!position){if(current.repaired)saveLayout(ctx);ctx.toast('このページはいっぱいです。新しいページを追加してください');return;}
+    current.item.x=position.x;current.item.y=position.y;current.el.style.left=position.x+'%';current.el.style.top=position.y+'%';
+    saveLayout(ctx);
   };
   function coverArtwork(c,mini=false){return c.image?`<span class="kp-cover-artwork ${mini?'is-mini':''}"><img src="./${c.image}" alt="" decoding="async"></span>`:`<span class="kp-cover-art-emoji ${mini?'is-mini':''}" aria-hidden="true">${c.art||'✦'}</span>`;}
   function renderCover(state){const c=coverById(state.bookCover);return `<section class="kp-book-cover-stage"><button class="kp-cover-back" data-action="close-book" aria-label="自分のページへ戻る"><span aria-hidden="true">←</span> 自分のページへ戻る</button><button type="button" class="kp-book-cover ${c.className}" data-action="open-book" aria-label="シール帳をひらく">${c.fullCover?`<img class="kp-full-cover-image" src="./${c.image}" alt="Kinako">`:`<div class="kp-cover-ring" aria-hidden="true"><i></i><i></i><i></i></div><div class="kp-cover-art">${coverArtwork(c)}</div><span class="kp-cover-kicker">KOEPANDA · MY COLLECTION</span><h1>わたしの<br>シール帳</h1><p>${c.sub}</p><div class="kp-cover-sticker">${c.mark}</div><div class="kp-cover-strap" aria-hidden="true"><span>✦</span></div>`}</button><div class="kp-cover-actions"><button class="kp-secondary" data-action="show-covers">表紙を変更</button></div><p class="kp-cover-tip">表紙をタップして開く · デザインはあとから変更できます</p>${state.coversOpen?renderCoverPicker(state.bookCover,state.bookCoverOptionPage):''}</section>`;}
@@ -126,12 +117,14 @@
   function coverById(id){return COVERS.find(c=>c.id===id)||COVERS[0];}
   function escapeText(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   async function loadBook(ctx,seq){const api=window.KP_ACCOUNT_API;if(!api||typeof api.getClient!=='function')throw Error('Account API unavailable');const client=await api.getClient();if(!client)throw Error('Database unavailable');const {data:sessionData,error:authError}=await client.auth.getSession();if(authError)throw authError;const user=sessionData?.session?.user;if(!user){account=null;ctx.state.bookReady=true;ctx.render();return;}account={client,user};
-    const [settings,pages,inventory]=await Promise.all([
+    const [settings,pages,inventory,discards]=await Promise.all([
       client.from('kp_sticker_book_settings').select('cover_key').eq('user_id',user.id).maybeSingle(),
       client.from('kp_sticker_book_pages').select('id,title,page_order').eq('user_id',user.id).order('page_order'),
-      client.from('kp_user_stickers').select('id,sticker_key').eq('user_id',user.id)
-    ]);for(const r of [settings,pages,inventory])if(r.error)throw r.error;if(seq!==loadSequence)return;
-    ctx.state.bookCover=settings.data?.cover_key||ctx.state.bookCover||'xiaoyin_sparkle';ctx.state.bookInventory=inventory.data||[];ctx.state.bookCatalog=ctx.STICKERS;let cloudPages=pages.data||[];
+      client.from('kp_user_stickers').select('id,sticker_key').eq('user_id',user.id),
+      client.from('kp_sticker_book_discards').select('user_sticker_id').eq('user_id',user.id)
+    ]);for(const r of [settings,pages,inventory,discards])if(r.error)throw r.error;if(seq!==loadSequence)return;
+    ctx.state.bookCover=settings.data?.cover_key||ctx.state.bookCover||'xiaoyin_sparkle';const discarded=new Set((discards.data||[]).map(row=>row.user_sticker_id));
+    ctx.state.bookInventory=(inventory.data||[]).filter(row=>!discarded.has(row.id));ctx.state.selectedBookSticker=null;ctx.state.bookCatalog=ctx.STICKERS;let cloudPages=pages.data||[];
     if(!cloudPages.length){const created=await client.from('kp_sticker_book_pages').insert({user_id:user.id,title:'シールページ 1',page_order:0}).select('id,title,page_order').single();if(created.error)throw created.error;cloudPages=[created.data];}
     const pageIds=cloudPages.map(p=>p.id);const itemResult=await client.from('kp_sticker_book_items').select('id,page_id,user_sticker_id,x,y,z_order').eq('user_id',user.id).in('page_id',pageIds).order('z_order');if(itemResult.error)throw itemResult.error;
     const byInstance=new Map(ctx.state.bookInventory.map(x=>[x.id,x]));ctx.state.bookPages=cloudPages.map(p=>({id:p.id,title:p.title,items:(itemResult.data||[]).filter(i=>i.page_id===p.id).map(i=>{const own=byInstance.get(i.user_sticker_id);return own?{id:i.id,userStickerId:own.id,stickerKey:own.sticker_key,x:Number(i.x),y:Number(i.y)}:null;}).filter(Boolean)}));ctx.state.bookPage=Math.max(0,Math.min(ctx.state.bookPages.length-1,ctx.state.bookPage||0));ctx.state.bookReady=true;ctx.state.bookError=false;const focusInventory=ctx.state.bookFocusInventory;ctx.state.bookFocusInventory=false;ctx.render();requestAnimationFrame(()=>{normalizePageLayout(ctx);if(focusInventory)ctx.root.querySelector('#kpStickerInventory')?.scrollIntoView({behavior:'smooth',block:'center'});});
@@ -140,13 +133,36 @@
   function trailingEmptyPageCount(pages){let count=0;for(let i=pages.length-1;i>=0&&!(pages[i].items||[]).length;i--)count++;return count;}
   function addPage(ctx){const pages=ctx.state.bookPages||[];if(!account||ctx.state.bookPageCreating||trailingEmptyPageCount(pages)>=MAX_TRAILING_EMPTY_PAGES)return;ctx.state.bookPageCreating=true;ctx.state.bookSaving=true;ctx.render();account.client.from('kp_sticker_book_pages').insert({user_id:account.user.id,title:`シールページ ${pages.length+1}`,page_order:pages.length}).select('id,title,page_order').single().then(({data,error})=>{ctx.state.bookPageCreating=false;ctx.state.bookSaving=false;if(error){ctx.state.bookError=true;ctx.render();return;}pages.push({id:data.id,title:data.title,items:[]});ctx.state.bookPages=pages;ctx.state.bookPage=pages.length-1;ctx.render();}).catch(()=>{ctx.state.bookPageCreating=false;ctx.state.bookSaving=false;ctx.state.bookError=true;ctx.render();});}
   function flip(ctx,n){ctx.state.bookPage=clamp(ctx.state.bookPage+n,0,ctx.state.bookPages.length-1);ctx.state.selectedBookSticker=null;ctx.render();requestAnimationFrame(()=>normalizePageLayout(ctx));}
-  function stickerImage(ctx,key){const s=ctx.STICKERS.find(x=>x.id===key);return s?'./assets/stickers/'+s.art:'';}
   function pageMetrics(pageEl){const r=pageEl.getBoundingClientRect(),s=getComputedStyle(pageEl),bl=parseFloat(s.borderLeftWidth)||0,br=parseFloat(s.borderRightWidth)||0,bt=parseFloat(s.borderTopWidth)||0,bb=parseFloat(s.borderBottomWidth)||0;return{left:r.left+bl,top:r.top+bt,width:Math.max(1,r.width-bl-br),height:Math.max(1,r.height-bt-bb)};}
   function clearPlacedSelection(ctx){ctx.state.selectedBookSticker=null;ctx.setSelectedSticker(null);ctx.root.querySelectorAll('.kp-placed-sticker.selected').forEach(el=>el.classList.remove('selected'));ctx.root.querySelector('.kp-selected-sticker-bar')?.remove();}
   function getStickerSize(){return Math.min(76,Math.max(56,window.innerWidth*.17));}
   function clearDragPreview(ctx){if(dragGhost){dragGhost.remove();dragGhost=null;}ctx.root.querySelector('.kp-placed-sticker.is-dragging')?.classList.remove('is-dragging');ctx.root.querySelector('#kpStickerBook')?.classList.remove('is-drop-target');}
-  function place(ctx,instanceId){if(suppressInventoryClick===instanceId&&Date.now()<suppressClickUntil){suppressInventoryClick='';return;}const board=ctx.root.querySelector('#kpStickerBook'),metrics=pageMetrics(board),size=getStickerSize(),page=ctx.state.bookPages[ctx.state.bookPage],position=nearestFreeCell(page.items,metrics,size,size,null);if(position)placeAt(ctx,instanceId,position.x,position.y);else ctx.toast('このページはいっぱいです。新しいページを追加してください');}
-  async function placeAt(ctx,instanceId,x,y){if(!account)return;const page=ctx.state.bookPages[ctx.state.bookPage];if(page.items.some(i=>i.userStickerId===instanceId)){ctx.toast('このページにはもう貼ってあるよ。シールを動かしてみよう');return;}const sticker=ctx.state.bookInventory.find(s=>s.id===instanceId);if(!sticker)return;ctx.state.bookSaving=true;ctx.render();const {data,error}=await account.client.from('kp_sticker_book_items').insert({user_id:account.user.id,page_id:page.id,user_sticker_id:instanceId,x,y,z_order:page.items.length}).select('id').single();ctx.state.bookSaving=false;if(error){ctx.state.bookError=true;ctx.render();return;}page.items.push({id:data.id,userStickerId:instanceId,stickerKey:sticker.sticker_key,x,y});clearPlacedSelection(ctx);ctx.render();}
+  function place(ctx,instanceId){
+    const {state,root}=ctx;
+    if(!account||mutations.has(state)||drag)return;
+    const board=root.querySelector('#kpStickerBook'),page=state.bookPages[state.bookPage];
+    const sticker=state.bookInventory.find(s=>s.id===instanceId);
+    if(!board||!page||!sticker||state.bookPages.some(p=>p.items.some(i=>i.userStickerId===instanceId)))return;
+    const size=getStickerSize(),position=nearestFreeCell(page.items,pageMetrics(board),size,size,null);
+    if(!position){ctx.toast('このページはいっぱいです。新しいページを追加してください');return;}
+    const {x,y}=position;
+    return mutateBook(ctx,async()=>{
+      const {data,error}=await account.client.from('kp_sticker_book_items').insert({user_id:account.user.id,page_id:page.id,user_sticker_id:instanceId,x,y,z_order:page.items.length}).select('id').single();
+      if(error||!data)throw error||Error('Sticker was not placed');
+      page.items.push({id:data.id,userStickerId:instanceId,stickerKey:sticker.sticker_key,x,y});
+      clearPlacedSelection(ctx);
+    });
+  }
+  async function mutateBook(ctx,operation){
+    const {state,root}=ctx;
+    if(mutations.has(state))return;
+    mutations.add(state);state.bookSaving=true;state.bookError=false;
+    const status=root.querySelector('.kp-book-save-state');
+    if(status)status.textContent='保存中…';
+    try{await operation();}
+    catch(error){state.bookError=true;ctx.toast('保存できませんでした。もう一度お試しください。');console.warn('[Koepanda] sticker book save failed',error);}
+    finally{mutations.delete(state);state.bookSaving=false;ctx.render();}
+  }
   function nearestFreeCell(occupied,bounds,width,height,preferred){
     const cols=4,rows=5,cellW=bounds.width/cols,cellH=bounds.height/rows,used=new Set();
     occupied.forEach(item=>{
@@ -178,6 +194,30 @@
   }
   function normalizePageLayout(ctx){const board=ctx.root.querySelector('#kpStickerBook'),page=ctx.state.bookPages?.[ctx.state.bookPage];if(!board||!page)return;const bounds=pageMetrics(board);let changed=false;const accepted=[];page.items.forEach((item,i)=>{const el=board.querySelector(`.kp-placed-sticker[data-index="${i}"]`);if(!el)return;const preferred={x:Number(item.x)||0,y:Number(item.y)||0},position=nearestFreeCell(accepted,bounds,el.offsetWidth,el.offsetHeight,preferred);if(!position)return;if(Math.abs(position.x-item.x)>.02||Math.abs(position.y-item.y)>.02){item.x=position.x;item.y=position.y;el.style.left=position.x+'%';el.style.top=position.y+'%';changed=true;}accepted.push(item);});if(changed)saveLayout(ctx);}
   function saveLayout(ctx){const page=ctx.state.bookPages[ctx.state.bookPage];if(!page||!account)return;const client=account.client,userId=account.user.id,updates=page.items.map(i=>({id:i.id,x:i.x,y:i.y}));ctx.state.bookSaving=true;ctx.state.bookError=false;const status=ctx.root.querySelector('.kp-book-save-state');if(status)status.textContent='保存中…';clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{const results=await Promise.all(updates.map(i=>client.from('kp_sticker_book_items').update({x:i.x,y:i.y}).eq('id',i.id).eq('user_id',userId)));ctx.state.bookSaving=false;ctx.state.bookError=results.some(r=>r.error);const currentStatus=ctx.root.querySelector('.kp-book-save-state');if(currentStatus)currentStatus.textContent=ctx.state.bookError?'保存できませんでした。通信を確認してください。':'変更は自動で保存されます';if(ctx.state.bookError)console.warn('[Koepanda] sticker positions failed to save',results.filter(r=>r.error));},180);}
-  async function removeSelected(ctx){const page=ctx.state.bookPages[ctx.state.bookPage],id=ctx.state.selectedBookSticker;if(!id||!account)return;const {error}=await account.client.from('kp_sticker_book_items').delete().eq('id',id).eq('user_id',account.user.id);if(error){ctx.state.bookError=true;ctx.render();return;}page.items=page.items.filter(i=>i.id!==id);ctx.state.selectedBookSticker=null;ctx.render();}
+  function selectedItem(ctx){
+    return ctx.state.bookPages?.[ctx.state.bookPage]?.items.find(item=>item.id===ctx.state.selectedBookSticker);
+  }
+  function removeSelected(ctx){
+    const item=selectedItem(ctx),page=ctx.state.bookPages[ctx.state.bookPage];
+    if(!item||!account||drag)return;
+    return mutateBook(ctx,async()=>{
+      const {data,error}=await account.client.from('kp_sticker_book_items').delete().eq('id',item.id).eq('user_id',account.user.id).select('id').maybeSingle();
+      if(error||!data)throw error||Error('Sticker was not removed');
+      page.items=page.items.filter(i=>i.id!==item.id);
+      if(ctx.state.selectedBookSticker===item.id)clearPlacedSelection(ctx);
+    });
+  }
+  function discardSelected(ctx,instanceId){
+    const item=selectedItem(ctx);
+    ctx.closeModal();
+    if(!item||item.userStickerId!==instanceId||!account||drag)return;
+    return mutateBook(ctx,async()=>{
+      const {error}=await account.client.rpc('kp_discard_book_sticker',{p_sticker_id:instanceId});
+      if(error)throw error;
+      ctx.state.bookInventory=ctx.state.bookInventory.filter(i=>i.id!==instanceId);
+      for(const page of ctx.state.bookPages)page.items=page.items.filter(i=>i.userStickerId!==instanceId);
+      if(ctx.state.selectedBookSticker===item.id)clearPlacedSelection(ctx);
+    });
+  }
   function clamp(n,min,max){return Math.max(min,Math.min(max,n));}
 })();
