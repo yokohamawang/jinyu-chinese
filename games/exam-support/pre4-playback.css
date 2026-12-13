@@ -88,3 +88,35 @@ html:has(.station-word-dialog[open]>.pre4-word-scroll) {
   background-color:#17483a;
   box-shadow:inset 0 2px 5px #0c2b23aa,0 1px 0 #143c32;
 }
+
+/* On a phone, size the glossary against the currently visible viewport.
+   Keep the header in its own row and conserve space between entries, not in the text. */
+@media (max-width:480px) {
+  #glossary:has(>.word-scroll),.station-word-dialog:has(>.pre4-word-scroll) {
+    max-height:calc(100vh - 20px);
+    max-height:calc(100dvh - 20px);
+  }
+}
+@media (max-width:480px) and (max-height:650px) {
+  /* A full list should not collapse to a short viewport inside the modal.
+     Short glossaries still size to their content. */
+  #glossary:has(>.word-scroll>dl>div:nth-child(6)),
+  .station-word-dialog:has(>.pre4-word-scroll>dl>div:nth-child(6)) {
+    min-height:calc(100vh - 20px);
+    min-height:calc(100dvh - 20px);
+  }
+  #glossary:has(>.word-scroll),.station-word-dialog:has(>.pre4-word-scroll) {
+    padding-block:10px;
+  }
+  #glossary>.word-scroll>.word-list,.station-word-dialog>.pre4-word-scroll>dl {
+    margin-block:4px 6px;
+  }
+  #glossary>.word-scroll>.word-list>div,.station-word-dialog>.pre4-word-scroll>dl>div {
+    padding-block:4px;
+  }
+  #glossary>.word-scroll .word-key {
+    min-block-size:44px;
+    padding-block:1px;
+    line-height:1.04;
+  }
+}
