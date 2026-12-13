@@ -57,3 +57,6 @@ body.ps-question-session{height:100svh;min-height:0;overflow:hidden;padding:0;di
   .pre4-long-choices>.ps-choice {text-align:start;justify-content:flex-start;padding-inline:14px}
   #practiceSession:has(.pre4-long-choices) .ps-action-dock:has(.ps-primary:disabled) {visibility:hidden;pointer-events:none}
 }
+
+/* A Pre-4 teaching review has its own frame; the question behind it must not scroll. */
+html:has(dialog.ps-teaching-review[open]){overflow:hidden;overscroll-behavior:none}

@@ -54,3 +54,25 @@
   .station-card>.station-line>details>summary {min-height:44px;align-content:center}
   .station-card #stationRate {min-height:44px;min-width:94px;font:inherit}
 }
+
+/* Keep glossary action targets stable: only the list moves, including inside a lesson review frame. */
+html:has(#glossary[open]>.word-scroll),
+html:has(.station-word-dialog[open]>.pre4-word-scroll) {
+  overflow:hidden;overscroll-behavior:none;
+}
+#glossary:has(>.word-scroll),.station-word-dialog:has(>.pre4-word-scroll) {
+  position:fixed;inset:0;margin:auto;overflow:hidden;
+  max-height:calc(100vh - 32px);max-height:calc(100svh - 32px);
+}
+#glossary[open]:has(>.word-scroll),.station-word-dialog[open]:has(>.pre4-word-scroll) {
+  display:grid;grid-template-rows:auto minmax(0,1fr);
+}
+#glossary>.word-scroll,.station-word-dialog>.pre4-word-scroll {
+  min-height:0;overflow:auto;overscroll-behavior:contain;
+  touch-action:pan-y pinch-zoom;scroll-padding-block:5px;
+}
+#glossary>.word-scroll>p {font-size:14px}
+#glossary>.word-scroll>.word-hint {font-size:13px}
+#glossary>.word-scroll:focus-visible,.station-word-dialog>.pre4-word-scroll:focus-visible {
+  outline:2px solid #bc8625;outline-offset:-2px;
+}

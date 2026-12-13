@@ -350,8 +350,9 @@
         (terms.length?'<button type="button" class="pre4-button" id="stationGlossary">ことばの意味</button>':'')+
         (practiceReviewFrame?'':'<a class="pre4-button pre4-lesson-start" href="'+quiz(unit.unit_id,'station',number)+'&amp;autolisten=1&amp;stationReview=1">練習へ</a>')+'</div>':'')+
       (terms.length?'<dialog class="station-word-dialog" aria-labelledby="stationWordTitle"><header><h2 id="stationWordTitle">ことばの意味</h2>'+
-      '<form method="dialog"><button class="pre4-button" autofocus>閉じる</button></form></header><dl>'+wordList+
-      '</dl><p id="stationWordStatus" role="status" hidden></p><audio preload="none" playsinline></audio></dialog>':'')+
+      '<form method="dialog"><button class="pre4-button" autofocus>閉じる</button></form></header>'+
+      '<div class="pre4-word-scroll" tabindex="0" role="region" aria-label="ことば一覧"><dl>'+wordList+
+      '</dl><p id="stationWordStatus" role="status" hidden></p></div><audio preload="none" playsinline></audio></dialog>':'')+
       '<label>再生速度 <select id="stationRate"><option value=".88">ふつう</option><option value=".65">ゆっくり</option></select></label>'+
       (item.tip?'<details><summary>ことばのヒント</summary>'+window.KP_PRE4_PINYIN.explanation(item.tip)+'</details>':'')+
       '<p id="stationAudioStatus" role="status" hidden></p></section>';
