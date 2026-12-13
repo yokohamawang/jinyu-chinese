@@ -245,7 +245,7 @@ try {
   const GOAL_KEY='koepanda.learning-goal-target.v1';
   let dashboardStatus='idle',dashboardUserId=null,cloudStickers=null,cloudDays=null,activeContext=null,requestSeq=0;
   const recentAwardStickers=new Map(),recentActivityDays=new Set();
-  // Pixel coordinates on koepanda-home-atlas-301726.webp. Keep the art and
+  // Pixel coordinates on koepanda-home-atlas-301727.webp. Keep the art and
   // targets on the same aspect ratio; every polygon includes its own plaque.
   const ATLAS_WIDTH=724,ATLAS_HEIGHT=2172;
   const atlasEntries=[
@@ -276,7 +276,7 @@ try {
     image.dataset.recoveryBound='1';
     const map=image.closest('.kp-home-atlas');
     const retry=()=>{
-      const url=new URL('./assets/home/koepanda-home-atlas-301726.webp',document.baseURI);
+      const url=new URL('./assets/home/koepanda-home-atlas-301727.webp',document.baseURI);
       url.searchParams.set('kp_image_retry',String(Date.now()));
       image.src=url.href;
     };
@@ -416,7 +416,7 @@ try {
       ${pinyinContinueCard(safe)}
       ${stampCard(state,STICKERS,img,safe)}
       <nav class="kp-home-atlas" aria-label="中国語の学習マップ">
-        <img class="kp-atlas-art" src="./assets/home/koepanda-home-atlas-301726.webp" alt="" width="724" height="2172" loading="eager" decoding="async" fetchpriority="high">
+        <img class="kp-atlas-art" src="./assets/home/koepanda-home-atlas-301727.webp" alt="" width="724" height="2172" loading="eager" decoding="async" fetchpriority="high">
         <div class="kp-atlas-fallback"><p role="status">学習マップを表示できませんでした。下の一覧から開けます。</p><button class="kp-atlas-retry" type="button">マップをもう一度読み込む</button></div>
         ${atlasEntries.map(atlasEntry).join('')}
       </nav>

@@ -33,7 +33,7 @@ body.focus-write .app>.top.kp-course-nav{min-height:44px!important;padding-top:0
 /* Only replace the existing decorative image on the four active island landings.
    Keep the actual image source for routes with the same header in lessons. */
 #kidsCourse > .kids-course-head > .kp-course-nav { --kp-island-nav-image:url("../assets/home/island-nav/pinyin.webp"); }
-body.pre4-map-mode:not(.focus-write):not(.kp-first-active) .app:has(> #pre4Route:not([hidden]):not([inert])) > .top.kp-course-nav { --kp-island-nav-image:url("../assets/home/island-nav/hanzi.webp"); }
+body.pre4-map-mode:not(.focus-write):not(.kp-first-active) .app:has(> #pre4Route:not([hidden]):not([inert])) > .top.kp-course-nav { --kp-island-nav-image:url("../assets/home/island-nav/hanzi-301727.webp"); }
 body:has(> #pre4Main .kp-pre4-world-inline:not(.g4-world-inline)) > .pr-top.kp-course-nav { --kp-island-nav-image:url("../assets/home/island-nav/pre4.webp"); }
 body:has(> #pre4Main .g4-world-inline) > .pr-top.kp-course-nav { --kp-island-nav-image:url("../assets/home/island-nav/grade4.webp"); }
 #kidsCourse > .kids-course-head > .kp-course-nav,
