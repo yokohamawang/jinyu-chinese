@@ -166,7 +166,13 @@ try {
     {id:'zodiac_dog_pinyin',name:'狗（gǒu）',glyph:'gǒu',series:'声调果冻',art:'zodiac/dog-pinyin.svg',rarity:'きらきら',color:'#8dbd69'},
     {id:'zodiac_dog_kanji',name:'狗（gǒu）',glyph:'狗',series:'生肖印章',art:'zodiac/dog-kanji.svg',rarity:'きらきら',color:'#597a91'},
     {id:'zodiac_pig_pinyin',name:'猪（zhū）',glyph:'zhū',series:'声调果冻',art:'zodiac/pig-pinyin.svg',rarity:'レア',color:'#de8298'},
-    {id:'zodiac_pig_kanji',name:'猪（zhū）',glyph:'猪',series:'生肖印章',art:'zodiac/pig-kanji.svg',rarity:'レア',color:'#ad5d4b'}
+    {id:'zodiac_pig_kanji',name:'猪（zhū）',glyph:'猪',series:'生肖印章',art:'zodiac/pig-kanji.svg',rarity:'レア',color:'#ad5d4b'},
+    {id:'winter_tea',name:'热茶（rèchá）',glyph:'热茶',meaning:'熱いお茶',series:'小音の冬さんぽ',art:'winter/tea.webp',rarity:'ふつう',color:'#295081',releaseAt:'2026-12-18T00:00:00+09:00'},
+    {id:'winter_baozi',name:'包子（bāozi）',glyph:'包子',meaning:'中華まん',series:'小音の冬さんぽ',art:'winter/baozi.webp',rarity:'ふつう',color:'#b87839',releaseAt:'2026-12-18T00:00:00+09:00'},
+    {id:'winter_tangerine',name:'橘子（júzi）',glyph:'橘子',meaning:'みかん',series:'小音の冬さんぽ',art:'winter/tangerine.webp',rarity:'ふつう',color:'#b77022',releaseAt:'2026-12-18T00:00:00+09:00'},
+    {id:'winter_scarf',name:'围巾（wéijīn）',glyph:'围巾',meaning:'マフラー',series:'小音の冬さんぽ',art:'winter/scarf.webp',rarity:'ふつう',color:'#24676b',releaseAt:'2026-12-25T00:00:00+09:00'},
+    {id:'winter_plum',name:'梅花（méihuā）',glyph:'梅花',meaning:'梅の花',series:'小音の冬さんぽ',art:'winter/plum.webp',rarity:'きらきら',color:'#486796',releaseAt:'2026-12-25T00:00:00+09:00'},
+    {id:'winter_lantern',name:'灯笼（dēnglong）',glyph:'灯笼',meaning:'ちょうちん',series:'小音の冬さんぽ',art:'winter/lantern.webp',rarity:'きらきら',color:'#a2572b',releaseAt:'2026-12-25T00:00:00+09:00'}
   ]};
 })();
 
@@ -596,9 +602,27 @@ try {
   function setSoundEnabled(value){try{localStorage.setItem(SOUND_KEY,String(!!value));}catch(_){} }
   function prepareRewardAudio(){try{const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor)return null;if(!rewardAudio)rewardAudio=new AudioCtor();if(rewardAudio.state==='suspended')rewardAudio.resume().catch(()=>{});return rewardAudio;}catch(_){return null;}}
   function playNote(ctx,frequency,start,duration,wave,volume){const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=wave;osc.frequency.setValueAtTime(frequency,start);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(volume,start+.025);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(ctx.destination);activeTones.push(osc);osc.onended=()=>{activeTones=activeTones.filter(t=>t!==osc);};osc.start(start);osc.stop(start+duration+.04);}
-  function stopFanfare(){activeTones.forEach(t=>{try{t.stop();}catch(_){}});activeTones=[];}
+  function stopFanfare(){stopCompletionClip();activeTones.forEach(t=>{try{t.stop();}catch(_){}});activeTones=[];}
   function playFanfare(modeKey){const ctx=prepareRewardAudio();if(!ctx)return false;if(ctx.state!=='running'){ctx.resume().then(()=>{if(ctx.state==='running'&&soundEnabled())playFanfare(modeKey);}).catch(()=>{});return false;}stopFanfare();const now=ctx.currentTime+.03,notes=[523.25,659.25,783.99,1046.5,783.99,1046.5,1318.51,1567.98];notes.forEach((note,i)=>{const at=now+[0,.16,.32,.52,.82,1.02,1.22,1.48][i];playNote(ctx,note,at,i===7?.85:.3,i===7?'triangle':'sine',i===7?.11:.07);if(i===3||i===7){playNote(ctx,note/2,at,.75,'triangle',.05);playNote(ctx,note*1.25,at,.6,'sine',.035);}});return true;}
+
+  let completionBuffer=null,completionActive=null,completionSeq=0;
+  function stopCompletionClip(){completionSeq++;if(completionActive){try{completionActive.stop();}catch(_){}completionActive=null;}}
   function playCompletionFanfare(){
+    if(!soundEnabled()||document.hidden)return;
+    const ctx=prepareRewardAudio();if(!ctx||ctx.state!=='running')return;
+    stopFanfare();
+    const seq=completionSeq;
+    if(!completionBuffer)completionBuffer=fetch('/assets/audio/completion/chapter-clear.mp3').then(r=>{if(!r.ok)throw Error('completion audio');return r.arrayBuffer();}).then(bytes=>ctx.decodeAudioData(bytes)).catch(error=>{completionBuffer=null;throw error;});
+    completionBuffer.then(buffer=>{
+      if(seq!==completionSeq||!soundEnabled()||document.hidden||ctx.state!=='running')return;
+      const sound=ctx.createBufferSource(),gain=ctx.createGain();
+      sound.buffer=buffer;gain.gain.value=.36;sound.connect(gain);gain.connect(ctx.destination);completionActive=sound;
+      sound.onended=()=>{sound.disconnect();gain.disconnect();if(completionActive===sound)completionActive=null;};
+      sound.start();
+    }).catch(()=>{if(seq===completionSeq&&!document.hidden)playOriginalCompletionFanfare();});
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCompletionClip();});
+  function playOriginalCompletionFanfare(){
     if(!soundEnabled())return;
     const ctx=prepareRewardAudio();if(!ctx||ctx.state!=='running')return;
     stopFanfare();
@@ -1688,12 +1712,13 @@ try {
   'use strict';
   window.KoepandaFeatures=window.KoepandaFeatures||{};
   const SERIES_IDS={pinyin:new Set(['a','o','e','n']),hanzi:new Set(['shan','shui','ren','hao'])};
-  function seriesItems(catalog,key){const items=Array.isArray(catalog)?catalog:[];if(SERIES_IDS[key])return items.filter(s=>SERIES_IDS[key].has(s.id));if(key==='zodiac-pinyin')return items.filter(s=>s.id.startsWith('zodiac_')&&s.id.endsWith('_pinyin'));if(key==='zodiac-hanzi')return items.filter(s=>s.id.startsWith('zodiac_')&&s.id.endsWith('_kanji'));return [];}
+  function seriesItems(catalog,key){const items=Array.isArray(catalog)?catalog:[];if(SERIES_IDS[key])return items.filter(s=>SERIES_IDS[key].has(s.id));if(key==='winter')return items.filter(s=>s.id.startsWith('winter_'));if(key==='zodiac-pinyin')return items.filter(s=>s.id.startsWith('zodiac_')&&s.id.endsWith('_pinyin'));if(key==='zodiac-hanzi')return items.filter(s=>s.id.startsWith('zodiac_')&&s.id.endsWith('_kanji'));return [];}
   const SERIES=[
     ['pinyin','拼音小芽','音と文字のシール','a'],
     ['hanzi','汉字探险','漢字のなかまたち','shan'],
     ['zodiac-pinyin','声調果冻','ピンインで楽しむ十二支','zodiac_rabbit_pinyin'],
-    ['zodiac-hanzi','生肖印章','漢字で楽しむ十二支','zodiac_dragon_kanji']
+    ['zodiac-hanzi','生肖印章','漢字で楽しむ十二支','zodiac_dragon_kanji'],
+    ['winter','小音の冬さんぽ','冬のことばと小音','winter_scarf']
   ];
   function collection(state,catalog){
     const loaded=Boolean(state.rewardStickerCountLabel)&&state.rewardStickerCountLabel!=='確認中…'&&!state.rewardStickerLoadFailed;
@@ -1706,6 +1731,20 @@ try {
     const jst=new Date(now+9*3600000);
     jst.setUTCDate(jst.getUTCDate()+(5-jst.getUTCDay()+7)%7);
     return (jst.getUTCMonth()+1)+'/'+jst.getUTCDate()+'（金）';
+  }
+  function releaseLabel(date){
+    const jst=new Date(Date.parse(date)+9*3600000);
+    return (jst.getUTCMonth()+1)+'/'+jst.getUTCDate()+'（'+'日月火水木金土'[jst.getUTCDay()]+'）';
+  }
+  function dropPreview(catalog,img,safe){
+    const upcoming=catalog.filter(s=>s.releaseAt&&Date.parse(s.releaseAt)>Date.now());
+    const next=upcoming.reduce((value,s)=>!value||Date.parse(s.releaseAt)<Date.parse(value)?s.releaseAt:value,'');
+    if(!next)return '';
+    return `<section class="kp-zukan-drop">
+      <div class="kp-section-title"><h2>新作シールの予告</h2><span>${releaseLabel(next)} から</span></div>
+      <p>「小音の冬さんぽ」がごほうびに仲間入り。どれが出るかはお楽しみ。</p>
+      <div class="kp-zukan-drop-grid">${upcoming.filter(s=>s.releaseAt===next).map(s=>`<figure><img src="${img(s.id)}" alt=""><figcaption>${safe(s.name)}</figcaption></figure>`).join('')}</div>
+    </section>`;
   }
   function progress(count,total){
     return `<div class="kp-zukan-progress" aria-label="全${total}種類中${count}種類を獲得"><span style="width:${total?Math.round(100*count/total):0}%"></span></div>`;
@@ -1734,9 +1773,10 @@ try {
         <div class="kp-zukan-date">${fridayLabel()}</div>
         <div><h2 id="kpZukanNext">次のごほうび</h2><p><b>金曜はシール2枚</b><br>対象の練習やクイズをクリアしよう。シールの種類はお楽しみ。</p></div>
       </section>
+      ${dropPreview(STICKERS,img,safe)}
       <section class="kp-section"><div class="kp-section-title"><h2>シリーズから探す</h2></div><div class="kp-zukan-series-grid">${SERIES.map(seriesCard).join('')}</div></section>
       <details class="kp-zukan-favorites"><summary>お気に入り</summary><div class="kp-favorite-grid">${favorites||`<p class="kp-zukan-empty">${loaded?'シールを集めると、ここからお気に入りを選べます。':'シールの記録を確認できると表示されます。'}</p>`}</div></details>
-      <div class="kp-soft-note">ごほうびシールは、ログイン中のアカウントに保存されます。貼って飾るときは「シール帳」へ。</div>
+      <div class="kp-soft-note">ごほうびシールは、ログイン中のアカウントに保存されます。貼って飾るときは「シール帳」へ。<br><a href="./assets/audio/completion/credits.html" target="_blank" rel="noopener">音楽クレジット</a></div>
     </div>`;
   };
   window.KoepandaFeatures.rewards.mount=async ctx=>{
@@ -1769,10 +1809,10 @@ try {
       const items=seriesItems(catalog,group[0]),{loaded,owned}=collection(ctx.state,catalog);
       const count=items.filter(s=>owned.has(s.id)).length;
       const cards=items.map(s=>{
-        const got=loaded&&owned.has(s.id);
-        return `<figure class="kp-zukan-entry ${got?'is-owned':loaded?'is-missing':'is-unknown'}">
+        const got=loaded&&owned.has(s.id),soon=s.releaseAt&&Date.parse(s.releaseAt)>Date.now()&&!got;
+        return `<figure class="kp-zukan-entry ${got?'is-owned':soon?'is-upcoming':loaded?'is-missing':'is-unknown'}">
           <img src="${ctx.img(s.id)}" alt="" decoding="async">
-          <figcaption><b>${ctx.safe(s.name)}</b><small>${!loaded?'記録未確認':got?'✓ 獲得済み':'未獲得'}</small></figcaption></figure>`;
+          <figcaption><b>${ctx.safe(s.name)}</b><small>${got?'✓ 獲得済み':soon?releaseLabel(s.releaseAt)+'から':!loaded?'記録未確認':'未獲得'}</small></figcaption></figure>`;
       }).join('');
       ctx.modal(group[1],`<p class="kp-zukan-modal-count">${loaded?count:'—'} / ${items.length}種類</p><div class="kp-zukan-gallery">${cards}</div>`);
     }

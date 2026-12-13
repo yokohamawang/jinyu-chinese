@@ -8,10 +8,12 @@ export function armSound(){
    if(context?.state==='suspended')void context.resume().catch(()=>{});
  }catch{}
 }
+export function gameSoundMuted(){return muted;}
+export function gameAudioContext(){armSound();return context;}
 export function soundButton(){
  const b=document.createElement('button');b.type='button';b.className='game-sound';
  const paint=()=>{b.textContent=muted?'効果音 オフ':'効果音 オン';b.setAttribute('aria-pressed',String(!muted));};
- b.onclick=()=>{muted=!muted;try{localStorage.setItem('kp-lab-muted',muted?'1':'0');}catch{}if(!muted)armSound();paint();};
+ b.onclick=()=>{muted=!muted;try{localStorage.setItem('kp-lab-muted',muted?'1':'0');}catch{}if(!muted)armSound();paint();window.dispatchEvent(new Event('kp-lab-soundchange'));};
  paint();return b;
 }
 export function chime(clear=false){

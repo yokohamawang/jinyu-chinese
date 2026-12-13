@@ -42,3 +42,14 @@
 .kp-zukan-entry.is-owned figcaption small {color:#266240}
 @media (min-width:700px){.kp-zukan-series-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:355px){.kp-zukan-overview{gap:7px;padding:12px}.kp-zukan .kp-zukan-overview button{padding-inline:8px;font-size:12px}.kp-zukan-series-text{padding-inline:8px}}
+
+.kp-zukan-drop {margin:0 0 18px;padding:12px;border:1px solid #d9e7e6;background:#f2f8f7;border-radius:16px}
+.kp-zukan-drop .kp-section-title {margin:0}
+.kp-zukan-drop p {margin:4px 0 8px;color:#48645c;font-size:12px;line-height:1.5}
+.kp-zukan-drop-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.kp-zukan-drop-grid figure {margin:0;min-width:0;padding:5px 2px;background:#fff;border-radius:10px}
+.kp-zukan-drop-grid img {display:block;width:min(100%,70px);margin:auto;aspect-ratio:1;object-fit:contain}
+.kp-zukan-drop-grid figcaption {font-size:11px;color:#2f5143;font-weight:700;overflow-wrap:anywhere}
+.kp-zukan-entry.is-upcoming {background:#ecf6f6;border-color:#d4e8e5}
+.kp-zukan-series[data-tone="winter"] .kp-zukan-cover {background:radial-gradient(ellipse at 50% 15%,#fff,#dfefee)}
+.koepanda-result-stage-mascot > .kp-result-xiaoyin {display:block;margin:auto;width:108px;height:108px;max-width:36vw;object-fit:contain}

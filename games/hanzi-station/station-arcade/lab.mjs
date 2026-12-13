@@ -1,6 +1,7 @@
 import {stations,stepDeadlocks} from './stations.mjs?v=301.723';
 import {makeRuleDemo} from './rule-demo.mjs?v=4';
-import {armSound,soundButton,chime,sparkAt} from './game-feedback.mjs?v=1';
+import {armSound,soundButton,chime,sparkAt,gameAudioContext,gameSoundMuted} from './game-feedback.mjs?v=301.743';
+import {createGameMusic} from './music.mjs?v=301.743';
 import {dirs,step,near,walkMaze,pour,sorted,mergeTurn,mergeReachability} from './engine.mjs?v=5';
 
 
@@ -51,22 +52,24 @@ if(!station){
  field.append(rulePanel,play,message,actions);
  const guide=E('div','intro-copy');guide.append(E('p','',rules));
  if(pathMode)intro.classList.add('path-intro');
- const sound=soundButton();head.append(sound);head.classList.add('has-game-sound');
+ const music=createGameMusic(query,{audioContext:gameAudioContext,isMuted:gameSoundMuted,fallback:()=>chime(true)});
+ const sound=soundButton(),soundTools=E('div','game-sound-tools');soundTools.append(sound,music.button);head.append(soundTools);head.classList.add('has-game-sound','has-bgm-tools');
  intro.append(guide,demo.box,B('あそぶ',()=>{armSound();start(0);},'primary'));
- app.append(head,intro,field);demo.start();
+ const credit=A('音楽クレジット','../../../assets/audio/completion/credits.html','game-music-credit');credit.target='_blank';credit.rel='noopener';
+ app.append(head,intro,field,credit);demo.start();
  let at=0,ctx;
  function start(i){
    demo.stop();inGameDemo.stop();at=i;
    stage.textContent=(i+1)+' / '+levels.length+' · '+levels[i].lesson;
    intro.hidden=true;field.hidden=false;rulePanel.open=false;rulePanel.hidden=false;pathCue.hidden=false;
    play.replaceChildren();actions.replaceChildren();say('');ctx={play,actions,say,win,level:levels[i],redo:()=>start(i),active:true,boardDemo:mergeMode?inGameDemo:null};run(ctx);
-   window.scrollTo(0,0);
+   music.start();window.scrollTo(0,0);
  }
  function say(s='',kind=''){message.textContent=s;message.dataset.kind=kind}
  function win(words){
-   if(!ctx.active)return;ctx.active=false;inGameDemo.stop();rulePanel.open=false;chime(true);if(pathMode||mergeMode){rulePanel.hidden=true;pathCue.hidden=true;}
+   if(!ctx.active)return;ctx.active=false;inGameDemo.stop();rulePanel.open=false;const last=at===levels.length-1;music.finish(last);if(!last)chime(true);if(pathMode||mergeMode){rulePanel.hidden=true;pathCue.hidden=true;}
    const end=E('div','finish');end.append(E('span','badge splash','✓'),E('h2','',at===levels.length-1?'すべてクリア！':'ステージクリア'),E('p','review',words.join('　')));
-   play.replaceChildren(end);actions.replaceChildren(B(at===levels.length-1?'もう一度':'次のステージ',()=>start((at+1)%levels.length),'primary'),B('学習ロードへ戻る',goBack,'quiet'));say('');
+   play.replaceChildren(end);actions.replaceChildren(B(at===levels.length-1?'もう一度':'次のステージ',()=>start((at+1)%levels.length),'primary'),B('学習ロードへ戻る',()=>{music.leave();goBack();},'quiet'));say('');
  }
  stage.textContent=levels[0].lesson;document.title=name+' | KoePanda';
 }

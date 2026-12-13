@@ -5,12 +5,14 @@
   function level(score,total){if(score===total)return'perfect';if(score>=Math.max(1,total-1))return'near';return'retry'}
   function defaults(cfg){
     var lv=level(cfg.score,cfg.total),passed=cfg.passed!==false;
+    var pose=!passed?'try-again':lv==='perfect'?'cheer':'heart';
+    var defaultMascot='<img class="kp-result-xiaoyin" src="./assets/brand/xiaoyin-results/'+pose+'.webp" width="108" height="108" alt="小音">';
     return {
       level:lv,
       kicker:cfg.kicker||(lv==='perfect'?'PERFECT! ぜんぶ正解！':lv==='near'?'あと1問！おしい！':'もう一回！'),
       title:cfg.title||(passed?'ミニチェック合格！':'あと一歩！'),
       message:cfg.message||(lv==='perfect'?'ぜんぶ正解！ 音の違いをしっかり聞き分けられたね。':lv==='near'?'ほとんどできたよ。あと一つで満点！':'苦手な音だけ確認して、もう一度挑戦しよう。'),
-      mascot:cfg.mascot||'🐼'
+      mascot:cfg.mascot&&cfg.mascot!=='🐼'&&cfg.mascot!=='🐻'?cfg.mascot:defaultMascot
     }
   }
   function close(stage){if(!stage)return;stage.classList.remove('is-show');setTimeout(function(){if(stage.parentNode)stage.remove()},220)}

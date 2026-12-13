@@ -3,7 +3,7 @@
  'use strict';
  const routeChecks=new Map();
  const COURSE='hanzi-pre4-course';
- const arcadeModule=new URL('./hanzi-station-arcade-launcher.mjs?v=301.725',document.currentScript.src);
+ const arcadeModule=new URL('./hanzi-station-arcade-launcher.mjs?v=301.743',document.currentScript.src);
  const blocksLauncher=new URL('./hanzi-blocks-launcher.mjs?v=301.721',document.currentScript.src);
  let arcadeAssets;
  function loadArcade(){

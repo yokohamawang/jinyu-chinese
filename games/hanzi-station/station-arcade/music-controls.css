@@ -1,0 +1,7 @@
+.game-head.has-bgm-tools {row-gap:5px}
+.game-head .game-sound-tools {grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.game-head.has-bgm-tools .game-sound-tools .game-sound {grid-row:auto;grid-column:auto;min-height:44px;padding-inline:9px;font-size:12px}
+.game-music-credit {display:inline-block;margin-top:8px;color:#39575a;font-size:11px}
+.game-bgm:disabled {opacity:.65;cursor:default}
+.game-head.has-game-sound.has-bgm-tools {padding-right:0}
+.game-head.has-bgm-tools .game-sound-tools .game-sound {position:static}

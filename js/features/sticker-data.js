@@ -32,6 +32,12 @@
     {id:'zodiac_dog_pinyin',name:'狗（gǒu）',glyph:'gǒu',series:'声调果冻',art:'zodiac/dog-pinyin.svg',rarity:'きらきら',color:'#8dbd69'},
     {id:'zodiac_dog_kanji',name:'狗（gǒu）',glyph:'狗',series:'生肖印章',art:'zodiac/dog-kanji.svg',rarity:'きらきら',color:'#597a91'},
     {id:'zodiac_pig_pinyin',name:'猪（zhū）',glyph:'zhū',series:'声调果冻',art:'zodiac/pig-pinyin.svg',rarity:'レア',color:'#de8298'},
-    {id:'zodiac_pig_kanji',name:'猪（zhū）',glyph:'猪',series:'生肖印章',art:'zodiac/pig-kanji.svg',rarity:'レア',color:'#ad5d4b'}
+    {id:'zodiac_pig_kanji',name:'猪（zhū）',glyph:'猪',series:'生肖印章',art:'zodiac/pig-kanji.svg',rarity:'レア',color:'#ad5d4b'},
+    {id:'winter_tea',name:'热茶（rèchá）',glyph:'热茶',meaning:'熱いお茶',series:'小音の冬さんぽ',art:'winter/tea.webp',rarity:'ふつう',color:'#295081',releaseAt:'2026-12-18T00:00:00+09:00'},
+    {id:'winter_baozi',name:'包子（bāozi）',glyph:'包子',meaning:'中華まん',series:'小音の冬さんぽ',art:'winter/baozi.webp',rarity:'ふつう',color:'#b87839',releaseAt:'2026-12-18T00:00:00+09:00'},
+    {id:'winter_tangerine',name:'橘子（júzi）',glyph:'橘子',meaning:'みかん',series:'小音の冬さんぽ',art:'winter/tangerine.webp',rarity:'ふつう',color:'#b77022',releaseAt:'2026-12-18T00:00:00+09:00'},
+    {id:'winter_scarf',name:'围巾（wéijīn）',glyph:'围巾',meaning:'マフラー',series:'小音の冬さんぽ',art:'winter/scarf.webp',rarity:'ふつう',color:'#24676b',releaseAt:'2026-12-25T00:00:00+09:00'},
+    {id:'winter_plum',name:'梅花（méihuā）',glyph:'梅花',meaning:'梅の花',series:'小音の冬さんぽ',art:'winter/plum.webp',rarity:'きらきら',color:'#486796',releaseAt:'2026-12-25T00:00:00+09:00'},
+    {id:'winter_lantern',name:'灯笼（dēnglong）',glyph:'灯笼',meaning:'ちょうちん',series:'小音の冬さんぽ',art:'winter/lantern.webp',rarity:'きらきら',color:'#a2572b',releaseAt:'2026-12-25T00:00:00+09:00'}
   ]};
 })();

@@ -2,12 +2,13 @@
   'use strict';
   window.KoepandaFeatures=window.KoepandaFeatures||{};
   const SERIES_IDS={pinyin:new Set(['a','o','e','n']),hanzi:new Set(['shan','shui','ren','hao'])};
-  function seriesItems(catalog,key){const items=Array.isArray(catalog)?catalog:[];if(SERIES_IDS[key])return items.filter(s=>SERIES_IDS[key].has(s.id));if(key==='zodiac-pinyin')return items.filter(s=>s.id.startsWith('zodiac_')&&s.id.endsWith('_pinyin'));if(key==='zodiac-hanzi')return items.filter(s=>s.id.startsWith('zodiac_')&&s.id.endsWith('_kanji'));return [];}
+  function seriesItems(catalog,key){const items=Array.isArray(catalog)?catalog:[];if(SERIES_IDS[key])return items.filter(s=>SERIES_IDS[key].has(s.id));if(key==='winter')return items.filter(s=>s.id.startsWith('winter_'));if(key==='zodiac-pinyin')return items.filter(s=>s.id.startsWith('zodiac_')&&s.id.endsWith('_pinyin'));if(key==='zodiac-hanzi')return items.filter(s=>s.id.startsWith('zodiac_')&&s.id.endsWith('_kanji'));return [];}
   const SERIES=[
     ['pinyin','拼音小芽','音と文字のシール','a'],
     ['hanzi','汉字探险','漢字のなかまたち','shan'],
     ['zodiac-pinyin','声調果冻','ピンインで楽しむ十二支','zodiac_rabbit_pinyin'],
-    ['zodiac-hanzi','生肖印章','漢字で楽しむ十二支','zodiac_dragon_kanji']
+    ['zodiac-hanzi','生肖印章','漢字で楽しむ十二支','zodiac_dragon_kanji'],
+    ['winter','小音の冬さんぽ','冬のことばと小音','winter_scarf']
   ];
   function collection(state,catalog){
     const loaded=Boolean(state.rewardStickerCountLabel)&&state.rewardStickerCountLabel!=='確認中…'&&!state.rewardStickerLoadFailed;
@@ -20,6 +21,20 @@
     const jst=new Date(now+9*3600000);
     jst.setUTCDate(jst.getUTCDate()+(5-jst.getUTCDay()+7)%7);
     return (jst.getUTCMonth()+1)+'/'+jst.getUTCDate()+'（金）';
+  }
+  function releaseLabel(date){
+    const jst=new Date(Date.parse(date)+9*3600000);
+    return (jst.getUTCMonth()+1)+'/'+jst.getUTCDate()+'（'+'日月火水木金土'[jst.getUTCDay()]+'）';
+  }
+  function dropPreview(catalog,img,safe){
+    const upcoming=catalog.filter(s=>s.releaseAt&&Date.parse(s.releaseAt)>Date.now());
+    const next=upcoming.reduce((value,s)=>!value||Date.parse(s.releaseAt)<Date.parse(value)?s.releaseAt:value,'');
+    if(!next)return '';
+    return `<section class="kp-zukan-drop">
+      <div class="kp-section-title"><h2>新作シールの予告</h2><span>${releaseLabel(next)} から</span></div>
+      <p>「小音の冬さんぽ」がごほうびに仲間入り。どれが出るかはお楽しみ。</p>
+      <div class="kp-zukan-drop-grid">${upcoming.filter(s=>s.releaseAt===next).map(s=>`<figure><img src="${img(s.id)}" alt=""><figcaption>${safe(s.name)}</figcaption></figure>`).join('')}</div>
+    </section>`;
   }
   function progress(count,total){
     return `<div class="kp-zukan-progress" aria-label="全${total}種類中${count}種類を獲得"><span style="width:${total?Math.round(100*count/total):0}%"></span></div>`;
@@ -48,9 +63,10 @@
         <div class="kp-zukan-date">${fridayLabel()}</div>
         <div><h2 id="kpZukanNext">次のごほうび</h2><p><b>金曜はシール2枚</b><br>対象の練習やクイズをクリアしよう。シールの種類はお楽しみ。</p></div>
       </section>
+      ${dropPreview(STICKERS,img,safe)}
       <section class="kp-section"><div class="kp-section-title"><h2>シリーズから探す</h2></div><div class="kp-zukan-series-grid">${SERIES.map(seriesCard).join('')}</div></section>
       <details class="kp-zukan-favorites"><summary>お気に入り</summary><div class="kp-favorite-grid">${favorites||`<p class="kp-zukan-empty">${loaded?'シールを集めると、ここからお気に入りを選べます。':'シールの記録を確認できると表示されます。'}</p>`}</div></details>
-      <div class="kp-soft-note">ごほうびシールは、ログイン中のアカウントに保存されます。貼って飾るときは「シール帳」へ。</div>
+      <div class="kp-soft-note">ごほうびシールは、ログイン中のアカウントに保存されます。貼って飾るときは「シール帳」へ。<br><a href="./assets/audio/completion/credits.html" target="_blank" rel="noopener">音楽クレジット</a></div>
     </div>`;
   };
   window.KoepandaFeatures.rewards.mount=async ctx=>{
@@ -83,10 +99,10 @@
       const items=seriesItems(catalog,group[0]),{loaded,owned}=collection(ctx.state,catalog);
       const count=items.filter(s=>owned.has(s.id)).length;
       const cards=items.map(s=>{
-        const got=loaded&&owned.has(s.id);
-        return `<figure class="kp-zukan-entry ${got?'is-owned':loaded?'is-missing':'is-unknown'}">
+        const got=loaded&&owned.has(s.id),soon=s.releaseAt&&Date.parse(s.releaseAt)>Date.now()&&!got;
+        return `<figure class="kp-zukan-entry ${got?'is-owned':soon?'is-upcoming':loaded?'is-missing':'is-unknown'}">
           <img src="${ctx.img(s.id)}" alt="" decoding="async">
-          <figcaption><b>${ctx.safe(s.name)}</b><small>${!loaded?'記録未確認':got?'✓ 獲得済み':'未獲得'}</small></figcaption></figure>`;
+          <figcaption><b>${ctx.safe(s.name)}</b><small>${got?'✓ 獲得済み':soon?releaseLabel(s.releaseAt)+'から':!loaded?'記録未確認':'未獲得'}</small></figcaption></figure>`;
       }).join('');
       ctx.modal(group[1],`<p class="kp-zukan-modal-count">${loaded?count:'—'} / ${items.length}種類</p><div class="kp-zukan-gallery">${cards}</div>`);
     }
