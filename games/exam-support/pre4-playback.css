@@ -27,3 +27,23 @@
 .station-word-dialog dt {font-weight:750;font-size:1.15rem}
 .station-word-dialog ruby {white-space:normal}
 .station-word-dialog rt {font-size:.7em}
+
+/* Keep the existing practice action within thumb reach on phones. */
+.hero.story-hero[hidden] {display:none!important}
+@media (max-width:480px) {
+  #pre4Main:has(.pre4-mobile-practice-entry),
+  #lesson:has(.pre4-mobile-practice-entry) {
+    padding-block-end:calc(90px + env(safe-area-inset-bottom));
+  }
+  a.pre4-mobile-practice-entry,button.pre4-mobile-practice-entry {
+    position:fixed;z-index:15;inset-inline:0;inset-block-end:calc(12px + env(safe-area-inset-bottom));
+    width:min(420px,calc(100% - 32px));min-height:48px;margin:0 auto;box-sizing:border-box;
+    display:grid;place-items:center;padding:.65rem 1rem;border:1px solid #173f35;
+    border-radius:14px;background:#205b4b;color:white;text-align:center;text-decoration:none;
+    font-weight:800;box-shadow:0 4px 14px #173b3340;touch-action:manipulation;
+  }
+  .pre4-mobile-practice-entry:active {background:#174838}
+  .pre4-mobile-practice-entry:focus-visible {outline:3px solid #bc8625;outline-offset:2px}
+  .station-card>.station-line>details>summary {min-height:44px;align-content:center}
+  .station-card #stationRate {min-height:44px;min-width:94px;font:inherit}
+}

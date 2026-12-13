@@ -19,6 +19,7 @@ const pre4Quiz = track === 'pre4' && !reviewOnly;
 const pre4Review = reviewLesson === 'pre4' || reviewKey.startsWith(pre4.prefix);
 const lesson = Number(params.get('lesson'));
 const mockPaper = pre4Quiz && unitId === 'mock' && mode === 'paper';
+const stationTeachingReview=pre4Quiz&&mode==='station'&&params.get('stationReview')==='1';
 const mockAnswers = [];
 const missed = [];
 let immediateRetry = false;
@@ -116,6 +117,44 @@ function backHref(){
    return './pre4.html?'+query.toString();
  }
  if(reviewLesson)return './index.html?open=practice';const route=track==='daily'||reviewKey.startsWith('daily:')?'daily':track==='scenario'||reviewKey.startsWith('dialogue:')?'scenario':track;return './practice-routes.html?track='+encodeURIComponent(route)+(route==='chapter'&&unitId&&!reviewOnly?'&unit='+encodeURIComponent(unitId):'')}
+let teachingReview, teachingReviewFrame;
+function setupStationBack(back){
+ if(!pre4Quiz||mode!=='station'||!window.KP_PRE4_STATIONS?.[unitId]?.[lesson-1])return;
+ back.setAttribute('aria-label','教習に戻る');
+ if(!stationTeachingReview||typeof HTMLDialogElement==='undefined'||!HTMLDialogElement.prototype.showModal)return;
+ back.classList.add('ps-teaching-back');
+ back.setAttribute('aria-label','教習を見直す');
+ back.setAttribute('aria-haspopup','dialog');
+ back.addEventListener('click',event=>{
+   if(event.button||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey||!questions[position]||finishing)return;
+   event.preventDefault();
+   if(teachingReview?.open)return;
+   if(!teachingReview){
+     teachingReview=document.createElement('dialog');
+     teachingReview.className='ps-teaching-review';
+     teachingReview.setAttribute('aria-label','教習のおさらい');
+     teachingReview.innerHTML='<div class="ps-teaching-review-bar"><strong>教習のおさらい</strong><button type="button" class="pre4-button" autofocus>練習に戻る</button></div><iframe title="このレッスンの教習"></iframe>';
+     teachingReviewFrame=teachingReview.querySelector('iframe');
+     teachingReviewFrame.setAttribute('allow',"camera 'none'; microphone 'none'; geolocation 'none'");
+     teachingReview.querySelector('button').onclick=()=>teachingReview.close();
+     teachingReview.addEventListener('close',()=>{
+       // Stop the separate teaching player and return to the untouched exercise.
+       teachingReviewFrame.removeAttribute('src');
+       back.focus({preventScroll:true});
+       if(answered&&position===questions.length-1&&!finishing)afterAnswer(document.getElementById('primaryAction'));
+     });
+     document.body.append(teachingReview);
+   }
+   stopReference();
+   window.speechSynthesis?.cancel();
+   clearTimeout(finishTimer);
+   const url=new URL(back.href,location.href);
+   url.searchParams.set('layout','classic');
+   url.searchParams.set('reviewFrame','1');
+   teachingReviewFrame.src=url.href;
+   teachingReview.showModal();
+ });
+}
 const lessonAudio = new Map([
  // Keep the confirmation questions on the same corrected recordings as the lesson.
  ['对不起，我来晚了','./games/exam-support/pre4-apology-lesson/audio/dialogue-late.mp3?v=301.627'],
@@ -290,6 +329,10 @@ function listenReference(q,automatic=false){
 function nextLabel(){return position===questions.length-1?(reviewOnly?'復習を終える':mockPaper&&!immediateRetry?'提出して採点':'結果を見る'):'次の問題へ';}
 function buildDailyQuestion(q){const phrases=new Map(catalog.daily_phrase_bank.map(x=>[x.id,x])),p=phrases.get(q.prompt_id);return[{kind:'choice',context:q.context,prompt:'音声にぴったりの返事は？',target:'音声を聞いて選ぼう',audioText:p.simplified,choices:q.choice_ids.map(id=>{const x=phrases.get(id);return{id,label:x.simplified,pinyin:x.pinyin}}),answerId:q.answer_id,explain:`${p.simplified} → ${phrases.get(q.answer_id).simplified} · ${phrases.get(q.answer_id).ja_meaning}`,reviewKey:'daily:'+q.id,course:'practice-daily'}]}
 function loadQuestion(q){document.getElementById('pre4AnswerReading').replaceChildren();stopReference();if(window.speechSynthesis)speechSynthesis.cancel();answered=false;selected=[];document.getElementById('questionCount').textContent=`${position+1} / ${questions.length}${q.adaptiveReview?' · おさらい':''}`;document.getElementById('progressFill').style.width=`${Math.round(position/questions.length*100)}%`;const context=document.getElementById('sceneLabel'),prompt=document.getElementById('promptText'),target=document.getElementById('promptTarget'),audio=document.getElementById('listenButton'),slots=document.getElementById('answerSlots'),choices=document.getElementById('choiceGrid'),feedback=document.getElementById('feedback'),primary=document.getElementById('primaryAction'),detail=document.getElementById('answerDetail');context.textContent=q.context||'';context.hidden=!q.context;prompt.textContent=q.prompt;target.textContent=q.target||'';if(pre4Teach(q)&&q.kind!=='dictation'&&q.kind!=='order')target.innerHTML=py.target(q.target);audio.hidden=!q.audioText&&!q.audioUrl;audio.onclick=()=>listenReference(q);slots.hidden=q.kind!=='order';slots.replaceChildren();choices.replaceChildren();feedback.textContent='';feedback.className='ps-feedback';detail.textContent='';primary.disabled=true;primary.textContent=q.kind==='order'?'ことばを選んでね':(reviewOnly?'答え合わせ': '答えを選んでね');primary.onclick=()=>{if(q.kind==='order'&&!answered){checkOrder(q);return}if(!answered){return}advance()};
+ // Long Japanese answers are easier to compare as full-width rows on a small phone.
+ const stackPre4Choices=pre4Quiz&&mode==='station'&&q.kind==='choice'&&Array.isArray(q.choices)&&
+   q.choices.some(choice=>Array.from(String(choice.label||'')).length>=24);
+ choices.classList.toggle('pre4-long-choices',stackPre4Choices);
  if(q.words&&q.kind==='order'){
    const builder=window.KP_SENTENCE_TILES({words:q.words,bank:q.tileIds.map(id=>q.answerIds.indexOf(id)),slots,choices,onChange(values){
      selected=values.map(i=>i===null?null:q.answerIds[i]);
@@ -328,7 +371,7 @@ function loadQuestion(q){document.getElementById('pre4AnswerReading').replaceChi
      }
    };
  }
- else q.choices.forEach((choice,i)=>{const b=document.createElement('button');b.type='button';b.className='ps-choice';if(choice.imageData){const img=document.createElement('img');img.src=choice.imageData;img.alt='';b.append(img)}const label=document.createElement('span');label.innerHTML=`${esc(q.choiceAudio?'選択肢 '+(i+1):choice.label)}${choice.pinyin&&(q.course!==pre4.course||pre4Teach(q))?`<small class="ps-choice-pinyin">${esc(choice.pinyin)}</small>`:''}`;if(pre4Teach(q)&&!pre4JapaneseChoices(q)&&!q.choiceAudio&&py.chinese(choice.label))label.innerHTML=py.html(choice.label);b.append(label);b.onclick=()=>{if(answered)return;b.classList.add('is-tapped');setTimeout(()=>b.classList.remove('is-tapped'),170);answered=true;const ok=choice.id===q.answerId;score+=ok?1:0;b.classList.add(mockPaper&&!immediateRetry?'is-selected':ok?'is-correct':'is-wrong');[...choices.querySelectorAll('.ps-choice')].forEach(x=>x.disabled=true);if(!ok&&(!mockPaper||immediateRetry)){const right=q.choices.find(x=>x.id===q.answerId);choices.querySelectorAll('.ps-choice')[q.choices.indexOf(right)]?.classList.add('is-correct')}if(!mockPaper||immediateRetry)showAnswer(q,ok);
+ else q.choices.forEach((choice,i)=>{const b=document.createElement('button');b.type='button';b.className='ps-choice';if(choice.imageData){const img=document.createElement('img');img.src=choice.imageData;img.alt='';b.append(img)}const label=document.createElement('span');label.innerHTML=`${esc(q.choiceAudio?'選択肢 '+(i+1):choice.label)}${choice.pinyin&&(q.course!==pre4.course||pre4Teach(q))?`<small class="ps-choice-pinyin">${esc(choice.pinyin)}</small>`:''}`;if(pre4Teach(q)&&!pre4JapaneseChoices(q)&&!q.choiceAudio&&py.chinese(choice.label))label.innerHTML=py.html(choice.label,py.questionPairs(choice.label,q));b.append(label);b.onclick=()=>{if(answered)return;b.classList.add('is-tapped');setTimeout(()=>b.classList.remove('is-tapped'),170);answered=true;const ok=choice.id===q.answerId;score+=ok?1:0;b.classList.add(mockPaper&&!immediateRetry?'is-selected':ok?'is-correct':'is-wrong');[...choices.querySelectorAll('.ps-choice')].forEach(x=>x.disabled=true);if(!ok&&(!mockPaper||immediateRetry)){const right=q.choices.find(x=>x.id===q.answerId);choices.querySelectorAll('.ps-choice')[q.choices.indexOf(right)]?.classList.add('is-correct')}if(!mockPaper||immediateRetry)showAnswer(q,ok);
  if(q.course===pre4.course&&!ok&&(!mockPaper||immediateRetry)){
    detail.textContent=`あなたの答え：${choice.label}\n${detail.textContent.split('\n').slice(0,2).join('\n')}`;
    detail.scrollIntoView({block:'nearest'});
@@ -385,8 +428,8 @@ function offerMockFeedback(q,ok,actual){
    panel.querySelector('summary').textContent='正誤・解説';
    panel.querySelector('.ps-pre4-question-review-body').innerHTML=`
      <p class="ps-pre4-verdict ${ok?'is-correct':'is-wrong'}">${ok?'○ 正解':'× 不正解'}</p>
-     <p>あなたの答え：${pre4JapaneseChoices(q)?esc(actual):py.choice(actual)}<br>正解：<strong>${pre4JapaneseChoices(q)?esc(correct):py.choice(correct)}</strong></p>
-     <p>${py.explanation(q.explain)}</p>${lookup.review(q)}`;
+     <p>あなたの答え：${pre4JapaneseChoices(q)?esc(actual):py.choice(actual,q)}<br>正解：<strong>${pre4JapaneseChoices(q)?esc(correct):py.choice(correct,q)}</strong></p>
+     <p>${py.explanation(q.explain,q)}</p>${lookup.review(q)}`;
  });
 }
 function record(q,ok,actual){
@@ -395,7 +438,7 @@ function record(q,ok,actual){
  if(ok && (!mockPaper || immediateRetry) && (pre4Quiz || pre4Review || q.course===pre4.course))window.KP_AUDIO_SESSION?.playCorrectAnswer?.();
  
  if(q.course===pre4.course&&(!mockPaper||immediateRetry)){
-   const detail=document.getElementById('answerDetail');if(detail.textContent)detail.innerHTML=py.explanation(detail.textContent);
+   const detail=document.getElementById('answerDetail');if(detail.textContent)detail.innerHTML=py.explanation(detail.textContent,q);
    document.getElementById('pre4AnswerReading').innerHTML=lookup.review(q);
  }}catch(error){console.warn('[Koepanda] answer presentation:',error);}
  if(pre4Quiz&&!ok)missed.push({...q,actual,number:position+1});
@@ -415,7 +458,7 @@ function record(q,ok,actual){
 let finishTimer, finishing=false;
 function afterAnswer(primary){
  primary.disabled=false;primary.textContent=nextLabel();
- if(position===questions.length-1&&!mockPaper){
+ if(position===questions.length-1&&!mockPaper&&!teachingReview?.open){
    window.KoepandaRewardReveal?.prepareRewardAudio?.();
    const q=questions[position];
    clearTimeout(finishTimer);finishTimer=setTimeout(()=>{if(answered&&!finishing&&questions[position]===q)advance();},2200);
@@ -437,8 +480,8 @@ function renderMockReview(entries,fullResult){
    return `<li value="${number}" class="ps-pre4-review-item">
      <details><summary>${number}. ${esc(q.context)} · ${actual===null?'未解答':ok?'正解':'不正解'}</summary>
        <p>${[q.prompt,q.target].filter(Boolean).map(esc).join(' · ')}</p>
-       <p>あなたの答え：${pre4JapaneseChoices(q)?esc(selected):py.choice(selected)}<br>正解：<strong>${pre4JapaneseChoices(q)?esc(correct):py.choice(correct)}</strong></p>
-       <p>${py.explanation(q.explain)}</p>
+       <p>あなたの答え：${pre4JapaneseChoices(q)?esc(selected):py.choice(selected,q)}<br>正解：<strong>${pre4JapaneseChoices(q)?esc(correct):py.choice(correct,q)}</strong></p>
+       <p>${py.explanation(q.explain,q)}</p>
        ${lookup.review(q)}
        ${audio?`<button class="pre4-button" type="button" data-pre4-review-audio="${esc(audio)}">
          ${q.choiceAudio?'正解の音声を聞く':'問題の音声を聞く'}</button><p role="status"></p>`:''}
@@ -543,7 +586,7 @@ async function start(){
    location.replace('./practice-session.html?'+params.toString());
    return;
  }
- document.getElementById('routeBack').href=backHref();try{if(pre4Quiz&&mode==='station'){
+ const back=document.getElementById('routeBack');back.href=backHref();setupStationBack(back);try{if(pre4Quiz&&mode==='station'){
    stationProgress=await window.KP_LESSON_UNLOCK.load('pre4-lessons');
    if(!window.KP_PRE4_STATIONS[unitId]?.[lesson-1] || !stationProgress.unlocked(unitId,lesson)){
      location.replace('./pre4.html?unit='+encodeURIComponent(unitId));return;

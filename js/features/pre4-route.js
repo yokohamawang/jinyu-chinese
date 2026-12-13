@@ -6,6 +6,7 @@
   lookup.mount(main,()=>dictionary);
   const back = document.getElementById('pre4Back');
   const params = new URLSearchParams(location.search);
+  const practiceReviewFrame=params.get('reviewFrame')==='1'&&window.parent!==window;
   const escape = value => String(value).replace(/[&<>"']/g, c =>
     ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 
@@ -316,6 +317,7 @@
   function showStation(unit,number,item){
     const stage=stages.find(item=>item.units.includes(unit.unit_id.slice(5)));
     setBack(mapHref(stage,unit.unit_id+'-lesson-'+number),'学習ルートへ戻る');
+    if(practiceReviewFrame)back.target='_top';
     const glosses=dictionary;
     const supportingExamples = item.supportingExamples || [];
     const lines = item.sentences ? item.sentences.map(([text])=>sentenceTokens(text,glosses)) :
@@ -343,7 +345,7 @@
     main.innerHTML=heading(item.title,'レッスン '+number+' ／ '+window.KP_PRE4_STATIONS[unit.unit_id].length+'　·　約5分')+(window.KP_PRE4_STORY?.teaching(unit.unit_id,item.title)||'')+
       '<section class="pre4-card station-card">'+sections.join('')+
       '<div class="station-controls"><button type="button" class="pre4-button pre4-primary" id="stationDialogue">▶ 会話を聞く</button>'+
-      '<a class="pre4-button" href="'+quiz(unit.unit_id,'station',number)+'&amp;autolisten=1">練習へ</a></div>'+
+      (practiceReviewFrame?'':'<a class="pre4-button pre4-mobile-practice-entry" href="'+quiz(unit.unit_id,'station',number)+'&amp;autolisten=1&amp;stationReview=1">練習へ</a>')+'</div>'+
       (terms.length?'<button type="button" class="pre4-button" id="stationGlossary">ことばの意味</button>'+
       '<dialog class="station-word-dialog" aria-labelledby="stationWordTitle"><header><h2 id="stationWordTitle">ことばの意味</h2>'+
       '<form method="dialog"><button class="pre4-button" autofocus>閉じる</button></form></header><dl>'+wordList+

@@ -132,14 +132,15 @@ function drawDialogue(card,isReview){
  const controls=elem('div','controls');
  const start=button('▶ 会話を聞く','primary',()=>{
   start.textContent='↻ 最初から聞く';
-  playModel(dialogue,isReview?()=>{start.textContent='↻ もう一度聞く';}:()=>move(0));
+  playModel(dialogue,()=>{start.textContent='↻ もう一度聞く';});
  });start.id=isReview?'reviewAudio':'startAudio';
  const continued=button(isReview?'練習に戻る':'練習へ','sub',isReview?resumePractice:()=>move(0));
+ if(!isReview)continued.classList.add('pre4-mobile-practice-entry');
  if(isReview)continued.id='resumePractice';
  controls.append(start,continued);card.append(controls,elem('p','note',isReview?'答えはそのまま。聞き直したら、同じ問題に戻れます。':'三つの文を続けて聞きます。'));hideTranslations();
 }
 function resumePractice(){
- window.KP_GREETING_STORY?.practice();
+ window.KP_GREETING_STORY?.practice(questions[i]?.scene);
  stopModel();$('audioError').textContent='';reviewing=false;
  review.hidden=true;review.replaceChildren();root.hidden=false;revisit.hidden=false;reviewBack.hidden=true;
  lesson.classList.add('practice');$('phase').textContent=savedPhase;
@@ -157,7 +158,7 @@ revisit.onclick=()=>{
 };
 function render(){
  const practice=i>=0&&i<questions.length;
- if(i>=0)window.KP_GREETING_STORY?.practice();
+ if(i>=0)window.KP_GREETING_STORY?.practice(questions[i]?.scene);
  revisit.hidden=!practice;reviewBack.hidden=true;root.replaceChildren();delete $('dayScene').querySelector('.scene-mark').dataset.on;$('audioError').textContent='';locked=false;seq=[];
  lesson.classList.toggle('practice',i!==-1);
  $('bar').style.width=i<0?'0%':i>=questions.length?'100%':Math.round((i+1)/questions.length*100)+'%';

@@ -156,6 +156,7 @@ function drawDialogue(card,isReview){
   playModel('dialogue-original.wav',isReview?()=>{start.textContent='↻ もう一度聞く';}:()=>move(0));
  });start.id=isReview?'reviewAudio':'startAudio';
  const continued=button(isReview?'練習に戻る':'練習へ','sub',isReview?resumePractice:()=>move(0));
+ if(!isReview)continued.classList.add('pre4-mobile-practice-entry');
  if(isReview)continued.id='resumePractice';
  controls.append(start,continued);card.append(controls,elem('p','note',isReview?'答えはそのまま。聞き直したら、同じ問題に戻れます。':'一度押すと、二人の会話が続けて流れます。'));hideTranslations();
 }

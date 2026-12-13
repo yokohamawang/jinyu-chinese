@@ -25,13 +25,18 @@
  const url=p=>new URL(p+'.webp',base).href;
  function show(name){
   if(!frames[name])return;
+  hero.hidden=false;
   const [file,alt,tag]=frames[name],src=url(file);
   if(img.src!==src)img.src=src;
   hero.dataset.storyFrame=name;
   if(img.alt!==alt)img.alt=alt;
   if(label.textContent!==tag)label.textContent=tag;
  }
- window.KP_GREETING_STORY={teaching:()=>show(intro[key]),line:i=>show(scenes[key]?.[i]),practice:()=>show('hall'),word:w=>show(words[w])};
+ window.KP_GREETING_STORY={teaching:()=>show(intro[key]),line:i=>show(scenes[key]?.[i]),practice:scene=>{
+  // Use context without showing the answer (e.g. a bedroom would reveal 寝る).
+  if(key==='evening'&&scene===2){hero.hidden=true;return;}
+  show(key==='evening'&&scene===1?'park':'hall');
+ },word:w=>show(words[w])};
  if(!navigator.connection?.saveData){
   const warm=()=>{for(const name of new Set(['hall',...scenes[key]]))if(name!==intro[key]){const image=new Image();image.fetchPriority='low';image.src=url(frames[name][0]);}};
   if(document.readyState==='complete')warm();else window.addEventListener('load',warm,{once:true});
