@@ -27,7 +27,7 @@
     const frame=document.createElement('iframe');
     frame.title=game.title;
     frame.setAttribute('allow','autoplay');
-    frame.src='./games/'+game.page+'/index.html?v=301.751'+(game.route?'&route='+encodeURIComponent(game.route):'');
+    frame.src='./games/'+game.page+'/index.html?v=301.752'+(game.route?'&route='+encodeURIComponent(game.route):'');
     d.append(h,frame);
     let disposed=false;
     function dispose(restore=true) {

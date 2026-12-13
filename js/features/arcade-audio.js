@@ -47,7 +47,7 @@
       if(!loop)return;
       const t=ctx.currentTime,g=loop.gain.gain;
       g.cancelScheduledValues(t);
-      if(speaking||!bgmOn())g.setValueAtTime(0,t); else g.setTargetAtTime(.22,t,.085);
+      if(speaking||!bgmOn())g.setValueAtTime(0,t); else g.setTargetAtTime(.15,t,.085);
     }
     function launch(buffer,shouldLoop,level){
       const node=ctx.createBufferSource(),gain=ctx.createGain();

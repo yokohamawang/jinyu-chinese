@@ -28,7 +28,7 @@ export function createGameMusic(mode,{audioContext,isMuted,fallback}){
      s.start();
    }catch{if(!loop&&seq===change&&!isMuted()&&!document.hidden)fallback();}
  }
- function resume(){if(wanted&&inRound&&!isMuted()&&!document.hidden&&!playing)void play(mood,.22,true);}
+ function resume(){if(wanted&&inRound&&!isMuted()&&!document.hidden&&!playing)void play(mood,.15,true);}
  button.onclick=()=>{if(isMuted())return;wanted=!wanted;try{localStorage.setItem(MUSIC_KEY,wanted?'1':'0')}catch{} paint();if(!wanted&&inRound)stop();else resume();};
  window.addEventListener('kp-lab-soundchange',()=>{paint();if(isMuted())stop();else resume();});
  window.addEventListener('pagehide',stop);

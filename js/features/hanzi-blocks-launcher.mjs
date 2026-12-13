@@ -1,4 +1,4 @@
-const puzzle=new URL('../../games/hanzi-station/after-school-blocks/index.html?v=301.751',import.meta.url);
+const puzzle=new URL('../../games/hanzi-station/after-school-blocks/index.html?v=301.752',import.meta.url);
 function element(tag,className,text){
  const el=document.createElement(tag);el.className=className;
  if(text)el.textContent=text;
