@@ -39,9 +39,15 @@ footer{font-size:11px;color:var(--muted);text-align:center;margin:10px 0 0}#audi
 
 .return{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:5px 10px;border-radius:10px;border:1px solid var(--line);background:var(--white);color:var(--green);text-decoration:none;font-size:13px;font-weight:750}
 footer{display:flex;justify-content:center;gap:12px;align-items:center;padding-bottom:env(safe-area-inset-bottom)}
-#glossary{width:min(calc(100% - 24px),440px);max-height:calc(100% - 32px);margin:auto;padding:16px;border:1px solid var(--line);border-radius:17px;background:var(--white);color:var(--ink);overflow:auto}
+/* Keep the practice page and the close button stationary; scroll only the word list. */
+html:has(#glossary[open]){overflow:hidden;overscroll-behavior:none}
+#glossary{position:fixed;inset:0;width:min(calc(100% - 24px),440px);max-height:calc(100vh - 32px);max-height:calc(100svh - 32px);margin:auto;padding:16px;border:1px solid var(--line);border-radius:17px;background:var(--white);color:var(--ink);overflow:hidden}
+#glossary[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#glossary .word-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;scroll-padding-block:5px}
+#glossary .word-scroll:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#glossary .word-key{touch-action:manipulation}
 #glossary::backdrop{background:#172f29a6}.word-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.word-list{margin:5px 0 12px}.word-list>div{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.word-list dt{font-size:20px;font-weight:750}.word-list rt{font-size:.58em;color:var(--muted)}.word-list dd{margin:0}.word-list dd,#glossary>p{font-size:14px}
+.word-list{margin:5px 0 12px}.word-list>div{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.word-list dt{font-size:20px;font-weight:750}.word-list rt{font-size:.58em;color:var(--muted)}.word-list dd{margin:0}.word-list dd,#glossary .word-scroll>p{font-size:14px}
 
 /* Keep the route exit visible even when a phone has scrolled to the recorder. */
 .lesson-nav{position:sticky;top:0;z-index:5;gap:5px;padding:4px 0;background:var(--paper);box-shadow:0 4px 0 var(--paper)}
