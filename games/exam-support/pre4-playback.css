@@ -76,3 +76,15 @@ html:has(.station-word-dialog[open]>.pre4-word-scroll) {
 #glossary>.word-scroll:focus-visible,.station-word-dialog>.pre4-word-scroll:focus-visible {
   outline:2px solid #bc8625;outline-offset:-2px;
 }
+
+/* Press feedback is visual only, so the target stays where the learner touched it. */
+#lesson footer.pre4-lesson-actions > .pre4-lesson-start,
+.station-card .pre4-lesson-actions > .pre4-lesson-start {
+  box-shadow:0 3px 0 #143c32;
+  touch-action:manipulation;
+}
+#lesson footer.pre4-lesson-actions > .pre4-lesson-start:is(:active,.pre4-is-pressed),
+.station-card .pre4-lesson-actions > .pre4-lesson-start:is(:active,.pre4-is-pressed) {
+  background-color:#17483a;
+  box-shadow:inset 0 2px 5px #0c2b23aa,0 1px 0 #143c32;
+}
