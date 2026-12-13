@@ -156,9 +156,17 @@ function drawDialogue(card,isReview){
   playModel('dialogue-original.wav',isReview?()=>{start.textContent='↻ もう一度聞く';}:()=>move(0));
  });start.id=isReview?'reviewAudio':'startAudio';
  const continued=button(isReview?'練習に戻る':'練習へ','sub',isReview?resumePractice:()=>move(0));
- if(!isReview)continued.classList.add('pre4-mobile-practice-entry');
- if(isReview)continued.id='resumePractice';
- controls.append(start,continued);card.append(controls,elem('p','note',isReview?'答えはそのまま。聞き直したら、同じ問題に戻れます。':'一度押すと、二人の会話が続けて流れます。'));hideTranslations();
+ controls.append(start);
+ if(isReview){
+  continued.id='resumePractice';
+  controls.append(continued);
+ }else{
+  continued.id='lessonPracticeStart';
+  continued.classList.add('pre4-lesson-start');
+  glossaryOpen.parentElement.classList.add('pre4-lesson-actions');
+  glossaryOpen.after(continued);
+ }
+ card.append(controls,elem('p','note',isReview?'答えはそのまま。聞き直したら、同じ問題に戻れます。':'一度押すと、二人の会話が続けて流れます。'));hideTranslations();
 }
 function resumePractice(){
  stopModel();$('audioError').textContent='';reviewing=false;
@@ -177,6 +185,8 @@ revisit.onclick=()=>{
  $('reviewAudio').focus({preventScroll:true});
 };
 function render(){
+ $('lessonPracticeStart')?.remove();
+ glossaryOpen.parentElement.classList.remove('pre4-lesson-actions');
  const practice=i>=0&&i<questions.length;revisit.hidden=!practice;reviewBack.hidden=true;root.replaceChildren();$('audioError').textContent='';locked=false;seq=[];
  lesson.classList.toggle('practice',i!==-1);
  $('bar').style.width=i===-1?'0%':Math.round((i+1)/(questions.length+1)*100)+'%';

@@ -28,22 +28,29 @@
 .station-word-dialog ruby {white-space:normal}
 .station-word-dialog rt {font-size:.7em}
 
-/* Keep the existing practice action within thumb reach on phones. */
+/* Pre-4 lesson actions: keep the glossary and practice together in the page flow. */
 .hero.story-hero[hidden] {display:none!important}
+.pre4-lesson-actions {
+  display:flex;flex-flow:row nowrap;align-items:stretch;justify-content:center;
+  gap:.65rem;margin-block:.75rem;
+}
+#lesson footer.pre4-lesson-actions > button,
+.station-card .pre4-lesson-actions > :is(button,a) {
+  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+  flex:0 1 auto;min-inline-size:0;min-block-size:44px;width:auto;margin:0;
+  padding:.55rem clamp(.6rem, 3vw, 1rem);line-height:1.25;text-align:center;
+  white-space:nowrap;
+}
+#lesson footer.pre4-lesson-actions > .pre4-lesson-start,
+.station-card .pre4-lesson-actions > .pre4-lesson-start {
+  border:1px solid #173f35;border-radius:.75rem;background:#205b4b;color:#fff;
+  font-weight:800;text-decoration:none;
+}
+.pre4-lesson-actions > .pre4-lesson-start:focus-visible {
+  outline:3px solid #bc8625;outline-offset:2px;
+}
+.station-card .pre4-lesson-actions {justify-content:flex-start}
 @media (max-width:480px) {
-  #pre4Main:has(.pre4-mobile-practice-entry),
-  #lesson:has(.pre4-mobile-practice-entry) {
-    padding-block-end:calc(90px + env(safe-area-inset-bottom));
-  }
-  a.pre4-mobile-practice-entry,button.pre4-mobile-practice-entry {
-    position:fixed;z-index:15;inset-inline:0;inset-block-end:calc(12px + env(safe-area-inset-bottom));
-    width:min(420px,calc(100% - 32px));min-height:48px;margin:0 auto;box-sizing:border-box;
-    display:grid;place-items:center;padding:.65rem 1rem;border:1px solid #173f35;
-    border-radius:14px;background:#205b4b;color:white;text-align:center;text-decoration:none;
-    font-weight:800;box-shadow:0 4px 14px #173b3340;touch-action:manipulation;
-  }
-  .pre4-mobile-practice-entry:active {background:#174838}
-  .pre4-mobile-practice-entry:focus-visible {outline:3px solid #bc8625;outline-offset:2px}
   .station-card>.station-line>details>summary {min-height:44px;align-content:center}
   .station-card #stationRate {min-height:44px;min-width:94px;font:inherit}
 }

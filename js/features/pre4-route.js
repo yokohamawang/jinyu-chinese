@@ -345,9 +345,11 @@
     main.innerHTML=heading(item.title,'レッスン '+number+' ／ '+window.KP_PRE4_STATIONS[unit.unit_id].length+'　·　約5分')+(window.KP_PRE4_STORY?.teaching(unit.unit_id,item.title)||'')+
       '<section class="pre4-card station-card">'+sections.join('')+
       '<div class="station-controls"><button type="button" class="pre4-button pre4-primary" id="stationDialogue">▶ 会話を聞く</button>'+
-      (practiceReviewFrame?'':'<a class="pre4-button pre4-mobile-practice-entry" href="'+quiz(unit.unit_id,'station',number)+'&amp;autolisten=1&amp;stationReview=1">練習へ</a>')+'</div>'+
-      (terms.length?'<button type="button" class="pre4-button" id="stationGlossary">ことばの意味</button>'+
-      '<dialog class="station-word-dialog" aria-labelledby="stationWordTitle"><header><h2 id="stationWordTitle">ことばの意味</h2>'+
+      '</div>'+
+      (terms.length||!practiceReviewFrame?'<div class="pre4-lesson-actions">'+
+        (terms.length?'<button type="button" class="pre4-button" id="stationGlossary">ことばの意味</button>':'')+
+        (practiceReviewFrame?'':'<a class="pre4-button pre4-lesson-start" href="'+quiz(unit.unit_id,'station',number)+'&amp;autolisten=1&amp;stationReview=1">練習へ</a>')+'</div>':'')+
+      (terms.length?'<dialog class="station-word-dialog" aria-labelledby="stationWordTitle"><header><h2 id="stationWordTitle">ことばの意味</h2>'+
       '<form method="dialog"><button class="pre4-button" autofocus>閉じる</button></form></header><dl>'+wordList+
       '</dl><p id="stationWordStatus" role="status" hidden></p><audio preload="none" playsinline></audio></dialog>':'')+
       '<label>再生速度 <select id="stationRate"><option value=".88">ふつう</option><option value=".65">ゆっくり</option></select></label>'+
