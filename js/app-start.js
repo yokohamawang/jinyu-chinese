@@ -610,42 +610,61 @@ try {
   function token(){return window.crypto?.randomUUID?window.crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16);});}
   function soundEnabled(){try{return localStorage.getItem(SOUND_KEY)!=='false';}catch(_){return true;}}
   function setSoundEnabled(value){try{localStorage.setItem(SOUND_KEY,String(!!value));}catch(_){} }
-  function prepareRewardAudio(){try{const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor)return null;if(!rewardAudio)rewardAudio=new AudioCtor();if(rewardAudio.state==='suspended')rewardAudio.resume().catch(()=>{});return rewardAudio;}catch(_){return null;}}
+  let rewardResume=null;
+  function prepareRewardAudio(){
+    try{
+      const AudioCtor=window.AudioContext||window.webkitAudioContext;
+      if(!AudioCtor)return null;
+      if(!rewardAudio)rewardAudio=new AudioCtor();
+      if(rewardAudio.state!=='running'&&rewardAudio.state!=='closed'&&!rewardResume){
+        rewardResume=rewardAudio.resume();
+        const clear=()=>{rewardResume=null;};
+        rewardResume.then(clear,clear);
+      }
+      return rewardAudio;
+    }catch(_){return null;}
+  }
   function playNote(ctx,frequency,start,duration,wave,volume){const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=wave;osc.frequency.setValueAtTime(frequency,start);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(volume,start+.025);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(ctx.destination);activeTones.push(osc);osc.onended=()=>{activeTones=activeTones.filter(t=>t!==osc);};osc.start(start);osc.stop(start+duration+.04);}
   function stopFanfare(){stopCompletionClip();activeTones.forEach(t=>{try{t.stop();}catch(_){}});activeTones=[];}
   function playFanfare(modeKey){const ctx=prepareRewardAudio();if(!ctx)return false;if(ctx.state!=='running'){ctx.resume().then(()=>{if(ctx.state==='running'&&soundEnabled())playFanfare(modeKey);}).catch(()=>{});return false;}stopFanfare();const now=ctx.currentTime+.03,notes=[523.25,659.25,783.99,1046.5,783.99,1046.5,1318.51,1567.98];notes.forEach((note,i)=>{const at=now+[0,.16,.32,.52,.82,1.02,1.22,1.48][i];playNote(ctx,note,at,i===7?.85:.3,i===7?'triangle':'sine',i===7?.11:.07);if(i===3||i===7){playNote(ctx,note/2,at,.75,'triangle',.05);playNote(ctx,note*1.25,at,.6,'sine',.035);}});return true;}
 
   let completionBuffer=null,completionActive=null,completionSeq=0;
   function stopCompletionClip(){completionSeq++;if(completionActive){try{completionActive.stop();}catch(_){}completionActive=null;}}
-  function playCompletionFanfare(){
-    if(!soundEnabled()||document.hidden)return;
-    const ctx=prepareRewardAudio();if(!ctx||ctx.state!=='running')return;
+  function loadCompletionBuffer(ctx){
+    if(!completionBuffer)completionBuffer=fetch('/assets/audio/completion/chapter-clear.mp3')
+      .then(r=>{if(!r.ok)throw Error('completion audio');return r.arrayBuffer();})
+      .then(bytes=>ctx.decodeAudioData(bytes))
+      .catch(()=>{completionBuffer=null;return null;});
+    return completionBuffer;
+  }
+  function prepareCompletionAudio(){
+    if(!soundEnabled()||document.hidden)return null;
+    const ctx=prepareRewardAudio();
+    if(ctx)loadCompletionBuffer(ctx);
+    return ctx;
+  }
+  async function playCompletionFanfare(){
+    const ctx=prepareCompletionAudio();
+    if(!ctx)return;
     stopFanfare();
     const seq=completionSeq;
-    if(!completionBuffer)completionBuffer=fetch('/assets/audio/completion/chapter-clear.mp3').then(r=>{if(!r.ok)throw Error('completion audio');return r.arrayBuffer();}).then(bytes=>ctx.decodeAudioData(bytes)).catch(error=>{completionBuffer=null;throw error;});
-    completionBuffer.then(buffer=>{
-      if(seq!==completionSeq||!soundEnabled()||document.hidden||ctx.state!=='running')return;
+    if(ctx.state!=='running'&&rewardResume)try{await rewardResume;}catch(_){return;}
+    const canPlay=()=>seq===completionSeq&&soundEnabled()&&!document.hidden&&ctx.state==='running';
+    if(!canPlay())return;
+    // The immediate chime does not depend on the clip loading or decoding.
+    const start=ctx.currentTime+.02;
+    [659.25,783.99,1046.5].forEach((hz,i)=>playNote(ctx,hz,start+i*.074,.15,i===0?'triangle':'sine',.09));
+    const pending=completionBuffer;
+    const buffer=pending?await pending:null;
+    if(!buffer||!canPlay())return;
+    try{
       const sound=ctx.createBufferSource(),gain=ctx.createGain();
       sound.buffer=buffer;gain.gain.value=.36;sound.connect(gain);gain.connect(ctx.destination);completionActive=sound;
       sound.onended=()=>{sound.disconnect();gain.disconnect();if(completionActive===sound)completionActive=null;};
-      sound.start();
-    }).catch(()=>{if(seq===completionSeq&&!document.hidden)playOriginalCompletionFanfare();});
+      sound.start(Math.max(ctx.currentTime+.012,start+.32));
+    }catch(_){}
   }
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCompletionClip();});
-  function playOriginalCompletionFanfare(){
-    if(!soundEnabled())return;
-    const ctx=prepareRewardAudio();if(!ctx||ctx.state!=='running')return;
-    stopFanfare();
-    const start=ctx.currentTime+.05;
-    // Original three-part victory fanfare: low pulse, brass-like melody, full final chord.
-    const melody=[[392,0,.32],[523.25,.24,.32],[659.25,.48,.45],[783.99,.87,.32],[659.25,1.12,.26],[880,1.38,.39],[1046.5,1.74,1.35]];
-    melody.forEach(([note,offset,length],i)=>{
-      playNote(ctx,note,start+offset,length,'sawtooth',i===6?.058:.043);
-      playNote(ctx,note/2,start+offset,length+.09,'triangle',i===6?.075:.038);
-    });
-    [0,.48,.98,1.48].forEach(offset=>{playNote(ctx,130.81,start+offset,.2,'triangle',.09);playNote(ctx,261.63,start+offset,.14,'sine',.05);});
-    [523.25,659.25,783.99,1046.5].forEach(note=>playNote(ctx,note,start+1.74,1.3,'sine',.05));
-  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopFanfare();});
   function resolveMode(options,items,eventName){if(PRESENTATION_MODES[options.mode])return options.mode;if(eventName)return'campaign';if(items.length>1)return'bonus';return'standard';}
   function remove(){stopFanfare();if(!active)return;clearTimeout(active.timer);document.removeEventListener('keydown',active.keydown);active.node.remove();active=null;document.body.classList.remove('kp-reward-open');}
   function award(ctx,options){
@@ -760,6 +779,7 @@ try {
         const previousOnClose=config.onClose;
         let transitioned=false;
         config.onClose=function(){
+          stopFanfare();
           try{if(typeof previousOnClose==='function')previousOnClose();}
           finally{if(!transitioned){transitioned=true;window.setTimeout(()=>{const context=config.__kpRewardContext||window.KP_REWARD_CONTEXT?.();if(context)award(context,{claimToken,score:Number(config.score),total:Number(config.total),activityKey:config.__kpRewardActivityKey||'course.quiz.complete'});},330);}}
         };
@@ -771,7 +791,7 @@ try {
     wrapped.__kpRewardHooked=true;
     window.koepandaShowResultCelebration=wrapped;
   }
-  window.KoepandaRewardReveal={award,installCourseResultHook,modes:Object.keys(PRESENTATION_MODES)};
+  window.KoepandaRewardReveal={award,prepareCompletionAudio,installCourseResultHook,modes:Object.keys(PRESENTATION_MODES)};
   installCourseResultHook();
 })();
 

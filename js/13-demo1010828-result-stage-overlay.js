@@ -33,7 +33,7 @@
   window.koepandaReplayLastResult=function(){if(lastConfig)window.koepandaShowResultCelebration(lastConfig)};
   window.koepandaAttachResultReplay=function(container,cfg){
     if(!container)return;var old=container.querySelector('.koepanda-result-reopen');if(old)old.remove();
-    var b=document.createElement('button');b.type='button';b.className='koepanda-result-reopen';b.textContent='結果を見る';b.onclick=function(){window.koepandaShowResultCelebration(cfg)};container.appendChild(b)
+    var b=document.createElement('button');b.type='button';b.className='koepanda-result-reopen';b.textContent='結果を見る';b.onclick=function(){if(cfg?.passed!==false)window.KoepandaRewardReveal?.prepareCompletionAudio?.();window.koepandaShowResultCelebration(cfg)};container.appendChild(b)
   };
   // app-start loads before this component; hook rewards once the result API exists.
   window.KoepandaRewardReveal?.installCourseResultHook?.();
