@@ -3,21 +3,11 @@
  'use strict';
  const routeChecks=new Map();
  const COURSE='hanzi-pre4-course';
- const arcadeModule=new URL('./hanzi-station-arcade.mjs?v=301.722',document.currentScript.src);
+ const arcadeModule=new URL('./hanzi-station-arcade-launcher.mjs?v=301.723',document.currentScript.src);
  const blocksLauncher=new URL('./hanzi-blocks-launcher.mjs?v=301.721',document.currentScript.src);
- const arcadeStyle=new URL('../../css/features/hanzi-station-arcade.css?v=301.722',arcadeModule);
  let arcadeAssets;
  function loadArcade(){
-   if(arcadeAssets)return arcadeAssets;
-   const link=document.createElement('link');
-   link.rel='stylesheet';link.href=arcadeStyle;
-   const ready=new Promise((resolve,reject)=>{
-     link.addEventListener('load',resolve,{once:true});link.addEventListener('error',reject,{once:true});
-     document.head.append(link);
-   });
-   arcadeAssets=Promise.all([import(arcadeModule.href),ready]).then(([game])=>game).catch(error=>{
-     link.remove();arcadeAssets=null;throw error;
-   });
+   if(!arcadeAssets)arcadeAssets=import(arcadeModule.href).catch(error=>{arcadeAssets=null;throw error;});
    return arcadeAssets;
  }
  const STATION_GAMES=Object.freeze({
