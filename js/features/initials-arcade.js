@@ -182,6 +182,39 @@
       scene.style.setProperty('--kia-shot-length', Math.hypot(toX-fromX,toY-fromY)+'px');
       scene.style.setProperty('--kia-shot-angle', Math.atan2(toY-fromY,toX-fromX)+'rad');
     }
+    function spaceShot() {
+      const muted = () => {
+        try { return localStorage.getItem('kp-lab-muted') === '1'; }
+        catch (_) { return false; }
+      };
+      if (!audio || muted()) return;
+      const token = inputToken, deadline = performance.now() + (reduced.matches ? 55 : 320);
+      const playShot = () => {
+        if (phase !== 'feedback' || token !== inputToken || performance.now() > deadline ||
+            document.hidden || muted() || audio.state !== 'running' || (!player.paused && !player.ended)) return;
+        try {
+          const t = audio.currentTime + .005;
+          const shot = audio.createOscillator(), gain = audio.createGain();
+          shot.type = 'triangle';
+          shot.frequency.setValueAtTime(1220, t);
+          shot.frequency.exponentialRampToValueAtTime(245, t + .095);
+          gain.gain.setValueAtTime(.0001, t);
+          gain.gain.exponentialRampToValueAtTime(.14, t + .013);
+          gain.gain.exponentialRampToValueAtTime(.0001, t + .12);
+          shot.connect(gain); gain.connect(audio.destination);
+          shot.onended = () => { shot.disconnect(); gain.disconnect(); };
+          shot.start(t); shot.stop(t + .125);
+        } catch (_) {}
+      };
+      // Never put the effect on top of the teaching audio, or carry it into another round.
+      const whenReady = () => {
+        if (phase !== 'feedback' || token !== inputToken || performance.now() > deadline) return;
+        if (player.paused || player.ended) playShot();
+        else player.addEventListener('ended', playShot, {once:true});
+      };
+      if (audio.state === 'running') whenReady();
+      else if (audio.state !== 'closed') audio.resume().then(whenReady).catch(() => {});
+    }
     function fanfare() {
       if (!audio || audio.state !== 'running') return;
       const at = audio.currentTime;
@@ -328,6 +361,7 @@
       } else if (mode === 'race') {
         effect.innerHTML = '<div class="kia-race-gate"><i></i><strong>BOOST!</strong></div>';
       } else if (mode === 'space') {
+        spaceShot();
         const shards = Array.from({length:8}, (_, i) => `<i style="--turn:${i * 45}deg;--reach:${32 + (i * 13) % 29}px"></i>`).join('');
         effect.innerHTML = `<div class="kia-plasma-path"><i></i><b></b></div><div class="kia-space-impact"><i class="kia-impact-ring"></i><i class="kia-impact-flare"></i><div class="kia-impact-shards">${shards}</div><strong>+${gain}</strong></div>`;
       } else if (claw) {
