@@ -238,8 +238,9 @@ function wheelGame(c){
  dial.append(center,mark);c.play.append(choice,dial,phrase,controls);
  const names=['外の輪','中の輪','内の輪'];
  rings.forEach((ring,i)=>{
-   const group=E('div','dial-control');const left=B('‹',()=>rotate(i,-1),'quiet'),right=B('›',()=>rotate(i,1),'quiet');
-   left.setAttribute('aria-label',names[i]+'を左に回す');right.setAttribute('aria-label',names[i]+'を右に回す');
+   // Slots are ordered clockwise, so increasing the offset moves each glyph left at the top.
+   const group=E('div','dial-control');const left=B('‹',()=>rotate(i,1),'quiet'),right=B('›',()=>rotate(i,-1),'quiet');
+   left.setAttribute('aria-label',names[i]+'を反時計回りに回す');right.setAttribute('aria-label',names[i]+'を時計回りに回す');
    group.append(left,E('span','',names[i]),right);controls.append(group);
  });
  let press;
