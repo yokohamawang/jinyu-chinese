@@ -1,0 +1,14 @@
+/* The action dims and its surface depresses without moving the hit target.
+   The practice-entry and first-lesson word-card treatments stay unchanged. */
+html.pre4-press-enabled
+  :is(button,a[href],[role="button"],input[type="button"],input[type="submit"]):not(.pre4-lesson-start,.word-pressed,:disabled,[aria-disabled="true"]):is(:active,.pre4-is-pressed) {
+  filter:brightness(.89);
+  box-shadow:inset 0 2px 5px #143c3240,0 1px 0 #143c3233;
+}
+
+/* Older lesson/quiz styles translate or scale some controls on touch. Keep that
+   motion out of the pressed state here, including their older JS press class. */
+html.pre4-press-enabled
+  :is(button,a[href],[role="button"],input[type="button"],input[type="submit"]):is(:active,.pre4-is-pressed,.is-pressed) {
+  transform:none!important;
+}
