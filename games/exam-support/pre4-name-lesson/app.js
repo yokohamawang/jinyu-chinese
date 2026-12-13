@@ -46,11 +46,28 @@ glossary.addEventListener('close',()=>{
  if(!reviewing&&advancement?.file&&!advancement.finished)playFeedback(advancement);
  else resumeAdvance();
 });
-for(const key of glossary.querySelectorAll('[data-glossary-syllable]')){
+const glossaryWordClips=Object.freeze({
+ shenme:'pinyin/shenme.mp3',
+ mingzi:'pinyin/mingzi.mp3',
+ xiaoyin:'glossary/xiaoyin-301.737.wav'
+});
+function glossarySource(key){
+ const word=key.dataset.glossaryWord;
+ if(word)return Object.hasOwn(glossaryWordClips,word)?glossaryWordClips[word]:null;
+ const [line,n]=key.dataset.glossarySyllable.split(':').map(Number);
+ return pinyinSource({line,n});
+}
+for(const key of glossary.querySelectorAll('[data-glossary-syllable],[data-glossary-word]')){
+ key.addEventListener('pointerdown',event=>{
+  if(event.isPrimary&&event.button===0)key.classList.add('word-pressed');
+ },{passive:true});
+ for(const name of ['pointerup','pointercancel','pointerleave','blur']){
+  key.addEventListener(name,()=>key.classList.remove('word-pressed'),{passive:true});
+ }
  key.addEventListener('click',()=>{
   if(!glossary.open)return;
-  const [line,n]=key.dataset.glossarySyllable.split(':').map(Number);
-  const file=pinyinSource({line,n});
+  const file=glossarySource(key);
+  if(!file)return;
   stopGlossaryAudio();glossaryStatus.hidden=true;
   const playback=glossaryPlayback;activeGlossaryKey=key;key.classList.add('word-playing');
   if(glossaryAudio.getAttribute('src')!==file)glossaryAudio.setAttribute('src',file);
@@ -59,7 +76,7 @@ for(const key of glossary.querySelectorAll('[data-glossary-syllable]')){
   glossaryAudio.playbackRate=slow?.8:1;glossaryAudio.preservesPitch=true;glossaryAudio.webkitPreservesPitch=true;
   const failed=()=>{
    if(playback!==glossaryPlayback||!glossary.open)return;
-   stopGlossaryAudio();glossaryStatus.textContent='再生できませんでした。漢字をもう一度タップしてください。';glossaryStatus.hidden=false;
+   stopGlossaryAudio();glossaryStatus.textContent='再生できませんでした。ことばをもう一度タップしてください。';glossaryStatus.hidden=false;
   };
   glossaryAudio.onended=()=>{if(playback===glossaryPlayback&&glossaryAudio.ended)stopGlossaryAudio();};
   glossaryAudio.onerror=failed;glossaryAudio.play().catch(failed);
