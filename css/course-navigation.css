@@ -29,3 +29,24 @@ body.app-kids-mode #kidsCourse .kids-plan-trigger{box-sizing:border-box;width:10
 body.pre4-map-mode .app>.top.kp-course-nav{width:calc(100% + 32px)!important;margin-left:-16px!important;margin-right:-16px!important;}
 body.pre4-map-mode:not(.focus-write) .app>.title-line{display:none!important;}
 body.focus-write .app>.top.kp-course-nav{min-height:44px!important;padding-top:0!important;padding-bottom:0!important;margin-bottom:0!important;}
+
+/* Only replace the existing decorative image on the four active island landings.
+   Keep the actual image source for routes with the same header in lessons. */
+#kidsCourse > .kids-course-head > .kp-course-nav { --kp-island-nav-image:url("../assets/home/island-nav/pinyin.webp"); }
+body.pre4-map-mode:not(.focus-write):not(.kp-first-active) .app:has(> #pre4Route:not([hidden]):not([inert])) > .top.kp-course-nav { --kp-island-nav-image:url("../assets/home/island-nav/hanzi.webp"); }
+body:has(> #pre4Main .kp-pre4-world-inline:not(.g4-world-inline)) > .pr-top.kp-course-nav { --kp-island-nav-image:url("../assets/home/island-nav/pre4.webp"); }
+body:has(> #pre4Main .g4-world-inline) > .pr-top.kp-course-nav { --kp-island-nav-image:url("../assets/home/island-nav/grade4.webp"); }
+#kidsCourse > .kids-course-head > .kp-course-nav,
+body.pre4-map-mode:not(.focus-write):not(.kp-first-active) .app:has(> #pre4Route:not([hidden]):not([inert])) > .top.kp-course-nav,
+body:has(> #pre4Main .kp-pre4-world-inline:not(.g4-world-inline)) > .pr-top.kp-course-nav,
+body:has(> #pre4Main .g4-world-inline) > .pr-top.kp-course-nav {
+ grid-template-columns:44px minmax(0,1fr) 64px!important;
+}
+#kidsCourse > .kids-course-head > .kp-course-nav > .kp-course-nav-mascot,
+body.pre4-map-mode:not(.focus-write):not(.kp-first-active) .app:has(> #pre4Route:not([hidden]):not([inert])) > .top.kp-course-nav > .kp-course-nav-mascot,
+body:has(> #pre4Main .kp-pre4-world-inline:not(.g4-world-inline)) > .pr-top.kp-course-nav > .kp-course-nav-mascot,
+body:has(> #pre4Main .g4-world-inline) > .pr-top.kp-course-nav > .kp-course-nav-mascot {
+ content:var(--kp-island-nav-image)!important;
+ width:64px!important;height:44px!important;object-fit:cover!important;
+ border-radius:10px;pointer-events:none;
+}
