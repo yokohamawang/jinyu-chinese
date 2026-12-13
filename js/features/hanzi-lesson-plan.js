@@ -10,6 +10,15 @@
    if(!arcadeAssets)arcadeAssets=import(arcadeModule.href).catch(error=>{arcadeAssets=null;throw error;});
    return arcadeAssets;
  }
+ // Station entry names match the active games in station-arcade/stations.mjs.
+ const ARCADE_TITLES=new Map([
+   ["重ね札をほどく","pre4-u01-l01 pre4-u02-l02 pre4-u03-l08 pre4-u04-l01 pre4-u04-l05 pre4-u05-l04 pre4-u06-l02 pre4-u06-l06 pre4-u08-l03 pre4-u09-l01 pre4-u09-l05 pre4-u11-l02"],
+   ["ことば回路","pre4-u01-l03 pre4-u02-l01 pre4-u02-l05 pre4-u03-l05 pre4-u03-l09 pre4-u03-l13 pre4-u04-l04 pre4-u06-l01 pre4-u06-l05 pre4-u07-l02 pre4-u09-l02 pre4-u10-l01 pre4-u10-l05 pre4-u11-l04"],
+   ["時の三重ダイヤル","pre4-u01-l02 pre4-u03-l01 pre4-u03-l03 pre4-u03-l07 pre4-u08-l01"],
+   ["小音のことば迷路","pre4-u02-l04 pre4-u03-l06 pre4-u03-l12 pre4-u04-l03 pre4-u05-l03 pre4-u06-l04 pre4-u07-l03 pre4-u08-l05 pre4-u09-l03 pre4-u10-l04"],
+   ["ことばの仕分け棚","pre4-u01-l04 pre4-u03-l02 pre4-u03-l11 pre4-u04-l02 pre4-u05-l01 pre4-u05-l06 pre4-u07-l01 pre4-u08-l02 pre4-u08-l07 pre4-u10-l02 pre4-u11-l01 pre4-u11-l03"],
+   ["ことばスライド","pre4-u02-l03 pre4-u03-l04 pre4-u03-l10 pre4-u05-l02 pre4-u05-l05 pre4-u06-l03 pre4-u06-l07 pre4-u08-l06 pre4-u09-l04 pre4-u10-l03"]
+ ].flatMap(([name,ids])=>ids.split(" ").map(id=>[id,name])));
  const STATION_GAMES=Object.freeze({
    'pre4-u01-l01':['post/index.html?v=301.593','✉ 小音の郵便局 · 自由にあそぶ'],
    'pre4-u01-l02':['word-rush/index.html?v=301.593','ことばエクスプレス · 自由にあそぶ'],
@@ -171,7 +180,7 @@
        arcade.type='button';arcade.className='kp354-branch-review kp-hanzi-arcade-entry';
        arcade.dataset.arcadeLesson=g.lessonId;
        const isAfterSchool=g.lessonId==='pre4-u08-l04'&&g.newChars.join('')==='说写读';
-       const arcadeName=isAfterSchool?'ことばの放課後パズル':'漢字ミニゲーム';
+       const arcadeName=isAfterSchool?'ことばの放課後パズル':(ARCADE_TITLES.get(g.lessonId)||'漢字ミニゲーム');
        arcade.setAttribute('aria-label',station+' '+arcadeName);
        arcade.disabled=!unlocked;
        const arcadeText='◈ '+arcadeName+'　›';
