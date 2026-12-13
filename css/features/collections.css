@@ -153,3 +153,12 @@
 .kp-selected-sticker-bar button,.kp-book-discard-actions button{flex:1;min-height:44px;font-size:14px;font-weight:750}
 .kp-selected-sticker-bar button:first-child{color:#2c684d}
 .kp-discard-sticker,.kp-selected-sticker-bar .kp-discard-sticker{background:#fff4ef;color:#8f3831;border:1px solid #e9c6ba;border-radius:10px;padding:8px 12px}
+
+.kp-book-guide{margin:0 0 12px;border:1px solid #dce8df;border-radius:12px;background:#fffefa;color:#315d4e}
+.kp-book-guide summary{box-sizing:border-box;min-height:44px;padding:11px 14px;cursor:pointer;font-size:14px;font-weight:750;line-height:22px}
+.kp-book-guide summary:focus-visible{outline:2px solid #287a5d;outline-offset:2px;border-radius:12px}
+.kp-book-guide-body{padding:0 14px 14px;color:#435b50;font-size:14px;line-height:1.6}
+.kp-book-guide-body h2{margin:0 0 3px;color:#315d4e;font-size:14px}
+.kp-book-guide-body p,.kp-book-guide-body ol{margin:0}
+.kp-book-guide-body ol{padding-inline-start:1.35em}
+.kp-book-guide-body section+section{margin-top:10px;padding-top:8px;border-top:1px solid #e4ebe4}
