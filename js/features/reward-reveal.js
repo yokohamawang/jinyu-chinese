@@ -96,7 +96,8 @@
           const catalog=(ctx.STICKERS||[]).find(s=>s.id===item.sticker_key);
           if(!ctx.state.unlocked.includes(item.sticker_key))ctx.state.unlocked.push(item.sticker_key);
           if(Array.isArray(ctx.state.bookInventory)&&!ctx.state.bookInventory.some(s=>s.id===item.sticker_instance_id))ctx.state.bookInventory.push({id:item.sticker_instance_id,sticker_key:item.sticker_key});
-          const img=catalog?ctx.img(item.sticker_key):'';
+          const path=String(item.art_path||'');
+          const img=catalog?ctx.img(item.sticker_key):(/^assets\/stickers\/(?:[\w-]+\/)*[\w.-]+\.(?:webp|png|svg)$/i.test(path)?'/'+path:'');
           const title=catalog?.name||item.title||item.glyph||'Koepanda sticker';
           const figure=document.createElement('figure');figure.className='kp-reveal-sticker is-sealed';
           figure.innerHTML='<span class="kp-reveal-card-back" aria-hidden="true"><b>小音</b><i>✦</i></span><div class="kp-reveal-card-front"><img src="'+safe(img)+'" alt="'+safe(title)+'"><figcaption>'+safe(title)+'</figcaption></div>';

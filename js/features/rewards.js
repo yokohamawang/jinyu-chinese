@@ -2,13 +2,15 @@
   'use strict';
   window.KoepandaFeatures=window.KoepandaFeatures||{};
   const SERIES_IDS={pinyin:new Set(['a','o','e','n']),hanzi:new Set(['shan','shui','ren','hao'])};
-  function seriesItems(catalog,key){const items=Array.isArray(catalog)?catalog:[];if(SERIES_IDS[key])return items.filter(s=>SERIES_IDS[key].has(s.id));if(key==='winter')return items.filter(s=>s.id.startsWith('winter_'));if(key==='zodiac-pinyin')return items.filter(s=>s.id.startsWith('zodiac_')&&s.id.endsWith('_pinyin'));if(key==='zodiac-hanzi')return items.filter(s=>s.id.startsWith('zodiac_')&&s.id.endsWith('_kanji'));return [];}
+  function seriesItems(catalog,key){const items=Array.isArray(catalog)?catalog:[];if(SERIES_IDS[key])return items.filter(s=>SERIES_IDS[key].has(s.id));if(key==='faces')return items.filter(s=>s.id.startsWith('pose_'));if(key==='hearts')return items.filter(s=>s.id.startsWith('heart_'));if(key==='winter')return items.filter(s=>s.id.startsWith('winter_'));if(key==='zodiac-pinyin')return items.filter(s=>s.id.startsWith('zodiac_')&&s.id.endsWith('_pinyin'));if(key==='zodiac-hanzi')return items.filter(s=>s.id.startsWith('zodiac_')&&s.id.endsWith('_kanji'));return [];}
   const SERIES=[
     ['pinyin','拼音小芽','音と文字のシール','a'],
     ['hanzi','汉字探险','漢字のなかまたち','shan'],
     ['zodiac-pinyin','声調果冻','ピンインで楽しむ十二支','zodiac_rabbit_pinyin'],
     ['zodiac-hanzi','生肖印章','漢字で楽しむ十二支','zodiac_dragon_kanji'],
-    ['winter','小音の冬さんぽ','冬のことばと小音','winter_scarf']
+    ['winter','小音の冬さんぽ','冬のことばと小音','winter_scarf'],
+    ['faces','小音の表情','きもちを中国語で','pose_joy'],
+    ['hearts','小音のハート','気持ちを贈る','heart_letter']
   ];
   function collection(state,catalog){
     const loaded=Boolean(state.rewardStickerCountLabel)&&state.rewardStickerCountLabel!=='確認中…'&&!state.rewardStickerLoadFailed;
@@ -30,10 +32,12 @@
     const upcoming=catalog.filter(s=>s.releaseAt&&Date.parse(s.releaseAt)>Date.now());
     const next=upcoming.reduce((value,s)=>!value||Date.parse(s.releaseAt)<Date.parse(value)?s.releaseAt:value,'');
     if(!next)return '';
+    const batch=upcoming.filter(s=>s.releaseAt===next);
+    const title=batch[0].dropTitle||batch[0].series;
     return `<section class="kp-zukan-drop">
       <div class="kp-section-title"><h2>新作シールの予告</h2><span>${releaseLabel(next)} から</span></div>
-      <p>「小音の冬さんぽ」がごほうびに仲間入り。どれが出るかはお楽しみ。</p>
-      <div class="kp-zukan-drop-grid">${upcoming.filter(s=>s.releaseAt===next).map(s=>`<figure><img src="${img(s.id)}" alt=""><figcaption>${safe(s.name)}</figcaption></figure>`).join('')}</div>
+      <p>「${safe(title)}」がごほうびに仲間入り。どれが出るかはお楽しみ。</p>
+      <div class="kp-zukan-drop-grid">${batch.map(s=>`<figure><img src="${img(s.id)}" alt=""><figcaption>${safe(s.name)}</figcaption></figure>`).join('')}</div>
     </section>`;
   }
   function progress(count,total){

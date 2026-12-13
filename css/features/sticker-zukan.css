@@ -53,3 +53,6 @@
 .kp-zukan-entry.is-upcoming {background:#ecf6f6;border-color:#d4e8e5}
 .kp-zukan-series[data-tone="winter"] .kp-zukan-cover {background:radial-gradient(ellipse at 50% 15%,#fff,#dfefee)}
 .koepanda-result-stage-mascot > .kp-result-xiaoyin {display:block;margin:auto;width:108px;height:108px;max-width:36vw;object-fit:contain}
+
+.kp-zukan-series[data-tone="faces"] .kp-zukan-cover {background:radial-gradient(ellipse at 50% 15%,#fff,#e9f1dc)}
+.kp-zukan-series[data-tone="hearts"] .kp-zukan-cover {background:radial-gradient(ellipse at 50% 15%,#fff,#f8e2e8)}

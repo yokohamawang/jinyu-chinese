@@ -36,8 +36,18 @@
     {id:'winter_tea',name:'热茶（rèchá）',glyph:'热茶',meaning:'熱いお茶',series:'小音の冬さんぽ',art:'winter/tea.webp',rarity:'ふつう',color:'#295081',releaseAt:'2026-12-18T00:00:00+09:00'},
     {id:'winter_baozi',name:'包子（bāozi）',glyph:'包子',meaning:'中華まん',series:'小音の冬さんぽ',art:'winter/baozi.webp',rarity:'ふつう',color:'#b87839',releaseAt:'2026-12-18T00:00:00+09:00'},
     {id:'winter_tangerine',name:'橘子（júzi）',glyph:'橘子',meaning:'みかん',series:'小音の冬さんぽ',art:'winter/tangerine.webp',rarity:'ふつう',color:'#b77022',releaseAt:'2026-12-18T00:00:00+09:00'},
-    {id:'winter_scarf',name:'围巾（wéijīn）',glyph:'围巾',meaning:'マフラー',series:'小音の冬さんぽ',art:'winter/scarf.webp',rarity:'ふつう',color:'#24676b',releaseAt:'2026-12-25T00:00:00+09:00'},
+    {id:'winter_scarf',squish:true,name:'围巾（wéijīn）',glyph:'围巾',meaning:'マフラー',series:'小音の冬さんぽ',art:'winter/scarf.webp',rarity:'ふつう',color:'#24676b',releaseAt:'2026-12-25T00:00:00+09:00'},
     {id:'winter_plum',name:'梅花（méihuā）',glyph:'梅花',meaning:'梅の花',series:'小音の冬さんぽ',art:'winter/plum.webp',rarity:'きらきら',color:'#486796',releaseAt:'2026-12-25T00:00:00+09:00'},
-    {id:'winter_lantern',name:'灯笼（dēnglong）',glyph:'灯笼',meaning:'ちょうちん',series:'小音の冬さんぽ',art:'winter/lantern.webp',rarity:'きらきら',color:'#a2572b',releaseAt:'2026-12-25T00:00:00+09:00'}
+    {id:'winter_lantern',name:'灯笼（dēnglong）',glyph:'灯笼',meaning:'ちょうちん',series:'小音の冬さんぽ',art:'winter/lantern.webp',rarity:'きらきら',color:'#a2572b',releaseAt:'2026-12-25T00:00:00+09:00'},
+    {id:'pose_joy',name:'开心（kāixīn）',glyph:'开心',meaning:'うれしい',series:'小音の表情',dropTitle:'小音の表情',art:'xiaoyin-expression/joy.webp',rarity:'ふつう',color:'#4b8e88',releaseAt:'2027-01-01T00:00:00+09:00',squish:true},
+    {id:'pose_surprise',name:'惊讶（jīngyà）',glyph:'惊讶',meaning:'びっくり',series:'小音の表情',dropTitle:'小音の表情',art:'xiaoyin-expression/surprise.webp',rarity:'ふつう',color:'#4b8e88',releaseAt:'2027-01-01T00:00:00+09:00',squish:true},
+    {id:'pose_curious',name:'好奇（hàoqí）',glyph:'好奇',meaning:'気になる',series:'小音の表情',dropTitle:'小音の表情',art:'xiaoyin-expression/curious.webp',rarity:'ふつう',color:'#4b8e88',releaseAt:'2027-01-01T00:00:00+09:00',squish:true},
+    {id:'pose_thanks',name:'谢谢（xièxie）',glyph:'谢谢',meaning:'ありがとう',series:'小音の表情',dropTitle:'小音の応援',art:'xiaoyin-expression/thanks.webp',rarity:'ふつう',color:'#4b8e88',releaseAt:'2027-01-08T00:00:00+09:00',squish:true},
+    {id:'pose_go',name:'加油（jiāyóu）',glyph:'加油',meaning:'がんばれ',series:'小音の表情',dropTitle:'小音の応援',art:'xiaoyin-expression/go.webp',rarity:'ふつう',color:'#4b8e88',releaseAt:'2027-01-08T00:00:00+09:00',squish:true},
+    {id:'pose_relief',name:'放心（fàngxīn）',glyph:'放心',meaning:'ほっとする',series:'小音の表情',dropTitle:'小音の応援',art:'xiaoyin-expression/relief.webp',rarity:'ふつう',color:'#4b8e88',releaseAt:'2027-01-08T00:00:00+09:00',squish:true},
+    {id:'heart_sign',name:'比心（bǐxīn）',glyph:'比心',meaning:'指ハート',series:'小音のハート',dropTitle:'小音のハート',art:'xiaoyin-hearts/sign.webp',rarity:'きらきら',color:'#4b8e88',releaseAt:'2027-01-15T00:00:00+09:00',squish:true},
+    {id:'heart_letter',name:'送给你（sòng gěi nǐ）',glyph:'送给你',meaning:'あなたへ',series:'小音のハート',dropTitle:'小音のハート',art:'xiaoyin-hearts/letter.webp',rarity:'きらきら',color:'#4b8e88',releaseAt:'2027-01-15T00:00:00+09:00',squish:true},
+    {id:'heart_hide',name:'害羞（hàixiū）',glyph:'害羞',meaning:'てれちゃう',series:'小音のハート',dropTitle:'小音のハート',art:'xiaoyin-hearts/hide.webp',rarity:'きらきら',color:'#4b8e88',releaseAt:'2027-01-15T00:00:00+09:00',squish:true},
+    {id:'heart_kiss',name:'飞吻（fēiwěn）',glyph:'飞吻',meaning:'投げキッス',series:'小音のハート',dropTitle:'小音のハート',art:'xiaoyin-hearts/kiss.webp',rarity:'きらきら',color:'#4b8e88',releaseAt:'2027-01-15T00:00:00+09:00',squish:true}
   ]};
 })();

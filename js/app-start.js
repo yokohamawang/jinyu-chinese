@@ -170,9 +170,19 @@ try {
     {id:'winter_tea',name:'热茶（rèchá）',glyph:'热茶',meaning:'熱いお茶',series:'小音の冬さんぽ',art:'winter/tea.webp',rarity:'ふつう',color:'#295081',releaseAt:'2026-12-18T00:00:00+09:00'},
     {id:'winter_baozi',name:'包子（bāozi）',glyph:'包子',meaning:'中華まん',series:'小音の冬さんぽ',art:'winter/baozi.webp',rarity:'ふつう',color:'#b87839',releaseAt:'2026-12-18T00:00:00+09:00'},
     {id:'winter_tangerine',name:'橘子（júzi）',glyph:'橘子',meaning:'みかん',series:'小音の冬さんぽ',art:'winter/tangerine.webp',rarity:'ふつう',color:'#b77022',releaseAt:'2026-12-18T00:00:00+09:00'},
-    {id:'winter_scarf',name:'围巾（wéijīn）',glyph:'围巾',meaning:'マフラー',series:'小音の冬さんぽ',art:'winter/scarf.webp',rarity:'ふつう',color:'#24676b',releaseAt:'2026-12-25T00:00:00+09:00'},
+    {id:'winter_scarf',squish:true,name:'围巾（wéijīn）',glyph:'围巾',meaning:'マフラー',series:'小音の冬さんぽ',art:'winter/scarf.webp',rarity:'ふつう',color:'#24676b',releaseAt:'2026-12-25T00:00:00+09:00'},
     {id:'winter_plum',name:'梅花（méihuā）',glyph:'梅花',meaning:'梅の花',series:'小音の冬さんぽ',art:'winter/plum.webp',rarity:'きらきら',color:'#486796',releaseAt:'2026-12-25T00:00:00+09:00'},
-    {id:'winter_lantern',name:'灯笼（dēnglong）',glyph:'灯笼',meaning:'ちょうちん',series:'小音の冬さんぽ',art:'winter/lantern.webp',rarity:'きらきら',color:'#a2572b',releaseAt:'2026-12-25T00:00:00+09:00'}
+    {id:'winter_lantern',name:'灯笼（dēnglong）',glyph:'灯笼',meaning:'ちょうちん',series:'小音の冬さんぽ',art:'winter/lantern.webp',rarity:'きらきら',color:'#a2572b',releaseAt:'2026-12-25T00:00:00+09:00'},
+    {id:'pose_joy',name:'开心（kāixīn）',glyph:'开心',meaning:'うれしい',series:'小音の表情',dropTitle:'小音の表情',art:'xiaoyin-expression/joy.webp',rarity:'ふつう',color:'#4b8e88',releaseAt:'2027-01-01T00:00:00+09:00',squish:true},
+    {id:'pose_surprise',name:'惊讶（jīngyà）',glyph:'惊讶',meaning:'びっくり',series:'小音の表情',dropTitle:'小音の表情',art:'xiaoyin-expression/surprise.webp',rarity:'ふつう',color:'#4b8e88',releaseAt:'2027-01-01T00:00:00+09:00',squish:true},
+    {id:'pose_curious',name:'好奇（hàoqí）',glyph:'好奇',meaning:'気になる',series:'小音の表情',dropTitle:'小音の表情',art:'xiaoyin-expression/curious.webp',rarity:'ふつう',color:'#4b8e88',releaseAt:'2027-01-01T00:00:00+09:00',squish:true},
+    {id:'pose_thanks',name:'谢谢（xièxie）',glyph:'谢谢',meaning:'ありがとう',series:'小音の表情',dropTitle:'小音の応援',art:'xiaoyin-expression/thanks.webp',rarity:'ふつう',color:'#4b8e88',releaseAt:'2027-01-08T00:00:00+09:00',squish:true},
+    {id:'pose_go',name:'加油（jiāyóu）',glyph:'加油',meaning:'がんばれ',series:'小音の表情',dropTitle:'小音の応援',art:'xiaoyin-expression/go.webp',rarity:'ふつう',color:'#4b8e88',releaseAt:'2027-01-08T00:00:00+09:00',squish:true},
+    {id:'pose_relief',name:'放心（fàngxīn）',glyph:'放心',meaning:'ほっとする',series:'小音の表情',dropTitle:'小音の応援',art:'xiaoyin-expression/relief.webp',rarity:'ふつう',color:'#4b8e88',releaseAt:'2027-01-08T00:00:00+09:00',squish:true},
+    {id:'heart_sign',name:'比心（bǐxīn）',glyph:'比心',meaning:'指ハート',series:'小音のハート',dropTitle:'小音のハート',art:'xiaoyin-hearts/sign.webp',rarity:'きらきら',color:'#4b8e88',releaseAt:'2027-01-15T00:00:00+09:00',squish:true},
+    {id:'heart_letter',name:'送给你（sòng gěi nǐ）',glyph:'送给你',meaning:'あなたへ',series:'小音のハート',dropTitle:'小音のハート',art:'xiaoyin-hearts/letter.webp',rarity:'きらきら',color:'#4b8e88',releaseAt:'2027-01-15T00:00:00+09:00',squish:true},
+    {id:'heart_hide',name:'害羞（hàixiū）',glyph:'害羞',meaning:'てれちゃう',series:'小音のハート',dropTitle:'小音のハート',art:'xiaoyin-hearts/hide.webp',rarity:'きらきら',color:'#4b8e88',releaseAt:'2027-01-15T00:00:00+09:00',squish:true},
+    {id:'heart_kiss',name:'飞吻（fēiwěn）',glyph:'飞吻',meaning:'投げキッス',series:'小音のハート',dropTitle:'小音のハート',art:'xiaoyin-hearts/kiss.webp',rarity:'きらきら',color:'#4b8e88',releaseAt:'2027-01-15T00:00:00+09:00',squish:true}
   ]};
 })();
 
@@ -680,7 +690,8 @@ try {
           const catalog=(ctx.STICKERS||[]).find(s=>s.id===item.sticker_key);
           if(!ctx.state.unlocked.includes(item.sticker_key))ctx.state.unlocked.push(item.sticker_key);
           if(Array.isArray(ctx.state.bookInventory)&&!ctx.state.bookInventory.some(s=>s.id===item.sticker_instance_id))ctx.state.bookInventory.push({id:item.sticker_instance_id,sticker_key:item.sticker_key});
-          const img=catalog?ctx.img(item.sticker_key):'';
+          const path=String(item.art_path||'');
+          const img=catalog?ctx.img(item.sticker_key):(/^assets\/stickers\/(?:[\w-]+\/)*[\w.-]+\.(?:webp|png|svg)$/i.test(path)?'/'+path:'');
           const title=catalog?.name||item.title||item.glyph||'Koepanda sticker';
           const figure=document.createElement('figure');figure.className='kp-reveal-sticker is-sealed';
           figure.innerHTML='<span class="kp-reveal-card-back" aria-hidden="true"><b>小音</b><i>✦</i></span><div class="kp-reveal-card-front"><img src="'+safe(img)+'" alt="'+safe(title)+'"><figcaption>'+safe(title)+'</figcaption></div>';
@@ -1498,7 +1509,7 @@ try {
     const available=owned.filter(st=>!used.has(st.id));
     const selected=items.find(it=>it.id===state.selectedBookSticker);
     const selectedInOtherPage=selected&&pages.some(p=>p!==page&&p.items.some(it=>it.userStickerId===selected.userStickerId));
-    return `<section class="kp-book-shell ${coverById(state.bookCover).className}"><div class="kp-open-book-head"><button class="kp-book-back" data-action="close-book" aria-label="自分のページへ戻る"><span aria-hidden="true">←</span> 自分のページへ戻る</button><div><span>MY STICKER BOOK</span><b>${escapeText(page.title||`シールページ ${state.bookPage+1}`)}</b></div><button class="kp-cover-change-mini" data-action="show-covers" aria-label="表紙を変更">表紙を変更</button></div>${renderBookGuide()}${available.length?`<aside class="kp-book-inventory-notice" role="status"><span>🎁</span><div><b>シールケースに${available.length}枚あるよ</b><small>貼りたいシールをタップすると、このページに貼れます。</small></div><button data-action="jump-to-inventory">シールケース ↓</button></aside>`:''}<div class="kp-book-page-wrap"><div class="kp-page-spine" aria-hidden="true">⋮</div><div class="kp-sticker-book" id="kpStickerBook" aria-label="シールを置くページ"><div class="kp-page-caption">${state.bookPage===0?'わたしのお気に入り':'シールコレクション'}</div>${items.map((it,i)=>{const s=state.bookCatalog.find(x=>x.id===it.stickerKey);if(!s)return'';return `<button class="kp-placed-sticker ${state.selectedBookSticker===it.id?'selected':''}" data-action="select-sticker" data-index="${i}" style="left:${it.x}%;top:${it.y}%" aria-label="${safe(s.name)}"><img draggable="false" src="./assets/stickers/${safe(s.art)}" alt="${safe(s.name)}"></button>`;}).join('')}${!items.length&&available.length?'<div class="kp-empty-page-hint">シールケースで好きなシールをタップして貼ろう。</div>':''}<div class="kp-book-hint">ドラッグで並べ替え・タップで選択</div></div></div>${selected?`<div class="kp-selected-sticker-bar"><button data-action="remove-sticker">${selectedInOtherPage?'このページからはがす':'ケースに戻す'}</button><button class="kp-discard-sticker" data-action="ask-discard-sticker">削除する</button></div>`:''}<div class="kp-page-navigation"><button class="kp-page-arrow" data-action="previous-page" ${state.bookPage===0?'disabled':''} aria-label="前のページ">‹</button><span><b>${state.bookPage+1}</b><small> / ${pages.length} ページ</small></span><button class="kp-page-arrow" data-action="next-page" ${state.bookPage>=pages.length-1?'disabled':''} aria-label="次のページ">›</button><button class="kp-add-page" data-action="add-page" ${pageAddDisabled?'disabled':''}>${state.bookPageCreating?'ページ作成中…':'＋ 新しいページ'}</button></div>${emptyTail>=MAX_TRAILING_EMPTY_PAGES?'<p class="kp-page-limit-note" role="status">空白ページは2ページまでです。貼りはじめると追加できます。</p>':''}<div class="kp-inventory-heading" id="kpStickerInventory"><div><b>シールケース</b><small>${available.length} 枚</small></div><span>タップで貼る</span></div><div class="kp-sticker-inventory">${available.map(st=>{const s=state.bookCatalog.find(x=>x.id===st.sticker_key);if(!s)return'';return `<button class="kp-inventory-sticker" data-action="place-sticker" data-sticker-instance="${safe(st.id)}" aria-label="${safe(s.name)}を貼る"><img draggable="false" src="./assets/stickers/${safe(s.art)}" alt=""><small>${safe(s.name)}</small></button>`;}).join('')||`<div class="kp-empty-stickers"><b>${owned.length?'ケースに未使用のシールはありません':'ケースは空です'}</b><br>新しく受け取ったシールがここに入ります。</div>`}</div>${state.coversOpen?renderCoverPicker(state.bookCover,state.bookCoverOptionPage):''}<div class="kp-book-save-state" aria-live="polite">${state.bookSaving?'保存中…':state.bookError?'保存できませんでした。通信を確認してください。':'変更は自動で保存されます'}</div></section>`;
+    return `<section class="kp-book-shell ${coverById(state.bookCover).className}"><div class="kp-open-book-head"><button class="kp-book-back" data-action="close-book" aria-label="自分のページへ戻る"><span aria-hidden="true">←</span> 自分のページへ戻る</button><div><span>MY STICKER BOOK</span><b>${escapeText(page.title||`シールページ ${state.bookPage+1}`)}</b></div><button class="kp-cover-change-mini" data-action="show-covers" aria-label="表紙を変更">表紙を変更</button></div>${renderBookGuide()}${available.length?`<aside class="kp-book-inventory-notice" role="status"><span>🎁</span><div><b>シールケースに${available.length}枚あるよ</b><small>貼りたいシールをタップすると、このページに貼れます。</small></div><button data-action="jump-to-inventory">シールケース ↓</button></aside>`:''}<div class="kp-book-page-wrap"><div class="kp-page-spine" aria-hidden="true">⋮</div><div class="kp-sticker-book" id="kpStickerBook" aria-label="シールを置くページ"><div class="kp-page-caption">${state.bookPage===0?'わたしのお気に入り':'シールコレクション'}</div>${items.map((it,i)=>{const s=state.bookCatalog.find(x=>x.id===it.stickerKey);if(!s)return'';return `<button class="kp-placed-sticker${s.squish?' is-squishy':''} ${state.selectedBookSticker===it.id?'selected':''}" data-action="select-sticker" data-index="${i}" style="left:${it.x}%;top:${it.y}%" aria-label="${safe(s.name)}"><img draggable="false" src="./assets/stickers/${safe(s.art)}" alt="${safe(s.name)}"></button>`;}).join('')}${!items.length&&available.length?'<div class="kp-empty-page-hint">シールケースで好きなシールをタップして貼ろう。</div>':''}<div class="kp-book-hint">ドラッグで並べ替え・タップで選択</div></div></div>${selected?`<div class="kp-selected-sticker-bar"><button data-action="remove-sticker">${selectedInOtherPage?'このページからはがす':'ケースに戻す'}</button><button class="kp-discard-sticker" data-action="ask-discard-sticker">削除する</button></div>`:''}<div class="kp-page-navigation"><button class="kp-page-arrow" data-action="previous-page" ${state.bookPage===0?'disabled':''} aria-label="前のページ">‹</button><span><b>${state.bookPage+1}</b><small> / ${pages.length} ページ</small></span><button class="kp-page-arrow" data-action="next-page" ${state.bookPage>=pages.length-1?'disabled':''} aria-label="次のページ">›</button><button class="kp-add-page" data-action="add-page" ${pageAddDisabled?'disabled':''}>${state.bookPageCreating?'ページ作成中…':'＋ 新しいページ'}</button></div>${emptyTail>=MAX_TRAILING_EMPTY_PAGES?'<p class="kp-page-limit-note" role="status">空白ページは2ページまでです。貼りはじめると追加できます。</p>':''}<div class="kp-inventory-heading" id="kpStickerInventory"><div><b>シールケース</b><small>${available.length} 枚</small></div><span>タップで貼る</span></div><div class="kp-sticker-inventory">${available.map(st=>{const s=state.bookCatalog.find(x=>x.id===st.sticker_key);if(!s)return'';return `<button class="kp-inventory-sticker" data-action="place-sticker" data-sticker-instance="${safe(st.id)}" aria-label="${safe(s.name)}を貼る"><img draggable="false" src="./assets/stickers/${safe(s.art)}" alt=""><small>${safe(s.name)}</small></button>`;}).join('')||`<div class="kp-empty-stickers"><b>${owned.length?'ケースに未使用のシールはありません':'ケースは空です'}</b><br>新しく受け取ったシールがここに入ります。</div>`}</div>${state.coversOpen?renderCoverPicker(state.bookCover,state.bookCoverOptionPage):''}<div class="kp-book-save-state" aria-live="polite">${state.bookSaving?'保存中…':state.bookError?'保存できませんでした。通信を確認してください。':'変更は自動で保存されます'}</div></section>`;
   };
   feature.mount=ctx=>{if(ctx.state.bookReady)return;const seq=++loadSequence;loadBook(ctx,seq).catch(e=>{if(seq!==loadSequence)return;console.warn('[Koepanda] sticker book sync failed',e);ctx.state.bookReady=true;ctx.state.bookLoadError=true;ctx.render();});};
   feature.actions={
@@ -1534,11 +1545,15 @@ try {
     const rect=placed.getBoundingClientRect();
     drag={el:placed,item,page,pageEl,pointer:e.pointerId,startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastY:e.clientY,offsetX:e.clientX-rect.left,offsetY:e.clientY-rect.top,moved:false,repaired:false};
     placed.setPointerCapture?.(e.pointerId);
+    if(placed.classList.contains('is-squishy')&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const press=drag;press.squishTimer=setTimeout(()=>{if(drag===press&&!press.moved&&placed.isConnected){placed.classList.add('is-squishing');press.squished=true;}},90);
+    }
   };
   feature.pointerMove=(ctx,e)=>{
     if(!drag||drag.pointer!==e.pointerId)return;
     drag.lastX=e.clientX;drag.lastY=e.clientY;
     if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>6){
+      clearTimeout(drag.squishTimer);drag.el.classList.remove('is-squishing');
       drag.moved=true;
       drag.repaired=separateOverlappedAt(ctx,drag.page,drag.pageEl,+drag.el.dataset.index);
     }
@@ -1551,13 +1566,18 @@ try {
   };
   feature.pointerUp=(ctx,e)=>{
     if(!drag||e&&drag.pointer!==e.pointerId)return;
-    const current=drag;drag=null;clearDragPreview(ctx);
+    const current=drag;drag=null;clearTimeout(current.squishTimer);current.el.classList.remove('is-squishing');clearDragPreview(ctx);
     if(!current.el.isConnected||ctx.state.bookPages[ctx.state.bookPage]!==current.page)return;
     if(e?.type==='pointercancel'){if(current.repaired)saveLayout(ctx);return;}
     if(e&&Number.isFinite(e.clientX)&&Number.isFinite(e.clientY)){current.lastX=e.clientX;current.lastY=e.clientY;}
     suppressPlacedClick=current.item.id;suppressClickUntil=Date.now()+450;
     if(!current.moved){
       ctx.state.selectedBookSticker=current.item.id;ctx.setSelectedSticker(current.item.id);ctx.render();
+      if(current.squished&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+        ctx.root.querySelector('.kp-placed-sticker.is-squishy.selected img')?.animate?.([
+          {transform:'scale(1.11,.78)'},{transform:'scale(.97,1.035)',offset:.62},{transform:'scale(1)'}
+        ],{duration:230,easing:'cubic-bezier(.21,.79,.32,1)'});
+      }
       return;
     }
     const bounds=pageMetrics(current.pageEl),width=current.el.offsetWidth,height=current.el.offsetHeight;
@@ -1712,13 +1732,15 @@ try {
   'use strict';
   window.KoepandaFeatures=window.KoepandaFeatures||{};
   const SERIES_IDS={pinyin:new Set(['a','o','e','n']),hanzi:new Set(['shan','shui','ren','hao'])};
-  function seriesItems(catalog,key){const items=Array.isArray(catalog)?catalog:[];if(SERIES_IDS[key])return items.filter(s=>SERIES_IDS[key].has(s.id));if(key==='winter')return items.filter(s=>s.id.startsWith('winter_'));if(key==='zodiac-pinyin')return items.filter(s=>s.id.startsWith('zodiac_')&&s.id.endsWith('_pinyin'));if(key==='zodiac-hanzi')return items.filter(s=>s.id.startsWith('zodiac_')&&s.id.endsWith('_kanji'));return [];}
+  function seriesItems(catalog,key){const items=Array.isArray(catalog)?catalog:[];if(SERIES_IDS[key])return items.filter(s=>SERIES_IDS[key].has(s.id));if(key==='faces')return items.filter(s=>s.id.startsWith('pose_'));if(key==='hearts')return items.filter(s=>s.id.startsWith('heart_'));if(key==='winter')return items.filter(s=>s.id.startsWith('winter_'));if(key==='zodiac-pinyin')return items.filter(s=>s.id.startsWith('zodiac_')&&s.id.endsWith('_pinyin'));if(key==='zodiac-hanzi')return items.filter(s=>s.id.startsWith('zodiac_')&&s.id.endsWith('_kanji'));return [];}
   const SERIES=[
     ['pinyin','拼音小芽','音と文字のシール','a'],
     ['hanzi','汉字探险','漢字のなかまたち','shan'],
     ['zodiac-pinyin','声調果冻','ピンインで楽しむ十二支','zodiac_rabbit_pinyin'],
     ['zodiac-hanzi','生肖印章','漢字で楽しむ十二支','zodiac_dragon_kanji'],
-    ['winter','小音の冬さんぽ','冬のことばと小音','winter_scarf']
+    ['winter','小音の冬さんぽ','冬のことばと小音','winter_scarf'],
+    ['faces','小音の表情','きもちを中国語で','pose_joy'],
+    ['hearts','小音のハート','気持ちを贈る','heart_letter']
   ];
   function collection(state,catalog){
     const loaded=Boolean(state.rewardStickerCountLabel)&&state.rewardStickerCountLabel!=='確認中…'&&!state.rewardStickerLoadFailed;
@@ -1740,10 +1762,12 @@ try {
     const upcoming=catalog.filter(s=>s.releaseAt&&Date.parse(s.releaseAt)>Date.now());
     const next=upcoming.reduce((value,s)=>!value||Date.parse(s.releaseAt)<Date.parse(value)?s.releaseAt:value,'');
     if(!next)return '';
+    const batch=upcoming.filter(s=>s.releaseAt===next);
+    const title=batch[0].dropTitle||batch[0].series;
     return `<section class="kp-zukan-drop">
       <div class="kp-section-title"><h2>新作シールの予告</h2><span>${releaseLabel(next)} から</span></div>
-      <p>「小音の冬さんぽ」がごほうびに仲間入り。どれが出るかはお楽しみ。</p>
-      <div class="kp-zukan-drop-grid">${upcoming.filter(s=>s.releaseAt===next).map(s=>`<figure><img src="${img(s.id)}" alt=""><figcaption>${safe(s.name)}</figcaption></figure>`).join('')}</div>
+      <p>「${safe(title)}」がごほうびに仲間入り。どれが出るかはお楽しみ。</p>
+      <div class="kp-zukan-drop-grid">${batch.map(s=>`<figure><img src="${img(s.id)}" alt=""><figcaption>${safe(s.name)}</figcaption></figure>`).join('')}</div>
     </section>`;
   }
   function progress(count,total){

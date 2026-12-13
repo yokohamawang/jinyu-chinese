@@ -1,0 +1,6 @@
+/* Only the artwork scales; the sticker button and drag geometry remain fixed. */
+@media (prefers-reduced-motion:no-preference) {
+  #kpStickerBook .kp-placed-sticker.is-squishy img {transform-origin:50% 58%;transition:transform .14s cubic-bezier(.18,.69,.31,1)}
+  #kpStickerBook .kp-placed-sticker.is-squishy.is-squishing:not(.is-dragging) img {transform:scale(1.11,.78)}
+  #kpStickerBook .kp-placed-sticker.is-squishy.is-dragging img {transform:none;transition:none}
+}
