@@ -3,13 +3,55 @@
   window.KoepandaFeatures=window.KoepandaFeatures||{};
   const SERIES_IDS={pinyin:new Set(['a','o','e','n']),hanzi:new Set(['shan','shui','ren','hao'])};
   function seriesItems(catalog,key){const items=Array.isArray(catalog)?catalog:[];if(SERIES_IDS[key])return items.filter(s=>SERIES_IDS[key].has(s.id));if(key==='zodiac-pinyin')return items.filter(s=>s.id.startsWith('zodiac_')&&s.id.endsWith('_pinyin'));if(key==='zodiac-hanzi')return items.filter(s=>s.id.startsWith('zodiac_')&&s.id.endsWith('_kanji'));return [];}
+  const SERIES=[
+    ['pinyin','拼音小芽','音と文字のシール','a'],
+    ['hanzi','汉字探险','漢字のなかまたち','shan'],
+    ['zodiac-pinyin','声調果冻','ピンインで楽しむ十二支','zodiac_rabbit_pinyin'],
+    ['zodiac-hanzi','生肖印章','漢字で楽しむ十二支','zodiac_dragon_kanji']
+  ];
+  function collection(state,catalog){
+    const loaded=Boolean(state.rewardStickerCountLabel)&&state.rewardStickerCountLabel!=='確認中…'&&!state.rewardStickerLoadFailed;
+    const ids=Array.isArray(state.rewardStickerKeys)?state.rewardStickerKeys:(state.unlocked||[]);
+    const owned=new Set(loaded?ids:[]);
+    return {loaded,owned,count:catalog.filter(s=>owned.has(s.id)).length};
+  }
+  function fridayLabel(now=Date.now()){
+    // The award rule runs on the calendar day in Japan, including Friday itself.
+    const jst=new Date(now+9*3600000);
+    jst.setUTCDate(jst.getUTCDate()+(5-jst.getUTCDay()+7)%7);
+    return (jst.getUTCMonth()+1)+'/'+jst.getUTCDate()+'（金）';
+  }
+  function progress(count,total){
+    return `<div class="kp-zukan-progress" aria-label="全${total}種類中${count}種類を獲得"><span style="width:${total?Math.round(100*count/total):0}%"></span></div>`;
+  }
   window.KoepandaFeatures.rewards = function({head,state,safe,img,STICKERS}){
-    const ownedIds=Array.isArray(state.rewardStickerKeys)?state.rewardStickerKeys:state.unlocked;
-    const unlocked=state.rewardStickerCountLabel||'確認中…';
-    const countLoading=unlocked==='確認中…';
-    const seriesCard=(key,title,caption,items)=>{const owned=items.filter(s=>ownedIds.includes(s.id));return `<button class="kp-series-card" data-action="show-series" data-series="${key}" aria-label="${safe(title)}、全${items.length}種類を見る"><span class="kp-series-art">${items.slice(0,4).map(s=>`<img src="${img(s.id)}" alt="">`).join('')}</span><b>${safe(title)}</b><small>${safe(caption)}</small><span class="kp-series-count">${countLoading?'—':owned.length} / ${items.length}</span><span class="kp-series-open">全${items.length}種類を見る　›</span></button>`;};
-    const pinyin=seriesItems(STICKERS,'pinyin'),hanzi=seriesItems(STICKERS,'hanzi'),zodiacPinyin=seriesItems(STICKERS,'zodiac-pinyin'),zodiacHanzi=seriesItems(STICKERS,'zodiac-hanzi');
-    return `${head('がんばりが形になる','ごほうびボックス','学んだ文字が、集めて飾れるシールに。お気に入りも管理できるよ。')}<div class="kp-reward-hero"><span>🎁</span><div><b>獲得済みシール：${unlocked}</b><small>ミニクイズを最後までクリアすると、ごほうびシールを1枚受け取れます。</small></div><button data-go="book" class="kp-primary">シール帳を開く</button></div><section class="kp-section"><div class="kp-section-title"><h2>シリーズ</h2><span>デザインを見てみよう</span></div><div class="kp-series-grid">${seriesCard('pinyin','拼音小芽','音と文字のシール',pinyin)}${seriesCard('hanzi','汉字探险','漢字のなかまたち',hanzi)}${seriesCard('zodiac-pinyin','声調果冻','声調を楽しむ十二生肖',zodiacPinyin)}${seriesCard('zodiac-hanzi','生肖印章','漢字を集める十二生肖',zodiacHanzi)}</div></section><section class="kp-section"><div class="kp-section-title"><h2>お気に入り</h2><span>シール帳に飾るものを選ぼう</span></div><div class="kp-favorite-grid">${ownedIds.map(id=>{const s=STICKERS.find(x=>x.id===id);if(!s)return'';return `<button data-action="favorite" data-id="${id}" class="${state.favorites.includes(id)?'is-favorite':''}"><img src="${img(id)}" alt=""><span>${state.favorites.includes(id)?'★':'☆'} ${safe(s.glyph)}</span></button>`;}).join('')||'<div class="kp-empty-favorites">シールを集めると、ここからお気に入りを選べます。</div>'}</div></section><section class="kp-season-teaser compact"><div class="kp-limited-badge">近日予告</div><div><h3>季節限定・特別デザイン</h3><p>ぷっくり、透け感、きらきらなど、見た目のちがうシールも登場予定。</p></div><button data-go="book" class="kp-secondary">シール帳を見る</button></section><div class="kp-soft-note">学習のごほうびは、ログイン中のアカウントとシール帳に保存されます。</div>`;
+    const {loaded,owned,count}=collection(state,STICKERS);
+    const seriesCard=([key,title,caption,cover])=>{
+      const items=seriesItems(STICKERS,key),earned=items.filter(s=>owned.has(s.id)).length;
+      return `<button type="button" class="kp-zukan-series" data-action="show-series" data-series="${key}" data-tone="${key}">
+        <span class="kp-zukan-cover"><img src="${img(cover)}" alt="" decoding="async"></span>
+        <span class="kp-zukan-series-text"><b>${safe(title)}</b><small>${safe(caption)}</small><span>${loaded?earned:'—'} / ${items.length}種類　›</span></span>
+      </button>`;
+    };
+    const favorites=STICKERS.filter(s=>owned.has(s.id)).map(s=>{
+      const marked=state.favorites.includes(s.id);
+      return `<button type="button" data-action="favorite" data-id="${safe(s.id)}" class="${marked?'is-favorite':''}" aria-pressed="${marked}" aria-label="${safe(s.name)}のお気に入り"><img src="${img(s.id)}" alt="" loading="lazy"><span>${marked?'★':'☆'} ${safe(s.glyph)}</span></button>`;
+    }).join('');
+    return `<div class="kp-zukan">
+      ${head('MY STICKER COLLECTION','シール図鑑','集めたシールも、まだ出会っていないシールも。')}
+      <section class="kp-zukan-overview" aria-label="コレクションの進み具合">
+        <div><small>集めたシール</small><p><b>${loaded?count:'—'}</b><span> / ${STICKERS.length}種類</span></p>
+        ${loaded?progress(count,STICKERS.length):`<small role="status">${state.rewardStickerLoadFailed?'シールの記録を読み込めませんでした。':'シールの記録を確認中…'}</small>`}</div>
+        <button type="button" data-go="book" class="kp-primary">シール帳を開く</button>
+      </section>
+      <section class="kp-zukan-next" aria-labelledby="kpZukanNext">
+        <div class="kp-zukan-date">${fridayLabel()}</div>
+        <div><h2 id="kpZukanNext">次のごほうび</h2><p><b>金曜はシール2枚</b><br>対象の練習やクイズをクリアしよう。シールの種類はお楽しみ。</p></div>
+      </section>
+      <section class="kp-section"><div class="kp-section-title"><h2>シリーズから探す</h2></div><div class="kp-zukan-series-grid">${SERIES.map(seriesCard).join('')}</div></section>
+      <details class="kp-zukan-favorites"><summary>お気に入り</summary><div class="kp-favorite-grid">${favorites||`<p class="kp-zukan-empty">${loaded?'シールを集めると、ここからお気に入りを選べます。':'シールの記録を確認できると表示されます。'}</p>`}</div></details>
+      <div class="kp-soft-note">ごほうびシールは、ログイン中のアカウントに保存されます。貼って飾るときは「シール帳」へ。</div>
+    </div>`;
   };
   window.KoepandaFeatures.rewards.mount=async ctx=>{
     try{
@@ -33,7 +75,20 @@
     }
   };
   window.KoepandaFeatures.rewards.actions={
-    favorite:(ctx,b)=>{const id=b.dataset.id;ctx.state.favorites=ctx.state.favorites.includes(id)?ctx.state.favorites.filter(x=>x!==id):ctx.state.favorites.concat(id);ctx.save();ctx.render();},
-    'show-series':(ctx,b)=>{const catalog=Array.isArray(window.KoepandaCatalog?.STICKERS)?window.KoepandaCatalog.STICKERS:ctx.STICKERS;const groups={pinyin:{title:'拼音小芽',items:seriesItems(catalog,'pinyin')},hanzi:{title:'汉字探险',items:seriesItems(catalog,'hanzi')},'zodiac-pinyin':{title:'声調果冻',items:seriesItems(catalog,'zodiac-pinyin')},'zodiac-hanzi':{title:'生肖印章',items:seriesItems(catalog,'zodiac-hanzi')}};const group=groups[b.dataset.series];if(!group)return;ctx.modal(group.title,`<p class="kp-modal-copy">${group.items.length}種類のデザイン</p><div class="kp-series-gallery">${group.items.map(s=>`<figure><img src="${ctx.img(s.id)}" alt="${ctx.safe(s.name)}"><figcaption>${ctx.safe(s.glyph)}</figcaption></figure>`).join('')}</div>`);}
+    favorite:(ctx,b)=>{const id=b.dataset.id;ctx.state.favorites=ctx.state.favorites.includes(id)?ctx.state.favorites.filter(x=>x!==id):ctx.state.favorites.concat(id);ctx.save();ctx.render();const list=ctx.root?.querySelector('.kp-zukan-favorites');if(list){list.open=true;[...list.querySelectorAll('[data-action=favorite]')].find(el=>el.dataset.id===id)?.focus({preventScroll:true});}},
+    'show-series':(ctx,b)=>{
+      const group=SERIES.find(x=>x[0]===b.dataset.series);
+      if(!group)return;
+      const catalog=Array.isArray(window.KoepandaCatalog?.STICKERS)?window.KoepandaCatalog.STICKERS:ctx.STICKERS;
+      const items=seriesItems(catalog,group[0]),{loaded,owned}=collection(ctx.state,catalog);
+      const count=items.filter(s=>owned.has(s.id)).length;
+      const cards=items.map(s=>{
+        const got=loaded&&owned.has(s.id);
+        return `<figure class="kp-zukan-entry ${got?'is-owned':loaded?'is-missing':'is-unknown'}">
+          <img src="${ctx.img(s.id)}" alt="" decoding="async">
+          <figcaption><b>${ctx.safe(s.name)}</b><small>${!loaded?'記録未確認':got?'✓ 獲得済み':'未獲得'}</small></figcaption></figure>`;
+      }).join('');
+      ctx.modal(group[1],`<p class="kp-zukan-modal-count">${loaded?count:'—'} / ${items.length}種類</p><div class="kp-zukan-gallery">${cards}</div>`);
+    }
   };
 })();
