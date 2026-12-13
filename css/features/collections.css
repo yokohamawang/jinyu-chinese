@@ -162,3 +162,36 @@
 .kp-book-guide-body p,.kp-book-guide-body ol{margin:0}
 .kp-book-guide-body ol{padding-inline-start:1.35em}
 .kp-book-guide-body section+section{margin-top:10px;padding-top:8px;border-top:1px solid #e4ebe4}
+
+/* Make the sticker targeted by the album actions clear without changing its hit box. */
+#kpStickerBook .kp-placed-sticker.selected:not(.is-dragging) {
+  background:#e0f3e8;
+}
+#kpStickerBook .kp-placed-sticker.selected:not(.is-dragging)::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  border-radius:inherit;
+  box-shadow:inset 0 0 0 3px #16744f,inset 0 0 0 5px #fff;
+  pointer-events:none;
+}
+#kpStickerBook .kp-placed-sticker.selected:not(.is-dragging)::after {
+  content:"";
+  position:absolute;
+  top:4px;
+  right:4px;
+  z-index:1;
+  width:17px;
+  height:17px;
+  border-radius:50%;
+  background:#16744f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2.5 6 2.3 2.4 4.8-4.9' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat;
+  box-shadow:0 0 0 1.5px #fff;
+  pointer-events:none;
+}
+@media (forced-colors:active) {
+  #kpStickerBook .kp-placed-sticker.selected:not(.is-dragging)::before {
+    border:3px solid Highlight;
+    box-shadow:none;
+  }
+}
