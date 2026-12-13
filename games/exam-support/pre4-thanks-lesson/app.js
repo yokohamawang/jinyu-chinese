@@ -2,7 +2,7 @@
 (()=>{
 const $=id=>document.getElementById(id);
 const lines=[
- {speaker:'小音',text:'谢谢你。',py:[['谢','xiè'],['谢','xie'],['你','nǐ']],ja:'ありがとう。',file:'audio/thanks.mp3'},
+ {speaker:'小音',text:'谢谢你。',py:[['谢','xiè'],['谢','xie'],['你','nǐ']],ja:'ありがとう。',file:'audio/thanks-301.735.mp3'},
  {speaker:'友だち',text:'不客气。',py:[['不','bú'],['客','kè'],['气','qi']],ja:'どういたしまして。',file:'audio/reply.mp3'}
 ];
 const questions=[
@@ -87,8 +87,8 @@ function playModel(file,finish=()=>{},failed=()=>{}){
  model.onerror=onError;model.play().catch(onError);
 }
 model.addEventListener('timeupdate',()=>{
- if((i!==-1&&!reviewing)||model.paused||model.getAttribute('src')!=='audio/dialogue.wav')return;
- (reviewing?review:root).querySelectorAll('.bubble').forEach((e,n)=>e.classList.toggle('active',n===(model.currentTime<1.512?0:1)));
+ if((i!==-1&&!reviewing)||model.paused||model.getAttribute('src')!=='audio/dialogue-301.735.wav')return;
+ (reviewing?review:root).querySelectorAll('.bubble').forEach((e,n)=>e.classList.toggle('active',n===(model.currentTime<1.535?0:1)));
 });
 function hideTranslations(){lesson.querySelectorAll('.ja').forEach(e=>e.hidden=!jp);}
 $('translation').onclick=()=>{jp=!jp;$('translation').setAttribute('aria-pressed',String(jp));hideTranslations();};
@@ -150,7 +150,7 @@ function drawDialogue(card,isReview){
  const controls=elem('div','controls');
  const start=button('▶ 会話を聞く','primary',()=>{
   start.textContent='↻ 最初から聞く';
-  playModel('audio/dialogue.wav',isReview?()=>{start.textContent='↻ もう一度聞く';}:()=>move(0));
+  playModel('audio/dialogue-301.735.wav',isReview?()=>{start.textContent='↻ もう一度聞く';}:()=>move(0));
  });start.id=isReview?'reviewAudio':'startAudio';
  const continued=button(isReview?'練習に戻る':'練習へ','sub',isReview?resumePractice:()=>move(0));
  controls.append(start);
@@ -197,7 +197,7 @@ function render(){
   card.append(elem('h2','','今日の二文を、もう一度。'),...lines.map(l=>chinese(l.text)),
    elem('p','note','本を借りたときや、誰かに助けてもらったときに「谢谢你」「不客气」を使ってみよう。'));
   const row=elem('div','controls');
-  row.append(button('▶ 二文を聞く','primary',()=>playModel('audio/dialogue.wav')),button('最初から','sub',()=>{attempts=corrections=spoken=0;move(-1);}));
+  row.append(button('▶ 二文を聞く','primary',()=>playModel('audio/dialogue-301.735.wav')),button('最初から','sub',()=>{attempts=corrections=spoken=0;move(-1);}));
   const route=elem('a','back','学習ロードに戻る');route.href=$('routeBack').href;
   const confirm=elem('a','back primary','確認問題へ');
   confirm.href='../../../practice-session.html?track=pre4&unit=pre4-u01&mode=station&autolisten=1&v=301.666&lesson=2';
