@@ -921,12 +921,24 @@ try {
   function clearFriendPresence(){const channels=friendPresenceChannels.splice(0);channels.forEach(channel=>{try{snapshot?.client?.removeChannel(channel);}catch(_){}});onlineByFriend={};}
   function progressRanking(leaderboard){
     const rows=leaderboard?.rows||[];
-    const items=rows.map(row=>`<li class="${row.is_self?'kp-ranking-self':''}"><b>${Number(row.place)}位</b>　${esc(row.nickname||'Koepanda learner')}${row.is_self?'（あなた）':''}　${Number(row.completed_units)}単元</li>`).join('');
+    const item=(row,self=Boolean(row.is_self),outside=false)=>{
+      const place=Number(row.place), units=Number(row.completed_units);
+      const nickname=outside?'あなたの順位':esc(row.nickname||'Koepanda learner');
+      const tag=outside?'div':'li';
+      return `<${tag} class="kp-rank-row${self?' kp-ranking-self':''}">
+        <span class="kp-rank-place" data-place="${place}"><b>${place}</b><small>位</small></span>
+        <span class="kp-rank-person"><span class="kp-rank-name">${nickname}</span>${self&&!outside?'<small class="kp-rank-you">あなた</small>':''}</span>
+        <span class="kp-rank-units"><b>${units}</b><small>単元</small></span>
+      </${tag}>`;
+    };
+    const items=rows.map(row=>item(row)).join('');
     const results=!leaderboard?'ランキングを読み込めませんでした。':rows.length?'':'まだ学習者がいません。';
-    return `<section class="kp-friends-card"><h2>みんなの学習ランキング</h2>
-      <p>全学習者の累計完了単元数・上位20人</p>
-      ${items?`<ol style="list-style:none;padding:0">${items}</ol>`:`<p>${results}</p>`}
-      ${leaderboard?.self&&!rows.some(row=>row.is_self)?`<p class="kp-ranking-self">あなたの順位：${Number(leaderboard.self.place)}位　${Number(leaderboard.self.completed_units)}単元</p>`:''}
+    return `<section class="kp-friends-card kp-learning-rank" aria-labelledby="kpLearningRankTitle">
+      <div class="kp-rank-title"><span class="kp-rank-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 1h8"/></svg></span><h2 id="kpLearningRankTitle">みんなの学習ランキング</h2></div>
+      <div class="kp-rank-caption"><p>全学習者の累計完了単元数</p><span>上位20人</span></div>
+      ${items?`<div class="kp-rank-columns" aria-hidden="true"><span>順位</span><span>表示名</span><span>完了単元</span></div>
+        <ol class="kp-rank-list" role="list">${items}</ol>`:`<p class="kp-rank-message">${results}</p>`}
+      ${leaderboard?.self&&!rows.some(row=>row.is_self)?`<div class="kp-rank-outside" aria-label="あなたの順位">${item(leaderboard.self,true,true)}</div>`:''}
     </section>`;
   }
   function paintPresence(userId){
