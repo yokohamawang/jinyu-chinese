@@ -36,7 +36,7 @@
   let completionBuffer=null,completionActive=null,completionSeq=0;
   function stopCompletionClip(){completionSeq++;if(completionActive){try{completionActive.stop();}catch(_){}completionActive=null;}}
   function loadCompletionBuffer(ctx){
-    if(!completionBuffer)completionBuffer=fetch('/assets/audio/completion/chapter-clear.mp3')
+    if(!completionBuffer)completionBuffer=fetch('/assets/audio/completion/chapter-clear-long.mp3')
       .then(r=>{if(!r.ok)throw Error('completion audio');return r.arrayBuffer();})
       .then(bytes=>ctx.decodeAudioData(bytes))
       .catch(()=>{completionBuffer=null;return null;});

@@ -1,6 +1,8 @@
 "use strict";
 const $=s=>document.querySelector(s);
 const cab=$(".cab"),voice=$("#voice"),yard=$("#yard"),runner=$("#runner");
+const gameAudio=window.KPArcadeAudio?.create(cab,{theme:"swing"});
+if(gameAudio?.button)cab.querySelector("header > div").append(gameAudio.button);
 const stageNames=["双駅区間","入換区間","夜の急行"];
 const names=["灯の駅","川の駅"];
 const deck={
@@ -69,10 +71,10 @@ function play(){
  if(voice.src===src){voice.pause();try{voice.currentTime=0}catch(_){}}
  else voice.src=src;
  $("#listen").classList.add("is-playing");
- const clean=()=>{if(id===audioToken)$("#listen").classList.remove("is-playing");};
+ const clean=()=>{if(id===audioToken){gameAudio?.listen(false);$("#listen").classList.remove("is-playing");}};
  voice.onended=clean;
  voice.onerror=()=>{clean();if(id===audioToken&&mode==="listen")announce("音を読み込めません。もう一度聞くを押してね");};
- voice.play().catch(()=>{if(id===audioToken){clean();if(mode==="listen")announce("もう一度聞くを押して音を聞こう");}});
+ gameAudio?.listen(true);voice.play().catch(()=>{if(id===audioToken){clean();if(mode==="listen")announce("もう一度聞くを押して音を聞こう");}});
 }
 function select(kind,item,b){
  if(mode!=="listen")return;
@@ -135,6 +137,7 @@ function dispatch(){
  const arrival=$("#arrival");
  announce("連結OK！ "+names[dest]+"へ出発");setMode("moving");play();
  roll(dest,t,quiet?330:1060,()=>{
+  if(voice.paused||voice.ended)gameAudio?.effect("train");
   counts[dest]++;left[dest].shift();sync();flares(chain>=3?26:16);
   arrival.querySelector("strong").textContent=t[0]+t[1];arrival.hidden=false;cab.classList.add("arrived");
   timer=setTimeout(()=>{
@@ -151,17 +154,22 @@ function loadStage(){
  left=plans[stage].map(p=>stage===0?[...p]:random(p));active=0;prepare();
  if(stage>0)announce(stageNames[stage]+"へ。二つの駅に列車を届けよう");
 }
+function stopVoice(){
+ ++audioToken;voice.pause();gameAudio?.listen(false);$("#listen").classList.remove("is-playing");
+}
 function end(){
- ++audioToken;voice.pause();$("#listen").classList.remove("is-playing");setMode("done");flares(34);
+ stopVoice();gameAudio?.finish();setMode("done");flares(34);
  $("#card-label").textContent="ROUTE COMPLETE";$("#card-title").textContent="二つの駅が、つながった。";$("#card-copy").textContent="12本の列車、全便到着！";$("#start").textContent="もう一度運転する";
  $("#record").hidden=false;
  $("#record").replaceChildren(...[point+" 点","連続 "+best+" 本","一発成功 "+first+" / 12",names[0]+" "+counts[0]+"本",names[1]+" "+counts[1]+"本"].map(s=>{const b=document.createElement("b");b.textContent=s;return b;}));
  $("#overlay").hidden=false;$("#start").focus({preventScroll:true});
 }
 function begin(){
+ gameAudio?.start();
  clearTimeout(timer);cancelAnimationFrame(raf);stage=point=chain=best=first=0;counts=[0,0];memory=new Map();$("#overlay").hidden=true;runner.hidden=true;$("#arrival").hidden=true;cab.classList.remove("arrived");$("#burst").replaceChildren();loadStage();$("#listen").focus({preventScroll:true});
 }
 $("#start").addEventListener("click",begin);$("#listen").addEventListener("click",()=>{if(mode==="listen")play();});
 document.querySelectorAll(".station").forEach((e,i)=>e.addEventListener("click",()=>{if(mode==="listen"&&left[i].length&&active!==i){active=i;prepare(true);}else if(mode==="listen"&&i===active)play();}));
+addEventListener("pagehide",event=>{stopVoice();if(!event.persisted)gameAudio?.close();});
 function updateQuiet(){cab.classList.toggle("is-quiet",quiet);$("#reduced").setAttribute("aria-pressed",quiet);$("#reduced").textContent=quiet?"演出：控えめ（オン）":"演出を控えめに";}
 $("#reduced").addEventListener("click",()=>{quiet=!quiet;updateQuiet();});updateQuiet();sync();

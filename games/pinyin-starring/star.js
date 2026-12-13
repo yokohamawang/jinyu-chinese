@@ -1,6 +1,8 @@
 "use strict";
 const $=s=>document.querySelector(s), NS="http://www.w3.org/2000/svg";
 const page=$(".flight"), field=$(".field"), map=$("#map"), ship=$("#ship"), voice=$("#voice");
+const gameAudio=window.KPArcadeAudio?.create(page,{theme:"winter"});
+if(gameAudio?.button)page.querySelector("header > div").append(gameAudio.button);
 const sectors=["出航","星環分岐","声調の宙域"];
 const rows=["声母","介音","韻母"];
 const data={gua:["g","u","ā"],huo:["h","u","ǒ"],jia:["j","i","ā"],qiao:["q","i","áo"]};
@@ -95,10 +97,10 @@ function play(){
  if(voice.src===src){voice.pause();try{voice.currentTime=0}catch(_){}}
  else voice.src=src;
  btn.classList.add("is-playing");
- const finish=()=>{if(own===token)btn.classList.remove("is-playing");};
+ const finish=()=>{if(own===token){gameAudio?.listen(false);btn.classList.remove("is-playing");}};
  const fail=()=>{finish();if(own===token&&state==="playing")message("もう一度聞くを押して音を聞こう");};
  voice.onended=finish;voice.onerror=fail;
- const r=voice.play();if(r)r.catch(fail);
+ gameAudio?.listen(true);const r=voice.play();if(r)r.catch(fail);
 }
 function upcoming(){message(["音のはじまり。声母ゲートへ","真ん中の音。i と u の星環へ","音の終わり。韻母と声調をえらぼう"][step]);}
 function setup(focus){
@@ -119,6 +121,7 @@ function pick(i,key,btn,keyboard){
  set("moving");
  if(i===2)play();
  fly(btn,pos=>{
+  if(voice.paused||voice.ended)gameAudio?.effect("crystal");
   trail.push(btn);renderBeam();burst(pos,fill[i],i===2?24:12);
   if(i<2){step++;set("playing");upcoming();if(keyboard)currentGate()?.focus({preventScroll:true});return;}
   chain++;best=Math.max(chain,best);if(!mistakes)clean++;score+=100+15*(chain-1);trip++;
@@ -148,17 +151,22 @@ function renderFinale(){
  }
  $("#constellation").replaceChildren(art,burst);
 }
+function stopVoice(){
+ ++token;voice.pause();gameAudio?.listen(false);$("#replay").classList.remove("is-playing");
+}
 function end(){
- ++token;voice.pause();$("#replay").classList.remove("is-playing");set("done");
+ stopVoice();gameAudio?.finish();set("done");
  $("#overline").textContent="CONSTELLATION COMPLETE";$("#title").textContent="星図が、つながった。";$("#intro").textContent="三つの宙域を通過。発見した星 9 / 9";
  renderFinale();
  const summary=$("#summary");summary.hidden=false;summary.replaceChildren(...[score+" 点","連続 "+best+" 航路","一発成功 "+clean+" / 9"].map(s=>el("b",null,s)));
  $("#start").textContent="もう一度フライトする";$("#overlay").hidden=false;$("#start").focus({preventScroll:true});
 }
 $("#start").addEventListener("click",e=>{
+ gameAudio?.start();
  clearTimeout(timer);cancelAnimationFrame(raf);trip=sector=score=clean=chain=best=0;$("#overlay").hidden=true;setup(e.detail===0);
 });
 $("#replay").addEventListener("click",()=>{if(state==="playing"||state==="moving")play();});
+addEventListener("pagehide",event=>{stopVoice();if(!event.persisted)gameAudio?.close();});
 function motion(){page.classList.toggle("is-quiet",quiet);$("#quiet").setAttribute("aria-pressed",quiet);$("#quiet").textContent=quiet?"演出：控えめ（オン）":"演出を控えめに";}
 $("#quiet").addEventListener("click",()=>{quiet=!quiet;motion();});
 new ResizeObserver(routes).observe(field);motion();sync();

@@ -1,6 +1,10 @@
 import {W,H,levels,empty,fit,aim,place,lift,rows} from './engine.mjs?v=board7';
 if(window.parent!==window)document.querySelector('.brand').hidden=true;
 const $=id=>document.getElementById(id), board=$('board'), tray=$('tray'), status=$('status');
+const audio=window.KPArcadeAudio?.create(document.querySelector('.shell'),{theme:'winter'});
+const moveAudio=id=>{if(audio?.button)$(id)?.append(audio.button);};
+moveAudio('intro-audio');
+window.addEventListener('pagehide',event=>{if(!event.persisted)audio?.close();});
 const colors=['a','b','c','d','e','f','g'], orders=[[4,0,2,3,1],[2,4,0,3,1],[4,3,6,5,1,0,2]];
 let i=0, l, state, past, selected=null, drag=null, preview=[];
 const cellButtons=[], pieceButtons=[];
@@ -34,7 +38,7 @@ function clearDrag(returnHome=false){
 }
 function setup(index){
  clearDrag();clearReturn();i=index;l=levels[i];state=empty();past=[];selected=null;
- $('intro').hidden=true;$('result').hidden=true;$('play').hidden=false;
+ $('intro').hidden=true;$('result').hidden=true;$('play').hidden=false;moveAudio('round-audio');
  $('stage').textContent='ステージ '+(i+1)+' / '+levels.length;
  $('level-title').textContent=l.title;
  $('clues').replaceChildren(...l.clues.map((s,n)=>{
@@ -206,8 +210,11 @@ function drop(p,r,c){
  const proposed=place(l,state,p,r,c);if(!proposed){status.textContent='ここには置けません';return;}
  if(proposed===state){selected=null;status.textContent='';paintSelection();return;}
  past.push(state);state=proposed;selected=null;status.textContent='';paint();
- const ss=rows(l,state);
- if(ss.every(x=>x.correct)){
+ const ss=rows(l,state),cleared=ss.every(x=>x.correct),last=i===levels.length-1;
+ if(cleared&&last)audio?.finish();
+ else{audio?.effect(cleared?'crystal':'step');if(cleared)audio?.listen(true);}
+ if(cleared){
+   moveAudio('result-audio');
    $('play').hidden=true;$('result').hidden=false;
    $('result-stage').textContent='ステージ '+(i+1)+' / '+levels.length;
    $('result-title').textContent=i===levels.length-1?'全ステージクリア！':'ステージクリア！';
@@ -221,5 +228,5 @@ $('undo').onclick=()=>{if(past.length){state=past.pop();selected=null;status.tex
 $('reset').onclick=()=>setup(i);
 $('hint').onclick=()=>{const ix=rows(l,state).findIndex(x=>!x.correct);if(ix>=0)status.textContent=(ix+1)+'番：'+l.lines[ix].replace(/[.#]/g,'');};
 $('rules').onclick=()=>$('help').showModal();
-$('start').onclick=()=>setup(0);
-$('next').onclick=()=>setup((i+1)%levels.length);
+$('start').onclick=()=>{setup(0);audio?.start();};
+$('next').onclick=()=>{setup((i+1)%levels.length);audio?.start();};

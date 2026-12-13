@@ -1,6 +1,8 @@
 "use strict";
 const $=s=>document.querySelector(s),game=$(".game"),voice=$("#voice"),feedback=$("#feedback"),choices=$("#choices"),replay=$("#replay"),cover=$("#cover"),start=$("#start"),arrival=$("#arrival");
 const river=new URLSearchParams(location.search).get("route")==="river",xs=[70,210,350];
+const gameAudio=window.KPArcadeAudio?.create(game,{theme:river?"winter":"swing"});
+if(gameAudio?.button)game.querySelector("header > div").append(gameAudio.button);
 if(window.parent!==window)game.dataset.embedded="true";
 const colors=river?valley.colors:["#ff79cb","#70f3ee","#ffdb83"];
 const alphabet=river?valley.alphabet:{zhi:"zhī",chi:"chī",shi:"shī",ri:"rì",zi:"zì",ci:"cì",si:"sī"};
@@ -79,7 +81,7 @@ function showMode(value){
  cover.hidden=value!=="intro"&&value!=="done";
 }
 function stopVoice(){
- ++audioId;voice.pause();replay.classList.remove("is-playing");
+ ++audioId;voice.pause();gameAudio?.listen(false);replay.classList.remove("is-playing");
 }
 function listen(){
  const id=++audioId,key=deck[index];if(!key)return;
@@ -87,9 +89,9 @@ function listen(){
  voice.pause();
  if(voice.src!==url){voice.src=url;}else{try{voice.currentTime=0;}catch(_){}}
  replay.classList.add("is-playing");
- const ended=()=>{if(id===audioId)replay.classList.remove("is-playing");};
+ const ended=()=>{if(id===audioId){gameAudio?.listen(false);replay.classList.remove("is-playing");}};
  const failed=()=>{if(id!==audioId)return;ended();if(mode==="listen")feedback.textContent="🔊 を押して、もう一度聞こう。";};
- voice.onended=ended;voice.onerror=failed;voice.play().catch(failed);
+ voice.onended=ended;voice.onerror=failed;gameAudio?.listen(true);voice.play().catch(failed);
 }
 function vehicle(x,y,s,a=0){
  $("#traveler").setAttribute("transform",`translate(${x} ${y}) scale(${s}) rotate(${a})`);
@@ -142,7 +144,7 @@ function choose(k,i,b,keyboard){
   feedback.textContent="別の道だった。音を聞き直そう。";listen();return;
  }
  if(!miss)++clean;
- active=i;game.dataset.lane=String(i);stopVoice();showMode("drive");feedback.textContent=river?["正解！ 光る橋を渡ろう。","正解！ 山道を駆け上がろう。","正解！ トンネルを抜けよう。"][i]:"正解！ 光の道を走ろう。";
+ active=i;game.dataset.lane=String(i);stopVoice();gameAudio?.effect(river?"splash":"step");showMode("drive");feedback.textContent=river?["正解！ 光る橋を渡ろう。","正解！ 山道を駆け上がろう。","正解！ トンネルを抜けよう。"][i]:"正解！ 光の道を走ろう。";
  game.style.setProperty("--picked",colors[i]);
  [...choices.children].forEach((btn,j)=>{btn.classList.toggle("chosen",i===j);btn.classList.toggle("faint",i!==j);btn.classList.remove("hint","wrong");});
  lanes[i].classList.add("on");traces[i].style.strokeDasharray=".09 1";
@@ -172,11 +174,11 @@ function reach(k,i,keyboard,sequence){
  },ARRIVAL_READ_MS);
 }
 function begin(e){
- ++runId;clearTimeout(timer);cancelAnimationFrame(frame);stopVoice();
+ ++runId;clearTimeout(timer);cancelAnimationFrame(frame);stopVoice();gameAudio?.start();
  deck=[...tours[turn%tours.length]];turn++;index=0;clean=0;stamps=[];ledger();question(e.detail===0);
 }
 function finish(){
- stopVoice();showMode("done");arrival.hidden=true;choices.replaceChildren();
+ stopVoice();gameAudio?.finish();showMode("done");arrival.hidden=true;choices.replaceChildren();
  for(let i=0;i<3;i++){
   lanes[i].classList.add("on");gates[i].classList.add("on");traces[i].style.strokeDasharray="1 1";
  }
@@ -188,5 +190,5 @@ function finish(){
  start.focus({preventScroll:true});
 }
 start.addEventListener("click",begin);replay.addEventListener("click",()=>{if(mode==="listen")listen();});
-addEventListener("pagehide",()=>stopVoice());
+addEventListener("pagehide",event=>{stopVoice();if(!event.persisted)gameAudio?.close();});
 vehicle(210,268,1);ledger();

@@ -153,6 +153,11 @@
     player.preload = 'auto';
     player.playsInline = true;
     let index = 0, score = 0, run = 0, bestRun = 0, choices = [], selected = -1, inputToken = 0, timer, badgeTimer, audio, chime;
+    const gameAudio = window.KPArcadeAudio?.create(dialog,{theme:['race','moles','space'].includes(mode)?'swing':'winter',context:()=>audio});
+    if(gameAudio)dialog.querySelector('footer').append(gameAudio.button);
+    player.addEventListener('ended',()=>gameAudio?.listen(false));
+    player.addEventListener('error',()=>gameAudio?.listen(false));
+    const gameCue={boxes:'chest',moles:'mallet',claw:'claw',trail:'step'}[mode];
     let phase = 'ready', ignoreRaceClick = false, heard = false, raceLane = .5, racePreview = null, forestLane = .5;
     replay.disabled = true;
     const stagedChoices = () => {
@@ -289,12 +294,14 @@
       if (!target) return;
       const token = ++inputToken;
       player.pause();
+      gameAudio?.listen(true);
       const src = './assets/audio/recorded/initial/' + target + '.wav';
       if (!player.src.endsWith('/' + target + '.wav')) player.src = src;
       else player.currentTime = 0;
       player.play().then(() => {
         if (token === inputToken && phase === 'play') heard = true;
       }).catch(() => {
+        if (token === inputToken)gameAudio?.listen(false);
         if (token === inputToken && phase === 'play' && !heard) result.textContent = '🔊 もう一度聞くボタンで音を再生してね';
       });
     }
@@ -403,6 +410,7 @@
         return;
       }
       phase = 'feedback';
+      if(gameCue)gameAudio?.effect(gameCue);
       const previousLane = raceLane;
       paintActor(selected);
       if (mode === 'race') {
@@ -478,7 +486,7 @@
       }));
       celebration.hidden = false;
       dialog.dataset.state = 'done';
-      fanfare();
+      if(gameAudio)gameAudio.finish(fanfare);else fanfare();
       again.focus({preventScroll:true});
     }
     function begin() {
@@ -490,6 +498,7 @@
         if (AudioEngine) { try { audio = new AudioEngine(); } catch (_) {} }
       }
       if (audio?.state === 'suspended') audio.resume().catch(() => {});
+      gameAudio?.start();
       index = score = run = bestRun = 0;
       raceLane = .5;
       racePreview = null;
@@ -519,6 +528,7 @@
       clearTimeout(timer);
       clearTimeout(badgeTimer);
       player.pause();
+      gameAudio?.close();
       audio?.close().catch(() => {});
       dialog.close();
       dialog.remove();

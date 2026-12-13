@@ -1,0 +1,9 @@
+/* Controls are compact on phones and do not move any answer targets. */
+.kp-arcade-bgm-toggle {
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:65px;
+  padding:4px 7px;border:1px solid #cadfe8;border-radius:9px;background:#f5fafd;color:#284d6b;
+  font:750 11px/1.2 system-ui,sans-serif;white-space:nowrap;cursor:pointer;touch-action:manipulation
+}
+.kp-arcade-bgm-toggle[aria-pressed=true] { background:#e0f0fb;color:#1d4d75; }
+.kia-dialog footer:has(>.kp-arcade-bgm-toggle) {display:flex;align-items:center;gap:8px;}
+.kia-dialog .kia-replay:disabled {opacity:.55}

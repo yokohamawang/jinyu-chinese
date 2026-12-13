@@ -1,11 +1,11 @@
 const musicBase=new URL('../../../assets/audio/completion/',import.meta.url);
-const sources={calm:'play-winter.mp3',swing:'play-swing.mp3',clear:'game-clear.mp3'};
+const sources={calm:'play-winter.mp3',swing:'play-swing.mp3',clear:'game-clear-long.mp3'};
 const MUSIC_KEY='kp-lab-bgm';
 export function createGameMusic(mode,{audioContext,isMuted,fallback}){
  const mood=['tiles','paths','wheels'].includes(mode)?'calm':'swing';
  const buffers=new Map();
- let playing=null,clear=null,inRound=false,wanted=false,change=0;
- try{wanted=localStorage.getItem(MUSIC_KEY)==='1';}catch{}
+ let playing=null,clear=null,inRound=false,wanted=true,change=0;
+ try{const pref=localStorage.getItem(MUSIC_KEY);wanted=pref===null||pref==='1';}catch{}
  const button=document.createElement('button');button.type='button';button.className='game-sound game-bgm';
  const paint=()=>{button.textContent=wanted&&!isMuted()?'BGM オン':'BGM オフ';button.setAttribute('aria-pressed',String(wanted&&!isMuted()));button.disabled=isMuted();};
  const stopOne=s=>{if(!s)return;try{s.stop()}catch{}};
@@ -28,11 +28,11 @@ export function createGameMusic(mode,{audioContext,isMuted,fallback}){
      s.start();
    }catch{if(!loop&&seq===change&&!isMuted()&&!document.hidden)fallback();}
  }
- function resume(){if(wanted&&inRound&&!isMuted()&&!document.hidden&&!playing)void play(mood,.18,true);}
+ function resume(){if(wanted&&inRound&&!isMuted()&&!document.hidden&&!playing)void play(mood,.22,true);}
  button.onclick=()=>{if(isMuted())return;wanted=!wanted;try{localStorage.setItem(MUSIC_KEY,wanted?'1':'0')}catch{} paint();if(!wanted&&inRound)stop();else resume();};
  window.addEventListener('kp-lab-soundchange',()=>{paint();if(isMuted())stop();else resume();});
  window.addEventListener('pagehide',stop);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else resume();});
  paint();
- return {button,start(){inRound=true;if(clear)stop();resume();},finish(last){inRound=false;stop();if(last&&!isMuted()&&!document.hidden)void play('clear',.40,false);},leave(){inRound=false;stop();}};
+ return {button,start(){inRound=true;if(!playing||clear)stop();const ctx=isMuted()?null:audioContext();if(ctx)void buffer(ctx,'clear').catch(()=>{});resume();},finish(last){inRound=false;stop();if(last&&!isMuted()&&!document.hidden)void play('clear',.40,false);},leave(){inRound=false;stop();}};
 }
