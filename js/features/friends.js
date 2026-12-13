@@ -48,13 +48,28 @@
         <span class="kp-rank-units"><b>${units}</b><small>単元</small></span>
       </${tag}>`;
     };
-    const items=rows.map(row=>item(row)).join('');
+    const nearby=Array.isArray(leaderboard?.nearby)?leaderboard.nearby:null;
+    const self=leaderboard?.self||rows.find(row=>row.is_self);
+    const list=(entries)=>`<div class="kp-rank-columns" aria-hidden="true"><span>順位</span><span>表示名</span><span>完了単元</span></div>
+        <ol class="kp-rank-list" role="list">${entries.map(row=>item(row)).join('')}</ol>`;
+    const centered=Boolean(self&&nearby?.length);
     const results=!leaderboard?'ランキングを読み込めませんでした。':rows.length?'':'ランキングに表示できる学習記録はまだありません。';
+    const standings=centered?`<div class="kp-rank-personal">${item(self,true,true)}</div>
+      <fieldset class="kp-rank-switch">
+        <legend class="kp-rank-sr">ランキングの表示範囲</legend>
+        <input class="kp-rank-sr kp-rank-radio-near" type="radio" name="kp-rank-scope" id="kp-rank-near" checked>
+        <input class="kp-rank-sr kp-rank-radio-top" type="radio" name="kp-rank-scope" id="kp-rank-top">
+        <div class="kp-rank-options"><label for="kp-rank-near">自分の前後</label><label for="kp-rank-top">全体の上位20人</label></div>
+        <div class="kp-rank-near-panel"><p class="kp-rank-range">前後に最大10人ずつ</p>${list(nearby)}</div>
+        <div class="kp-rank-top-panel">${rows.length?list(rows):'<p class="kp-rank-message">ランキングに表示できる学習記録はまだありません。</p>'}</div>
+      </fieldset>`: 
+      `${leaderboard&&nearby&&!self?'<p class="kp-rank-message">あなたの順位はまだ表示できません。</p>':''}
+      ${rows.length?list(rows):`<p class="kp-rank-message">${results}</p>`}
+      ${self&&!rows.some(row=>row.is_self)?`<div class="kp-rank-outside" aria-label="あなたの順位">${item(self,true,true)}</div>`:''}`;
     return `<section class="kp-friends-card kp-learning-rank" aria-labelledby="kpLearningRankTitle">
       <div class="kp-rank-title"><span class="kp-rank-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 1h8"/></svg></span><h2 id="kpLearningRankTitle">みんなの学習ランキング</h2></div>
-      <div class="kp-rank-caption"><p>参加した学習者の累計完了単元数</p><span>上位20人</span></div>
-      ${items?`<div class="kp-rank-columns" aria-hidden="true"><span>順位</span><span>表示名</span><span>完了単元</span></div>
-        <ol class="kp-rank-list" role="list">${items}</ol>`:`<p class="kp-rank-message">${results}</p>`}
+      <div class="kp-rank-caption"><p>全学習者の累計完了単元数</p>${centered?'':'<span>上位20人</span>'}</div>
+      ${standings}
       ${leaderboard?`<p>プロフィール設定で参加できます。参加すると、表示名と完了単元数がログイン中の学習者に公開されます。</p><button class="kp-secondary" data-action="profile-open">参加設定</button>`:''}
     </section>`;
   }
