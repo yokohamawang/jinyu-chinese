@@ -1,0 +1,112 @@
+/* Supplemental stroke medians from hanzi-writer-data (ARPHICPL.TXT). */
+window.KP_GRADE4_EXTRA_MEDIANS={"們":[[[278,-818],[304,-794],[315,-767],[285,-702],[245,-629],[163,-503],[102,-425],[47,-371]],[[230,-550],[238,-493],[239,-416],[229,-204],[216,-97],[222,-32]],[[357,-683],[386,-652],[396,-591],[395,-310],[379,-135],[384,-64]],[[418,-668],[431,-662],[518,-692],[548,-668],[540,-600],[538,-488],[531,-466],[517,-465]],[[424,-559],[444,-575],[483,-576]],[[425,-453],[428,-462],[511,-483]],[[628,-746],[650,-722],[662,-695],[665,-543],[675,-483]],[[676,-734],[687,-725],[705,-723],[812,-752],[831,-745],[859,-717],[861,-76],[839,-28],[726,-72]],[[690,-612],[738,-633],[789,-632]],[[696,-508],[707,-517],[730,-522],[806,-531],[825,-522]]],"邊":[[[628,-835],[596,-833],[560,-774],[550,-767]],[[461,-756],[494,-717],[505,-599],[521,-531]],[[508,-742],[523,-738],[681,-778],[714,-768],[732,-745],[719,-709],[689,-555]],[[520,-679],[637,-702],[653,-697]],[[531,-611],[537,-620],[627,-640],[657,-637]],[[538,-544],[547,-555],[658,-570],[669,-577]],[[574,-542],[618,-510],[627,-494]],[[396,-483],[405,-445],[373,-364],[370,-336]],[[431,-427],[445,-435],[566,-462],[661,-475],[747,-495],[809,-498],[835,-488],[852,-465],[791,-390]],[[518,-434],[531,-413],[520,-386],[475,-333],[446,-314]],[[631,-456],[647,-442],[650,-388],[672,-368],[700,-363],[748,-374],[772,-370]],[[572,-365],[617,-332]],[[427,-271],[477,-267],[719,-316],[773,-312]],[[616,-242],[632,-246],[673,-240],[706,-222],[712,-212],[690,-144],[658,-87],[633,-66],[561,-110]],[[605,-258],[584,-245],[552,-197],[519,-166],[472,-134],[413,-112]],[[195,-691],[282,-642],[301,-613]],[[82,-415],[138,-415],[226,-441],[247,-435],[261,-421],[253,-377],[219,-301],[225,-270],[269,-194],[271,-162],[255,-126]],[[86,-89],[132,-79],[208,-106],[266,-107],[318,-95],[606,1],[724,29],[801,28],[950,-5]]],"售":[[[352,-797],[368,-781],[381,-748],[359,-707],[305,-632],[220,-533],[147,-463],[101,-430]],[[318,-595],[318,-572],[331,-547],[327,-386],[317,-307],[323,-249]],[[522,-829],[599,-789],[622,-760]],[[413,-674],[443,-667],[507,-670],[600,-686],[699,-712],[754,-711]],[[457,-540],[488,-541],[667,-583],[715,-578]],[[446,-436],[479,-435],[687,-476],[730,-471]],[[557,-653],[584,-636],[591,-625],[586,-375],[570,-351]],[[356,-307],[364,-300],[401,-297],[541,-322],[727,-344],[758,-344],[813,-328]],[[316,-180],[317,-172],[360,-127],[396,48]],[[317,-183],[389,-164],[540,-185],[644,-211],[684,-212],[712,-193],[725,-176],[695,-79],[668,-60]],[[413,-16],[435,-3],[657,-29],[706,-29],[736,-18]]],"裡":[[[303,-795],[390,-746],[409,-717]],[[89,-500],[145,-487],[298,-532],[334,-529],[338,-524],[323,-475],[221,-313],[138,-215],[43,-135]],[[288,-369],[301,-323],[297,-185],[285,-63],[290,2]],[[424,-435],[441,-409],[401,-359],[391,-359]],[[361,-350],[434,-296],[453,-262]],[[472,-646],[501,-623],[512,-596],[564,-356]],[[531,-643],[547,-634],[632,-655],[799,-683],[832,-682],[858,-671],[881,-642],[860,-574],[843,-477],[818,-402],[824,-367]],[[593,-508],[734,-539],[768,-533]],[[583,-374],[594,-388],[615,-394],[720,-416],[775,-421]],[[635,-631],[672,-611],[678,-583],[674,-162],[673,-145],[653,-124]],[[561,-242],[583,-236],[633,-238],[764,-267],[813,-267]],[[402,-81],[453,-71],[682,-102],[878,-119],[918,-114],[966,-97]]]};
+/* Local, suggestion-only handwriting for open answers. Ink is never sent off-device. */
+(() => {
+ 'use strict';
+ const N=10, D=260;
+ let reference;
+ const el=(p,tag,label)=>{const x=document.createElement(tag);if(label)x.textContent=label;if(tag==='button')x.type='button';p.append(x);return x;};
+ function normalize(lines){
+  const pts=lines.flat();
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const loX=Math.min(...xs),hiX=Math.max(...xs),loY=Math.min(...ys),hiY=Math.max(...ys);
+  const dim=Math.max(hiX-loX,hiY-loY,1), cx=(loX+hiX)/2,cy=(loY+hiY)/2;
+  return lines.map(line=>{
+   const measure=[0];
+   for(let i=1;i<line.length;i++)measure.push(measure[i-1]+Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));
+   const total=measure.at(-1);
+   return Array.from({length:N},(_,i)=>{
+    const t=total*i/(N-1);
+    let a=0;while(a+1<line.length-1&&measure[a+1]<t)a++;
+    const b=Math.min(a+1,line.length-1), w=(t-measure[a])/(measure[b]-measure[a]||1);
+    return [(line[a][0]+w*(line[b][0]-line[a][0])-cx)/dim,(line[a][1]+w*(line[b][1]-line[a][1])-cy)/dim];
+   });
+  });
+ }
+ function shapeCost(a,b,reversed=false){let d=0;for(let i=0;i<N;i++){const v=b[reversed?N-1-i:i];d+=Math.hypot(a[i][0]-v[0],a[i][1]-v[1]);}return d/N;}
+ function candidates(lines){
+  if(!reference)reference=Object.entries({...window.KP_WRITE_MEDIANS,...window.KP_GRADE4_EXTRA_MEDIANS})
+   .filter(([,v])=>Array.isArray(v)&&v.length&&v.every(x=>x.length))
+   .map(([c,v])=>[c,normalize(v)]);
+  const strokes=normalize(lines);
+  return reference.flatMap(([char,target])=>{
+   const diff=Math.abs(strokes.length-target.length);
+   if(diff>1)return [];
+   const edges=[];
+   strokes.forEach((a,i)=>target.forEach((b,j)=>edges.push([Math.min(shapeCost(a,b),shapeCost(a,b,true)+.022)+Math.min(.06,.013*Math.abs(i-j)),i,j])));
+   edges.sort((a,b)=>a[0]-b[0]);
+   const seen=new Set(),used=new Set();let cost=0;
+   for(const [d,i,j] of edges)if(!seen.has(i)&&!used.has(j)){seen.add(i);used.add(j);cost+=d;}
+   return [[char,cost/Math.min(strokes.length,target.length)+diff*.1]];
+  }).sort((a,b)=>a[1]-b[1]).slice(0,8).map(([c])=>c);
+ }
+ function mount(input){
+  if(!input||input.dataset.inkReady)return;
+  const wrap=document.createElement('div');wrap.className='g4-ink-answer';input.before(wrap);
+  const mode=el(wrap,'button','✎ 手書きで入力');mode.className='g4-ink-mode';mode.setAttribute('aria-expanded','false');
+  const panel=el(wrap,'section');panel.hidden=true;panel.setAttribute('aria-label','手書き入力');
+  el(panel,'p','一文字ずつ書き、候補から選びます。');
+  const pad=el(panel,'canvas');pad.width=pad.height=D;pad.setAttribute('aria-label','手書きするマス');
+  const action=el(panel,'div');action.className='g4-ink-actions';
+  const undo=el(action,'button','一画戻す'),clear=el(action,'button','消す'),find=el(action,'button','候補を見る');
+  find.className='g4-ink-find';
+  const list=el(panel,'div');list.className='g4-ink-candidates';list.setAttribute('aria-label','手書きの候補');
+  const status=el(panel,'p');status.setAttribute('role','status');
+  const ctx=pad.getContext('2d');if(!ctx){wrap.remove();return;}
+  input.dataset.inkReady='1';
+  let active=null, lines=[], caret=[input.value.length,input.value.length];
+  function draw(){
+   ctx.clearRect(0,0,D,D);ctx.lineWidth=4.2;ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle='#254d44';
+   for(const line of lines){
+    ctx.beginPath();ctx.moveTo(...line[0]);for(const point of line.slice(1))ctx.lineTo(...point);
+    if(line.length===1)ctx.lineTo(line[0][0]+.2,line[0][1]);ctx.stroke();
+   }
+   undo.disabled=clear.disabled=find.disabled=!lines.length||input.readOnly||input.disabled;
+  }
+  function reset(){lines=[];list.replaceChildren();status.textContent='';draw();}
+  function modeTo(ink,focus=false){
+   if(ink){
+    caret=[input.selectionStart??input.value.length,input.selectionEnd??input.value.length];
+    input.blur();input.inputMode='none';
+   }else if(!input.readOnly&&!input.disabled){
+    input.inputMode='text';
+    if(focus)input.focus();
+   }
+   panel.hidden=!ink;mode.setAttribute('aria-expanded',String(ink));mode.textContent=ink?'キーボードで入力':'✎ 手書きで入力';
+   if(ink)draw();
+  }
+  function coord(e){const r=pad.getBoundingClientRect();return [(e.clientX-r.x)*D/r.width,(e.clientY-r.y)*D/r.height];}
+  mode.onclick=()=>{if(input.readOnly||input.disabled)return;modeTo(panel.hidden,!panel.hidden);};
+  pad.addEventListener('contextmenu',e=>e.preventDefault());
+  pad.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault();},{passive:false});
+  pad.onpointerdown=e=>{if(active!==null||!e.isPrimary||e.button!==0||input.readOnly||input.disabled||lines.length>=29)return;
+   e.preventDefault();pad.setPointerCapture(e.pointerId);active=e.pointerId;lines.push([coord(e)]);list.replaceChildren();status.textContent='';draw();};
+  pad.onpointermove=e=>{if(active!==e.pointerId)return;const stroke=lines.at(-1);if(stroke.length<512)stroke.push(coord(e));draw();};
+  pad.onpointerup=e=>{if(active!==e.pointerId)return;lines.at(-1).push(coord(e));active=null;draw();};
+  pad.onpointercancel=pad.onlostpointercapture=e=>{if(active===e.pointerId){active=null;lines.pop();draw();}};
+  undo.onclick=()=>{if(active===null){lines.pop();list.replaceChildren();status.textContent='';draw();}};
+  clear.onclick=()=>{if(active===null)reset();};
+  find.onclick=()=>{
+   if(active!==null||!lines.length||input.readOnly||input.disabled)return;
+   list.replaceChildren();
+   for(const char of candidates(lines)){
+    const b=el(list,'button',char);b.lang='zh-Hans';b.setAttribute('aria-label',char+'を入力');
+    b.onclick=()=>{
+     if(input.readOnly||input.disabled)return;
+     input.setRangeText(char,...caret,'end');
+     caret=[input.selectionStart,input.selectionEnd];
+     input.dispatchEvent(new Event('input',{bubbles:true}));
+     reset();status.textContent=char+'を入力しました。';
+    };
+   }
+   status.textContent=list.children.length?'候補から一文字選んでください。':'候補がありません。書き直すか、キーボードで入力してください。';
+  };
+  input.addEventListener('blur',()=>{caret=[input.selectionStart??input.value.length,input.selectionEnd??input.value.length];});
+  new MutationObserver(()=>{
+   if(input.readOnly||input.disabled){modeTo(false);wrap.hidden=true;}
+   else wrap.hidden=false;
+  }).observe(input,{attributes:true,attributeFilter:['readonly','disabled']});
+  draw();
+ }
+ window.KP_GRADE4_INK={mount};
+})();

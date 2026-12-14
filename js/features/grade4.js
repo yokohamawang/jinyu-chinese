@@ -196,6 +196,7 @@ function study(){
    pilot.markup+'</details>'+
    '<section class="g4-card g4-photo-practice" aria-labelledby="g4-photo-practice-title"><h2 id="g4-photo-practice-title"><span class="g4-flow-number" aria-hidden="true">3</span>練習する</h2>'+
    '<p>写真の3ステップを飛ばしても練習できます。</p>'+button('練習へ','start',true)+
+   '<details class="g4-photo-extra g4-lesson-chars"><summary><span><strong>この課の漢字を書く</strong><small>戴・镜・旁・边（任意）</small></span></summary><p>練習する漢字を選ぼう。</p><div class="g4-lesson-char-choices">'+['戴','镜','旁','边'].map(char=>button(char,'photo-char-'+char)).join('')+'</div><div data-photo-char-pad></div><p data-photo-char-status role="status"></p></details>'+
    (mission?'<details class="g4-photo-extra"><summary><span><strong>追加シーン練習</strong><small>別の場面で11問・任意</small></span></summary>'+mission.markup+'</details>':'')+'</section>');
  pilot.mountDemo(main.querySelector('.g4-photo-learn'));
  pilot.mount(main.querySelector('.g4-photo-study'));
@@ -279,18 +280,18 @@ function exercise(k){
 // the model conversation. Keep the practice type and saved keys unchanged.
 function photoTransferQuestion(type){
  switch(type){
-  case 0: return {label:'読解',prompt:'地図を持っているのは誰？',
-   body:'<div class="g4-reading"><small>図書館で待ち合わせ</small>'+
+  case 0: return {label:'読解',prompt:'地図を持っているのは誰？',readAloud:'小林在图书馆门口等我。小林旁边那个拿着地图的人是小王。拿着书的人是老师。',
+   body:'<div class="g4-reading g4-transfer-reading"><small>図書館で待ち合わせ</small>'+
     line('小林在图书馆门口等我。','')+line('小林旁边那个拿着地图的人是小王。','')+line('拿着书的人是老师。','')+'</div>',
    choices:['王さん','林さん','先生','話している人'],tip:'「拿着地图的人」は地図を持っている人。本文では、その人を「小王」と紹介しています。'};
-  case 1: return {label:'ピンイン・発音',prompt:'「旁边」の抜けたピンインを選ぼう',
-   body:'<p class="g4-cn" lang="zh-Hans">旁边</p><p>páng ＋ ＿＿</p><p>音を聞いたら、自分でも一度言ってみよう。</p>',audio:'旁边',
-   choices:['biān','piān','biǎn','biàn'],tip:'旁 páng は第2声、边 biān は高く平らな第1声。b と p の違いにも注意。'};
+  case 1: return {label:'ピンイン・発音',prompt:'抜けたピンインを選ぼう',compactPinyin:true,
+   body:'<div class="g4-py-example"><span lang="zh-Hans">旁边</span><span>páng <b aria-label="空欄">＿＿</b></span></div>',audio:'旁边',
+   choices:['biān','piān','biǎn','biàn'],tip:'páng は上がる第2声、biān は高く平らな第1声。'};
   case 2: return {label:'ことばの意味',prompt:'犬はどこにいる？',body:line('小狗在沙发旁边。',''),
    choices:['ソファのすぐそば','ソファの下','ソファの上','ソファの前'],tip:'「旁边」はすぐそば。「下」「上」「前」と区別しましょう。'};
   case 4: return {label:'聞き取り',prompt:'聞こえた内容に合う案内を選ぼう',audio:'雨伞在椅子旁边。',
    choices:['傘は椅子のそば','傘は机のそば','かばんは椅子のそば','傘は椅子の下'],tip:'「雨伞」は傘。「椅子旁边」は椅子のそば。物と場所の両方を聞き取ります。'};
-  case 5: return {label:'日文中訳・記述',prompt:'地図の吹き出しに、自分で一文を書こう',
+  case 5: return {label:'日文中訳・記述',handwrite:true,prompt:'地図の吹き出しに、自分で一文を書こう',
    body:'<p>「切符売り場の窓口のそばに立っている人は、私のクラスメートです。」を中国語にしましょう。</p>',
    model:'站在售票窗口旁边的人是我的同学。',
    tip:'「站在售票窗口旁边」が「人」を説明します。「售票窗口旁边站着的人是我同学。」のような言い方もできます。意味と語順を見比べましょう。'};
@@ -301,8 +302,8 @@ function photoTransferQuestion(type){
   case 10: return {label:'聞き取り',prompt:'腕時計と地図は、それぞれどこにある？',audio:'我的手表在照片旁边，地图在电脑下面。',
    choices:['腕時計：写真のそば ／ 地図：パソコンの下','腕時計：パソコンの下 ／ 地図：写真のそば','腕時計：写真の下 ／ 地図：パソコンのそば','腕時計：パソコンのそば ／ 地図：写真の下'],
    tip:'「手表在照片旁边」で腕時計の場所、「地图在电脑下面」で地図の場所が分かります。'};
-  case 11: return {label:'読解',prompt:'窓口のそばにいるのはどちら？',
-   body:'<div class="g4-reading"><small>駅の入口で</small>'+line('穿绿衣服的人在门口。','')+line('正在找车票的人在窗口旁边。','')+'</div>',
+  case 11: return {label:'読解',prompt:'窓口のそばにいるのはどちら？',readAloud:'穿绿衣服的人在门口。正在找车票的人在窗口旁边。',
+   body:'<div class="g4-reading g4-transfer-reading"><small>駅の入口で</small>'+line('穿绿衣服的人在门口。','')+line('正在找车票的人在窗口旁边。','')+'</div>',
    choices:['切符を探している人','緑の服を着ている人','どちらも窓口のそば','どちらも入口'],tip:'「窗口旁边」は窓口のそば。「门口」は入口。場所と人物の特徴を結びつけます。'};
   default: return null;
  }
@@ -396,6 +397,18 @@ const mockKey=(round,index)=>'grade4:'+round+':'+index+':12';
 const vocabularyKey=(stage,index,mode)=>'grade4:'+stage+':'+index+':'+mode+':11';
 const sectionScores={listening:0,written:0};
 let currentOptions=[],finishTimer,finishing=false;
+function lessonReadingControls(root){
+ if(!root||paper>=0||chapterWords>=0||challenge>=0||!/^grade4:\d+:\d+$/.test(queue[position]||''))return;
+ root.querySelectorAll('.pre4-lookup-sentence').forEach(lineEl=>{
+   const sentence=lineEl.textContent?.trim();
+   if(!sentence||lineEl.closest('.g4-transfer-reading')||/＿＿/.test(sentence)||
+      !/[。！？]/.test(sentence)||lineEl.parentElement.querySelector('[data-act="practice-line-audio"]'))return;
+   const b=document.createElement('button');b.type='button';b.className='g4-practice-line-audio';
+   b.dataset.act='practice-line-audio';b.dataset.speak=sentence;b.textContent='▶ 文を聞く';
+   const status=document.createElement('span');status.className='g4-practice-line-status';status.setAttribute('role','status');
+   lineEl.after(b,status);
+ });
+}
 function question(){
  clearTimeout(finishTimer);finishing=false;
  const q=exercise(queue[position]);answered=false;
@@ -408,8 +421,10 @@ function question(){
    return;
  }
  currentOptions=q.choices?mix(q.choices):[];
- const input=q.word?'<div id="g4write"></div>':currentOptions.length?'<div class="choices">'+currentOptions.map((v,j)=>button(q.audioChoices?'選択肢 '+(j+1):v,'pick'+j)).join('')+'</div>':'<textarea aria-label="中国語の答え" lang="zh" id="response"></textarea>'+button(q.model?'解答例と見比べる':'答え合わせ','check',true);
- show(card('<small>'+escape(q.label||types[Number(queue[position].split(':')[2])])+' · '+(position+1)+' / '+queue.length+(baseTotal&&!reviewing&&position>=baseTotal?' · おさらい':'')+'</small><h2>'+escape(q.prompt)+'</h2>'+(q.body||'')+(q.audio?button('▶ 聞く','listen'):'')+input+'<div id="feedback" aria-live="polite"></div>'));
+ const input=q.word?'<div id="g4write"></div>':currentOptions.length?'<div class="choices'+(q.compactPinyin?' g4-py-choices':'')+'">'+currentOptions.map((v,j)=>button(q.audioChoices?'選択肢 '+(j+1):v,'pick'+j)).join('')+'</div>':'<textarea aria-label="中国語の答え" lang="zh" id="response"></textarea>'+button(q.model?'解答例と見比べる':'答え合わせ','check',true);
+ show(card('<small>'+escape(q.label||types[Number(queue[position].split(':')[2])])+' · '+(position+1)+' / '+queue.length+(baseTotal&&!reviewing&&position>=baseTotal?' · おさらい':'')+'</small><h2>'+escape(q.prompt)+'</h2>'+(q.body||'')+(q.audio?button('▶ 聞く','listen'):'')+(q.readAloud?button('▶ 本文を聞く','read-passage')+'<span class="g4-read-credit">合成音声</span><p class="g4-read-status" role="status"></p>':'')+input+'<div id="feedback" aria-live="polite"></div>'));
+ lessonReadingControls(main);
+ if(q.handwrite)window.KP_GRADE4_INK?.mount(main.querySelector('#response'));
  if(q.word)window.KP_HANDWRITE(main.querySelector('#g4write'),q.word,ok=>grade(ok));
 }
 let pendingWrite=Promise.resolve(true);
@@ -418,9 +433,16 @@ function grade(ok,selectedIndex){
  if(ok)window.KP_AUDIO_SESSION?.playCorrectAnswer?.();else window.KP_WRONG_ANSWER_SOUND?.play();
  const k=queue[position],q=exercise(k);if(ok){score++;if(baseTotal&&!reviewing&&position<baseTotal)baseScore++;missed.delete(k);if(paper>=0&&!reviewing)sectionScores[position<20?'listening':'written']+=q.points;}else missed.add(k);
  if(q.choices){main.querySelectorAll('.choices button').forEach((b,i)=>{const right=currentOptions[i]===q.choices[0];if(right||i===selectedIndex){b.classList.add(right?'g4-correct':'g4-wrong');b.textContent=(right?'○ ':'× ')+currentOptions[i];}});}
- main.querySelectorAll('button[data-act]:not([data-act="listen"]),textarea').forEach(el=>el.disabled=true);
- document.querySelector('#feedback').innerHTML='<div class="g4-feedback"><strong>'+(ok?'○ 正解！':'× 不正解 · ここを確認しよう')+'</strong><p>'+escape(q.choices?.[0]||q.word||q.model||q.solution)+'</p>'+escape(q.tip)+(q.transcript?'<details><summary>本文を読む</summary>'+line(q.transcript,'')+'</details>':'')+'</div>'+button(position+1===queue.length?'結果を見る':'次へ','next',true);
- document.querySelector('#feedback').scrollIntoView({block:'nearest'});
+ main.querySelectorAll('button[data-act]:not([data-act="listen"]):not([data-act="read-passage"]):not([data-act="practice-line-audio"]),textarea').forEach(el=>el.disabled=true);
+ document.querySelector('#feedback').classList.toggle('g4-py-result',!!q.compactPinyin);
+ document.querySelector('#feedback').innerHTML='<div class="g4-feedback"><strong>'+(ok?'○ 正解！':'× 不正解 · ここを確認しよう')+'</strong>'+(q.compactPinyin?'<span class="g4-py-answer">旁边 · pángbiān</span>':'<p>'+escape(q.choices?.[0]||q.word||q.model||q.solution)+'</p>')+escape(q.tip)+(q.transcript?'<details><summary>本文を読む</summary>'+line(q.transcript,'')+'</details>':'')+'</div>'+button(position+1===queue.length?'結果を見る':'次へ','next',true);
+ lessonReadingControls(main.querySelector('#feedback'));
+ if(q.compactPinyin){
+   const next=main.querySelector('[data-act="next"]');
+   const bottom=(window.visualViewport?.height||innerHeight)+(window.visualViewport?.offsetTop||0)-52;
+   const excess=next.getBoundingClientRect().bottom-bottom;
+   if(excess>0)window.scrollBy({top:excess,behavior:'instant'});
+ }else document.querySelector('#feedback').scrollIntoView({block:'nearest'});
  const api=window.KP_ACCOUNT_API;if(!(lesson>=0&&progress?.preview)&&api?.recordPracticeAttempt)pendingWrite=pendingWrite.then(()=>api.recordPracticeAttempt(k,'grade4',ok)).catch(()=>false);
  if(position+1===queue.length&&paper<0){window.KoepandaRewardReveal?.prepareRewardAudio?.();const index=position;finishTimer=setTimeout(()=>{if(answered&&!finishing&&position===index)finish();},2200);}
 }
@@ -490,6 +512,21 @@ main.addEventListener('click',e=>{
    question();
    return;
  }
+ if(lesson===1&&action.startsWith('photo-char-')){
+  const char=action.slice(11);
+  if(!['戴','镜','旁','边'].includes(char))return;
+  const pad=main.querySelector('[data-photo-char-pad]'),status=main.querySelector('[data-photo-char-status]');
+  if(!pad||!status)return;
+  status.textContent='';window.KP_HANDWRITE(pad,char,ok=>{status.textContent=ok?'書けました。別の漢字も練習できます。':'同じ漢字を選ぶと、もう一度練習できます。';});return;
+ }
+ if(action==='practice-line-audio'){
+  const b=e.target.closest('[data-act]'),status=b.nextElementSibling;
+  const idle=()=>{b.dataset.playing='';b.textContent='▶ 文をもう一度聞く';};
+  if(b.dataset.playing){window.KP_COURSE_NARRATION.stop();idle();return;}
+  b.dataset.playing='1';b.textContent='準備中…';if(status)status.textContent='';
+  window.KP_COURSE_NARRATION.play(b.dataset.speak,{rate:.9,onStart:()=>{b.textContent='■ 止める';},onEnd:idle,
+   onError:()=>{idle();if(status)status.textContent='音声を再生できませんでした。';}});return;
+ }
  if(action==='load'){review();return;}
  if(lesson===1 && (action==='sentence-0'||action==='sentence-1')){
    const control=e.target.closest('[data-act]');
@@ -510,6 +547,15 @@ main.addEventListener('click',e=>{
  if(action==='start'){startLesson().catch(()=>show(card('練習を開けませんでした。'+link(location.search,'もう一度'))));return;}
  if(action==='retry'){queue=[...missed];position=score=0;reviewing=true;question();return;}
  const q=exercise(queue[position]);
+ if(action==='read-passage'&&q.readAloud){
+   const control=e.target.closest('[data-act]'),status=main.querySelector('.g4-read-status');
+   const idle=()=>{control.dataset.playing='';control.textContent='▶ 本文をもう一度聞く';};
+   if(control.dataset.playing){window.KP_COURSE_NARRATION.stop();idle();return;}
+   status.textContent='';control.dataset.playing='1';control.textContent='音声を準備中…';
+   window.KP_COURSE_NARRATION.play(q.readAloud,{rate:.9,onStart:()=>control.textContent='■ 止める',onEnd:idle,
+    onError:()=>{idle();status.textContent='音声を再生できませんでした。もう一度お試しください。';}});
+   return;
+ }
  if(action==='listen'){
    const feedback=main.querySelector('#feedback');
    speak(q.audio+(q.audioChoices?'。'+currentOptions.map((v,i)=>['一','二','三','四'][i]+'。'+v).join('。'):''),()=>{
@@ -520,7 +566,8 @@ main.addEventListener('click',e=>{
  if(action.startsWith('pick'))grade(currentOptions[Number(action.slice(4))]===q.choices[0],Number(action.slice(4)));
  if(action==='check'){
    const input=document.querySelector('#response');if(!input.value.trim()){input.focus();return;}
-   input.readOnly=true;e.target.disabled=true;document.querySelector('#feedback').innerHTML='<h3>解答例</h3>'+line(q.model,'')+'<p>'+escape(q.tip)+'</p>'+button('意味と語順が合っていた','yes')+button('復習に入れる','no');return;
+   input.readOnly=true;e.target.disabled=true;document.querySelector('#feedback').innerHTML='<h3>解答例</h3>'+line(q.model,'')+'<p>'+escape(q.tip)+'</p>'+button('意味と語順が合っていた','yes')+button('復習に入れる','no');
+  lessonReadingControls(main.querySelector('#feedback'));return;
  }
  if(action==='yes'||action==='no')grade(action==='yes');
  if(action==='next'&&answered&&!finishing){clearTimeout(finishTimer);position++;if(position<queue.length)question();else finish();}

@@ -12,7 +12,7 @@
     {tag:'語順 · 文を選ぶ', title:'正しいキャプションを選ぶ', prompt:'「姉は先生の隣にいます。」に合う文は？', options:['我姐姐旁边在老师。','老师在我姐姐旁边。','我姐姐在老师旁边。','我姐姐在旁边老师。'], correct:2, tip:'AはBの隣にいる → A在B旁边。「老师」を主語にすると、説明の視点が変わります。'},
     {tag:'語順 · 指定位置', title:'キャプションを組み立てる', prompt:'「あの眼鏡をかけている人は私の姉です。」に並べよう。3番目に来ることばにも注目。', tiles:true, order:[0,1,2,3], display:['那个','戴眼镜','的人','是我姐姐'], tip:'3番目は「的人」。「戴眼镜的」が人を説明します。'},
     {tag:'読解 · 文脈で穴埋め', title:'別のクラスの写真を読む', text:'王老师在中间。照片左边只有一位同学，她穿红衣服。她站在王老师的＿＿。她就是我姐姐。', prompt:'写真のメモを読んで、空欄に合うことばを選ぼう。', options:['后边','右边','中间','左边'], correct:3, tip:'左側は左边。中间は真ん中。'},
-    {tag:'読解 · 内容を確認', title:'眼鏡の人は誰？', text:memo, prompt:'メモと一致するのは？', options:['眼鏡の人は姉のクラスメート','眼鏡の人は姉','赤い服の人は王先生','姉は先生の右側にいる'], correct:0, tip:'最後の文の她は姐姐を指します。赤い服の人が姉、眼鏡の人は姉の同級生です。'},
+    {tag:'読解 · 内容を確認', title:'眼鏡の人は誰？', text:memo, audio:[memo], prompt:'メモと一致するのは？', options:['眼鏡の人は姉のクラスメート','眼鏡の人は姉','赤い服の人は王先生','姉は先生の右側にいる'], correct:0, tip:'最後の文の她は姐姐を指します。赤い服の人が姉、眼鏡の人は姉の同級生です。'},
     {tag:'日文中訳 · 記述', title:'自分のことばで写真を説明する', prompt:'「私の姉は先生の隣にいます。」を、ヒントなしで中国語にしよう。簡体字・繁体字どちらでも書けます。', model:['我姐姐在老师旁边。','我的姐姐在老师旁边。','我姊姊在老師旁邊。'], tip:'「誰が → 在 → 誰の隣」の順。答えは自動採点されません。語順と意味を見比べましょう。'}
   ];
   const escape = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -27,11 +27,12 @@
       else if(!q)root.innerHTML='<div class="g4-mission-body"><p class="gm-badge">11 / 11 ・ 取材完了</p><h3 tabindex="-1">写真の説明ができました！</h3><p>聞き取り・声調・ピンイン・文法と語順・読解・日文中訳を練習しました。</p><p>'+ (retry.size?'もう一度確認したい問題：'+[...retry].map(i=>String(i+1)).join('、'):'気になる問題は、もう一度やり直せます。')+'</p>'+btn('最初からやり直す','begin')+' '+btn('教習へ戻る','home','','class="gm-primary"')+'</div>';
       else root.innerHTML='<div class="g4-mission-body"><p class="gm-badge">'+(step+1)+' / '+tasks.length+'　・　'+escape(q.tag)+'</p><progress aria-label="練習の進み具合" value="'+(step+1)+'" max="'+tasks.length+'"></progress><h3 tabindex="-1">'+escape(q.title)+'</h3><p>'+escape(q.prompt)+'</p>'+
         (q.text?'<p class="gm-note" lang="zh-Hans">'+escape(q.text)+'</p>':'')+
-        (q.audio?btn('▶ 聞く','audio','','class="gm-primary"')+'<p class="gm-audio" role="status"></p>':'')+
+        (q.audio?btn(q.text?'▶ 本文を聞く':'▶ 聞く','audio','','class="gm-primary"')+'<p class="gm-audio" role="status"></p>':'')+
         (q.options?'<div class="gm-options">'+q.options.map((a,i)=>btn(a,'choose',i)).join('')+'</div>':
            q.tiles?'<p class="gm-note" data-slot lang="zh-Hans" aria-live="polite">＿＿　＿＿　＿＿　＿＿</p><div class="gm-options gm-tiles">'+[2,0,3,1].map(i=>btn(q.display[i],'tile',i,'lang="zh-Hans"')).join('')+'</div><div class="gm-controls">'+btn('一つ戻す','undo','','disabled')+btn('答え合わせ','check','','disabled class="gm-primary"')+'</div>':
            '<label for="g4-mission-write">中国語で入力</label><textarea id="g4-mission-write" lang="zh" rows="2" autocomplete="off"></textarea>'+btn('解答例と見比べる','reveal','','class="gm-primary"'))+
         '<div class="gm-feedback" aria-live="polite" role="status"></div><div class="gm-controls">'+btn('教習へ戻る','home')+btn(step+1===tasks.length?'取材完了':'次の問題へ','next','','hidden class="gm-primary"')+'</div></div>';
+      if(q?.model)window.KP_GRADE4_INK?.mount(root.querySelector('textarea'));
       if(focus){
         const heading=root.querySelector('h3,h2');
         heading.focus({preventScroll:true});
@@ -68,7 +69,11 @@
         case 'next':move(step+1);break;
         case 'audio':{
           const status=root.querySelector('.gm-audio');status.textContent='';
-          speak(q.audio,()=>{if(status.isConnected)status.textContent='音声を再生できませんでした。もう一度お試しください。';});break;
+          if(b.dataset.readState){stop();b.dataset.readState='';b.textContent=q.text?'▶ 本文を聞く':'▶ 聞く';break;}
+          const idle=()=>{if(b.isConnected){b.dataset.readState='';b.textContent=q.text?'▶ 本文をもう一度聞く':'▶ もう一度聞く';}};
+          b.dataset.readState='1';b.textContent='音声を準備中…';
+          window.KP_COURSE_NARRATION.play(q.audio,{rate:.9,onStart:()=>{if(b.isConnected)b.textContent='■ 止める';},onEnd:idle,
+            onError:()=>{idle();if(status.isConnected)status.textContent='音声を再生できませんでした。もう一度お試しください。';}});break;
         }
         case 'choose':{
           const ok=value===q.correct;b.dataset.result=ok?'right':'wrong';b.disabled=true;

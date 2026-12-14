@@ -3,6 +3,7 @@
   const el = (root, sel) => root.querySelector(sel);
   const lineA = '你姐姐在哪儿？';
   const lineB = '老师旁边那个戴眼镜的人就是她。';
+  const passage = '这是我们班的照片。老师在中间。老师旁边穿蓝衣服的人是我姐姐。戴眼镜的人是我姐姐的同学。';
   const scene = './games/exam-support/grade4-first/photo-student-301.764.webp';
   const bars = [7,13,9,19,12,24,15,8,18,24,13,19,26,16,10,20,29,17,11,23,16,28,20,11,17,8,19,13,23,16,10,15,7,13,8];
   const waveform = '<svg class="g4-photo-wave" viewBox="0 0 350 32" preserveAspectRatio="none" focusable="false" aria-hidden="true">'+
@@ -85,7 +86,11 @@
     </section>
     <section data-photo-panel="3" hidden>
       <h3 tabindex="-1">3　別の写真に説明をつける</h3>
-      <p class="g4-photo-note" lang="zh-Hans">这是我们班的照片。老师在中间。老师旁边穿蓝衣服的人是我姐姐。戴眼镜的人是我姐姐的同学。</p>
+      <div class="g4-photo-note g4-photo-passage" lang="zh-Hans">${passage.match(/[^。]+。/g).map(line=>'<p>'+line+'</p>').join('')}</div>
+      <button type="button" class="g4-photo-audio" data-photo="listen-passage" data-audio-state="idle" aria-label="本文を聞く">
+        <span class="g4-photo-audio-icon" aria-hidden="true">▶</span>
+        <span class="g4-photo-audio-label" aria-hidden="true">本文を聞く</span>${waveform}
+      </button><p class="g4-photo-audio-error" data-photo-audio-error role="status"></p>
       <p>この写真では、お姉さんはどの人？</p>
       <div class="g4-photo-options"><button type="button" data-photo="reading">眼鏡をかけている人</button><button type="button" data-photo="reading" data-correct="1">青い服を着ている人</button></div>
       <p class="g4-photo-feedback" data-photo-feedback role="status"></p>
@@ -111,38 +116,46 @@
     const back = el(root,'[data-photo="back"]');
     const panel = () => el(root,`[data-photo-panel="${step}"]`);
     const listen = el(root,'[data-photo="listen"]');
-    const audioError = el(root,'[data-photo-audio-error]');
+    const passagePlayer = el(root,'[data-photo="listen-passage"]');
+    const playHistory=new WeakSet();
+    let activePlayer=null;
+    window.KP_GRADE4_INK?.mount(el(root,'#g4-photo-writing'));
     const narrator = window.KP_COURSE_NARRATION;
     let audioRun = 0;
-    let played = false;
-    function audioState(state) {
+    function audioState(control,state) {
       const playing = state === 'playing';
       const loading = state === 'loading';
-      const label = playing ? '再生を止める' : loading ? '音声を準備中・タップで取り消す' : played ? '返事をもう一度聞く' : '返事だけ聞く';
-      listen.dataset.audioState = state;
-      listen.setAttribute('aria-label',label);
-      el(listen,'.g4-photo-audio-label').textContent = loading ? '音声を準備中…' : label;
-      el(listen,'.g4-photo-audio-icon').textContent = playing ? '■' : loading ? '…' : '▶';
+      const passageMode=control===passagePlayer;
+      const base=passageMode?'本文を聞く':'返事だけ聞く';
+      const replay=passageMode?'本文をもう一度聞く':'返事をもう一度聞く';
+      const label = playing ? '再生を止める' : loading ? '音声を準備中・タップで取り消す' : playHistory.has(control) ? replay : base;
+      control.dataset.audioState = state;
+      control.setAttribute('aria-label',label);
+      el(control,'.g4-photo-audio-label').textContent = loading ? '音声を準備中…' : label;
+      el(control,'.g4-photo-audio-icon').textContent = playing ? '■' : loading ? '…' : '▶';
     }
     function stopAudio() {
-      if (listen.dataset.audioState === 'idle') return;
+      if(!activePlayer)return;
+      const control=activePlayer;activePlayer=null;
       audioRun++;
       narrator.stop();
-      audioState('idle');
+      audioState(control,'idle');
     }
     const fold = root.closest('details');
     fold?.addEventListener('toggle',()=>{if(!fold.open) stopAudio();});
-    function playAudio() {
-      if (listen.dataset.audioState !== 'idle') { stopAudio(); return; }
-      const run = ++audioRun;
-      const stillCurrent = () => run === audioRun && listen.isConnected;
-      audioError.textContent = '';
-      audioState('loading');
-      narrator.play(lineB,{
+    function playAudio(control) {
+      if(activePlayer===control){stopAudio();return;}
+      stopAudio();
+      activePlayer=control;
+      const run=++audioRun,error=el(panel(),'[data-photo-audio-error]');
+      const stillCurrent=()=>run===audioRun&&control.isConnected;
+      error.textContent='';
+      audioState(control,'loading');
+      narrator.play(control===passagePlayer?passage:lineB,{
         rate:.9,
-        onStart(){ if (stillCurrent()) { played = true; audioState('playing'); } },
-        onEnd(){ if (stillCurrent()) audioState('idle'); },
-        onError(){ if (stillCurrent()) { audioState('idle'); audioError.textContent = '音声を再生できませんでした。もう一度お試しください。'; } }
+        onStart(){if(stillCurrent()){playHistory.add(control);audioState(control,'playing');}},
+        onEnd(){if(stillCurrent()){activePlayer=null;audioState(control,'idle');}},
+        onError(){if(stillCurrent()){activePlayer=null;audioState(control,'idle');error.textContent='音声を再生できませんでした。もう一度お試しください。';}}
       });
     }
     function updateStep(n) {
@@ -174,7 +187,8 @@
       if (!b || !root.contains(b) || b.disabled) return;
       switch (b.dataset.photo) {
         case 'listen':
-          playAudio();
+        case 'listen-passage':
+          playAudio(b);
           break;
         case 'clue':
           if (b.dataset.correct) {

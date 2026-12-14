@@ -142,3 +142,38 @@
  .g4-photo-learn button.g4-photo-demo-btn:active{transform:none}
  .g4-photo-demo-btn[data-demo-state="playing"] .g4-photo-wave rect{animation:none;transform:scaleY(.9)}
 }
+
+.g4-photo-study .g4-photo-passage{padding:.65rem .8rem}
+.g4-photo-study .g4-photo-passage p{margin:.25rem 0;line-height:1.55}
+.g4-transfer-reading .g4-cn{font-size:clamp(1.05rem,4.45vw,1.28rem);line-height:1.52;line-break:strict;margin:.42rem 0}
+.g4-transfer-reading .jp:empty,.g4-read-status:empty{display:none}
+.g4-read-credit{font-size:.75rem;color:#526963;margin-inline-start:.5rem}
+.g4-read-status{font-size:.85rem;color:#854830}
+.g4-py-example{display:flex;flex-wrap:wrap;align-items:baseline;gap:.55rem .9rem;margin:.65rem 0;padding:.6rem .8rem;border-radius:14px;background:#edf5ef;color:#1c453d;font-size:1.45rem;font-weight:800}
+.g4-py-example b{color:#477b73}
+.g4-card .g4-py-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.58rem}
+.g4-card .g4-py-choices button{min-height:48px;width:100%;margin:0;padding:.45rem .4rem;font-size:1.05rem}
+.g4-py-result .g4-feedback{margin:.7rem 0 .55rem;padding:.65rem .8rem;line-height:1.45;font-size:.9rem}
+.g4-py-answer{display:block;margin:.18rem 0;color:#1e5547;font-size:1rem;font-weight:750}
+.g4-py-result button[data-act="next"]{min-height:48px;width:100%;margin:0 0 calc(1rem + env(safe-area-inset-bottom));scroll-margin-bottom:calc(2.75rem + env(safe-area-inset-bottom))}
+.g4-ink-answer{margin:.55rem 0 .72rem}
+.g4-ink-answer [hidden]{display:none!important}
+.g4-ink-answer canvas{
+ display:block;width:min(100%,186px);height:auto;aspect-ratio:1;margin:.45rem auto .6rem;border:1px solid #a9c9c2;border-radius:12px;touch-action:none;
+ background:linear-gradient(90deg,transparent 49.5%,#d5e9e4 49.5%,#d5e9e4 50.5%,transparent 50.5%),linear-gradient(transparent 49.5%,#d5e9e4 49.5%,#d5e9e4 50.5%,transparent 50.5%),#f8fcfa
+}
+.g4-ink-answer p{font-size:.85rem;margin:.25rem 0}
+.g4-ink-answer p:empty{display:none}
+.g4-ink-actions,.g4-ink-candidates{display:flex;flex-wrap:wrap;gap:.45rem;margin:.55rem 0}
+.g4-ink-answer button{min-height:44px;touch-action:manipulation;margin:0!important}
+.g4-ink-answer button:enabled:active{transform:translateY(2px);background:#dcece5}
+.g4-ink-candidates button{min-width:44px;font-size:1.18rem!important}
+.g4-ink-answer .g4-ink-mode,.g4-ink-answer .g4-ink-find{background:#e8f4f3;color:#214d49}
+
+.g4-lesson-char-choices{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0}
+.g4-lesson-char-choices button{min-height:44px;min-width:44px;margin:0;font-size:1.06rem}
+.g4-lesson-chars [data-photo-char-status]:empty{display:none}
+.g4-card .g4-practice-line-audio{min-height:44px;margin:.2rem .45rem .4rem 0;padding:.38rem .65rem;background:#edf5f2;font-size:.84rem}
+.g4-practice-line-status{font-size:.82rem;color:#854830}
+
+#pre4Main:has(.g4-py-result){padding-bottom:calc(5rem + env(safe-area-inset-bottom))}
