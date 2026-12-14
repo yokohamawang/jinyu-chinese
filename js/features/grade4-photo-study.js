@@ -4,14 +4,24 @@
   const lineA = '你姐姐在哪儿？';
   const lineB = '老师旁边那个戴眼镜的人就是她。';
   const scene = './games/exam-support/grade4-first/photo.webp';
+  const bars = [7,13,9,19,12,24,15,8,18,24,13,19,26,16,10,20,29,17,11,23,16,28,20,11,17,8,19,13,23,16,10,15,7,13,8];
+  const waveform = '<svg class="g4-photo-wave" viewBox="0 0 350 32" preserveAspectRatio="none" focusable="false" aria-hidden="true">'+
+    bars.map((height,i)=>'<rect x="'+(i*10+2)+'" y="'+((32-height)/2)+'" width="3" height="'+height+'" rx="1.5" style="--wave-delay:-'+((i*73)%760)+'ms;--wave-time:'+(510+(i*113)%390)+'ms"/>').join('')+'</svg>';
   const markup = `<section class="g4-card g4-photo-study" aria-labelledby="g4photo-heading">
-    <p class="g4-photo-kicker">第1章・第2課　写真ミッション</p>
+    <div class="g4-photo-topline">
+      <p class="g4-photo-kicker">第1章・第2課　写真ミッション</p>
+      <p class="g4-photo-meter">ステップ <span data-photo-step>1</span>/3</p>
+    </div>
     <h2 id="g4photo-heading">写真の中のお姉さんを探そう</h2>
-    <p class="g4-photo-meter" aria-label="ミッションの進み具合"><span data-photo-step>1</span> / 3</p>
     <figure class="g4-photo-picture"><img src="${scene}" width="830" height="464" alt="校庭の集合写真。小音、眼鏡をかけたレッサーパンダ、うさぎが並んでいます。"></figure>
     <section data-photo-panel="1">
       <h3 tabindex="-1">1　音を聞いて、手がかりを選ぶ</h3>
-      <button type="button" class="g4-photo-primary" data-photo="listen">▶ 手がかりを聞く</button>
+      <button type="button" class="g4-photo-audio" data-photo="listen" data-audio-state="idle" aria-label="手がかりを聞く">
+        <span class="g4-photo-audio-icon" aria-hidden="true">▶</span>
+        <span class="g4-photo-audio-label" aria-hidden="true">手がかりを聞く</span>
+        ${waveform}
+      </button>
+      <p class="g4-photo-audio-error" data-photo-audio-error role="status"></p>
       <div class="g4-photo-options" aria-label="お姉さんの目印">
         <button type="button" data-photo="clue" data-correct="1">眼鏡をかけている</button>
         <button type="button" data-photo="clue">本を持っている</button>
@@ -53,7 +63,7 @@
     </section>
     <div class="g4-photo-controls g4-photo-footer"><button type="button" data-photo="back" hidden>前のステップ</button></div>
   </section>`;
-  function mount(root, speak) {
+  function mount(root) {
     if (!root) return;
     let step = 1;
     const chosen = [];
@@ -62,7 +72,41 @@
     const picture = el(root,'.g4-photo-picture');
     const back = el(root,'[data-photo="back"]');
     const panel = () => el(root,`[data-photo-panel="${step}"]`);
+    const listen = el(root,'[data-photo="listen"]');
+    const audioError = el(root,'[data-photo-audio-error]');
+    const narrator = window.KP_COURSE_NARRATION;
+    let audioRun = 0;
+    let played = false;
+    function audioState(state) {
+      const playing = state === 'playing';
+      const loading = state === 'loading';
+      const label = playing ? '再生を止める' : loading ? '音声を準備中・タップで取り消す' : played ? 'もう一度聞く' : '手がかりを聞く';
+      listen.dataset.audioState = state;
+      listen.setAttribute('aria-label',label);
+      el(listen,'.g4-photo-audio-label').textContent = loading ? '音声を準備中…' : label;
+      el(listen,'.g4-photo-audio-icon').textContent = playing ? '■' : loading ? '…' : '▶';
+    }
+    function stopAudio() {
+      if (listen.dataset.audioState === 'idle') return;
+      audioRun++;
+      narrator.stop();
+      audioState('idle');
+    }
+    function playAudio() {
+      if (listen.dataset.audioState !== 'idle') { stopAudio(); return; }
+      const run = ++audioRun;
+      const stillCurrent = () => run === audioRun && listen.isConnected;
+      audioError.textContent = '';
+      audioState('loading');
+      narrator.play([lineA,lineB],{
+        rate:.9,
+        onStart(){ if (stillCurrent()) { played = true; audioState('playing'); } },
+        onEnd(){ if (stillCurrent()) audioState('idle'); },
+        onError(){ if (stillCurrent()) { audioState('idle'); audioError.textContent = '音声を再生できませんでした。もう一度お試しください。'; } }
+      });
+    }
     function updateStep(n) {
+      stopAudio();
       step = n;
       meter.textContent = String(n);
       root.querySelectorAll('[data-photo-panel]').forEach(p => {p.hidden = Number(p.dataset.photoPanel) !== n});
@@ -91,7 +135,7 @@
       if (!b || !root.contains(b) || b.disabled) return;
       switch (b.dataset.photo) {
         case 'listen':
-          speak([lineA,lineB]);
+          playAudio();
           break;
         case 'clue':
           if (b.dataset.correct) {
