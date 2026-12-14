@@ -171,11 +171,21 @@ function study(){
  back.href='?stage='+stage+'#grade4-lesson-'+lesson;
  const pilot=lesson===1&&window.KP_GRADE4_PHOTO_STUDY;
  const mission=lesson===1&&window.KP_GRADE4_PHOTO_MISSION;
- show(mapHeader(title,pilot?'写真の手がかりを集めて、どの人か説明しよう。':'会話を聞いて、気になることばをタップ',icons[stage])+
-  (pilot?pilot.markup:'')+
-  card((pilot?'<h2>会話とことばを確認</h2>':'')+button('▶ 会話を聞く','audio')+line(a,ja)+line(b,jb)+'<hr><section id="wordCard"><h2>'+word+' <small>'+py+'</small></h2><p>'+meaning+'</p></section><p>'+tip+'</p>'+button('▶ '+word+'を聞く','word')+button('練習へ','start',true))+(mission?mission.markup:''));
+ const dialogue=button('▶ 会話を聞く','audio')+line(a,ja)+line(b,jb)+'<hr><section id="wordCard"><h2>'+word+' <small>'+py+'</small></h2><p>'+meaning+'</p></section><p>'+tip+'</p>'+button('▶ '+word+'を聞く','word');
+ if(!pilot){
+   show(mapHeader(title,'会話を聞いて、気になることばをタップ',icons[stage])+card(dialogue+button('練習へ','start',true)));
+   return;
+ }
+ show(mapHeader(title,'会話を学ぶ → 写真で試す → 練習する',icons[stage])+
+   '<section class="g4-card g4-photo-learn" aria-labelledby="g4-photo-learn-title"><h2 id="g4-photo-learn-title"><span class="g4-flow-number" aria-hidden="true">1</span>会話とことばを学ぶ</h2>'+
+   pilot.picture+dialogue+'</section>'+
+   '<details class="g4-card g4-photo-fold" id="g4-photo-guide"><summary><span class="g4-flow-number" aria-hidden="true">2</span><span><strong>写真で試す</strong><small>聞く・並べる・説明する（3ステップ・任意）</small></span></summary>'+
+   pilot.markup+'</details>'+
+   '<section class="g4-card g4-photo-practice" aria-labelledby="g4-photo-practice-title"><h2 id="g4-photo-practice-title"><span class="g4-flow-number" aria-hidden="true">3</span>練習する</h2>'+
+   '<p>写真の3ステップを飛ばしても練習できます。</p>'+button('練習へ','start',true)+
+   (mission?'<details class="g4-photo-extra"><summary><span><strong>追加シーン練習</strong><small>短いアニメと11問・任意</small></span></summary>'+mission.markup+'</details>':'')+'</section>');
+ pilot.mount(main.querySelector('.g4-photo-study'));
  if(mission)mission.mount(main.querySelector('.g4-mission'),speak,()=>window.KP_COURSE_NARRATION.stop());
- if(pilot)pilot.mount(main.querySelector('.g4-photo-study'),speak);
 }
 function vocabulary(){
  back.href='?stage='+chapterWords;

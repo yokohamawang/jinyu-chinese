@@ -19,6 +19,7 @@
   ];
   const escape = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const btn = (label, action, value='', extra='') => '<button type="button" data-mission="'+action+'" data-value="'+value+'" '+extra+'>'+escape(label)+'</button>';
+  const portrait = view => '<svg class="gm-portrait" viewBox="'+view+'" aria-hidden="true" focusable="false"><image href="'+photo+'" width="830" height="464"/></svg>';
   const markup = '<section class="g4-card g4-mission" aria-label="写真探偵の取材ノート"></section>';
   function mount(root, speak, stop) {
     let step=-1, picked=[], retry=new Set(), watchRun=0;
@@ -26,9 +27,8 @@
     const move=(n)=>{watchRun++;stop();step=n;picked=[];render(true);};
     const render=(focus=false)=>{
       const q=tasks[step];
-      const head='<div class="g4-mission-banner"><img src="'+photo+'" alt="" width="830" height="464"><div><small>第1章 ・ 第2課　シーン練習</small><h2 tabindex="-1">写真探偵の取材ノート</h2></div></div>';
-      if(step===-1)root.innerHTML=head+'<div class="g4-mission-body"><p>小音と一緒に、写真の人物を特定しよう。音の手がかりから、最後は自分で書く一文まで。</p>'+btn('ミニシーンを見る','watch','','class="gm-primary"')+' '+btn('取材を始める（11問）','begin')+'<p class="gm-sub">既存の練習結果・解放条件には影響しません。</p></div>';
-      else if(step===-2)root.innerHTML='<div class="g4-mission-body"><p class="gm-badge">ミニシーン ・ 約5秒</p><h3 tabindex="-1">先生のとなりに誰がいる？</h3><figure class="gm-scene" data-scene="still"><img src="'+photo+'" alt="中央の先生の隣に眼鏡をかけた人がいます。" width="830" height="464"><span aria-hidden="true" class="gm-marker gm-teacher"></span><span aria-hidden="true" class="gm-marker gm-glasses"></span></figure><p class="gm-caption" aria-live="polite">写真を見ながら会話を聞こう。</p><div class="gm-controls">'+btn('▶ シーンを再生','animate','','class="gm-primary"')+btn('▶ まねして言う','echo','','hidden')+'</div><p class="gm-sub" data-echo-note hidden>小音の会話を聞いたあと、同じリズムで言ってみよう。録音はしません。</p><div class="gm-controls">'+btn('取材ノートへ戻る','intro')+btn('問題に進む','begin')+'</div></div>';
+      if(step===-1)root.innerHTML='<div class="g4-mission-body"><h3 tabindex="-1">写真探偵の取材ノート</h3><p>アニメを見るか、問題から始めるか選べます。</p>'+btn('ミニシーンを見る','watch','','class="gm-primary"')+' '+btn('取材を始める（11問）','begin')+'<p class="gm-sub">既存の練習結果・解放条件には影響しません。</p></div>';
+      else if(step===-2)root.innerHTML='<div class="g4-mission-body"><p class="gm-badge">ミニシーン ・ 約5秒</p><h3 tabindex="-1">先生のとなりに誰がいる？</h3><figure class="gm-scene gm-dialogue-stage" data-scene="still" aria-label="小音と友だちの会話と集合写真"><img class="gm-stage-photo" src="'+photo+'" alt="" width="830" height="464"><span class="gm-stage-idle" aria-hidden="true">写真ミッション</span><span class="gm-cast gm-cast-ask" aria-hidden="true">'+portrait('127 225 168 168')+'<b>小音</b></span><span class="gm-cast gm-cast-answer" aria-hidden="true">'+portrait('549 224 158 158')+'<b>友だち</b></span></figure><p class="gm-caption" aria-live="polite">写真を見ながら会話を聞こう。</p><div class="gm-controls">'+btn('▶ シーンを再生','animate','','class="gm-primary"')+btn('▶ まねして言う','echo','','hidden')+'</div><p class="gm-sub" data-echo-note hidden>小音の会話を聞いたあと、同じリズムで言ってみよう。録音はしません。</p><div class="gm-controls">'+btn('取材ノートへ戻る','intro')+btn('問題に進む','begin')+'</div></div>';
       else if(!q)root.innerHTML='<div class="g4-mission-body"><p class="gm-badge">11 / 11 ・ 取材完了</p><h3 tabindex="-1">写真の説明ができました！</h3><p>聞き取り・声調・ピンイン・文法と語順・読解・日文中訳を練習しました。</p><p>'+ (retry.size?'もう一度確認したい問題：'+[...retry].map(i=>String(i+1)).join('、'):'気になる問題は、もう一度やり直せます。')+'</p>'+btn('最初からやり直す','begin')+' '+btn('教習へ戻る','home','','class="gm-primary"')+'</div>';
       else root.innerHTML='<div class="g4-mission-body"><p class="gm-badge">'+(step+1)+' / '+tasks.length+'　・　'+escape(q.tag)+'</p><progress aria-label="練習の進み具合" value="'+(step+1)+'" max="'+tasks.length+'"></progress><h3 tabindex="-1">'+escape(q.title)+'</h3><p>'+escape(q.prompt)+'</p>'+
         (q.text?'<p class="gm-note" lang="zh-Hans">'+escape(q.text)+'</p>':'')+
@@ -77,9 +77,10 @@
           scene.dataset.scene='still';caption.textContent='音声を準備しています…';find('echo').hidden=true;
           root.querySelector('[data-echo-note]').hidden=true;
           narrate(photoAudio,{
-            onStart:()=>{if(!current())return;scene.dataset.scene='teacher';caption.textContent='「你姐姐在哪儿？」';
+            onStart:()=>{if(!current())return;scene.dataset.scene='ask';caption.textContent='小音：「你姐姐在哪儿？」';
+              // The first fixed clip is 1.70s, followed by the narrator’s inter-clip pause.
               timer=setTimeout(()=>{if(current()){
-                scene.dataset.scene='glasses';caption.textContent='「老师旁边那个戴眼镜的人就是她。」';showedClue=true;
+                scene.dataset.scene='answer';caption.textContent='友だち：「老师旁边那个戴眼镜的人就是她。」';showedClue=true;
               }},1800);
             },
             onEnd:()=>{clearTimeout(timer);if(current()&&showedClue){
@@ -90,7 +91,7 @@
         }
         case 'echo':{const caption=root.querySelector('.gm-caption');narrate(photoAudio[1],{onError:()=>{if(caption.isConnected)caption.textContent='音声を再生できませんでした。もう一度お試しください。';}});break;}
         case 'begin':retry=new Set();move(0);break;
-        case 'home':stop();step=-1;render();{const lesson=root.previousElementSibling;const button=lesson?.querySelector('[data-act="audio"]');button?.focus({preventScroll:true});lesson?.scrollIntoView({block:'center',behavior:'instant'});}break;
+        case 'home':stop();step=-1;render();{const lesson=document.getElementById('g4-photo-learn-title')?.closest('section');const button=lesson?.querySelector('[data-act="audio"]');button?.focus({preventScroll:true});lesson?.scrollIntoView({block:'center',behavior:'instant'});}break;
         case 'next':move(step+1);break;
         case 'audio':{
           const status=root.querySelector('.gm-audio');status.textContent='';
@@ -116,6 +117,8 @@
         }
       }
     });
+    const fold=root.closest('details');
+    fold?.addEventListener('toggle',()=>{if(!fold.open){watchRun++;stop();}});
     render();
   }
   window.KP_GRADE4_PHOTO_MISSION = Object.freeze({markup,mount});

@@ -7,15 +7,15 @@
   const bars = [7,13,9,19,12,24,15,8,18,24,13,19,26,16,10,20,29,17,11,23,16,28,20,11,17,8,19,13,23,16,10,15,7,13,8];
   const waveform = '<svg class="g4-photo-wave" viewBox="0 0 350 32" preserveAspectRatio="none" focusable="false" aria-hidden="true">'+
     bars.map((height,i)=>'<rect x="'+(i*10+2)+'" y="'+((32-height)/2)+'" width="3" height="'+height+'" rx="1.5" style="--wave-delay:-'+((i*73)%760)+'ms;--wave-time:'+(510+(i*113)%390)+'ms"/>').join('')+'</svg>';
+  const picture = `<figure class="g4-photo-picture" id="g4-lesson-photo" tabindex="-1"><img src="${scene}" width="830" height="464" alt="校庭の集合写真。小音、眼鏡をかけたレッサーパンダ、うさぎが並んでいます。"></figure>`;
   const markup = `<section class="g4-card g4-photo-study" aria-labelledby="g4photo-heading">
     <div class="g4-photo-topline">
-      <p class="g4-photo-kicker">第1章・第2課　写真ミッション</p>
       <p class="g4-photo-meter">ステップ <span data-photo-step>1</span>/3</p>
     </div>
     <h2 id="g4photo-heading">写真の中のお姉さんを探そう</h2>
-    <figure class="g4-photo-picture"><img src="${scene}" width="830" height="464" alt="校庭の集合写真。小音、眼鏡をかけたレッサーパンダ、うさぎが並んでいます。"></figure>
-    <section data-photo-panel="1">
+        <section data-photo-panel="1">
       <h3 tabindex="-1">1　音を聞いて、手がかりを選ぶ</h3>
+      <a class="g4-photo-reference" href="#g4-lesson-photo">写真を見返す</a>
       <button type="button" class="g4-photo-audio" data-photo="listen" data-audio-state="idle" aria-label="手がかりを聞く">
         <span class="g4-photo-audio-icon" aria-hidden="true">▶</span>
         <span class="g4-photo-audio-label" aria-hidden="true">手がかりを聞く</span>
@@ -28,9 +28,6 @@
         <button type="button" data-photo="clue">帽子をかぶっている</button>
       </div>
       <p class="g4-photo-feedback" data-photo-feedback role="status"></p>
-      <details><summary>聞き取れなかったとき：会話を見る</summary>
-        <p class="g4-cn" lang="zh-Hans">${lineA}<br>${lineB}</p><p class="jp">お姉さんはどこ？　先生の隣で眼鏡をかけている人が、お姉さんです。</p>
-      </details>
       <button type="button" class="g4-photo-next" data-photo="next" hidden>次へ：ことばを並べる</button>
     </section>
     <section data-photo-panel="2" hidden>
@@ -69,7 +66,6 @@
     const chosen = [];
     const expected = ['戴眼镜', '的', '人'];
     const meter = el(root,'[data-photo-step]');
-    const picture = el(root,'.g4-photo-picture');
     const back = el(root,'[data-photo="back"]');
     const panel = () => el(root,`[data-photo-panel="${step}"]`);
     const listen = el(root,'[data-photo="listen"]');
@@ -92,6 +88,8 @@
       narrator.stop();
       audioState('idle');
     }
+    const fold = root.closest('details');
+    fold?.addEventListener('toggle',()=>{if(!fold.open) stopAudio();});
     function playAudio() {
       if (listen.dataset.audioState !== 'idle') { stopAudio(); return; }
       const run = ++audioRun;
@@ -110,7 +108,6 @@
       step = n;
       meter.textContent = String(n);
       root.querySelectorAll('[data-photo-panel]').forEach(p => {p.hidden = Number(p.dataset.photoPanel) !== n});
-      picture.hidden = n !== 1;
       back.hidden = n === 1;
       panel().querySelector('h3').focus({preventScroll:true});
       root.scrollIntoView({block:'start',behavior:'instant'});
@@ -173,5 +170,5 @@
       }
     });
   }
-  window.KP_GRADE4_PHOTO_STUDY = {markup,mount};
+  window.KP_GRADE4_PHOTO_STUDY = {markup,picture,mount};
 })();
