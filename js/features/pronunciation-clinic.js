@@ -1,6 +1,8 @@
 (()=>{'use strict';
 const root=document.getElementById('clinic'),api=()=>window.KP_ACCOUNT_API;
 const C='course-134/',F='front-nasal-133/',B='back-nasal-129/';
+// Retain the original prompt IDs for saved review records; use the approved human clips at playback.
+const humanClips={ [C+'ne1.wav']:'p16/ne1.wav', [C+'le1.wav']:'p16/le1.wav' };
 // Every discrimination prompt uses an existing, fixed reference recording, not TTS.
 const groups=[
 ['息の強さを聞き分ける','有気音・無気音','口の前にティッシュを置こう。音を出した直後に強い息が出るほうが有気音。日本語の濁音・清音の区別とは違うよ。',[
@@ -18,7 +20,7 @@ const groups=[
 let audio=null,rec=null,g=null,index=0,questions=[],score=0,locked=false,heard=false,serial=0,writes=[];
 const $=id=>document.getElementById(id),button=(id,t,cls='fx-button')=>`<button type="button" id="${id}" class="${cls}">${t}</button>`;
 function stop(){if(audio){audio.pause();audio=null}serial++}function dispose(){stop();if(rec){rec.dispose();rec=null}}
-function play(path,done){stop();const token=serial;audio=new Audio('./assets/audio/'+path+'?v=301.483');audio.onended=()=>{if(token===serial)done?.()};audio.onerror=()=>{if($('clinicStatus'))$('clinicStatus').textContent='音声を再生できません。もう一度試してください。'};audio.play().catch(()=>{if(token===serial&&$('clinicStatus'))$('clinicStatus').textContent='音声を再生できません。もう一度試してください。'})}
+function play(path,done){stop();const token=serial;const human=humanClips[path];audio=new Audio('./assets/audio/'+(human||path)+(human?'?v=301.755':'?v=301.483'));audio.onended=()=>{if(token===serial)done?.()};audio.onerror=()=>{if($('clinicStatus'))$('clinicStatus').textContent='音声を再生できません。もう一度試してください。'};audio.play().catch(()=>{if(token===serial&&$('clinicStatus'))$('clinicStatus').textContent='音声を再生できません。もう一度試してください。'})}
 const titles=['息の強さ','舌の位置','舌と息の通り道','唇と舌の形','鼻にぬける音','声の上がり下がり'];
 const labels=['zh / ch ・ z / c ・ j / q','zh / z ・ ch / c ・ sh / s','n / l ・ x / sh','u / ü','an / ang ・ en / eng ・ in / ing','四声の聞き分け'];
 const drawings=[
@@ -39,4 +41,21 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function start(){dispose();questions=shuffle(g[3].flatMap(p=>[0,1].map(i=>({p,i}))));score=0;index=0;writes=[];quiz()}
 function quiz(){dispose();if(index===questions.length){finish();return}locked=false;heard=false;const {p,i}=questions[index];progress(index+1,questions.length);root.innerHTML=heading('聞こえた音はどれ？','聞き分けテスト')+`<section class="fx-card">${button('hear','▶ 音を聞く','fx-primary')}<div class="clinic-pair">${shuffle([0,1]).map(j=>`<button type="button" class="fx-choice" data-choice="${j}" disabled>${p[j]}</button>`).join('')}</div><p id="clinicStatus" class="clinic-feedback" role="status">音を聞いてから答えよう。</p><div id="compare" class="clinic-pair" hidden>${button('ca',p[0]+' 🔊')}${button('cb',p[1]+' 🔊')}</div></section>${button('next','次へ','fx-primary clinic-next')}${button('menu','一覧へ','fx-button fx-light')}`;$('next').disabled=true;$('compare').hidden=true;$('hear').onclick=()=>play(p[i+2],()=>{heard=true;if(!locked)root.querySelectorAll('[data-choice]').forEach(b=>b.disabled=false)});$('ca').onclick=()=>play(p[2]);$('cb').onclick=()=>play(p[3]);$('menu').onclick=menu;$('next').onclick=()=>{index++;quiz()};root.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{if(locked||!heard)return;locked=true;const ok=+b.dataset.choice===i;if(ok)score++;root.querySelectorAll('[data-choice]').forEach(x=>{x.disabled=true;if(+x.dataset.choice===i)x.classList.add('is-right');else if(x===b)x.classList.add('is-wrong')});$('clinicStatus').textContent=ok?'○ できた！':'おしい！ 正解は '+p[i]+'。'+g[2];$('compare').hidden=false;$('next').disabled=false;const key='chapter-sound:'+JSON.stringify([p[i],p[1-i],p[i+2]]);if(api()?.recordPracticeAttempt)writes.push(Promise.resolve(api().recordPracticeAttempt(key,'practice-clinic',ok)).catch(()=>false));})}
 function finish(){dispose();progress(questions.length,questions.length);root.innerHTML=heading('おつかれさま！','聞き分けテスト')+`<section class="fx-card fx-finish"><h2>${score} / ${questions.length} 問</h2><p>似ている音は繰り返し聞いて覚えよう。</p><p id="saved" role="status">学習結果を確認中…</p>${button('retry','もう一度','fx-primary')}${button('menu','別の音へ','fx-button fx-light')}</section>`;$('retry').onclick=start;$('menu').onclick=menu;Promise.all(writes).then(r=>{if($('saved'))$('saved').textContent=r.length===questions.length&&r.every(Boolean)?'学習結果を復習に登録しました。':'学習結果の保存はログインと通信が必要です。'})}
+let pressing=null;
+function clearPress(e){
+ if(!pressing||(e?.pointerId!=null&&e.pointerId!==pressing.id))return;
+ pressing.el.classList.remove('is-clinic-pressed');pressing=null;
+}
+document.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ const el=e.target.closest('button:not(:disabled),.ps-back');
+ if(!el)return;
+ clearPress();pressing={el,id:e.pointerId,x:e.clientX,y:e.clientY};el.classList.add('is-clinic-pressed');
+},{passive:true});
+document.addEventListener('pointermove',e=>{
+ if(pressing&&e.pointerId===pressing.id&&Math.hypot(e.clientX-pressing.x,e.clientY-pressing.y)>10)clearPress(e);
+},{passive:true});
+for(const type of ['pointerup','pointercancel'])window.addEventListener(type,clearPress,{capture:true,passive:true});
+window.addEventListener('blur',clearPress);
+window.addEventListener('pagehide',clearPress);
 document.querySelector('.ps-back').addEventListener('click',e=>{if(document.body.classList.contains('clinic-in-lesson')){e.preventDefault();menu()}});window.addEventListener('pagehide',dispose);menu();})();
