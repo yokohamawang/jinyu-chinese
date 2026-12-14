@@ -261,8 +261,36 @@ function exercise(k){
  if(parts.length===5)return vocabularyExercise(...parts.slice(1,4).map(Number));
  return lessonExercise(k);
 }
+// Chapter 1, lesson 2: test the same skills in new situations without replaying
+// the model conversation. Keep the practice type and saved keys unchanged.
+function photoTransferQuestion(type){
+ switch(type){
+  case 0: return {label:'読解',prompt:'地図を持っているのは誰？',
+   body:'<div class="g4-reading"><small>図書館で待ち合わせ</small>'+
+    line('小林在图书馆门口等我。','')+line('小林旁边那个拿着地图的人是小王。','')+line('拿着书的人是老师。','')+'</div>',
+   choices:['王さん','林さん','先生','話している人'],tip:'「拿着地图的人」は地図を持っている人。本文では、その人を「小王」と紹介しています。'};
+  case 2: return {label:'ことばの意味',prompt:'犬はどこにいる？',body:line('小狗在沙发旁边。',''),
+   choices:['ソファのすぐそば','ソファの下','ソファの上','ソファの前'],tip:'「旁边」はすぐそば。「下」「上」「前」と区別しましょう。'};
+  case 4: return {label:'聞き取り',prompt:'聞こえた内容に合う案内を選ぼう',audio:'雨伞在椅子旁边。',
+   choices:['傘は椅子のそば','傘は机のそば','かばんは椅子のそば','傘は椅子の下'],tip:'「雨伞」は傘。「椅子旁边」は椅子のそば。物と場所の両方を聞き取ります。'};
+  case 5: return {label:'日文中訳',prompt:'日本語に合う中国語を一字ずつ書こう',body:'<p>通学かばんは机のそばにあります。</p>',
+   word:'书包在桌子旁边',tip:'この問題のかばんは通学かばん（书包）。語順は「物＋在＋目印＋旁边」です。'};
+  case 8: return {label:'文法・空欄',prompt:'空欄に合う一字は？',body:line('拿着车票＿＿人在门口等我。',''),
+   choices:['的','得','地','了'],tip:'「拿着车票」が「人」を説明します。「説明＋的＋人」にします。'};
+  case 9: return {label:'語順',prompt:'「白い服を着ている人は入口にいます。」',words:['穿白衣服','的','人','在','门口'],
+   tip:'どんな人かを先に。「穿白衣服＋的＋人」と組み立ててから、場所を続けます。',solution:'穿白衣服的人在门口'};
+  case 10: return {label:'聞き取り',prompt:'腕時計と地図は、それぞれどこにある？',audio:'我的手表在照片旁边，地图在电脑下面。',
+   choices:['腕時計：写真のそば ／ 地図：パソコンの下','腕時計：パソコンの下 ／ 地図：写真のそば','腕時計：写真の下 ／ 地図：パソコンのそば','腕時計：パソコンのそば ／ 地図：写真の下'],
+   tip:'「手表在照片旁边」で腕時計の場所、「地图在电脑下面」で地図の場所が分かります。'};
+  case 11: return {label:'読解',prompt:'窓口のそばにいるのはどちら？',
+   body:'<div class="g4-reading"><small>駅の入口で</small>'+line('穿绿衣服的人在门口。','')+line('正在找车票的人在窗口旁边。','')+'</div>',
+   choices:['切符を探している人','緑の服を着ている人','どちらも窓口のそば','どちらも入口'],tip:'「窗口旁边」は窓口のそば。「门口」は入口。場所と人物の特徴を結びつけます。'};
+  default: return null;
+ }
+}
 function lessonExercise(k){
  const [,ix,tx]=k.split(':');const i=Number(ix),t=Number(tx);
+ if(i===1){const q=photoTransferQuestion(t);if(q)return q;}
  const [title,w,p,m,a,ja,b,jb,prompt,yes,no,other,tip]=lessons[i];
  if(t===10||t===11){const peers=[lessons[(i+1)%lessons.length],lessons[(i+7)%lessons.length]];const choices=[...new Set([ja,jb,...peers.map(r=>r[5])])];return {label:t===10?'聞き取り':'読解',prompt:t===10?'音声に合う日本語を選ぼう':'文の意味を選ぼう',audio:t===10?a:null,body:t===11?line(a,''):'',choices,tip:a+' ／ '+ja};}
  if(t===9){const [prompt,...words]=sentenceOrder[i];return {prompt,words,tip,solution:words.join('')};}
