@@ -109,7 +109,48 @@ function photoLessonLine(zh,ja,n){
 const line=(zh,ja)=>'<div><p class="pre4-lookup-sentence g4-cn" lang="zh-Hans">'+escape(zh)+'</p><p class="jp">'+escape(ja)+'</p></div>';
 const card=body=>'<section class="g4-card">'+body+'</section>';
 const link=(url,title)=>'<a class="g4-go" href="'+url+'">'+title+'</a>';
-function show(body){window.KP_COURSE_NARRATION.stop();main.innerHTML=body;main.classList.add('pre4-journey');main.removeAttribute('aria-busy');window.scrollTo(0,0);}
+let lessonListen=null;
+function stopLessonListen(){
+ const current=lessonListen;if(!current)return;
+ lessonListen=null;clearTimeout(current.timer);
+ const {audio,button}=current;
+ audio.onplaying=audio.onended=audio.onerror=audio.onpause=null;
+ audio.pause();
+ if(button.isConnected){button.dataset.listenState='idle';button.textContent='▶ もう一度聞く';}
+}
+window.addEventListener('pagehide',stopLessonListen);
+function playLessonListen(file,button){
+ const same=lessonListen?.button===button;
+ stopLessonListen();
+ const status=button.nextElementSibling;
+ status.textContent='';
+ if(same)return;
+ window.KP_COURSE_NARRATION.stop();
+ const audio=new Audio();
+ const playback={audio,button,timer:null};lessonListen=playback;
+ const owns=()=>lessonListen===playback;
+ const fail=()=>{
+  if(!owns())return;
+  stopLessonListen();
+  if(status.isConnected)status.textContent='音声を再生できませんでした。もう一度お試しください。';
+ };
+ button.dataset.listenState='loading';button.textContent='読み込み中…（タップで停止）';
+ audio.onplaying=()=>{
+  if(!owns())return;
+  clearTimeout(playback.timer);
+  button.dataset.listenState='playing';button.textContent='■ 再生中';
+ };
+ audio.onended=audio.onpause=()=>{if(owns())stopLessonListen();};
+ audio.onerror=fail;
+ playback.timer=setTimeout(fail,9000);
+ try{
+  window.KP_AUDIO_SESSION?.preparePlayback?.();
+  audio.src='./assets/audio/course-lessons/'+file;
+  // Call play in the same touch/click, before any fetch or decode awaits.
+  const pending=audio.play();pending?.catch(fail);
+ }catch{fail();}
+}
+function show(body){stopLessonListen();window.KP_COURSE_NARRATION.stop();main.innerHTML=body;main.classList.add('pre4-journey');main.removeAttribute('aria-busy');window.scrollTo(0,0);}
 function button(title,action,primary=false){return '<button type="button" data-act="'+action+'" class="'+(primary?'primary':'')+'">'+escape(title)+'</button>';}
 function speak(text,onError,singleWord=false){
  const status=main.querySelector('[data-course-audio-status]');
@@ -327,12 +368,12 @@ function photoTransferQuestion(type){
    body:'<div class="g4-reading g4-transfer-reading"><small>図書館で待ち合わせ</small>'+
     line('小林在图书馆门口等我。','')+line('小林旁边那个拿着地图的人是小王。','')+line('拿着书的人是老师。','')+'</div>',
    choices:['王さん','林さん','先生','話している人'],tip:'「拿着地图的人」は地図を持っている人。本文では、その人を「小王」と紹介しています。'};
-  case 1: return {label:'ピンイン・発音',prompt:'抜けたピンインを選ぼう',compactPinyin:true,
+  case 1: return {label:'ピンイン・発音',prompt:'抜けたピンインを選ぼう',compactPinyin:true,fixedListen:'grade4-photo-listen-pangbian-301.773.mp3',
    body:'<div class="g4-py-example"><span lang="zh-Hans">旁边</span><span>páng <b aria-label="空欄">＿＿</b></span></div>',audio:'旁边',
    choices:['biān','piān','biǎn','biàn'],tip:'páng は上がる第2声、biān は高く平らな第1声。'};
   case 2: return {label:'ことばの意味',prompt:'犬はどこにいる？',body:line('小狗在沙发旁边。',''),
    choices:['ソファのすぐそば','ソファの下','ソファの上','ソファの前'],tip:'「旁边」はすぐそば。「下」「上」「前」と区別しましょう。'};
-  case 4: return {label:'聞き取り',prompt:'聞こえた内容に合う案内を選ぼう',audio:'雨伞在椅子旁边。',
+  case 4: return {label:'聞き取り',prompt:'聞こえた内容に合う案内を選ぼう',audio:'雨伞在椅子旁边。',fixedListen:'grade4-photo-listen-umbrella-301.773.mp3',
    choices:['傘は椅子のそば','傘は机のそば','かばんは椅子のそば','傘は椅子の下'],tip:'「雨伞」は傘。「椅子旁边」は椅子のそば。物と場所の両方を聞き取ります。'};
   case 5: return {label:'日文中訳・記述',handwrite:true,prompt:'地図の吹き出しに、自分で一文を書こう',
    body:'<p>「切符売り場の窓口のそばに立っている人は、私のクラスメートです。」を中国語にしましょう。</p>',
@@ -342,7 +383,7 @@ function photoTransferQuestion(type){
    choices:['的','得','地','了'],tip:'「拿着车票」が「人」を説明します。「説明＋的＋人」にします。'};
   case 9: return {label:'語順',prompt:'「白い服を着ている人は入口にいます。」',words:['穿白衣服','的','人','在','门口'],
    tip:'どんな人かを先に。「穿白衣服＋的＋人」と組み立ててから、場所を続けます。',solution:'穿白衣服的人在门口'};
-  case 10: return {label:'聞き取り',prompt:'腕時計と地図は、それぞれどこにある？',audio:'我的手表在照片旁边，地图在电脑下面。',
+  case 10: return {label:'聞き取り',prompt:'腕時計と地図は、それぞれどこにある？',audio:'我的手表在照片旁边，地图在电脑下面。',fixedListen:'grade4-photo-listen-watch-301.773.mp3',
    choices:['腕時計：写真のそば ／ 地図：パソコンの下','腕時計：パソコンの下 ／ 地図：写真のそば','腕時計：写真の下 ／ 地図：パソコンのそば','腕時計：パソコンのそば ／ 地図：写真の下'],
    tip:'「手表在照片旁边」で腕時計の場所、「地图在电脑下面」で地図の場所が分かります。'};
   case 11: return {label:'読解',prompt:'窓口のそばにいるのはどちら？',readAloud:'穿绿衣服的人在门口。正在找车票的人在窗口旁边。',
@@ -465,14 +506,14 @@ function question(){
  }
  currentOptions=q.choices?mix(q.choices):[];
  const input=q.word?'<div id="g4write"></div>':currentOptions.length?'<div class="choices'+(q.compactPinyin?' g4-py-choices':'')+'">'+currentOptions.map((v,j)=>button(q.audioChoices?'選択肢 '+(j+1):v,'pick'+j)).join('')+'</div>':'<textarea aria-label="中国語の答え" lang="zh" id="response"></textarea>'+button(q.model?'解答例と見比べる':'答え合わせ','check',true);
- show(card('<small>'+escape(q.label||types[Number(queue[position].split(':')[2])])+' · '+(position+1)+' / '+queue.length+(baseTotal&&!reviewing&&position>=baseTotal?' · おさらい':'')+'</small><h2>'+escape(q.prompt)+'</h2>'+(q.body||'')+(q.audio?button('▶ 聞く','listen'):'')+(q.readAloud?button('▶ 本文を聞く','read-passage')+'<p class="g4-read-status" role="status"></p>':'')+input+'<div id="feedback" aria-live="polite"></div>'));
+ show(card('<small>'+escape(q.label||types[Number(queue[position].split(':')[2])])+' · '+(position+1)+' / '+queue.length+(baseTotal&&!reviewing&&position>=baseTotal?' · おさらい':'')+'</small><h2>'+escape(q.prompt)+'</h2>'+(q.body||'')+(q.fixedListen?'<button type="button" data-act="listen" class="g4-fixed-listen" data-listen-state="idle">▶ 聞く</button><p class="g4-fixed-listen-status" role="status"></p>':q.audio?button('▶ 聞く','listen'):'')+(q.readAloud?button('▶ 本文を聞く','read-passage')+'<p class="g4-read-status" role="status"></p>':'')+input+'<div id="feedback" aria-live="polite"></div>'));
  lessonReadingControls(main);
  if(q.handwrite)window.KP_GRADE4_INK?.mount(main.querySelector('#response'));
  if(q.word)window.KP_HANDWRITE(main.querySelector('#g4write'),q.word,ok=>grade(ok));
 }
 let pendingWrite=Promise.resolve(true);
 function grade(ok,selectedIndex){
- if(answered)return;answered=true;
+ if(answered)return;answered=true;stopLessonListen();
  if(ok)window.KP_AUDIO_SESSION?.playCorrectAnswer?.();else window.KP_WRONG_ANSWER_SOUND?.play();
  const k=queue[position],q=exercise(k);if(ok){score++;if(baseTotal&&!reviewing&&position<baseTotal)baseScore++;missed.delete(k);if(paper>=0&&!reviewing)sectionScores[position<20?'listening':'written']+=q.points;}else missed.add(k);
  if(q.choices){main.querySelectorAll('.choices button').forEach((b,i)=>{const right=currentOptions[i]===q.choices[0];if(right||i===selectedIndex){b.classList.add(right?'g4-correct':'g4-wrong');b.textContent=(right?'○ ':'× ')+currentOptions[i];}});}
@@ -596,6 +637,7 @@ main.addEventListener('click',e=>{
    return;
  }
  if(action==='listen'){
+   if(q.fixedListen){playLessonListen(q.fixedListen,e.target.closest('[data-act="listen"]'));return;}
    const feedback=main.querySelector('#feedback');
    speak(q.audio+(q.audioChoices?'。'+currentOptions.map((v,i)=>['一','二','三','四'][i]+'。'+v).join('。'):''),()=>{
      if(feedback.isConnected&&!answered)feedback.textContent='中国語の音声を再生できませんでした。端末の読み上げ音声を確認して、もう一度お試しください。';
