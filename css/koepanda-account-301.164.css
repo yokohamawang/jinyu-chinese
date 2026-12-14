@@ -44,3 +44,12 @@ body.app-function-mode .kp-account-trigger,body.app-kids-mode .kp-account-trigge
 .kp-account-list li{padding:9px 10px;border-radius:10px;background:#f7f9f3;color:#46564a;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
 .kp-account-empty,.kp-account-loading{margin:0;color:#7a897d;font-size:13px;line-height:1.5}
 @media (max-width:360px){.kp-account-stats{gap:5px}.kp-account-stat{padding-inline:4px}.kp-account-stat span{font-size:10px}.kp-account-stat strong{font-size:19px}}
+
+/* Keep the close control independent of long headings on narrow screens. */
+#kpAccountDialog .kp-account-header > div{min-width:0}
+#kpAccountDialog .kp-account-header > .kp-account-close{flex:0 0 auto;white-space:nowrap;min-height:44px}
+@media(max-width:480px){
+  #kpAccountDialog .kp-account-header{gap:10px}
+  #kpAccountDialog .kp-account-header h2{font-size:clamp(18px,5.2vw,24px)}
+  #kpAccountDialog .kp-account-header > .kp-account-close{padding-inline:10px}
+}
