@@ -3,7 +3,7 @@
   const el = (root, sel) => root.querySelector(sel);
   const lineA = '你姐姐在哪儿？';
   const lineB = '老师旁边那个戴眼镜的人就是她。';
-  const scene = './games/exam-support/grade4-first/photo.webp';
+  const scene = './games/exam-support/grade4-first/photo-student-301.764.webp';
   const bars = [7,13,9,19,12,24,15,8,18,24,13,19,26,16,10,20,29,17,11,23,16,28,20,11,17,8,19,13,23,16,10,15,7,13,8];
   const waveform = '<svg class="g4-photo-wave" viewBox="0 0 350 32" preserveAspectRatio="none" focusable="false" aria-hidden="true">'+
     bars.map((height,i)=>'<rect x="'+(i*10+2)+'" y="'+((32-height)/2)+'" width="3" height="'+height+'" rx="1.5" style="--wave-delay:-'+((i*73)%760)+'ms;--wave-time:'+(510+(i*113)%390)+'ms"/>').join('')+'</svg>';

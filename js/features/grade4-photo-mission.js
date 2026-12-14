@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const photo = './games/exam-support/grade4-first/photo.webp';
+  const photo = './games/exam-support/grade4-first/photo-student-301.764.webp';
   const photoAudio = ['你姐姐在哪儿？', '老师旁边那个戴眼镜的人就是她。'];
   const interview = ['你在哪儿上班？', '我在银行上班，妹妹在医院工作。'];
   const memo = '这是我们班的照片。王老师在中间。王老师左边那个穿红衣服的人是我姐姐。姐姐旁边那个戴眼镜的人是她同学。';
@@ -28,7 +28,7 @@
     const render=(focus=false)=>{
       const q=tasks[step];
       if(step===-1)root.innerHTML='<div class="g4-mission-body"><h3 tabindex="-1">写真探偵の取材ノート</h3><p>アニメを見るか、問題から始めるか選べます。</p>'+btn('ミニシーンを見る','watch','','class="gm-primary"')+' '+btn('取材を始める（11問）','begin')+'<p class="gm-sub">既存の練習結果・解放条件には影響しません。</p></div>';
-      else if(step===-2)root.innerHTML='<div class="g4-mission-body"><p class="gm-badge">ミニシーン ・ 約5秒</p><h3 tabindex="-1">先生のとなりに誰がいる？</h3><figure class="gm-scene gm-dialogue-stage" data-scene="still" aria-label="小音と友だちの会話と集合写真"><img class="gm-stage-photo" src="'+photo+'" alt="" width="830" height="464"><span class="gm-stage-idle" aria-hidden="true">写真ミッション</span><span class="gm-cast gm-cast-ask" aria-hidden="true">'+portrait('127 225 168 168')+'<b>小音</b></span><span class="gm-cast gm-cast-answer" aria-hidden="true">'+portrait('549 224 158 158')+'<b>友だち</b></span></figure><p class="gm-caption" aria-live="polite">写真を見ながら会話を聞こう。</p><div class="gm-controls">'+btn('▶ シーンを再生','animate','','class="gm-primary"')+btn('▶ まねして言う','echo','','hidden')+'</div><p class="gm-sub" data-echo-note hidden>小音の会話を聞いたあと、同じリズムで言ってみよう。録音はしません。</p><div class="gm-controls">'+btn('取材ノートへ戻る','intro')+btn('問題に進む','begin')+'</div></div>';
+      else if(step===-2)root.innerHTML='<div class="g4-mission-body"><p class="gm-badge">ミニシーン ・ 約5秒</p><h3 tabindex="-1">先生のとなりに誰がいる？</h3><figure class="gm-scene gm-dialogue-stage" data-scene="still" aria-label="小音と友だちの会話と集合写真"><img class="gm-stage-photo" src="'+photo+'" alt="" width="830" height="464"><span class="gm-stage-idle" aria-hidden="true">写真ミッション</span><span class="gm-cast gm-cast-ask" aria-hidden="true">'+portrait('124 214 182 182')+'<b>小音</b></span><span class="gm-cast gm-cast-answer" aria-hidden="true">'+portrait('545 214 182 182')+'<b>友だち</b></span></figure><p class="gm-caption" aria-live="polite">写真を見ながら会話を聞こう。</p><div class="gm-controls">'+btn('▶ シーンを再生','animate','','class="gm-primary"')+btn('▶ まねして言う','echo','','hidden')+'</div><p class="gm-sub" data-echo-note hidden>小音の会話を聞いたあと、同じリズムで言ってみよう。録音はしません。</p><div class="gm-controls">'+btn('取材ノートへ戻る','intro')+btn('問題に進む','begin')+'</div></div>';
       else if(!q)root.innerHTML='<div class="g4-mission-body"><p class="gm-badge">11 / 11 ・ 取材完了</p><h3 tabindex="-1">写真の説明ができました！</h3><p>聞き取り・声調・ピンイン・文法と語順・読解・日文中訳を練習しました。</p><p>'+ (retry.size?'もう一度確認したい問題：'+[...retry].map(i=>String(i+1)).join('、'):'気になる問題は、もう一度やり直せます。')+'</p>'+btn('最初からやり直す','begin')+' '+btn('教習へ戻る','home','','class="gm-primary"')+'</div>';
       else root.innerHTML='<div class="g4-mission-body"><p class="gm-badge">'+(step+1)+' / '+tasks.length+'　・　'+escape(q.tag)+'</p><progress aria-label="練習の進み具合" value="'+(step+1)+'" max="'+tasks.length+'"></progress><h3 tabindex="-1">'+escape(q.title)+'</h3><p>'+escape(q.prompt)+'</p>'+
         (q.text?'<p class="gm-note" lang="zh-Hans">'+escape(q.text)+'</p>':'')+
