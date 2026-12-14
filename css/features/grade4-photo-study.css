@@ -164,11 +164,20 @@
 }
 .g4-ink-answer p{font-size:.85rem;margin:.25rem 0}
 .g4-ink-answer p:empty{display:none}
-.g4-ink-actions,.g4-ink-candidates{display:flex;flex-wrap:wrap;gap:.45rem;margin:.55rem 0}
+.g4-ink-answer[data-ink-open]+textarea{display:none!important}
+.g4-ink-draft{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:.45rem;margin:.5rem 0;padding:.25rem .3rem .25rem .65rem;background:#fff;border:1px solid #c5d8d1;border-radius:13px}
+.g4-ink-draft>div{align-self:center;overflow-wrap:anywhere;white-space:pre-wrap;font-size:1.03rem;color:#24483f}
+.g4-ink-draft>div.g4-ink-placeholder{font-size:.84rem;color:#53695f}
+.g4-ink-draft button{width:44px;min-width:44px;padding:0!important;font-size:1rem!important}
+.g4-ink-answer [role=status]{min-height:1.25rem;line-height:1.4;text-align:center;color:#415f55}
+.g4-ink-actions{display:flex;flex-wrap:wrap;gap:.36rem;margin:.45rem 0 0}
+.g4-ink-candidates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem;margin:.28rem 0 .5rem}
+.g4-ink-actions button{flex:1 0 auto;padding:.26rem .46rem!important;font-size:.81rem!important;white-space:nowrap}
+.g4-ink-answer .g4-ink-finish{background:#e5f1ef;color:#214d49}
 .g4-ink-answer button{min-height:44px;touch-action:manipulation;margin:0!important}
 .g4-ink-answer button:enabled:active{transform:translateY(2px);background:#dcece5}
-.g4-ink-candidates button{min-width:44px;font-size:1.18rem!important}
-.g4-ink-answer .g4-ink-mode,.g4-ink-answer .g4-ink-find{background:#e8f4f3;color:#214d49}
+.g4-ink-candidates button{min-width:0;padding:.1rem!important;background:#fff;border-color:#aacbc0;font-size:1.2rem!important}
+.g4-ink-answer .g4-ink-mode{background:#e8f4f3;color:#214d49}
 
 .g4-lesson-char-choices{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0}
 .g4-lesson-char-choices button{min-height:44px;min-width:44px;margin:0;font-size:1.06rem}
@@ -177,3 +186,9 @@
 .g4-practice-line-status{font-size:.82rem;color:#854830}
 
 #pre4Main:has(.g4-py-result){padding-bottom:calc(5rem + env(safe-area-inset-bottom))}
+
+.g4-lesson-char-choices button[aria-pressed=true]{background:#deeee5;box-shadow:inset 0 0 0 1px #457965;border-color:#457965;color:#204b40}
+.g4-lesson-char-choices button:enabled:active{transform:translateY(2px)}
+.g4-workshop-frame{display:block;width:100%;height:405px;border:0;border-radius:14px;background:#142638;margin:.55rem 0}
+
+.g4-workshop-frame[hidden]{display:none!important}

@@ -5,6 +5,8 @@ import {bank as fourthBank} from './bank-station-four.mjs?v=301.575';
 const station=new URLSearchParams(location.search).get('station');
 const second=station==='02',third=station==='03',fourth=station==='04';
 const requested=new URLSearchParams(location.search).get('deck')||'';
+const practiceChar=new URLSearchParams(location.search).get('practice')||'';
+const practice=['戴','镜','旁','边'].includes(practiceChar);
 const custom=/^pre4-u\d{2}-l\d{2}$/.test(requested);
 let bank=fourth?fourthBank:third?thirdBank:second?secondBank:firstBank;
 import {judge} from './geometry.mjs';
@@ -31,7 +33,7 @@ const NS='http://www.w3.org/2000/svg',app=$('#app'),voice=$('#voice'),board=$('#
 const rails=['find','trace','write'];
 let phase='lobby',deck=[],index=0,pass=false,ink=[],archive=[],guides=true,draw=null,drag=null,timer=0,voiceTicket=0,voiceTimer=0,suppress=false;
 const now=()=>deck[index];
-const stage=n=>{if(embedded)window.parent.postMessage({type:'kp-first-stage',stage:n,char:now().char},location.origin);};
+const stage=n=>{if(embedded&&!practice)window.parent.postMessage({type:'kp-first-stage',stage:n,char:now().char},location.origin);};
 const short=(s)=>{const t=[...s];for(let i=t.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[t[i],t[j]]=[t[j],t[i]];}return t;};
 const elem=(name,attr={})=>{const e=document.createElementNS(NS,name);Object.entries(attr).forEach(([k,v])=>e.setAttribute(k,v));return e;};
 const line=(p)=>p.map(([x,y],i)=>(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)).join(' ');
@@ -112,14 +114,15 @@ function model(){
  if(phase==='trace'&&med&&!pass){guide.append(elem('path',{d:line(med),class:'guide-path'}),elem('circle',{cx:med[0][0],cy:med[0][1],r:23,class:'start-point'}));}
  $('#ink').replaceChildren(...ink.map(p=>lineElement(p)));
  $('#counter').textContent=ink.length+' / '+d.strokes.length+' 画';$('#undo').disabled=!ink.length;
- $('#guide-toggle').hidden=phase!=='write';$('#guide-toggle').textContent=guides?'下書きあり':'下書きなし';$('#guide-toggle').setAttribute('aria-pressed',String(guides));
+ $('#guide-toggle').hidden=phase!=='write';$('#guide-toggle').textContent=practice?(guides?'下書きを隠す':'下書きを表示'):(guides?'下書きあり':'下書きなし');$('#guide-toggle').setAttribute('aria-pressed',String(guides));
 }
 function beginWrite(name){
- clear();ink=[];guides=true;switchTo(name);
+ clear();ink=[];guides=!practice||name==='trace';switchTo(name);
+ if(practice)all('#practice-modes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===name)));
  $('#write-title').textContent=(name==='trace'?'筆順をたどる':'自分で書く')+' · '+now().char;
  $('#draw-instruction').textContent=name==='trace'?'赤い点から指でなぞろう。':'思い出しながら一画ずつ。';
  $('#stamp').hidden=true;
- $('#writing-status').textContent=name==='trace'?'「'+now().char+'」の最初の一画から。':'慣れたら「下書きなし」に切り替えられます。';model();
+ $('#writing-status').textContent=name==='trace'?'「'+now().char+'」の最初の一画から。':practice?'迷ったら「下書きを表示」で確認できます。':'慣れたら「下書きなし」に切り替えられます。';model();
 }
 function pos(e,r){return [(e.clientX-r.left)*1024/r.width,(e.clientY-r.top)*1024/r.height];}
 board.onpointerdown=e=>{
@@ -151,6 +154,11 @@ board.onpointerup=e=>{
  $('#writing-status').textContent='✓ '+ink.length+'画目。';
  if(ink.length===target.length){
   pass=true;model();
+  if(practice){
+   $('#stamp').hidden=phase!=='write';
+   $('#writing-status').textContent=phase==='trace'?'✓ なぞれました。「自分で書く」に挑戦しよう。':'✓ 書けました！ もう一度練習できます。';
+   return;
+  }
   if(phase==='trace'){
    $('#writing-status').textContent='筆順がつながった。次は自分の字で。';
    timer=setTimeout(()=>{stage(2);beginWrite('write');},780);
@@ -180,7 +188,19 @@ $('#stay').onclick=()=>dialog.close();$('#discard').onclick=()=>{dialog.close();
 addEventListener('pagehide',stopAudio);
 if(embedded){
  document.documentElement.classList.add('embedded');
- if(custom){
+ if(practice){
+  document.documentElement.classList.add('g4-workshop-practice');
+  document.title=practiceChar+'の漢字工房 | KoePanda';
+  $('#lobby').hidden=true;
+  const {bank:practiceBank}=await import('./bank-grade4-photo.mjs?v=301.771');
+  bank=practiceBank;
+  chars=[{char:practiceChar}];
+  $('#practice-modes').hidden=false;
+  all('#practice-modes button').forEach(b=>b.onclick=()=>{if(phase!==b.dataset.mode&&!draw)beginWrite(b.dataset.mode);});
+  $('#practice-reset').hidden=false;
+  $('#practice-reset').onclick=()=>{if(!draw)beginWrite(phase);};
+  start();
+ }else if(custom){
   $('#lobby').hidden=true;
   addEventListener('message',e=>{
    const d=e.data;if(e.origin!==location.origin||e.source!==parent||d?.type!=='kp687-deck'||d.lessonId!==requested||!Array.isArray(d.rows)||d.rows.length!==3)return;

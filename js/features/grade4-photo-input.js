@@ -45,68 +45,106 @@ window.KP_GRADE4_EXTRA_MEDIANS={"們":[[[278,-818],[304,-794],[315,-767],[285,-7
   const wrap=document.createElement('div');wrap.className='g4-ink-answer';input.before(wrap);
   const mode=el(wrap,'button','✎ 手書きで入力');mode.className='g4-ink-mode';mode.setAttribute('aria-expanded','false');
   const panel=el(wrap,'section');panel.hidden=true;panel.setAttribute('aria-label','手書き入力');
-  el(panel,'p','一文字ずつ書き、候補から選びます。');
+  const answer=el(panel,'div');answer.className='g4-ink-draft';
+  const draft=el(answer,'div');draft.lang='zh-Hans';draft.setAttribute('aria-label','入力した文');
+  const back=el(answer,'button','⌫');back.setAttribute('aria-label','入力した文字を一つ消す');
   const pad=el(panel,'canvas');pad.width=pad.height=D;pad.setAttribute('aria-label','手書きするマス');
-  const action=el(panel,'div');action.className='g4-ink-actions';
-  const undo=el(action,'button','一画戻す'),clear=el(action,'button','消す'),find=el(action,'button','候補を見る');
-  find.className='g4-ink-find';
-  const list=el(panel,'div');list.className='g4-ink-candidates';list.setAttribute('aria-label','手書きの候補');
   const status=el(panel,'p');status.setAttribute('role','status');
+  const list=el(panel,'div');list.className='g4-ink-candidates';list.setAttribute('aria-label','手書きの候補');list.hidden=true;
+  const action=el(panel,'div');action.className='g4-ink-actions';
+  const undo=el(action,'button','一画戻す'),clear=el(action,'button','書き直す'),finish=el(action,'button','入力を終える');
+  finish.className='g4-ink-finish';
   const ctx=pad.getContext('2d');if(!ctx){wrap.remove();return;}
   input.dataset.inkReady='1';
-  let active=null, lines=[], caret=[input.value.length,input.value.length];
+  const idle='一文字ずつ書くと、候補が出ます。';
+  let active=null, lines=[], timer=0, caret=[input.value.length,input.value.length];
+  function updateDraft(){
+   draft.textContent=input.value||'ここに文字が入ります';
+   draft.lang=input.value?'zh-Hans':'ja';
+   draft.classList.toggle('g4-ink-placeholder',!input.value);
+   back.disabled=!caret[0]&&caret[0]===caret[1];
+  }
   function draw(){
-   ctx.clearRect(0,0,D,D);ctx.lineWidth=4.2;ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle='#254d44';
+   ctx.clearRect(0,0,D,D);ctx.lineWidth=4.2;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#254d44';
    for(const line of lines){
     ctx.beginPath();ctx.moveTo(...line[0]);for(const point of line.slice(1))ctx.lineTo(...point);
     if(line.length===1)ctx.lineTo(line[0][0]+.2,line[0][1]);ctx.stroke();
    }
-   undo.disabled=clear.disabled=find.disabled=!lines.length||input.readOnly||input.disabled;
+   undo.disabled=clear.disabled=!lines.length||input.readOnly||input.disabled;
   }
-  function reset(){lines=[];list.replaceChildren();status.textContent='';draw();}
+  function hideCandidates(){list.hidden=true;list.replaceChildren();}
+  function reset(message=idle){clearTimeout(timer);lines=[];hideCandidates();status.textContent=message;draw();}
   function modeTo(ink,focus=false){
+   clearTimeout(timer);
    if(ink){
     caret=[input.selectionStart??input.value.length,input.selectionEnd??input.value.length];
-    input.blur();input.inputMode='none';
-   }else if(!input.readOnly&&!input.disabled){
-    input.inputMode='text';
-    if(focus)input.focus();
+    input.blur();input.inputMode='none';wrap.dataset.inkOpen='1';
+   }else{
+    delete wrap.dataset.inkOpen;input.inputMode='text';
+    if(focus&&!input.readOnly&&!input.disabled){input.focus();input.setSelectionRange(...caret);}
    }
    panel.hidden=!ink;mode.setAttribute('aria-expanded',String(ink));mode.textContent=ink?'キーボードで入力':'✎ 手書きで入力';
-   if(ink)draw();
+   if(ink){updateDraft();draw();if(lines.length)queueCandidates();}
   }
   function coord(e){const r=pad.getBoundingClientRect();return [(e.clientX-r.x)*D/r.width,(e.clientY-r.y)*D/r.height];}
-  mode.onclick=()=>{if(input.readOnly||input.disabled)return;modeTo(panel.hidden,!panel.hidden);};
-  pad.addEventListener('contextmenu',e=>e.preventDefault());
-  pad.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault();},{passive:false});
-  pad.onpointerdown=e=>{if(active!==null||!e.isPrimary||e.button!==0||input.readOnly||input.disabled||lines.length>=29)return;
-   e.preventDefault();pad.setPointerCapture(e.pointerId);active=e.pointerId;lines.push([coord(e)]);list.replaceChildren();status.textContent='';draw();};
-  pad.onpointermove=e=>{if(active!==e.pointerId)return;const stroke=lines.at(-1);if(stroke.length<512)stroke.push(coord(e));draw();};
-  pad.onpointerup=e=>{if(active!==e.pointerId)return;lines.at(-1).push(coord(e));active=null;draw();};
-  pad.onpointercancel=pad.onlostpointercapture=e=>{if(active===e.pointerId){active=null;lines.pop();draw();}};
-  undo.onclick=()=>{if(active===null){lines.pop();list.replaceChildren();status.textContent='';draw();}};
-  clear.onclick=()=>{if(active===null)reset();};
-  find.onclick=()=>{
-   if(active!==null||!lines.length||input.readOnly||input.disabled)return;
+  function replaceDraft(text,start=caret[0],end=caret[1]){
+   input.setRangeText(text,start,end,'end');
+   caret=[input.selectionStart,input.selectionEnd];updateDraft();
+   input.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  function queueCandidates(){
+   clearTimeout(timer);
+   if(!lines.length||active!==null||panel.hidden||input.readOnly||input.disabled)return;
+   timer=setTimeout(showCandidates,480);
+  }
+  function showCandidates(){
+   if(!lines.length||active!==null||panel.hidden||input.readOnly||input.disabled||!wrap.isConnected)return;
+   let choices=[];
+   try{choices=candidates(lines);}catch(err){console.warn('Grade 4 handwriting suggestions unavailable',err);}
    list.replaceChildren();
-   for(const char of candidates(lines)){
+   for(const char of choices){
     const b=el(list,'button',char);b.lang='zh-Hans';b.setAttribute('aria-label',char+'を入力');
     b.onclick=()=>{
      if(input.readOnly||input.disabled)return;
-     input.setRangeText(char,...caret,'end');
-     caret=[input.selectionStart,input.selectionEnd];
-     input.dispatchEvent(new Event('input',{bubbles:true}));
-     reset();status.textContent=char+'を入力しました。';
+     const fromKeyboard=document.activeElement===b;
+     replaceDraft(char);reset(char+' を入力しました。続けて書けます。');
+     if(fromKeyboard)pad.focus({preventScroll:true});
     };
    }
-   status.textContent=list.children.length?'候補から一文字選んでください。':'候補がありません。書き直すか、キーボードで入力してください。';
+   list.hidden=!choices.length;
+   status.textContent=choices.length?'タップして文字を選ぶ':'候補が見つかりません。書き直すか、キーボードで入力してください。';
+  }
+  mode.onclick=()=>{if(!input.readOnly&&!input.disabled)modeTo(panel.hidden,!panel.hidden);};
+  finish.onclick=()=>{
+   if(active!==null)return;
+   if(lines.length){status.textContent='書いた文字はまだ入っていません。候補を選ぶか、書き直してください。';return;}
+   modeTo(false);
+   mode.focus({preventScroll:true});
+   const rect=input.getBoundingClientRect(),view=window.visualViewport?.height||innerHeight;
+   if(rect.bottom>view-64||rect.top<0)input.scrollIntoView({block:'center',behavior:'instant'});
   };
+  back.onclick=()=>{
+   if(input.readOnly||input.disabled)return;
+   const [start,end]=caret;
+   replaceDraft('',start===end?start-(Array.from(input.value.slice(0,start)).at(-1)?.length||0):start,end);
+   if(!lines.length)status.textContent=input.value?'文字を一つ消しました。':idle;
+  };
+  pad.tabIndex=0;
+  pad.addEventListener('contextmenu',e=>e.preventDefault());
+  pad.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault();},{passive:false});
+  pad.onpointerdown=e=>{if(active!==null||!e.isPrimary||e.button!==0||input.readOnly||input.disabled||lines.length>=29)return;
+   e.preventDefault();pad.setPointerCapture(e.pointerId);active=e.pointerId;lines.push([coord(e)]);clearTimeout(timer);hideCandidates();status.textContent='書き終わると候補が出ます。';draw();};
+  pad.onpointermove=e=>{if(active!==e.pointerId)return;const stroke=lines.at(-1);if(stroke.length<512)stroke.push(coord(e));draw();};
+  pad.onpointerup=e=>{if(active!==e.pointerId)return;lines.at(-1).push(coord(e));active=null;draw();queueCandidates();};
+  pad.onpointercancel=pad.onlostpointercapture=e=>{if(active===e.pointerId){active=null;lines.pop();if(!lines.length)reset();else{draw();queueCandidates();}}};
+  undo.onclick=()=>{if(active!==null)return;lines.pop();if(!lines.length)reset();else{hideCandidates();status.textContent='候補を探しています…';draw();queueCandidates();}};
+  clear.onclick=()=>{if(active===null)reset();};
   input.addEventListener('blur',()=>{caret=[input.selectionStart??input.value.length,input.selectionEnd??input.value.length];});
   new MutationObserver(()=>{
    if(input.readOnly||input.disabled){modeTo(false);wrap.hidden=true;}
    else wrap.hidden=false;
   }).observe(input,{attributes:true,attributeFilter:['readonly','disabled']});
-  draw();
+  reset();
  }
  window.KP_GRADE4_INK={mount};
 })();

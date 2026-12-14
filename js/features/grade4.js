@@ -58,7 +58,18 @@ window.KP_PRE4_LOOKUP.mount(main,()=>dictionary,lesson===1?{
    return ()=>window.KP_COURSE_NARRATION.stop();
  }
 }:{});
- function photoLessonLine(zh,ja,n){
+ window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||event.data?.type!=='kp-first-lesson-size')return;
+ const frame=main.querySelector('[data-photo-char-pad] iframe');
+ if(!frame||event.source!==frame.contentWindow)return;
+ const height=event.data.height;
+ if(Number.isFinite(height)&&height>=200&&height<=1600){
+  frame.dataset.ready='1';delete frame.dataset.failed;frame.hidden=false;
+  frame.style.height=Math.ceil(height+3)+'px';
+  main.querySelector('[data-photo-char-status]').textContent='';
+ }
+});
+function photoLessonLine(zh,ja,n){
   return '<div class="g4-dialogue-line"><div class="g4-dialogue-original"><p class="pre4-lookup-sentence g4-cn" lang="zh-Hans">'+escape(zh)+'</p>'+
    '<button type="button" class="g4-sentence-listen" data-act="sentence-'+n+'" data-sentence-state="idle" aria-label="'+(n===0?'質問':'返事')+'の文を聞く"><span aria-hidden="true">▶</span></button></div><p class="jp">'+escape(ja)+'</p>'+
    '<p class="g4-sentence-status" role="status"></p></div>';
@@ -196,7 +207,7 @@ function study(){
    pilot.markup+'</details>'+
    '<section class="g4-card g4-photo-practice" aria-labelledby="g4-photo-practice-title"><h2 id="g4-photo-practice-title"><span class="g4-flow-number" aria-hidden="true">3</span>練習する</h2>'+
    '<p>写真の3ステップを飛ばしても練習できます。</p>'+button('練習へ','start',true)+
-   '<details class="g4-photo-extra g4-lesson-chars"><summary><span><strong>この課の漢字を書く</strong><small>戴・镜・旁・边（任意）</small></span></summary><p>練習する漢字を選ぼう。</p><div class="g4-lesson-char-choices">'+['戴','镜','旁','边'].map(char=>button(char,'photo-char-'+char)).join('')+'</div><div data-photo-char-pad></div><p data-photo-char-status role="status"></p></details>'+
+   '<details class="g4-photo-extra g4-lesson-chars"><summary><span><strong>この課の漢字を書く</strong><small>戴・镜・旁・边（任意）</small></span></summary><p>練習する漢字を選ぼう。</p><div class="g4-lesson-char-choices">'+['戴','镜','旁','边'].map(char=>button(char,'photo-char-'+char).replace('type="button"','type="button" aria-pressed="false" lang="zh-Hans"')).join('')+'</div><div data-photo-char-pad></div><p data-photo-char-status role="status"></p></details>'+
    (mission?'<details class="g4-photo-extra"><summary><span><strong>追加シーン練習</strong><small>別の場面で11問・任意</small></span></summary>'+mission.markup+'</details>':'')+'</section>');
  pilot.mountDemo(main.querySelector('.g4-photo-learn'));
  pilot.mount(main.querySelector('.g4-photo-study'));
@@ -517,7 +528,22 @@ main.addEventListener('click',e=>{
   if(!['戴','镜','旁','边'].includes(char))return;
   const pad=main.querySelector('[data-photo-char-pad]'),status=main.querySelector('[data-photo-char-status]');
   if(!pad||!status)return;
-  status.textContent='';window.KP_HANDWRITE(pad,char,ok=>{status.textContent=ok?'書けました。別の漢字も練習できます。':'同じ漢字を選ぶと、もう一度練習できます。';});return;
+  const choices=pad.parentElement.querySelectorAll('.g4-lesson-char-choices button');
+  choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.act===action)));
+  const current=pad.querySelector('iframe');
+  if(current?.dataset.char===char&&current.dataset.failed!=='1')return;
+  status.textContent='漢字工房を開いています…';
+  const frame=document.createElement('iframe');
+  frame.className='g4-workshop-frame';frame.dataset.char=char;
+  frame.title=char+'の漢字工房';
+  frame.src='./games/hanzi-station/workshop/index.html?practice='+encodeURIComponent(char)+'&v=301.771';
+  pad.replaceChildren(frame);
+  setTimeout(()=>{
+   if(!frame.isConnected||frame.dataset.ready==='1')return;
+   frame.dataset.failed='1';frame.hidden=true;
+   status.textContent='漢字工房を開けませんでした。もう一度、同じ漢字をタップしてください。';
+  },8500);
+  return;
  }
  if(action==='practice-line-audio'){
   const b=e.target.closest('[data-act]'),status=b.nextElementSibling;

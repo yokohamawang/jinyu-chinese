@@ -16,3 +16,16 @@
 
 /* The compact workshop has two writing stages, independent of the toolbar height. */
 .embedded .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* The same Workshop board, without the station game chrome, inside Grade 4. */
+:root.g4-workshop-practice, .g4-workshop-practice body{background:#142638;min-height:0}
+.g4-workshop-practice #app{padding:10px;max-width:440px}
+.g4-workshop-practice #ledger,.g4-workshop-practice .steps{display:none}
+.g4-workshop-practice #write{gap:8px}
+.g4-workshop-practice .draw-actions{display:flex;gap:.34rem;flex-wrap:wrap}
+.g4-workshop-practice .draw-actions button{font-size:.81rem;padding:.35rem .5rem;white-space:nowrap}
+.g4-workshop-practice #practice-modes button{flex:1}
+.g4-workshop-practice #practice-modes button[aria-pressed=true]{background:#fae5a9;color:#142638;border-color:#fae5a9;font-weight:800}
+.g4-workshop-practice .paper{width:min(100%,230px,74vw)}
+.g4-workshop-practice .draw-head h2{font-size:1rem}
+.g4-workshop-practice #writing-status{min-height:2.4em}
