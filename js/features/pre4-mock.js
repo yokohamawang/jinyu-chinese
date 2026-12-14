@@ -13,21 +13,21 @@
   ];
 
   const sounds = [
-    ['妈','mā','mǎ','bā','má','m のあとに a。第1声は高いまま保ちます。'],
-    ['桃','táo','dáo','tǎo','táng','t は息を出す音。ao で終わり、声は第2声です。'],
-    ['女','nǚ','lǚ','nǔ','nǜ','舌先で n を作り、唇を丸めた ü を第3声で発音します。'],
-    ['去','qù','chù','qǔ','xù','q のあとに ü の音が続きます。q の後では ü を u と書きます。'],
-    ['最','zuì','zhuì','zé','zuǐ','舌を反らさない z と、語末の ui を聞きます。声は第4声です。'],
-    ['森','sēn','shēn','sēng','sén','s は舌を反らさず、-n で閉じます。'],
-    ['盆','pén','bén','pěn','péng','p は息を出し、-n で閉じます。第2声で上がります。'],
-    ['绿','lǜ','nǜ','lù','lǚ','l のあとが ü なので、u の上に点が残ります。声は第4声です。'],
-    ['吹','chuī','cuī','chuǐ','chuāi','舌を反らせ、息を出す ch。韻母は ui です。'],
-    ['请','qǐng','jǐng','qǐn','qìng','q は息を出し、最後は -ng。声は第3声です。'],
-    ['鸟','niǎo','liǎo','niào','nǎo','n と ao の間に i が入ります。第3声は低くなります。'],
-    ['厅','tīng','dīng','tīn','tíng','息を出す t。-in より奥で響く -ing です。'],
-    ['短','duǎn','tuǎn','duàn','dǎn','d のあとに u が入り、-n で閉じます。声は第3声。'],
-    ['坐','zuò','cuò','zhuò','zuǒ','z は c より息が弱く、zh のように舌を反らしません。'],
-    ['山','shān','sān','shāng','shǎn','sh は舌を反らせます。-n で閉じる第1声です。']
+    ['妈','mā','mǎ','bā','má','m のあとに a。第1声は高いまま保ちます。','ma1'],
+    ['桃','táo','dáo','tǎo','táng','t は息を出す音。ao で終わり、声は第2声です。','tao2'],
+    ['女','nǚ','lǚ','nǔ','nǜ','舌先で n を作り、唇を丸めた ü を第3声で発音します。','nv3'],
+    ['去','qù','chù','qǔ','xù','q のあとに ü の音が続きます。q の後では ü を u と書きます。','qu4'],
+    ['最','zuì','zhuì','zé','zuǐ','舌を反らさない z と、語末の ui を聞きます。声は第4声です。','zui4'],
+    ['森','sēn','shēn','sēng','sén','s は舌を反らさず、-n で閉じます。','sen1'],
+    ['盆','pén','bén','pěn','péng','p は息を出し、-n で閉じます。第2声で上がります。','pen2'],
+    ['绿','lǜ','nǜ','lù','lǚ','l のあとが ü なので、u の上に点が残ります。声は第4声です。','lv4'],
+    ['吹','chuī','cuī','chuǐ','chuāi','舌を反らせ、息を出す ch。韻母は ui です。','chui1'],
+    ['请','qǐng','jǐng','qǐn','qìng','q は息を出し、最後は -ng。声は第3声です。','qing3'],
+    ['鸟','niǎo','liǎo','niào','nǎo','n と ao の間に i が入ります。第3声は低くなります。','niao3'],
+    ['厅','tīng','dīng','tīn','tíng','息を出す t。-in より奥で響く -ing です。','ting1'],
+    ['短','duǎn','tuǎn','duàn','dǎn','d のあとに u が入り、-n で閉じます。声は第3声。','duan3'],
+    ['坐','zuò','cuò','zhuò','zuǒ','z は c より息が弱く、zh のように舌を反らしません。','zuo4'],
+    ['山','shān','sān','shāng','shǎn','sh は舌を反らせます。-n で閉じる第1声です。','shan1']
   ];
   const words = [
     ['地图','dìtú','地図'],['公园','gōngyuán','公園'],['牛奶','niúnǎi','牛乳'],
@@ -135,8 +135,11 @@
   const bank = {
     situation:situations.map(([prompt,answer,a,b,c,note],i) =>
       make('situation',i,['この場面でどう言う？',prompt,'',answer,[a,b,c],note])),
-    sound:sounds.map(([hanzi,answer,a,b,c,note],i) =>
-      make('sound',i,['聞こえた音を選ぼう','',hanzi,answer,[a,b,c],note])),
+    // A fixed syllable recording is shared by the practice, mock and old saved review keys.
+    sound:sounds.map(([hanzi,answer,a,b,c,note,clip],i) => ({
+      ...make('sound',i,['聞こえた音を選ぼう','',hanzi,answer,[a,b,c],note]),
+      audioUrl:`./assets/audio/pre4-sound/cmn-${clip}.mp3`
+    })),
     match:words.map(([hanzi,pinyin,meaning],i) =>
       make('match',i,['ピンインに合う音声は？',pinyin,'',hanzi,
         [1,4,8].map(offset=>words[(i+offset)%words.length][0]),
