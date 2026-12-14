@@ -1,0 +1,30 @@
+.g4-photo-study{position:relative;scroll-margin-top:5rem}
+.g4-photo-study [hidden]{display:none!important}
+.g4-photo-kicker{margin:0 0 .35rem;font-size:.8rem;letter-spacing:.04em;font-weight:750;color:#546e61}
+.g4-photo-study h2{margin:.15rem 0 .55rem;line-height:1.35;padding-inline-end:2.8rem}
+.g4-photo-study h3{margin:.95rem 0 .6rem;font-size:1.12rem;line-height:1.4}
+.g4-photo-meter{position:absolute;right:clamp(12px,3vw,25px);top:12px;background:#e1eee4;padding:.25rem .55rem;border-radius:20px;font-size:.8rem;font-weight:750}
+.g4-photo-picture{margin:.7rem 0 .9rem}
+.g4-photo-picture img{width:100%;height:auto;display:block;border-radius:14px;background:#e8e1cd}
+.g4-photo-study button{min-height:44px;color:#204c40;overflow-wrap:anywhere}
+.g4-photo-study button.g4-photo-primary{background:#236652;color:white;border-color:#236652}
+.g4-photo-study button.g4-photo-right{background:#dff3e4;border-color:#4b906b}
+.g4-photo-options,.g4-photo-controls{display:flex;flex-wrap:wrap;gap:.55rem;margin:.65rem 0}
+.g4-photo-options button{flex:1 1 9rem}
+.g4-photo-tiles button{flex-basis:4.25rem;font-size:1.15rem}
+.g4-photo-slot,.g4-photo-note,.g4-photo-model{border-radius:12px;padding:.75rem .8rem;background:#eaf3ea;line-height:1.75;margin:.65rem 0}
+.g4-photo-slot{font-size:1.16rem;min-height:3rem}
+.g4-photo-note,.g4-photo-model p[lang]{font-size:1.07rem}
+.g4-photo-feedback{margin:.55rem 0;font-weight:650;line-height:1.55;color:#803e25}
+.g4-photo-feedback:empty{display:none}
+.g4-photo-feedback[data-ok=yes]{color:#265c43}
+.g4-photo-study details{font-size:.9rem}
+.g4-photo-study summary{min-height:44px;padding:.55rem 0;cursor:pointer}
+.g4-photo-study button.g4-photo-next{margin-top:.7rem;background:#dcebe0;font-weight:800}
+.g4-photo-study textarea{display:block;width:100%;font:inherit;border:1px solid #b5cbbb;border-radius:12px;padding:.6rem;margin:.5rem 0}
+.g4-photo-footer:empty,.g4-photo-footer:has(button[hidden]){display:none}
+
+.g4-photo-study h2,.g4-photo-study h3{font-weight:800}
+.g4-photo-study .g4-photo-options button,.g4-photo-study .g4-photo-controls button{margin:0}
+.g4-photo-study [data-photo-panel="1"] .g4-photo-options{display:grid;grid-template-columns:1fr}
+.g4-photo-study button:enabled:active{transform:translateY(2px);filter:brightness(.95)}

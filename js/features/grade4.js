@@ -169,7 +169,11 @@ function study(){
  const [title,word,py,meaning,a,ja,b,jb,,,,,tip]=lessons[lesson];
  window.KP_COURSE_NARRATION.prefetch([a,b]);
  back.href='?stage='+stage+'#grade4-lesson-'+lesson;
- show(mapHeader(title,'会話を聞いて、気になることばをタップ',icons[stage])+card(button('▶ 会話を聞く','audio')+line(a,ja)+line(b,jb)+'<hr><section id="wordCard"><h2>'+word+' <small>'+py+'</small></h2><p>'+meaning+'</p></section><p>'+tip+'</p>'+button('▶ '+word+'を聞く','word')+button('練習へ','start',true)));
+ const pilot=lesson===1&&window.KP_GRADE4_PHOTO_STUDY;
+ show(mapHeader(title,pilot?'写真の手がかりを集めて、どの人か説明しよう。':'会話を聞いて、気になることばをタップ',icons[stage])+
+  (pilot?pilot.markup:'')+
+  card((pilot?'<h2>会話とことばを確認</h2>':'')+button('▶ 会話を聞く','audio')+line(a,ja)+line(b,jb)+'<hr><section id="wordCard"><h2>'+word+' <small>'+py+'</small></h2><p>'+meaning+'</p></section><p>'+tip+'</p>'+button('▶ '+word+'を聞く','word')+button('練習へ','start',true)));
+ if(pilot)pilot.mount(main.querySelector('.g4-photo-study'),speak);
 }
 function vocabulary(){
  back.href='?stage='+chapterWords;
