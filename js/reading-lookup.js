@@ -194,12 +194,12 @@
     try { if (window.parent.location.origin === location.origin) return window.parent; } catch (_) {}
     return window;
   }
-  async function present(term, preferred, trigger, translation) {
+  async function present(term, preferred, trigger, translation, enhanced) {
     close();
     const host = hostWindow(), doc = host.document;
     const make = (tag, text) => { const node = doc.createElement(tag);node.textContent = text;return node; };
     const dialog = make('dialog','');
-    dialog.className = 'kp-lookup-dialog';dialog.setAttribute('aria-label',term+'の辞書');
+    dialog.className = 'kp-lookup-dialog'+(enhanced?' g4-lookup-enhanced':'');dialog.setAttribute('aria-label',term+'の辞書');
     const heading = make('h2',term), reading = make('p',''), meaning = make('p','辞書を読み込んでいます…');
     heading.lang = 'zh-Hans';
     meaning.setAttribute('role','status');
@@ -207,7 +207,23 @@
     const speaker = make('button','▶ 発音を聞く'), save = make('button','ことばを保存'), dismiss = make('button','閉じる');
     [speaker,save,dismiss].forEach(button => {button.type='button';actions.append(button);});
     let stopVoice;
-    speaker.onclick = () => {
+    const playback = make('p','');playback.className='g4-lookup-audio-status';playback.setAttribute('role','status');
+    let playGeneration=0, playing=false;
+    if(enhanced){
+      const label=(state,message)=>{speaker.dataset.audioState=state;speaker.textContent=message;};
+      speaker.className='g4-lookup-listen';
+      speaker.onclick=()=>{
+        if(playing){playGeneration++;playing=false;stopVoice?.();stopVoice=null;label('idle','▶ 発音を聞く');playback.textContent='';return;}
+        const id=++playGeneration;
+        const current=()=>id===playGeneration&&dialog.open;
+        const done=()=>{if(current()){playing=false;stopVoice=null;label('idle','▶ 発音をもう一度');}};
+        const fail=()=>{if(current()){playing=false;stopVoice=null;label('idle','▶ 発音を再試行');playback.textContent='音声を再生できませんでした。もう一度お試しください。';}};
+        playing=true;label('loading','音声を準備中…');playback.textContent='';
+        try{
+          stopVoice=enhanced.playWord(term,{onStart:()=>{if(current())label('playing','■ 発音を止める');},onEnd:done,onError:fail});
+        }catch(_){fail();}
+      };
+    } else speaker.onclick = () => {
       stopVoice?.();
       try { stopVoice = window.KP_AUDIO_SESSION?.speakMandarin(term, {onError: () => { speaker.textContent='音声を再試行'; }}); }
       catch (_) { speaker.textContent='音声を再試行'; }
@@ -215,13 +231,16 @@
     save.disabled = true;
     dismiss.onclick = () => dialog.close();
     const status = make('p','');status.setAttribute('role','status');
+    if(enhanced){status.className='g4-lookup-save-status';save.textContent='保存状況を確認中…';}
     const source = make('small','');source.className = 'kp-lookup-source';
     const context = make('p','');
     context.hidden = true;
     if (translation) context.textContent = 'この文の日本語訳：' + translation;
-    dialog.append(heading,reading,meaning,context,source,actions,status);
+    dialog.append(heading,reading,meaning,context,source,actions);
+    if(enhanced)dialog.append(playback);
+    dialog.append(status);
     dialog.addEventListener('close', () => {
-      stopVoice?.();dialog.remove();
+      playGeneration++;stopVoice?.();dialog.remove();
       if (popup === dialog) popup=null;
       if (trigger.isConnected) trigger.focus({preventScroll:true});
     }, { once: true });
@@ -230,12 +249,13 @@
       const entry = await lookup(term, preferred);
       if (!dialog.open) return;
       if (translation && !entry?.japanese) context.hidden = false;
-      if (!entry) { meaning.textContent='このことばの意味は辞書に見つかりませんでした。';return; }
+      if (!entry) { meaning.textContent='このことばの意味は辞書に見つかりませんでした。';if(enhanced)save.textContent='保存できません';return; }
       reading.textContent = entry.readings.join(' / ');
       meaning.textContent = entry.japanese ? entry.gloss : '英語の辞書：'+entry.gloss;
       source.textContent = entry.japanese ? '' : 'CC-CEDICT · CC BY-SA 4.0';
       const key = vocabularyKey(term, entry);
       if (!key) return;
+      if(enhanced){configureSave(host,dialog,save,status,key);return;}
       save.disabled = false;
       save.onclick = async () => {
         save.disabled = true;
@@ -248,7 +268,36 @@
           if (!ok) save.disabled=false;
         } catch (_) { status.textContent='保存できませんでした。もう一度お試しください。';save.disabled=false; }
       };
-    } catch (_) { if (dialog.open) meaning.textContent='辞書を読み込めませんでした。もう一度お試しください。'; }
+    } catch (_) { if (dialog.open) {meaning.textContent='辞書を読み込めませんでした。もう一度お試しください。';if(enhanced)save.textContent='保存できません';} }
+  }
+  function configureSave(host,dialog,button,status,key){
+    const api=host.KP_ACCOUNT_API;
+    const destination='練習ひろばの「ことばの復習」';
+    const state=(mode,text,message,enabled=false)=>{
+      if(!dialog.open)return;
+      button.textContent=text;button.dataset.saveState=mode;button.disabled=!enabled;
+      status.dataset.saveState=mode;status.textContent=message;
+    };
+    const guest=()=>state('guest','ログインが必要','ログインすると、'+destination+'に保存できます。');
+    const saved=()=>state('saved','✓ 保存済み',destination+'に保存しました。');
+    const failed=()=>state('error','保存を再試行','保存を確認できませんでした。通信を確認して、もう一度お試しください。',true);
+    async function check(write){
+      if(!api?.getPracticeReviewQueue||!api?.recordPracticeAttempt){
+        state('unavailable','保存は利用できません','この画面では保存機能を利用できません。');return;
+      }
+      state('busy',write?'保存中…':'保存状況を確認中…','');
+      try{
+        const rows=await api.getPracticeReviewQueue('reading-vocabulary',{includeMastered:true,recentFirst:true});
+        if(!dialog.open)return;
+        if(rows==null){guest();return;}
+        if(rows.some(row=>row.item_key===key)){saved();return;}
+        if(!write){state('ready','復習に保存','保存先：'+destination,true);return;}
+        if(await api.recordPracticeAttempt(key,'reading-vocabulary',false))saved();
+        else failed();
+      }catch(_){failed();}
+    }
+    button.onclick=()=>check(true);
+    check(false);
   }
   function vocabularyKey(term, entry) {
     // Keep the contextual Japanese gloss where it fits in the existing queue key.
@@ -272,7 +321,8 @@
       options.beforeLookup?.();
       const sentence = word.closest(selector);
       const translation = sentence.parentElement.querySelector('.kp-story-translation, .jp')?.textContent.trim();
-      present(word.dataset.term,getLocal().get(word.dataset.term),word,translation);
+      const enhanced=options.enhanceDialog?.()?options:null;
+      present(word.dataset.term,getLocal().get(word.dataset.term),word,translation,enhanced);
     });
     window.addEventListener('pagehide',close);
   }

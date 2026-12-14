@@ -49,7 +49,20 @@ const dictionary=window.KP_PRE4_LOOKUP.words();
 Object.entries(baseGlosses).forEach(([w,g])=>dictionary.set(w,g));
 lessons.forEach(([,word,reading,meaning])=>dictionary.set(word,[reading,meaning]));
 grade4Vocabulary.flat().forEach(([word,reading,meaning])=>dictionary.set(word,[reading,meaning]));
-window.KP_PRE4_LOOKUP.mount(main,()=>dictionary);
+if(lesson===1)dictionary.set('哪儿',['nǎr','どこ']);
+window.KP_PRE4_LOOKUP.mount(main,()=>dictionary,lesson===1?{
+ enhanceDialog:()=>true,
+ beforeLookup:()=>window.KP_COURSE_NARRATION.stop(),
+ playWord:(term,callbacks)=>{
+   window.KP_COURSE_NARRATION.play(term,{rate:.86,singleWord:true,...callbacks});
+   return ()=>window.KP_COURSE_NARRATION.stop();
+ }
+}:{});
+ function photoLessonLine(zh,ja,n){
+  return '<div class="g4-dialogue-line"><div class="g4-dialogue-original"><p class="pre4-lookup-sentence g4-cn" lang="zh-Hans">'+escape(zh)+'</p>'+
+   '<button type="button" class="g4-sentence-listen" data-act="sentence-'+n+'" data-sentence-state="idle" aria-label="'+(n===0?'質問':'返事')+'の文を聞く"><span aria-hidden="true">▶</span></button></div><p class="jp">'+escape(ja)+'</p>'+
+   '<p class="g4-sentence-status" role="status"></p></div>';
+ }
 const line=(zh,ja)=>'<div><p class="pre4-lookup-sentence g4-cn" lang="zh-Hans">'+escape(zh)+'</p><p class="jp">'+escape(ja)+'</p></div>';
 const card=body=>'<section class="g4-card">'+body+'</section>';
 const link=(url,title)=>'<a class="g4-go" href="'+url+'">'+title+'</a>';
@@ -171,7 +184,7 @@ function study(){
  back.href='?stage='+stage+'#grade4-lesson-'+lesson;
  const pilot=lesson===1&&window.KP_GRADE4_PHOTO_STUDY;
  const mission=lesson===1&&window.KP_GRADE4_PHOTO_MISSION;
- const dialogue=(pilot?pilot.demoControls:button('▶ 会話を聞く','audio'))+line(a,ja)+line(b,jb)+'<hr><section id="wordCard"><h2>'+word+' <small>'+py+'</small></h2><p>'+meaning+'</p></section><p>'+tip+'</p>'+button('▶ '+word+'を聞く','word');
+ const dialogue=(pilot?pilot.demoControls:button('▶ 会話を聞く','audio'))+(pilot?photoLessonLine(a,ja,0)+photoLessonLine(b,jb,1):line(a,ja)+line(b,jb))+'<hr><section id="wordCard"><h2>'+word+' <small>'+py+'</small></h2><p>'+meaning+'</p></section><p>'+tip+'</p>'+button('▶ '+word+'を聞く','word');
  if(!pilot){
    show(mapHeader(title,'会話を聞いて、気になることばをタップ',icons[stage])+card(dialogue+button('練習へ','start',true)));
    return;
@@ -439,6 +452,7 @@ async function review(){
 main.addEventListener('click',e=>{
  const selected=e.target.closest('.kp-lookup-word');
  const card=main.querySelector('#wordCard');
+ if(selected && lesson===1)return; // The glossary must not replace this lesson’s teaching word.
  if(selected && card){
    const word=selected.dataset.term;
    const listen=main.querySelector('[data-act="word"]');
@@ -477,6 +491,21 @@ main.addEventListener('click',e=>{
    return;
  }
  if(action==='load'){review();return;}
+ if(lesson===1 && (action==='sentence-0'||action==='sentence-1')){
+   const control=e.target.closest('[data-act]');
+   const description=action==='sentence-0'?'質問':'返事';
+   const status=control.closest('.g4-dialogue-line').querySelector('.g4-sentence-status');
+   const setState=(state,icon,label)=>{control.dataset.sentenceState=state;control.firstElementChild.textContent=icon;control.setAttribute('aria-label',label);};
+   const idle=()=>setState('idle','▶',description+'の文を聞く');
+   if(control.dataset.sentenceState!=='idle'){window.KP_COURSE_NARRATION.stop();idle();return;}
+   status.textContent='';
+   setState('loading','…','音声の準備を取り消す');
+   window.KP_COURSE_NARRATION.play(lessons[1][action==='sentence-0'?4:6],{
+    rate:.9,onStart:()=>setState('playing','■',description+'の再生を止める'),onEnd:idle,
+    onError:()=>{idle();status.textContent='音声を再生できませんでした。もう一度お試しください。';}
+   });
+   return;
+ }
  if(action==='audio'||action==='word'){const r=lessons[lesson];speak(action==='audio'?[r[4],r[6]]:(e.target.closest('[data-act]').dataset.word||r[1]), undefined, action==='word');return;}
  if(action==='start'){startLesson().catch(()=>show(card('練習を開けませんでした。'+link(location.search,'もう一度'))));return;}
  if(action==='retry'){queue=[...missed];position=score=0;reviewing=true;question();return;}

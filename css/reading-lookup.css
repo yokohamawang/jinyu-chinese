@@ -31,3 +31,26 @@
 .kp-lookup-dialog p:empty, .kp-lookup-source:empty { display: none; }
 .kp-lookup-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .kp-lookup-actions button { min-height: 44px; padding: 6px 10px; border: 1px solid #cbdfd1; border-radius: 10px; background: #f0f6ee; color: #254a3b; }
+
+.kp-lookup-dialog.g4-lookup-enhanced{padding:clamp(14px,5vw,23px);box-shadow:0 15px 50px #14372d38}
+.g4-lookup-enhanced .kp-lookup-actions{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:.62rem;margin-top:1rem}
+.g4-lookup-enhanced .kp-lookup-actions .g4-lookup-listen{grid-column:1 / -1;background:#e8f4f8;color:#285466}
+.g4-lookup-enhanced .kp-lookup-actions button,.g4-dialogue-original .g4-sentence-listen{
+ box-sizing:border-box;min-height:46px;margin:0;padding:.55rem .65rem;white-space:normal;line-height:1.25;
+ border:1px solid #bad1c5;border-radius:12px;background:#f5faf6;color:#254a3b;font-weight:700;
+ box-shadow:0 3px 0 #bad1c5;touch-action:manipulation;cursor:pointer
+}
+.g4-lookup-enhanced .kp-lookup-actions button:enabled:active,.g4-dialogue-original .g4-sentence-listen:active{
+ transform:translateY(2px);box-shadow:0 1px 0 #9bb9aa;background:#daeae0
+}
+.g4-lookup-enhanced .kp-lookup-actions button:focus-visible,.g4-dialogue-original .g4-sentence-listen:focus-visible{outline:3px solid #926726;outline-offset:2px}
+.g4-lookup-enhanced .kp-lookup-actions button:disabled{opacity:.62;cursor:default}
+.g4-lookup-enhanced .kp-lookup-actions button[data-save-state="saved"]{opacity:1;background:#dcefe3;color:#1e593f;box-shadow:none}
+.g4-lookup-enhanced .kp-lookup-actions button[data-audio-state="playing"],.g4-dialogue-original .g4-sentence-listen[data-sentence-state="playing"]{background:#d5eaf1}
+.g4-lookup-enhanced .g4-lookup-save-status,.g4-lookup-enhanced .g4-lookup-audio-status,.g4-sentence-status{font-size:.85rem;line-height:1.55}
+.g4-lookup-audio-status,.g4-sentence-status,.g4-lookup-save-status[data-save-state="error"]{color:#854830}
+.g4-sentence-status:empty{display:none}
+.g4-dialogue-original{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:.45rem}
+.g4-dialogue-original .g4-sentence-listen{min-width:45px;padding:.45rem;color:#285466;background:#edf6f8}
+.g4-dialogue-line + .g4-dialogue-line{margin-top:.65rem}
+@media(prefers-reduced-motion:reduce){.g4-lookup-enhanced .kp-lookup-actions button:enabled:active,.g4-dialogue-original .g4-sentence-listen:active{transform:none}}

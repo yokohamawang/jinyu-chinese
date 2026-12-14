@@ -199,10 +199,10 @@
     return parts.every(part => local.has(part)) ? parts : null;
   }
 
-  function mount(root, getLocal) {
+  function mount(root, getLocal, options={}) {
     window.KP_READING_LOOKUP.mount(root,'.pre4-lookup-sentence',{
       getLocal, splitUnmatched,
-      beforeLookup:()=>window.speechSynthesis?.cancel()
+      beforeLookup:()=>window.speechSynthesis?.cancel(),...options
     });
   }
   window.KP_PRE4_LOOKUP = {words,example,review,mount};
