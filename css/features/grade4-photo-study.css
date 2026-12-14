@@ -84,3 +84,28 @@
 .g4-photo-practice .g4-photo-extra{border-top:1px solid #cbded5;margin-top:.7rem;padding-top:.45rem}
 .g4-photo-practice .g4-photo-extra .g4-mission{margin:.6rem 0 0;box-shadow:none}
 .g4-photo-practice>p{font-size:.9rem}
+
+.g4-photo-learn .g4-photo-cinema{position:relative;isolation:isolate;overflow:hidden;border-radius:13px;aspect-ratio:830/464;background:#e6eee5}
+.g4-photo-learn .g4-photo-cinema .g4-cinema-photo{position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;object-fit:cover;opacity:0;z-index:1}
+.g4-cinema-backdrop{position:absolute;inset:0;background:radial-gradient(ellipse at 26% 80%,#f8eccb 0%,transparent 62%),linear-gradient(120deg,#f4f4e9,#dbeee8)}
+.g4-photo-cinema[data-photo-shot="poster"] .g4-cinema-photo{opacity:1}
+.g4-cinema-actor{position:absolute;z-index:2;display:block;width:44%;bottom:-3%;height:104%;background-image:url('../../games/exam-support/grade4-first/photo-dialogue-actors-301.767.webp');background-size:200% 100%;background-repeat:no-repeat;opacity:0;pointer-events:none}
+.g4-actor-ask{left:4%;background-position:left center}
+.g4-actor-answer{right:0%;background-position:right center}
+.g4-cinema-name{z-index:3;position:absolute;left:8%;top:8%;background:#193f39;color:#fff;padding:.22rem .52rem;border-radius:10px;font-size:.78rem;font-weight:750}
+.g4-cinema-name[hidden]{display:none}
+.g4-photo-cinema[data-photo-shot="question"] .g4-actor-ask{animation:g4-enter-ask .48s cubic-bezier(.17,.78,.35,1) both,g4-speak-bob .54s .48s ease-in-out 2;}
+.g4-photo-cinema[data-photo-shot="answer"] .g4-cinema-photo{opacity:1;width:74%;height:81%;top:9%;left:4%;border-radius:9px;box-shadow:0 5px 16px #23443847;animation:g4-reveal-photo .5s ease-out both}
+.g4-photo-cinema[data-photo-shot="answer"] .g4-actor-answer{animation:g4-enter-answer .46s ease-out both,g4-speak-bob .54s .48s ease-in-out 5;}
+.g4-photo-cinema[data-photo-shot="answer"] .g4-cinema-name{left:auto;right:7%}
+.g4-photo-demo-caption:not(:empty){min-height:2rem;border-left:3px solid #78a89c;padding:.35rem .62rem;color:#274e44;background:#e8f3ed;border-radius:7px;line-height:1.5;font-size:.94rem}
+.g4-photo-demo-caption:empty{display:none}
+@keyframes g4-enter-ask{from{transform:translateX(-95%) scale(.9);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes g4-enter-answer{from{transform:translateX(65%) scale(.88);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes g4-speak-bob{50%{transform:translateY(-3px) rotate(-1deg)}}
+@keyframes g4-reveal-photo{from{transform:translateY(18%) perspective(300px) rotateY(-36deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ .g4-photo-cinema[data-photo-shot="question"] .g4-actor-ask,.g4-photo-cinema[data-photo-shot="answer"] .g4-actor-answer,.g4-photo-cinema[data-photo-shot="answer"] .g4-cinema-photo{animation:none;opacity:1}
+}
+
+.g4-photo-learn [data-photo-demo-echo][hidden]{display:none!important}

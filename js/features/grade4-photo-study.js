@@ -1,12 +1,42 @@
 (function () {
   'use strict';
   const el = (root, sel) => root.querySelector(sel);
+  const lineA = '你姐姐在哪儿？';
   const lineB = '老师旁边那个戴眼镜的人就是她。';
   const scene = './games/exam-support/grade4-first/photo-student-301.764.webp';
   const bars = [7,13,9,19,12,24,15,8,18,24,13,19,26,16,10,20,29,17,11,23,16,28,20,11,17,8,19,13,23,16,10,15,7,13,8];
   const waveform = '<svg class="g4-photo-wave" viewBox="0 0 350 32" preserveAspectRatio="none" focusable="false" aria-hidden="true">'+
     bars.map((height,i)=>'<rect x="'+(i*10+2)+'" y="'+((32-height)/2)+'" width="3" height="'+height+'" rx="1.5" style="--wave-delay:-'+((i*73)%760)+'ms;--wave-time:'+(510+(i*113)%390)+'ms"/>').join('')+'</svg>';
-  const picture = `<figure class="g4-photo-picture" id="g4-lesson-photo" tabindex="-1"><img src="${scene}" width="830" height="464" alt="校庭の集合写真。小音、眼鏡をかけたレッサーパンダ、うさぎが並んでいます。"></figure>`;
+  const picture = `<figure class="g4-photo-picture g4-photo-cinema" id="g4-lesson-photo" tabindex="-1" data-photo-shot="poster"><img class="g4-cinema-photo" src="${scene}" width="830" height="464" alt="校庭の集合写真。小音、眼鏡をかけたレッサーパンダ、うさぎが並んでいます。"><span class="g4-cinema-backdrop" aria-hidden="true"></span><span class="g4-cinema-actor g4-actor-ask" aria-hidden="true"></span><span class="g4-cinema-actor g4-actor-answer" aria-hidden="true"></span><span class="g4-cinema-name" data-cinema-name hidden></span></figure>`;
+  const demoControls = '<button type="button" class="g4-photo-demo-btn" data-photo-demo>▶ 会話アニメを見る</button> <button type="button" data-photo-demo-echo hidden>▶ 答えを聞いてまねする</button><p class="g4-photo-demo-caption" data-photo-demo-caption role="status"></p>';
+  function mountDemo(root){
+    if(!root)return;
+    const stage=el(root,'.g4-photo-cinema'),button=el(root,'[data-photo-demo]'),caption=el(root,'[data-photo-demo-caption]'),name=el(root,'[data-cinema-name]');
+    const narrator=window.KP_COURSE_NARRATION,echo=el(root,'[data-photo-demo-echo]');
+    let generation=0,playing=false,timer;
+    const ready=()=>{playing=false;button.textContent='▶ 会話アニメをもう一度見る';};
+    const reset=()=>{stage.dataset.photoShot='poster';name.hidden=true;};
+    button.addEventListener('click',()=>{
+      if(playing){generation++;clearTimeout(timer);narrator.stop();reset();caption.textContent='';ready();return;}
+      const run=++generation,current=()=>generation===run&&stage.isConnected;
+      playing=true;echo.hidden=true;button.textContent='■ 停止';caption.textContent='音声を準備しています…';name.hidden=true;
+      stage.dataset.photoShot='loading';
+      narrator.play([lineA,lineB],{
+        rate:.9,
+        onStart(){if(!current())return;
+          stage.dataset.photoShot='question';name.hidden=false;name.textContent='小音';
+          caption.textContent='小音：'+lineA;
+          // 1.704s first clip + fixed .012/.09 second narrator spacing.
+          timer=setTimeout(()=>{if(current()){
+            stage.dataset.photoShot='answer';name.textContent='友だち';caption.textContent='友だち：'+lineB;
+          }},1806);
+        },
+        onEnd(){clearTimeout(timer);if(current()){ready();if(stage.dataset.photoShot==='answer')echo.hidden=false;}},
+        onError(){if(current()){reset();caption.textContent='音声を再生できませんでした。もう一度お試しください。';ready();}}
+      });
+    });
+    echo.addEventListener('click',()=>narrator.play(lineB,{rate:.9}));
+  }
   const markup = `<section class="g4-card g4-photo-study" aria-labelledby="g4photo-heading">
     <div class="g4-photo-topline">
       <p class="g4-photo-meter">ステップ <span data-photo-step>1</span>/3</p>
@@ -30,11 +60,11 @@
       <button type="button" class="g4-photo-next" data-photo="next" hidden>次へ：ことばを並べる</button>
     </section>
     <section data-photo-panel="2" hidden>
-      <h3 tabindex="-1">2　写真の説明を組み立てる</h3>
-      <p>「眼鏡をかけている人」を、中国語の順番でタップ。</p>
+      <h3 tabindex="-1">2　別の人を説明する</h3>
+      <p>「かばんを持っている人」を、中国語の順番でタップ。</p>
       <p class="g4-photo-slot" data-photo-slot lang="zh-Hans" aria-live="polite">＿＿ ＋ ＿＿ ＋ ＿＿</p>
       <div class="g4-photo-options g4-photo-tiles" aria-label="並べることば">
-        <button type="button" lang="zh-Hans" data-photo="tile">人</button><button type="button" lang="zh-Hans" data-photo="tile">戴眼镜</button><button type="button" lang="zh-Hans" data-photo="tile">的</button>
+        <button type="button" lang="zh-Hans" data-photo="tile">人</button><button type="button" lang="zh-Hans" data-photo="tile">拿着书包</button><button type="button" lang="zh-Hans" data-photo="tile">的</button>
       </div>
       <div class="g4-photo-controls"><button type="button" data-photo="undo">一つ戻す</button><button type="button" class="g4-photo-primary" data-photo="check" disabled>答え合わせ</button></div>
       <p class="g4-photo-feedback" data-photo-feedback role="status"></p>
@@ -63,7 +93,7 @@
     if (!root) return;
     let step = 1;
     const chosen = [];
-    const expected = ['戴眼镜', '的', '人'];
+    const expected = ['拿着书包', '的', '人'];
     const meter = el(root,'[data-photo-step]');
     const back = el(root,'[data-photo="back"]');
     const panel = () => el(root,`[data-photo-panel="${step}"]`);
@@ -169,5 +199,5 @@
       }
     });
   }
-  window.KP_GRADE4_PHOTO_STUDY = {markup,picture,mount};
+  window.KP_GRADE4_PHOTO_STUDY = {markup,picture,demoControls,mountDemo,mount};
 })();

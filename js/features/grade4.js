@@ -171,7 +171,7 @@ function study(){
  back.href='?stage='+stage+'#grade4-lesson-'+lesson;
  const pilot=lesson===1&&window.KP_GRADE4_PHOTO_STUDY;
  const mission=lesson===1&&window.KP_GRADE4_PHOTO_MISSION;
- const dialogue=button('▶ 会話を聞く','audio')+line(a,ja)+line(b,jb)+'<hr><section id="wordCard"><h2>'+word+' <small>'+py+'</small></h2><p>'+meaning+'</p></section><p>'+tip+'</p>'+button('▶ '+word+'を聞く','word');
+ const dialogue=(pilot?pilot.demoControls:button('▶ 会話を聞く','audio'))+line(a,ja)+line(b,jb)+'<hr><section id="wordCard"><h2>'+word+' <small>'+py+'</small></h2><p>'+meaning+'</p></section><p>'+tip+'</p>'+button('▶ '+word+'を聞く','word');
  if(!pilot){
    show(mapHeader(title,'会話を聞いて、気になることばをタップ',icons[stage])+card(dialogue+button('練習へ','start',true)));
    return;
@@ -183,7 +183,8 @@ function study(){
    pilot.markup+'</details>'+
    '<section class="g4-card g4-photo-practice" aria-labelledby="g4-photo-practice-title"><h2 id="g4-photo-practice-title"><span class="g4-flow-number" aria-hidden="true">3</span>練習する</h2>'+
    '<p>写真の3ステップを飛ばしても練習できます。</p>'+button('練習へ','start',true)+
-   (mission?'<details class="g4-photo-extra"><summary><span><strong>追加シーン練習</strong><small>短いアニメと11問・任意</small></span></summary>'+mission.markup+'</details>':'')+'</section>');
+   (mission?'<details class="g4-photo-extra"><summary><span><strong>追加シーン練習</strong><small>別の場面で11問・任意</small></span></summary>'+mission.markup+'</details>':'')+'</section>');
+ pilot.mountDemo(main.querySelector('.g4-photo-learn'));
  pilot.mount(main.querySelector('.g4-photo-study'));
  if(mission)mission.mount(main.querySelector('.g4-mission'),speak,()=>window.KP_COURSE_NARRATION.stop());
 }
@@ -269,12 +270,17 @@ function photoTransferQuestion(type){
    body:'<div class="g4-reading"><small>図書館で待ち合わせ</small>'+
     line('小林在图书馆门口等我。','')+line('小林旁边那个拿着地图的人是小王。','')+line('拿着书的人是老师。','')+'</div>',
    choices:['王さん','林さん','先生','話している人'],tip:'「拿着地图的人」は地図を持っている人。本文では、その人を「小王」と紹介しています。'};
+  case 1: return {label:'ピンイン・発音',prompt:'「旁边」の抜けたピンインを選ぼう',
+   body:'<p class="g4-cn" lang="zh-Hans">旁边</p><p>páng ＋ ＿＿</p><p>音を聞いたら、自分でも一度言ってみよう。</p>',audio:'旁边',
+   choices:['biān','piān','biǎn','biàn'],tip:'旁 páng は第2声、边 biān は高く平らな第1声。b と p の違いにも注意。'};
   case 2: return {label:'ことばの意味',prompt:'犬はどこにいる？',body:line('小狗在沙发旁边。',''),
    choices:['ソファのすぐそば','ソファの下','ソファの上','ソファの前'],tip:'「旁边」はすぐそば。「下」「上」「前」と区別しましょう。'};
   case 4: return {label:'聞き取り',prompt:'聞こえた内容に合う案内を選ぼう',audio:'雨伞在椅子旁边。',
    choices:['傘は椅子のそば','傘は机のそば','かばんは椅子のそば','傘は椅子の下'],tip:'「雨伞」は傘。「椅子旁边」は椅子のそば。物と場所の両方を聞き取ります。'};
-  case 5: return {label:'日文中訳',prompt:'日本語に合う中国語を一字ずつ書こう',body:'<p>通学かばんは机のそばにあります。</p>',
-   word:'书包在桌子旁边',tip:'この問題のかばんは通学かばん（书包）。語順は「物＋在＋目印＋旁边」です。'};
+  case 5: return {label:'日文中訳・記述',prompt:'地図の吹き出しに、自分で一文を書こう',
+   body:'<p>「切符売り場の窓口のそばに立っている人は、私のクラスメートです。」を中国語にしましょう。</p>',
+   model:'站在售票窗口旁边的人是我的同学。',
+   tip:'「站在售票窗口旁边」が「人」を説明します。「售票窗口旁边站着的人是我同学。」のような言い方もできます。意味と語順を見比べましょう。'};
   case 8: return {label:'文法・空欄',prompt:'空欄に合う一字は？',body:line('拿着车票＿＿人在门口等我。',''),
    choices:['的','得','地','了'],tip:'「拿着车票」が「人」を説明します。「説明＋的＋人」にします。'};
   case 9: return {label:'語順',prompt:'「白い服を着ている人は入口にいます。」',words:['穿白衣服','的','人','在','门口'],
