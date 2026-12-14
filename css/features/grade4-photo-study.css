@@ -109,3 +109,36 @@
 }
 
 .g4-photo-learn [data-photo-demo-echo][hidden]{display:none!important}
+
+.g4-photo-learn button.g4-photo-demo-btn{
+ box-sizing:border-box;display:grid;grid-template-columns:2.2rem minmax(0,1fr) minmax(1.5rem,24%);align-items:center;
+ gap:.6rem;width:100%;min-height:60px;margin:.2rem 0 .85rem;padding:.55rem .7rem;
+ background:linear-gradient(105deg,#fff9ee,#f8ead2 49%,#edf4ec);
+ color:#304c46;border:1px solid #d9c8a7;border-radius:16px;
+ box-shadow:0 4px 0 #d9c8a7,0 7px 14px #4e3d2514;text-align:left;touch-action:manipulation;white-space:normal;
+ transition:background .16s ease,transform .12s ease,box-shadow .12s ease;
+}
+.g4-photo-learn button.g4-photo-demo-btn:active{
+ transform:translateY(3px);background:#f2e3c9;box-shadow:0 1px 0 #c8b38a,inset 0 2px 5px #54482f1c;
+}
+.g4-photo-learn button.g4-photo-demo-btn:focus-visible{outline:3px solid #966521;outline-offset:3px}
+.g4-demo-medallion{width:2.2rem;height:2.2rem;display:grid;place-items:center;background:#ffffffb0;border:1px solid #d8c59e;border-radius:11px;box-sizing:border-box;color:#785725}
+.g4-demo-medallion svg{display:block;width:17px;height:17px;fill:currentColor}
+.g4-demo-medallion .g4-demo-stop{display:none}
+.g4-demo-copy{min-width:0;display:grid;gap:.12rem;line-height:1.25;color:#314740}
+.g4-demo-copy strong{font-size:1.05rem;font-weight:800;letter-spacing:.015em}
+.g4-demo-copy small{font-size:.75rem;font-weight:650;color:#635843}
+.g4-demo-line{display:block;min-width:0}
+.g4-demo-line .g4-photo-wave{color:#917343;opacity:.62}
+.g4-demo-line .g4-photo-wave rect:nth-child(3n){fill:#64897b}
+.g4-photo-demo-btn[data-demo-state="loading"] .g4-demo-line{opacity:.42}
+.g4-photo-learn button.g4-photo-demo-btn[data-demo-state="playing"]{grid-template-columns:2.2rem minmax(0,1fr)}
+.g4-photo-demo-btn[data-demo-state="playing"] .g4-demo-copy,.g4-photo-demo-btn[data-demo-state="playing"] .g4-demo-play{display:none}
+.g4-photo-demo-btn[data-demo-state="playing"] .g4-demo-stop{display:block}
+.g4-photo-demo-btn[data-demo-state="playing"] .g4-photo-wave{opacity:1;height:32px}
+.g4-photo-demo-btn[data-demo-state="playing"] .g4-photo-wave rect{animation:g4-photo-soundwave var(--wave-time) var(--wave-delay) ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){
+ .g4-photo-learn button.g4-photo-demo-btn{transition:none}
+ .g4-photo-learn button.g4-photo-demo-btn:active{transform:none}
+ .g4-photo-demo-btn[data-demo-state="playing"] .g4-photo-wave rect{animation:none;transform:scaleY(.9)}
+}

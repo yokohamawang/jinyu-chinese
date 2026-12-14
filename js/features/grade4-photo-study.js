@@ -8,22 +8,35 @@
   const waveform = '<svg class="g4-photo-wave" viewBox="0 0 350 32" preserveAspectRatio="none" focusable="false" aria-hidden="true">'+
     bars.map((height,i)=>'<rect x="'+(i*10+2)+'" y="'+((32-height)/2)+'" width="3" height="'+height+'" rx="1.5" style="--wave-delay:-'+((i*73)%760)+'ms;--wave-time:'+(510+(i*113)%390)+'ms"/>').join('')+'</svg>';
   const picture = `<figure class="g4-photo-picture g4-photo-cinema" id="g4-lesson-photo" tabindex="-1" data-photo-shot="poster"><img class="g4-cinema-photo" src="${scene}" width="830" height="464" alt="校庭の集合写真。小音、眼鏡をかけたレッサーパンダ、うさぎが並んでいます。"><span class="g4-cinema-backdrop" aria-hidden="true"></span><span class="g4-cinema-actor g4-actor-ask" aria-hidden="true"></span><span class="g4-cinema-actor g4-actor-answer" aria-hidden="true"></span><span class="g4-cinema-name" data-cinema-name hidden></span></figure>`;
-  const demoControls = '<button type="button" class="g4-photo-demo-btn" data-photo-demo>▶ 会話アニメを見る</button> <button type="button" data-photo-demo-echo hidden>▶ 答えを聞いてまねする</button><p class="g4-photo-demo-caption" data-photo-demo-caption role="status"></p>';
+  const demoTitle = '写真のひとコマ';
+  const demoControls = '<button type="button" class="g4-photo-demo-btn" data-photo-demo data-demo-state="idle" aria-label="'+demoTitle+'を再生（音声付き・約5秒）">'+
+    '<span class="g4-demo-medallion" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path class="g4-demo-play" d="M9 5.75a.8.8 0 0 1 1.2-.69l10 6.25a.8.8 0 0 1 0 1.38l-10 6.25a.8.8 0 0 1-1.2-.69Z"/><rect class="g4-demo-stop" x="7" y="7" width="10" height="10" rx="2"/></svg></span>'+
+    '<span class="g4-demo-copy" aria-hidden="true"><strong>'+demoTitle+'</strong><small data-demo-note>小音と友だち ・ 約5秒</small></span>'+
+    '<span class="g4-demo-line" aria-hidden="true">'+waveform+'</span></button>'+
+    '<button type="button" data-photo-demo-echo hidden>▶ 答えを聞いてまねする</button><p class="g4-photo-demo-caption" data-photo-demo-caption role="status"></p>';
   function mountDemo(root){
     if(!root)return;
     const stage=el(root,'.g4-photo-cinema'),button=el(root,'[data-photo-demo]'),caption=el(root,'[data-photo-demo-caption]'),name=el(root,'[data-cinema-name]');
     const narrator=window.KP_COURSE_NARRATION,echo=el(root,'[data-photo-demo-echo]');
     let generation=0,playing=false,timer;
-    const ready=()=>{playing=false;button.textContent='▶ 会話アニメをもう一度見る';};
+    const setDemoState=(state,replay=false)=>{
+      button.dataset.demoState=state;
+      const note=el(button,'[data-demo-note]');
+      const playing=state==='playing',loading=state==='loading';
+      button.setAttribute('aria-label',playing?'再生を止める':loading?'音声の準備を取り消す':demoTitle+(replay?'をもう一度再生':'を再生（音声付き・約5秒）'));
+      note.textContent=loading?'音声を準備中…':replay?'もう一度 ・ 約5秒':'小音と友だち ・ 約5秒';
+    };
+    const ready=()=>{playing=false;setDemoState('idle',true);};
     const reset=()=>{stage.dataset.photoShot='poster';name.hidden=true;};
     button.addEventListener('click',()=>{
       if(playing){generation++;clearTimeout(timer);narrator.stop();reset();caption.textContent='';ready();return;}
       const run=++generation,current=()=>generation===run&&stage.isConnected;
-      playing=true;echo.hidden=true;button.textContent='■ 停止';caption.textContent='音声を準備しています…';name.hidden=true;
+      playing=true;echo.hidden=true;setDemoState('loading');caption.textContent='音声を準備しています…';name.hidden=true;
       stage.dataset.photoShot='loading';
       narrator.play([lineA,lineB],{
         rate:.9,
         onStart(){if(!current())return;
+          setDemoState('playing');
           stage.dataset.photoShot='question';name.hidden=false;name.textContent='小音';
           caption.textContent='小音：'+lineA;
           // 1.704s first clip + fixed .012/.09 second narrator spacing.
