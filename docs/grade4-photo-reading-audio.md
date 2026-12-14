@@ -11,3 +11,9 @@ The Grade 4 Lesson 2 listening and pinyin buttons use standalone MP3s, started d
 | 旁边 | `grade4-01-1.bin` (28212, 6164) | `grade4-photo-listen-pangbian-301.773.mp3` (+3 dB) |
 | 雨伞在椅子旁边。 | `pre4-extra-05-2.bin` (19648, 9524) | `grade4-photo-listen-umbrella-301.773.mp3` (+8 dB) |
 | 我的手表在照片旁边，地图在电脑下面。 | `pre4-extra-05-2.bin` (231856, 22364) | `grade4-photo-listen-watch-301.773.mp3` (unchanged MP3 payload) |
+
+## Consolidated photo route (301.774)
+
+The original ten scorable question keys are preserved. Four distinct transfer items are interleaved (spoken response, two-location listening, designated word order position, and a contextual reading blank). These items can be reviewed but do not affect the 8/10 unlock score. Other routes retain their previous queue.
+
+The two scenario MP3s reuse `pre4-extra-03-2-0.bin`: the post office prompt (69184, 11852) and the school and shop prompts (96920, 16076 and 134352, 17804). The latter two are joined with a 0.42 s gap. Gain is +9 dB (post) and +7 dB (map), without changing tempo.
