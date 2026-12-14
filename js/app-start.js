@@ -1885,7 +1885,13 @@ try {
   var recoveryUserId = null;
   var incomingHash = new URLSearchParams(window.location.hash.slice(1));
   var incomingQuery = new URLSearchParams(window.location.search);
-  var recoveryLinkOpened = incomingHash.get('type') === 'recovery' && incomingHash.has('access_token');
+  var resetRoute = incomingQuery.get('reset-password') === '1';
+  var resetRequest = resetRoute;
+  var returnType = incomingHash.get('type') || incomingQuery.get('type');
+  var recoveryLinkOpened = returnType === 'recovery' || (resetRoute && !returnType);
+  var incomingRecoveryToken = recoveryLinkOpened ? (incomingHash.get('access_token') || incomingQuery.get('access_token')) : null;
+  var incomingRecoveryCode = recoveryLinkOpened && (incomingQuery.has('code') || incomingHash.has('code'));
+  var tryingRecovery = Boolean(incomingRecoveryToken || incomingRecoveryCode);
   var emailLinkExpired = [incomingHash, incomingQuery].some(function (p) { return p.get('error_code') === 'otp_expired'; });
   var expiredLinkMessage = 'メールのリンクは期限切れか、すでに使用されています。パスワード再設定メールをもう一度送信してください。';
 
@@ -1899,7 +1905,7 @@ try {
         if (!configured()) return null;
         var module = await import('https://esm.sh/@supabase/supabase-js@2');
         client = module.createClient(config.url, config.publishableKey, {
-          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' }
         });
         return client;
       })();
@@ -2066,7 +2072,12 @@ try {
         if (dialog && dialog.open) dialog.close();
         setStatus('ログインしました。', 'success');
       } catch (error) {
-        setStatus(friendlyError(error), 'error');
+        if (activeTab === 'signup' && (['user_already_exists','email_exists'].includes(error?.code) || /already registered/i.test(String(error?.message)))) {
+          activeTab = 'signin';
+          resetRequest = true;
+          renderResetRequest(email);
+          setStatus('同じメールアドレスでパスワードの再設定ができます。', 'info');
+        } else setStatus(friendlyError(error), 'error');
       } finally {
         submit.disabled = false;
       }
@@ -2074,23 +2085,11 @@ try {
     content.append(form);
     var reset = el('button', 'kp-account-link kp-account-reset', 'パスワードを忘れた場合');
     reset.type = 'button';
-    reset.addEventListener('click', async function () {
-      var email = form.elements.email.value.trim();
-      if (!email || form.elements.email.validity.typeMismatch) { setStatus('先にメールアドレスを正しく入力してください。', 'error'); return; }
-      reset.disabled = true;
-      setStatus('再設定メールを送信しています…');
-      try {
-        var c = await getClient();
-        if (!c) throw new Error('cloud_not_configured');
-        var result = await c.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
-        if (result.error) throw result.error;
-        setStatus('メールを送信しました。最新のメールにあるリンクから、新しいパスワードを設定してください。', 'success');
-      } catch (error) {
-        setStatus(error && (error.status === 429 || error.code === 'over_email_send_rate_limit') ?
-          '送信回数の上限に達しました。少し待ってから、もう一度お試しください。' : friendlyError(error), 'error');
-      } finally { reset.disabled = false; }
+    reset.addEventListener('click', function () {
+      resetRequest = true;
+      renderResetRequest(form.elements.email.value.trim());
     });
-    content.append(reset);
+    form.insertBefore(reset, status);
     if (!configured()) {
       setStatus('SupabaseのProject URLと公開用キーを設定すると利用できます。', 'error');
     }
@@ -2303,6 +2302,65 @@ try {
     }
   };
 
+  function renderResetRequest(previousEmail) {
+    ++renderVersion;
+    content.after(status);
+    setStatus('');
+    clear(content);
+    document.getElementById('kpAccountTitle').textContent = 'パスワードの再設定';
+    var form = el('form', 'kp-account-form kp-account-reset-request');
+    form.append(el('p', 'kp-account-empty', '登録に使ったメールアドレスを入力してください。すでに使っているアドレスで再設定できます。'));
+    var email = input('email', 'email', 'email', 'name@example.com');
+    email.value = previousEmail || '';
+    addLabel(form, 'メールアドレス', email);
+    var send = el('button', 'kp-account-primary', '再設定メールを送る');
+    send.type = 'submit';
+    var back = el('button', 'kp-account-link', 'ログインに戻る');
+    back.type = 'button';
+    back.addEventListener('click', function () {
+      if (resetRoute) {
+        var url = new URL(window.location.href);
+        url.searchParams.delete('reset-password');
+        history.replaceState(null, '', url.pathname + url.search);
+        resetRoute = false;
+      }
+      resetRequest = false;
+      setStatus('');
+      render();
+    });
+    form.append(send, back);
+    content.append(form);
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      if (!email.value.trim() || !email.validity.valid || send.disabled) return;
+      send.disabled = true;
+      setStatus('再設定メールを送信しています…');
+      try {
+        var c = await getClient();
+        if (!c) throw new Error('cloud_not_configured');
+        var redirect = new URL('/?reset-password=1', window.location.origin);
+        var result = await c.auth.resetPasswordForEmail(email.value.trim(), { redirectTo: redirect.href });
+        if (result.error) throw result.error;
+        setStatus('メールが届いたら、最新のメールにあるリンクを開いてください。届かない場合は迷惑メールも確認してください。', 'success');
+      } catch (error) {
+        setStatus(error && (error.status === 429 || error.code === 'over_email_send_rate_limit') ?
+          '送信回数の上限に達しました。少し待ってから、もう一度お試しください。' : friendlyError(error), 'error');
+      } finally { send.disabled = false; }
+    });
+  }
+
+  function openVerifiedRecovery(session) {
+    if (!session?.user?.id || !tryingRecovery || recoveryUserId) return false;
+    tryingRecovery = false;
+    incomingRecoveryToken = null;
+    recoveryUserId = session.user.id;
+    updateSessionUser(session);
+    setStatus('');
+    render();
+    if (!dialog.open) dialog.showModal();
+    return true;
+  }
+
   function renderRecovery() {
     var expectedUserId = recoveryUserId;
     ++renderVersion;
@@ -2348,6 +2406,10 @@ try {
         if (result.error) throw result.error;
         password.value = confirmation.value = '';
         recoveryUserId = null;
+        resetRequest = resetRoute = false;
+        var url = new URL(window.location.href);
+        url.searchParams.delete('reset-password');
+        history.replaceState(null, '', url.pathname + url.search);
         render();
         setStatus('');
         var notice = el('p', 'kp-account-empty kp-account-recovery-success', 'パスワードを変更しました。このまま学習を続けられます。');
@@ -2363,6 +2425,7 @@ try {
     var isRecovery = recoveryUserId && recoveryUserId === currentUser?.id;
     document.getElementById('kpAccountTitle').textContent = isRecovery ? 'パスワードの再設定' : '学習記録';
     if (isRecovery) renderRecovery();
+    else if (resetRequest) renderResetRequest();
     else if (currentUser) renderAccount();
     else renderAuth();
   }
@@ -2376,33 +2439,31 @@ try {
         c.auth.onAuthStateChange(function (event, session) {
           var wasRecovery = recoveryUserId;
           if (wasRecovery && session?.user?.id !== wasRecovery) recoveryUserId = null;
-          var openRecovery = event === 'PASSWORD_RECOVERY' && recoveryLinkOpened && session?.user?.id;
-          if (openRecovery) {
-            recoveryLinkOpened = false;
-            recoveryUserId = session.user.id;
-          }
-          updateSessionUser(session);
-          if (openRecovery) {
-            setStatus('');
-            render();
-            if (!dialog.open) dialog.showModal();
-          }
+          if (event !== 'PASSWORD_RECOVERY' || !openVerifiedRecovery(session)) updateSessionUser(session);
           if (wasRecovery && !recoveryUserId && dialog.open) setStatus(expiredLinkMessage, 'error');
           window.dispatchEvent(new CustomEvent('kp-auth-state-changed', { detail: { user: currentUser } }));
           if (trigger) trigger.textContent = currentUser ? '学習記録を開く' : 'ログインして学習記録を見る';
         });
-        c.auth.getSession().then(function (result) {
-          if (!recoveryUserId) updateSessionUser(result.data && result.data.session);
+        return c.auth.getSession().then(async function (result) {
+          var session = result.data?.session;
+          if (!recoveryUserId) updateSessionUser(session);
           if (currentUser && trigger) trigger.textContent = '学習記録を開く';
-          if (emailLinkExpired || (result.error && recoveryLinkOpened)) {
+          // Confirm the URL session even if an SDK init notification arrived before subscription.
+          if (!recoveryUserId && session?.access_token && session.access_token === incomingRecoveryToken) {
+            var verified = await c.auth.getUser(incomingRecoveryToken);
+            if (!verified.error && verified.data?.user?.id === session.user?.id) openVerifiedRecovery(session);
+          }
+          if (!recoveryUserId && (resetRoute || emailLinkExpired || tryingRecovery)) {
+            resetRequest = true;
             render();
             if (!dialog.open) dialog.showModal();
-            setStatus(expiredLinkMessage, 'error');
+            if (emailLinkExpired || tryingRecovery) setStatus(expiredLinkMessage, 'error');
           }
         });
       }).catch(function () {
         if (trigger) trigger.textContent = 'アカウント設定を確認';
-        if (recoveryLinkOpened || emailLinkExpired) {
+        if (resetRoute || tryingRecovery || emailLinkExpired) {
+          resetRequest = true;
           render();
           if (!dialog.open) dialog.showModal();
           setStatus('通信できませんでした。接続を確認してから、もう一度リンクを開いてください。', 'error');
