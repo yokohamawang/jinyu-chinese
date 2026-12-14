@@ -1,7 +1,6 @@
 (function () {
   'use strict';
   const el = (root, sel) => root.querySelector(sel);
-  const lineA = '你姐姐在哪儿？';
   const lineB = '老师旁边那个戴眼镜的人就是她。';
   const scene = './games/exam-support/grade4-first/photo-student-301.764.webp';
   const bars = [7,13,9,19,12,24,15,8,18,24,13,19,26,16,10,20,29,17,11,23,16,28,20,11,17,8,19,13,23,16,10,15,7,13,8];
@@ -14,11 +13,11 @@
     </div>
     <h2 id="g4photo-heading">写真の中のお姉さんを探そう</h2>
         <section data-photo-panel="1">
-      <h3 tabindex="-1">1　音を聞いて、手がかりを選ぶ</h3>
+      <h3 tabindex="-1">1　返事を聞いて、目印を選ぶ</h3>
       <a class="g4-photo-reference" href="#g4-lesson-photo">写真を見返す</a>
-      <button type="button" class="g4-photo-audio" data-photo="listen" data-audio-state="idle" aria-label="手がかりを聞く">
+      <button type="button" class="g4-photo-audio" data-photo="listen" data-audio-state="idle" aria-label="返事だけ聞く">
         <span class="g4-photo-audio-icon" aria-hidden="true">▶</span>
-        <span class="g4-photo-audio-label" aria-hidden="true">手がかりを聞く</span>
+        <span class="g4-photo-audio-label" aria-hidden="true">返事だけ聞く</span>
         ${waveform}
       </button>
       <p class="g4-photo-audio-error" data-photo-audio-error role="status"></p>
@@ -76,7 +75,7 @@
     function audioState(state) {
       const playing = state === 'playing';
       const loading = state === 'loading';
-      const label = playing ? '再生を止める' : loading ? '音声を準備中・タップで取り消す' : played ? 'もう一度聞く' : '手がかりを聞く';
+      const label = playing ? '再生を止める' : loading ? '音声を準備中・タップで取り消す' : played ? '返事をもう一度聞く' : '返事だけ聞く';
       listen.dataset.audioState = state;
       listen.setAttribute('aria-label',label);
       el(listen,'.g4-photo-audio-label').textContent = loading ? '音声を準備中…' : label;
@@ -96,7 +95,7 @@
       const stillCurrent = () => run === audioRun && listen.isConnected;
       audioError.textContent = '';
       audioState('loading');
-      narrator.play([lineA,lineB],{
+      narrator.play(lineB,{
         rate:.9,
         onStart(){ if (stillCurrent()) { played = true; audioState('playing'); } },
         onEnd(){ if (stillCurrent()) audioState('idle'); },
