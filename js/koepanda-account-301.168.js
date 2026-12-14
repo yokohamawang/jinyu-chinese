@@ -13,6 +13,12 @@
   var content;
   var status;
   var renderVersion = 0;
+  var recoveryUserId = null;
+  var incomingHash = new URLSearchParams(window.location.hash.slice(1));
+  var incomingQuery = new URLSearchParams(window.location.search);
+  var recoveryLinkOpened = incomingHash.get('type') === 'recovery' && incomingHash.has('access_token');
+  var emailLinkExpired = [incomingHash, incomingQuery].some(function (p) { return p.get('error_code') === 'otp_expired'; });
+  var expiredLinkMessage = 'メールのリンクは期限切れか、すでに使用されています。パスワード再設定メールをもう一度送信してください。';
 
   function configured() {
     return Boolean(config.url && config.publishableKey);
@@ -201,14 +207,19 @@
     reset.type = 'button';
     reset.addEventListener('click', async function () {
       var email = form.elements.email.value.trim();
-      if (!email) { setStatus('先にメールアドレスを入力してください。', 'error'); return; }
+      if (!email || form.elements.email.validity.typeMismatch) { setStatus('先にメールアドレスを正しく入力してください。', 'error'); return; }
+      reset.disabled = true;
       setStatus('再設定メールを送信しています…');
       try {
         var c = await getClient();
+        if (!c) throw new Error('cloud_not_configured');
         var result = await c.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
         if (result.error) throw result.error;
-        setStatus('パスワード再設定メールを送信しました。', 'success');
-      } catch (error) { setStatus(friendlyError(error), 'error'); }
+        setStatus('メールを送信しました。最新のメールにあるリンクから、新しいパスワードを設定してください。', 'success');
+      } catch (error) {
+        setStatus(error && (error.status === 429 || error.code === 'over_email_send_rate_limit') ?
+          '送信回数の上限に達しました。少し待ってから、もう一度お試しください。' : friendlyError(error), 'error');
+      } finally { reset.disabled = false; }
     });
     content.append(reset);
     if (!configured()) {
@@ -423,8 +434,67 @@
     }
   };
 
+  function renderRecovery() {
+    var expectedUserId = recoveryUserId;
+    ++renderVersion;
+    content.after(status);
+    clear(content);
+    var form = el('form', 'kp-account-form kp-account-recovery');
+    form.noValidate = true;
+    form.append(el('p', 'kp-account-empty', '新しいパスワードを2回入力してください。学習記録やシールはそのまま使えます。'));
+    var password = input('password', 'new_password', 'new-password');
+    var confirmation = input('password', 'confirm_password', 'new-password');
+    addLabel(form, '新しいパスワード（8文字以上）', password);
+    addLabel(form, '新しいパスワード（確認）', confirmation);
+    var save = el('button', 'kp-account-primary', '新しいパスワードを保存');
+    save.type = 'submit';
+    form.append(save);
+    content.append(form);
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      if (save.disabled || !expectedUserId || expectedUserId !== recoveryUserId) return;
+      if (password.value.length < 8) {
+        setStatus('パスワードは8文字以上で入力してください。', 'error');
+        password.focus();
+        return;
+      }
+      if (password.value !== confirmation.value) {
+        setStatus('2回入力したパスワードが一致していません。', 'error');
+        confirmation.focus();
+        return;
+      }
+      var newPassword = password.value;
+      save.disabled = true;
+      setStatus('新しいパスワードを保存しています…');
+      try {
+        var c = await getClient();
+        var authState = await c.auth.getSession();
+        if (authState.error || authState.data.session?.user?.id !== expectedUserId || recoveryUserId !== expectedUserId) {
+          recoveryUserId = null;
+          render();
+          setStatus(expiredLinkMessage, 'error');
+          return;
+        }
+        var result = await c.auth.updateUser({ password: newPassword });
+        if (result.error) throw result.error;
+        password.value = confirmation.value = '';
+        recoveryUserId = null;
+        render();
+        setStatus('');
+        var notice = el('p', 'kp-account-empty kp-account-recovery-success', 'パスワードを変更しました。このまま学習を続けられます。');
+        notice.setAttribute('role', 'status');
+        content.prepend(notice);
+      } catch (error) {
+        setStatus(error?.code === 'same_password' ? '以前と異なるパスワードを入力してください。' : friendlyError(error), 'error');
+      } finally { save.disabled = false; }
+    });
+  }
+
   function render() {
-    if (currentUser) renderAccount();
+    var isRecovery = recoveryUserId && recoveryUserId === currentUser?.id;
+    document.getElementById('kpAccountTitle').textContent = isRecovery ? 'パスワードの再設定' : '学習記録';
+    if (isRecovery) renderRecovery();
+    else if (currentUser) renderAccount();
     else renderAuth();
   }
 
@@ -434,17 +504,40 @@
     if (configured()) {
       getClient().then(function (c) {
         if (!c) return;
-        c.auth.getSession().then(function (result) {
-          updateSessionUser(result.data && result.data.session);
-          if (currentUser && trigger) trigger.textContent = '学習記録を開く';
-        });
-        c.auth.onAuthStateChange(function (_event, session) {
+        c.auth.onAuthStateChange(function (event, session) {
+          var wasRecovery = recoveryUserId;
+          if (wasRecovery && session?.user?.id !== wasRecovery) recoveryUserId = null;
+          var openRecovery = event === 'PASSWORD_RECOVERY' && recoveryLinkOpened && session?.user?.id;
+          if (openRecovery) {
+            recoveryLinkOpened = false;
+            recoveryUserId = session.user.id;
+          }
           updateSessionUser(session);
+          if (openRecovery) {
+            setStatus('');
+            render();
+            if (!dialog.open) dialog.showModal();
+          }
+          if (wasRecovery && !recoveryUserId && dialog.open) setStatus(expiredLinkMessage, 'error');
           window.dispatchEvent(new CustomEvent('kp-auth-state-changed', { detail: { user: currentUser } }));
           if (trigger) trigger.textContent = currentUser ? '学習記録を開く' : 'ログインして学習記録を見る';
         });
+        c.auth.getSession().then(function (result) {
+          if (!recoveryUserId) updateSessionUser(result.data && result.data.session);
+          if (currentUser && trigger) trigger.textContent = '学習記録を開く';
+          if (emailLinkExpired || (result.error && recoveryLinkOpened)) {
+            render();
+            if (!dialog.open) dialog.showModal();
+            setStatus(expiredLinkMessage, 'error');
+          }
+        });
       }).catch(function () {
         if (trigger) trigger.textContent = 'アカウント設定を確認';
+        if (recoveryLinkOpened || emailLinkExpired) {
+          render();
+          if (!dialog.open) dialog.showModal();
+          setStatus('通信できませんでした。接続を確認してから、もう一度リンクを開いてください。', 'error');
+        }
       });
     }
   }
