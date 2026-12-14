@@ -58,15 +58,47 @@ window.KP_PRE4_LOOKUP.mount(main,()=>dictionary,lesson===1?{
    return ()=>window.KP_COURSE_NARRATION.stop();
  }
 }:{});
- window.addEventListener('message',event=>{
- if(event.origin!==location.origin||event.data?.type!=='kp-first-lesson-size')return;
+ function workshopStatus(frame,state){
+ const status=main.querySelector('[data-photo-char-status]');
+ if(!status||!frame.isConnected)return;
+ status.replaceChildren();
+ if(state==='ready'){frame.dataset.ready='1';return;}
+ status.textContent=state==='error'?'漢字工房を開けませんでした。':'読み込みに時間がかかっています。';
+ const retry=document.createElement('button');retry.type='button';retry.textContent='再読み込み';
+ retry.onclick=()=>openPhotoWorkshop(frame.dataset.char,true);
+ status.append(' ',retry);
+}
+function openPhotoWorkshop(char,retry=false){
+ if(!['戴','镜','旁','边'].includes(char))return;
+ const pad=main.querySelector('[data-photo-char-pad]'),status=main.querySelector('[data-photo-char-status]');
+ if(!pad||!status)return;
+ const current=pad.querySelector('iframe');
+ if(current?.dataset.char===char&&!retry)return;
+ pad.parentElement.querySelectorAll('.g4-lesson-char-choices button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.act==='photo-char-'+char)));
+ status.textContent='漢字工房を開いています…';
+ const frame=document.createElement('iframe');
+ frame.className='g4-workshop-frame';frame.dataset.char=char;
+ frame.title=char+'の漢字工房';
+ frame.src='./games/hanzi-station/workshop/index.html?practice='+encodeURIComponent(char)+'&v=301.772';
+ pad.replaceChildren(frame);
+ setTimeout(()=>{
+  if(frame.dataset.ready!=='1'&&!frame.dataset.error)workshopStatus(frame,'slow');
+ },8500);
+}
+window.addEventListener('message',event=>{
+ if(event.origin!==location.origin)return;
  const frame=main.querySelector('[data-photo-char-pad] iframe');
  if(!frame||event.source!==frame.contentWindow)return;
- const height=event.data.height;
- if(Number.isFinite(height)&&height>=200&&height<=1600){
-  frame.dataset.ready='1';delete frame.dataset.failed;frame.hidden=false;
-  frame.style.height=Math.ceil(height+3)+'px';
-  main.querySelector('[data-photo-char-status]').textContent='';
+ const {type,height,char}=event.data||{};
+ if(type==='kp-first-lesson-size'){
+  if(Number.isFinite(height)&&height>=200&&height<=1600)frame.style.height=Math.ceil(height+3)+'px';
+ }else if(char===frame.dataset.char){
+  if(type==='kp-g4-workshop-ready'){
+   if(Number.isFinite(height)&&height>=200&&height<=1600)frame.style.height=Math.ceil(height+3)+'px';
+   workshopStatus(frame,'ready');
+  }else if(type==='kp-g4-workshop-error'){
+   frame.dataset.error='1';workshopStatus(frame,'error');
+  }
  }
 });
 function photoLessonLine(zh,ja,n){
@@ -433,7 +465,7 @@ function question(){
  }
  currentOptions=q.choices?mix(q.choices):[];
  const input=q.word?'<div id="g4write"></div>':currentOptions.length?'<div class="choices'+(q.compactPinyin?' g4-py-choices':'')+'">'+currentOptions.map((v,j)=>button(q.audioChoices?'選択肢 '+(j+1):v,'pick'+j)).join('')+'</div>':'<textarea aria-label="中国語の答え" lang="zh" id="response"></textarea>'+button(q.model?'解答例と見比べる':'答え合わせ','check',true);
- show(card('<small>'+escape(q.label||types[Number(queue[position].split(':')[2])])+' · '+(position+1)+' / '+queue.length+(baseTotal&&!reviewing&&position>=baseTotal?' · おさらい':'')+'</small><h2>'+escape(q.prompt)+'</h2>'+(q.body||'')+(q.audio?button('▶ 聞く','listen'):'')+(q.readAloud?button('▶ 本文を聞く','read-passage')+'<span class="g4-read-credit">合成音声</span><p class="g4-read-status" role="status"></p>':'')+input+'<div id="feedback" aria-live="polite"></div>'));
+ show(card('<small>'+escape(q.label||types[Number(queue[position].split(':')[2])])+' · '+(position+1)+' / '+queue.length+(baseTotal&&!reviewing&&position>=baseTotal?' · おさらい':'')+'</small><h2>'+escape(q.prompt)+'</h2>'+(q.body||'')+(q.audio?button('▶ 聞く','listen'):'')+(q.readAloud?button('▶ 本文を聞く','read-passage')+'<p class="g4-read-status" role="status"></p>':'')+input+'<div id="feedback" aria-live="polite"></div>'));
  lessonReadingControls(main);
  if(q.handwrite)window.KP_GRADE4_INK?.mount(main.querySelector('#response'));
  if(q.word)window.KP_HANDWRITE(main.querySelector('#g4write'),q.word,ok=>grade(ok));
@@ -524,26 +556,7 @@ main.addEventListener('click',e=>{
    return;
  }
  if(lesson===1&&action.startsWith('photo-char-')){
-  const char=action.slice(11);
-  if(!['戴','镜','旁','边'].includes(char))return;
-  const pad=main.querySelector('[data-photo-char-pad]'),status=main.querySelector('[data-photo-char-status]');
-  if(!pad||!status)return;
-  const choices=pad.parentElement.querySelectorAll('.g4-lesson-char-choices button');
-  choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.act===action)));
-  const current=pad.querySelector('iframe');
-  if(current?.dataset.char===char&&current.dataset.failed!=='1')return;
-  status.textContent='漢字工房を開いています…';
-  const frame=document.createElement('iframe');
-  frame.className='g4-workshop-frame';frame.dataset.char=char;
-  frame.title=char+'の漢字工房';
-  frame.src='./games/hanzi-station/workshop/index.html?practice='+encodeURIComponent(char)+'&v=301.771';
-  pad.replaceChildren(frame);
-  setTimeout(()=>{
-   if(!frame.isConnected||frame.dataset.ready==='1')return;
-   frame.dataset.failed='1';frame.hidden=true;
-   status.textContent='漢字工房を開けませんでした。もう一度、同じ漢字をタップしてください。';
-  },8500);
-  return;
+  openPhotoWorkshop(action.slice(11));return;
  }
  if(action==='practice-line-audio'){
   const b=e.target.closest('[data-act]'),status=b.nextElementSibling;

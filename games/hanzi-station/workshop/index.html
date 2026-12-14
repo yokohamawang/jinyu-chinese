@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101a27"><meta name="description" content="音を聞き、筆順をたどり、自分の字で三枚の看板を修復する KoePanda の体験版。"><title>漢字工房 | KoePanda</title><link rel="stylesheet" href="workshop.css?v=301.771"><script type="module" src="workshop.mjs?v=301.771"></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101a27"><meta name="description" content="音を聞き、筆順をたどり、自分の字で三枚の看板を修復する KoePanda の体験版。"><title>漢字工房 | KoePanda</title><link rel="stylesheet" href="workshop.css?v=301.771"><script type="module" src="workshop.mjs?v=301.772"></script></head>
 <body><main id="app" data-phase="lobby">
 <header><div class="brand"><span class="monogram" aria-hidden="true">工</span><div><span class="caps">KOEPANDA</span><b>漢字工房</b></div></div><button id="quit" class="quiet" hidden>工房に戻る</button><span id="edition" class="caps">試作一号</span></header>
+<p id="practice-load" role="status" hidden>筆順を読み込んでいます…</p>
 <section id="lobby" aria-labelledby="workshop-title">
  <div class="front"><div class="beam"></div><div class="front-copy"><div class="caps gold-label">あいさつの看板</div><h1 id="workshop-title">看板に、<br>ことばを灯そう。</h1><p>音を手がかりに、三枚の看板を直そう。<br>最後に刻むのは、あなたが書いた字。</p></div><div class="front-signs" aria-hidden="true"><span lang="zh-Hans">你</span><span lang="zh-Hans">好</span><span lang="zh-Hans">谢</span></div></div>
  <button id="start" class="primary">工房に入る</button><p class="fine">時間制限なし</p>

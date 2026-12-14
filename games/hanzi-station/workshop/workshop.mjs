@@ -192,14 +192,23 @@ if(embedded){
   document.documentElement.classList.add('g4-workshop-practice');
   document.title=practiceChar+'の漢字工房 | KoePanda';
   $('#lobby').hidden=true;
-  const {bank:practiceBank}=await import('./bank-grade4-photo.mjs?v=301.771');
-  bank=practiceBank;
-  chars=[{char:practiceChar}];
-  $('#practice-modes').hidden=false;
-  all('#practice-modes button').forEach(b=>b.onclick=()=>{if(phase!==b.dataset.mode&&!draw)beginWrite(b.dataset.mode);});
-  $('#practice-reset').hidden=false;
-  $('#practice-reset').onclick=()=>{if(!draw)beginWrite(phase);};
-  start();
+  const sendPractice=(type)=>parent.postMessage({type,char:practiceChar,height:Math.ceil(app.getBoundingClientRect().height)},location.origin);
+  const notice=$('#practice-load');
+  notice.hidden=false;
+  import('./bank-grade4-photo.mjs?v=301.771').then(({bank:practiceBank})=>{
+   bank=practiceBank;
+   chars=[{char:practiceChar}];
+   $('#practice-modes').hidden=false;
+   all('#practice-modes button').forEach(b=>b.onclick=()=>{if(phase!==b.dataset.mode&&!draw)beginWrite(b.dataset.mode);});
+   $('#practice-reset').hidden=false;
+   $('#practice-reset').onclick=()=>{if(!draw)beginWrite(phase);};
+   start();
+   notice.hidden=true;
+   sendPractice('kp-g4-workshop-ready');
+  }).catch(()=>{
+   notice.textContent='筆順を読み込めませんでした。下の「再読み込み」でもう一度お試しください。';
+   sendPractice('kp-g4-workshop-error');
+  });
  }else if(custom){
   $('#lobby').hidden=true;
   addEventListener('message',e=>{
@@ -216,7 +225,8 @@ if(embedded){
   parent.postMessage({type:'kp687-deck-request',view:'workshop',lessonId:requested},location.origin);
  }else start();
  const measure=()=>window.parent.postMessage({type:'kp-first-lesson-size',height:Math.ceil(app.getBoundingClientRect().height)},location.origin);
- new ResizeObserver(measure).observe(app);
+ if(typeof ResizeObserver==='function')new ResizeObserver(measure).observe(app);
+ measure();
  // The parent shows the original quiz entry when all three verified stages are ready.
  if(fourth){document.title='见の駅の漢字工房 | KoePanda';$('.gold-label').textContent='船着き場の看板';all('.front-signs span').forEach((el,i)=>el.textContent=chars[i].char);}
  else if(third){document.title='对・起・再の漢字工房 | KoePanda';$('.gold-label').textContent='広場の看板';all('.front-signs span').forEach((el,i)=>el.textContent=chars[i].char);}

@@ -147,7 +147,6 @@
 .g4-photo-study .g4-photo-passage p{margin:.25rem 0;line-height:1.55}
 .g4-transfer-reading .g4-cn{font-size:clamp(1.05rem,4.45vw,1.28rem);line-height:1.52;line-break:strict;margin:.42rem 0}
 .g4-transfer-reading .jp:empty,.g4-read-status:empty{display:none}
-.g4-read-credit{font-size:.75rem;color:#526963;margin-inline-start:.5rem}
 .g4-read-status{font-size:.85rem;color:#854830}
 .g4-py-example{display:flex;flex-wrap:wrap;align-items:baseline;gap:.55rem .9rem;margin:.65rem 0;padding:.6rem .8rem;border-radius:14px;background:#edf5ef;color:#1c453d;font-size:1.45rem;font-weight:800}
 .g4-py-example b{color:#477b73}
@@ -191,4 +190,4 @@
 .g4-lesson-char-choices button:enabled:active{transform:translateY(2px)}
 .g4-workshop-frame{display:block;width:100%;height:405px;border:0;border-radius:14px;background:#142638;margin:.55rem 0}
 
-.g4-workshop-frame[hidden]{display:none!important}
+.g4-lesson-chars [data-photo-char-status] button{min-height:44px;margin:.2rem 0 0 .2rem;font-size:.84rem}
