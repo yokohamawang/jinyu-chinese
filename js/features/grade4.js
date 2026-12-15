@@ -328,7 +328,7 @@ function study(){
  if(photoPart==='study'){
    back.href='?lesson=1';
    window.KP_COURSE_NARRATION.prefetch([a,b]);
-   show(mapHeader('会話とことば','第2課 · 約3分',icons[stage])+
+   show(mapHeader('会話とことば','第2課',icons[stage])+
      '<section class="g4-card g4-photo-learn">'+pilot.picture+dialogue+'</section>'+photoLessonNav());
    pilot.mountDemo(main.querySelector('.g4-photo-learn'));
    return;
@@ -336,7 +336,7 @@ function study(){
  if(photoPart==='hanzi'){
    back.href='?lesson=1';
    const choices=['戴','镜','旁','边'].map((char,i)=>'<button type="button" data-act="photo-char-'+char+'" aria-pressed="false"><strong lang="zh-Hans" >'+g4Ruby(char,['dài','jìng','páng','biān'][i])+'</strong></button>').join('');
-   show(mapHeader('漢字工房','第2課 · 約3〜5分',icons[stage])+
+   show(mapHeader('漢字工房','第2課',icons[stage])+
       '<section class="g4-card g4-lesson-chars g4-workshop-stop"><p>練習したい字を選ぼう。筆順を見て、なぞってから書いてみよう。</p><div class="g4-lesson-char-choices">'+choices+'</div><div data-photo-char-pad></div><p data-photo-char-status role="status"></p></section>'+photoLessonNav());
    return;
  }
@@ -347,12 +347,12 @@ function study(){
    return;
  }
  const records=photoRecords();
- show(mapHeader(title,'第2課 · 1つずつ、5分以内を目安に',icons[stage])+
+ show(mapHeader(title,'第2課',icons[stage])+
  '<section class="g4-card g4-part-menu" aria-label="会話と漢字"><h2>まず学ぶ</h2><ol>'+
- '<li><a href="?lesson=1&amp;part=study"><span class="g4-part-icon" aria-hidden="true">💬</span><span><strong>会話とことば</strong><small>写真を見て、二人の会話を聞こう</small></span><b>約3分</b></a></li>'+
- '<li><a href="?lesson=1&amp;part=hanzi"><span class="g4-part-icon" aria-hidden="true">✍</span><span><strong>漢字工房</strong><small><span lang="zh-Hans">戴</span> ・ <span lang="zh-Hans">镜</span> ・ <span lang="zh-Hans">旁</span> ・ <span lang="zh-Hans">边</span></small></span><b>3〜5分</b></a></li></ol></section>'+
+ '<li><a href="?lesson=1&amp;part=study"><span class="g4-part-icon" aria-hidden="true">💬</span><span><strong>会話とことば</strong><small>写真を見て、二人の会話を聞こう</small></span></a></li>'+
+ '<li><a href="?lesson=1&amp;part=hanzi"><span class="g4-part-icon" aria-hidden="true">✍</span><span><strong>漢字工房</strong><small><span lang="zh-Hans">戴</span> ・ <span lang="zh-Hans">镜</span> ・ <span lang="zh-Hans">旁</span> ・ <span lang="zh-Hans">边</span></small></span></a></li></ol></section>'+
  '<section class="g4-card g4-part-menu" aria-label="場面練習"><h2>写真探偵のミッション</h2><p>好きな場面から。区切りごとに終われます。</p><ol>'+
- route.scenes.map((scene,i)=>'<li data-tone="'+scene.tone+'"><a href="?lesson=1&amp;part='+scene.id+'">'+sceneIcon(scene)+'<span><strong>'+escape(scene.name)+'</strong><small>'+escape(scene.cue)+' · '+scene.types.length+'問'+(records[scene.id]?' <span class="g4-part-done">✓ 済</span>':'')+'</small></span><b>'+scene.minutes+'</b></a></li>').join('')+'</ol></section>');
+ route.scenes.map(scene=>'<li data-tone="'+scene.tone+'"><a href="?lesson=1&amp;part='+scene.id+'">'+sceneIcon(scene)+'<span><strong>'+escape(scene.name)+'</strong><small>'+escape(scene.cue)+' · '+scene.types.length+'問'+(records[scene.id]?' <span class="g4-part-done">✓ 済</span>':'')+'</small></span></a></li>').join('')+'</ol></section>');
 }
 function vocabulary(){
  back.href='?stage='+chapterWords;

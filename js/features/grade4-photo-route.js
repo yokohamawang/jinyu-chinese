@@ -1,10 +1,10 @@
 /* Grade 4, lesson 2: one route; the four contextual items do not change unlock scoring. */
 (() => {
  const scenes=[
-  {id:'library',minutes:'3〜5分',name:'図書館で待ち合わせ',tone:'library',cue:'手がかりを集める',types:[0,1,2,3],icon:'<path d="M3 5.5c4-1 6-.5 9 1.5 3-2 5-2.5 9-1.5V19c-4-1-6-.5-9 1.5-3-2-5-2.5-9-1.5zM12 7v13"/>'},
-  {id:'town',minutes:'4〜5分',name:'町で聞き込み',tone:'town',cue:'聞いて場所を特定する',types:[4,16,17,8,10],icon:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zm6-3v15m6-12v15"/>'},
-  {id:'album',minutes:'2〜3分',name:'アルバムに説明をつける',tone:'album',cue:'写真の人物をことばで説明する',types:[9,18],icon:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 17l5-5 4 4 3-3 4 4"/><circle cx="16.5" cy="9" r="1"/>'},
-  {id:'station',minutes:'4〜5分',name:'出かける前のメモ',tone:'album',cue:'場所の手がかりを読んで、一文を書く',types:[11,19,5],icon:'<path d="M6 3h9l3 3v15H6zM9 10h6M9 14h6M9 18h4"/>'}
+  {id:'library',name:'図書館で待ち合わせ',tone:'library',cue:'手がかりを集める',types:[0,1,2,3],icon:'<path d="M3 5.5c4-1 6-.5 9 1.5 3-2 5-2.5 9-1.5V19c-4-1-6-.5-9 1.5-3-2-5-2.5-9-1.5zM12 7v13"/>'},
+  {id:'town',name:'町で聞き込み',tone:'town',cue:'聞いて場所を特定する',types:[4,16,17,8,10],icon:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zm6-3v15m6-12v15"/>'},
+  {id:'album',name:'アルバムに説明をつける',tone:'album',cue:'写真の人物をことばで説明する',types:[9,18],icon:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 17l5-5 4 4 3-3 4 4"/><circle cx="16.5" cy="9" r="1"/>'},
+  {id:'station',name:'出かける前のメモ',tone:'album',cue:'場所の手がかりを読んで、一文を書く',types:[11,19,5],icon:'<path d="M6 3h9l3 3v15H6zM9 10h6M9 14h6M9 18h4"/>'}
  ];
  const additions={
   16:{art:'rain',label:'聞き取り・応答',prompt:'道を聞かれたら、どう答える？',audio:'不好意思，请问邮局在哪儿？',fixedListen:'grade4-photo-scene-post-301.774.mp3',
