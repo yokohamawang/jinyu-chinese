@@ -10,3 +10,4 @@
 .g4-next-promo h2{margin:.2rem 0 .45rem}
 .g4-next-promo .g4-go{width:fit-content}
 @media(min-width:680px){.g4-next-promo{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center}}
+.g4-mission-art.g4-story-wide img{aspect-ratio:2/1;object-fit:cover}

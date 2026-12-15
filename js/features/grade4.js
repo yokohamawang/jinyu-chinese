@@ -308,6 +308,12 @@ function sceneHeader(scene,label){
   '<small class="g4-scene-qno">'+escape(label)+' · '+(position+1)+' / '+queue.length+'</small>';
 }
 const photoFrames={
+ workSisters:{wide:true,file:'work-sisters-301.799.webp',alt:'朝の食卓で、花の髪飾りをつけた姉と、水色のヘアバンドをつけた妹が向かい合う。',cue:'朝ごはんを終えたら、姉妹はそれぞれの職場へ。二人はどこで働いているのかな？'},
+ workPlaces:{wide:true,file:'work-places-301.799.webp',alt:'花の髪飾りの姉は銀行の窓口。水色のヘアバンドの妹は病院で患者と話している。',cue:'姉は銀行の窓口へ。妹は病院で患者を迎えます。'},
+ workBank:{file:'work-bank-301.799.webp',alt:'銀行の窓口で、花の髪飾りのパンダが客を案内している。',cue:'銀行の窓口で働く人が、一日の仕事を紹介します。'},
+ workHospital:{file:'work-hospital-301.799.webp',alt:'水色のヘアバンドのパンダが、病院で来院した客と話している。',cue:'病院に場面が変わりました。どこで働くかをことばにしてみよう。'},
+ workBookshop:{wide:true,file:'work-bookshop-301.799.webp',alt:'水色のヘアバンドの妹が、仕事帰りに本屋で棚から本を取る。',cue:'仕事を終えた妹が立ち寄ったのは、本屋でした。'},
+ memoryLibrary:{wide:true,file:'memory-library-301.799.webp',alt:'図書館の本棚の前で、小音と小林が落ちた本を一緒に拾う。',cue:'二人の出会いは、図書館の本棚の前。'},
  workDawn:{file:'work-dawn-301.798.webp',alt:'朝の町角。小音が地図を広げ、通りを行き交う人を見ている。',cue:'朝の町が動き出した。みんな、どうやって仕事に行くのかな。'},
  workEvening:{file:'work-evening-301.798.webp',alt:'夕暮れの町角。店の明かりのそばで二人が待ち合わせる。',cue:'仕事を終えたら、町で待ち合わせ。次はどこへ行こう。'},
  memoryAlbum:{file:'memory-album-301.798.webp',alt:'小音と友だちがテーブルで古いアルバムを開く。',cue:'アルバムを開くと、二人が初めて会った日の話が始まった。'},
@@ -325,7 +331,7 @@ const photoFrames={
 };
 function photoArt(id){
  const frame=photoFrames[id];if(!frame)return '';
- return '<figure class="g4-mission-art'+(frame.pano?' g4-friend-panorama':'')+'" data-art="'+id+'"><img src="./games/exam-support/grade4-first/'+frame.file+'" width="'+(frame.pano?920:720)+'" height="'+(frame.pano?257:405)+'" alt="'+escape(frame.alt)+'">'+
+ return '<figure class="g4-mission-art'+(frame.pano?' g4-friend-panorama':frame.wide?' g4-story-wide':'')+'" data-art="'+id+'"><img src="./games/exam-support/grade4-first/'+frame.file+'" width="'+(frame.pano?920:frame.wide?840:720)+'" height="'+(frame.pano?257:frame.wide?420:405)+'" alt="'+escape(frame.alt)+'">'+
  '<span class="g4-art-spark" aria-hidden="true">✦</span><figcaption>'+escape(frame.cue)+'</figcaption></figure>';
 }
 const partRecordsKey='koepanda.grade4.lesson'+(lesson+1)+'.parts.v1';

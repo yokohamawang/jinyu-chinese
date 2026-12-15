@@ -8,3 +8,5 @@ Lessons 3 and 4 use the route data and renderer in `grade4-next-lessons.js` and 
 - Leave legacy keys intact for reviews and section challenges. Author fresh item IDs starting at 20 on each newly remodeled lesson; do not reuse an old ID for a new question. Same 8/10 pass threshold; retain the old completed records.
 
 In 301.798 the four scene illustrations are original. Existing course narration is reused for each lesson dialogue, 上班, 认识, the bus listening item and the six-o'clock listening item. The other fixed practice/game clips are generated with the same zh-CN-XiaoxiaoNeural settings (-8% rate). The added writing data is from Hanzi Writer Data 2.0.1 under the Arphic Public License; paths retain the original coordinate system, and median Y coordinates convert to the shared workshop display space.
+
+301.799 covers all story scenes, including the workplace reading. Context art is visible before answering; if a picture would disclose who works in a bank, who went to the bookstore, or where two people met, it appears only on the answer card. Mobile verification should check both states, not just the lesson menu.
