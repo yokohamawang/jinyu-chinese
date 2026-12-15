@@ -297,7 +297,9 @@ function sceneHeader(scene,label){
 const photoFrames={
  library:{file:'mission-library-301.777.webp',alt:'図書館の入口で地図を広げる子と、本を手にした先生。',cue:'約束の相手は、図書館の入口で待っている。'},
  dog:{file:'mission-dog-301.777.webp',alt:'ソファのすぐ隣、敷物の上に座る子犬。',cue:'読書コーナーから、首輪の鈴が聞こえた。'},
+ umbrella:{file:'mission-umbrella-301.780.webp',alt:'木の椅子のすぐ横に、赤い傘がある。',cue:'椅子のすぐそばに、赤い傘が見つかった。'},
  rain:{file:'mission-rain-301.777.webp',alt:'雨の町角で地図を持ち、道を探しているパンダ。',cue:'雨が降り出した。町の人の声を頼りにしよう。'},
+ station:{file:'mission-station-301.780.webp',alt:'緑の服の子は駅の入口。別の子は切符売り場の窓口のそばで、かばんの中を探している。',cue:'もうすぐ出発。入口と切符売り場では、二人が別々の場所にいる。'},
  album:{file:'mission-album-301.777.webp',alt:'入口の前で白い服の子が舞い落ちる葉に手を伸ばしている。',cue:'葉っぱが舞い込んだ一瞬を、アルバムの一枚に。'},
  sister:{file:'photo-student-301.764.webp',alt:'校庭で撮った集合写真。眼鏡をかけた子が並んでいる。',cue:'集合写真の顔をよく見て、もう一枚に説明をつけよう。'}
 };
@@ -447,7 +449,7 @@ function photoTransferQuestion(type){
    choices:['biān','piān','biǎn','biàn'],tip:'páng は上がる第2声、biān は高く平らな第1声。'};
   case 2: return {art:'dog',label:'ことばの意味',prompt:'犬はどこにいる？',body:line('小狗在沙发旁边。',''),
    choices:['ソファのすぐそば','ソファの下','ソファの上','ソファの前'],example:'旁边',tip:'ソファのすぐそば。前・上・下とは区別しましょう。'};
-  case 4: return {art:'rain',label:'聞き取り',prompt:'聞こえた内容に合う案内を選ぼう',audio:'雨伞在椅子旁边。',fixedListen:'grade4-photo-listen-umbrella-301.773.mp3',
+  case 4: return {revealArt:'umbrella',label:'聞き取り',prompt:'聞こえた内容に合う案内を選ぼう',body:'<p class="g4-scene-hint">雨宿りした店で、傘の場所を聞こう。</p>',audio:'雨伞在椅子旁边。',fixedListen:'grade4-photo-listen-umbrella-301.773.mp3',
    choices:['傘は椅子のそば','傘は机のそば','かばんは椅子のそば','傘は椅子の下'],tip:'「雨伞」は傘。「椅子旁边」は椅子のそば。物と場所の両方を聞き取ります。'};
   case 5: return {label:'日文中訳・記述',handwrite:true,prompt:'駅で待っている人を、一文で説明しよう',
    body:'<p>「切符売り場の窓口のそばに立っている人は、私のクラスメートです。」を中国語にしましょう。</p>',
@@ -460,7 +462,7 @@ function photoTransferQuestion(type){
   case 10: return {label:'聞き取り',prompt:'腕時計と地図は、それぞれどこにある？',audio:'我的手表在照片旁边，地图在电脑下面。',fixedListen:'grade4-photo-listen-watch-301.773.mp3',
    choices:['腕時計：写真のそば ／ 地図：パソコンの下','腕時計：パソコンの下 ／ 地図：写真のそば','腕時計：写真の下 ／ 地図：パソコンのそば','腕時計：パソコンのそば ／ 地図：写真の下'],
    tip:'「手表在照片旁边」で腕時計の場所、「地图在电脑下面」で地図の場所が分かります。'};
-  case 11: return {label:'読解',prompt:'窓口のそばにいるのはどちら？',readAloud:'穿绿衣服的人在门口。正在找车票的人在窗口旁边。',
+  case 11: return {art:'station',label:'読解',prompt:'窓口のそばにいるのはどちら？',readAloud:'穿绿衣服的人在门口。正在找车票的人在窗口旁边。',
    body:'<div class="g4-reading g4-transfer-reading"><small>駅の入口で</small>'+line('穿绿衣服的人在门口。','')+line('正在找车票的人在窗口旁边。','')+'</div>',
    choices:['切符を探している人','緑の服を着ている人','どちらも窓口のそば','どちらも入口'],tip:'「窗口旁边」は窓口のそば。「门口」は入口。場所と人物の特徴を結びつけます。'};
   default: return null;
@@ -610,7 +612,7 @@ function grade(ok,selectedIndex){
  const response=q.word||q.model||q.solution||q.choices?.[0]||'';
  const answer=q.compactPinyin?'<span class="g4-py-answer" lang="zh-Hans">'+g4Ruby('旁边','páng biān')+'</span>':
    q.example||!response?'':'<p class="g4-answer-line">'+(q.word||q.model||q.solution||zhChoices(k,q)?markZh(response):escape(response))+'</p>';
- document.querySelector('#feedback').innerHTML='<div class="g4-feedback"><strong>'+(ok?'○ 正解！':'× 不正解 · ここを確認しよう')+'</strong>'+answer+explain(q)+
+ document.querySelector('#feedback').innerHTML='<div class="g4-feedback"><strong>'+(ok?'○ 正解！':'× 不正解 · ここを確認しよう')+'</strong>'+answer+(q.revealArt?photoArt(q.revealArt):'')+explain(q)+
  (q.transcript?'<details><summary>本文を読む</summary>'+line(q.transcript,'')+'</details>':'')+'</div>'+
  button(position+1===queue.length?'結果を見る':'次へ','next',true);
  if(ok)main.querySelector('.g4-mission-art')?.classList.add('is-solved');
