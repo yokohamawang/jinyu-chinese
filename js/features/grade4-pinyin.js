@@ -24,19 +24,30 @@
    for(let i=1;i<chars.length;i++)if(erhua.has(chars[i-1]+chars[i]))result[i]='r';
    return result;
  }
- const read=raw=>explicit.get(raw)||syllables(raw).join(' ');
+ function rubyUnits(raw,provided){
+   const tones=syllables(raw,provided), glyphs=[...raw], units=[];
+   for(let i=0;i<glyphs.length;i++){
+     const pair=glyphs[i]+(glyphs[i+1]||'');
+     if(erhua.has(pair)){
+       const reading=explicit.get(pair)||(tones[i]||'').replace(/r$/,'')+'r';
+       units.push([pair,reading]);i++;
+     }else units.push([glyphs[i],tones[i]]);
+   }
+   return units;
+ }
+ const read=raw=>explicit.get(raw)||rubyUnits(raw).map(([,reading])=>reading).join(' ');
  function rubyFragment(raw,provided){
-   const tones=syllables(raw,provided);
    const frag=document.createDocumentFragment();
-   [...raw].forEach((glyph,i)=>{
-     if(!han.test(glyph)||!tones[i]||tones[i]===glyph){
+   rubyUnits(raw,provided).forEach(([glyph,reading])=>{
+     if(!han.test(glyph)||!reading||reading===glyph){
        const plain=document.createElement('span');plain.dataset.hanzi=glyph;plain.textContent=glyph;frag.append(plain);
        return;
      }
      const ruby=document.createElement('ruby');ruby.className='g4-ruby';ruby.dataset.hanzi=glyph;
+     if(erhua.has(glyph))ruby.classList.add('g4-erhua');
      const base=document.createElement('span');base.className='g4-ruby-hanzi';base.textContent=glyph;
      const rt=document.createElement('rt');rt.className='g4-ruby-pinyin';rt.lang='zh-Latn-pinyin';
-     rt.textContent=tones[i];rt.setAttribute('aria-hidden','true');
+     rt.textContent=reading;rt.setAttribute('aria-hidden','true');
      ruby.append(base,rt);frag.append(ruby);
    });
    return frag;

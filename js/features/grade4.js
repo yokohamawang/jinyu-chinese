@@ -50,7 +50,11 @@ const dictionary=window.KP_PRE4_LOOKUP.words();
 Object.entries(baseGlosses).forEach(([w,g])=>dictionary.set(w,g));
 lessons.forEach(([,word,reading,meaning])=>dictionary.set(word,[reading,meaning]));
 grade4Vocabulary.flat().forEach(([word,reading,meaning])=>dictionary.set(word,[reading,meaning]));
-if(lesson===1)dictionary.set('哪儿',['nǎr','どこ']);
+for(const [term,reading,meaning] of [
+ ['哪儿','nǎr','どこ'],['这儿','zhèr','ここ'],['那儿','nàr','そこ・あそこ'],
+ ['点儿','diǎnr','少し'],['玩儿','wánr','遊ぶ'],['会儿','huìr','しばらく'],
+ ['块儿','kuàir','かけら・まとまり'],['事儿','shìr','こと・用事']
+])if(!dictionary.has(term)||term==='哪儿')dictionary.set(term,[reading,meaning]);
 window.KP_PRE4_LOOKUP.mount(main,()=>dictionary,lesson===1?{
  enhanceDialog:()=>true,
  beforeLookup:()=>window.KP_COURSE_NARRATION.stop(),
@@ -185,7 +189,7 @@ function renderStage(panel,n){
    anchor:lessonId(n*4+i),locked:!progress.unlocked(n,i+1),done:progress.done(n,i+1),href:'?lesson='+(n*4+i),
    icon:['🌱','🍃','🌼','🍀'][i],palette:palettes[n],title:row[0],note:row[1],isLesson:true
  }));
- const supplement=n===0?'./games/exam-support/grade4-first/index.html?v=301.777':'./games/exam-support/grade4-scenes/index.html?chapter='+n+'&v=301.777';
+ const supplement=n===0?'./games/exam-support/grade4-first/index.html?v=301.779':'./games/exam-support/grade4-scenes/index.html?chapter='+n+'&v=301.779';
  const title=window.KP_EXAM_SCENE_TITLES?.grade4[n]||stages[n];
  panel.innerHTML=trailMap('lessons',stages[n]+'のレッスン',stops)+
   `<nav class="pre4-journey-links g4-chapter-tools" aria-label="${escape(stages[n])}の練習">
@@ -787,7 +791,7 @@ else if(challenge>=0){
  queue=[key(challenge*4,7),key(challenge*4,6)];question();
 }else if(params.has('review'))review();
 else if(lesson===0 && params.get('layout')!=='classic'){
- const entry = new URL('./games/exam-support/grade4-friend-lesson/index.html?v=301.777',location.href);
+ const entry = new URL('./games/exam-support/grade4-friend-lesson/index.html?v=301.779',location.href);
  location.replace(entry.href);
 }
 else if(lesson===0 && params.get('layout')==='classic' && params.get('practice')==='1'){
