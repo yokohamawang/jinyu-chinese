@@ -103,25 +103,20 @@ window.addEventListener('message',event=>{
  }
 });
 function photoLessonLine(zh,ja,n){
-  return '<div class="g4-dialogue-line"><div class="g4-dialogue-original"><p class="pre4-lookup-sentence g4-cn" lang="zh-Hans">'+escape(zh)+'</p>'+
+  return '<div class="g4-dialogue-line"><div class="g4-dialogue-original"><p class="pre4-lookup-sentence g4-cn" lang="zh-Hans" data-g4-raw="'+escape(zh)+'">'+g4Ruby(zh)+'</p>'+
    '<button type="button" class="g4-sentence-listen" data-act="sentence-'+n+'" data-sentence-state="idle" aria-label="'+(n===0?'質問':'返事')+'の文を聞く"><span aria-hidden="true">▶</span></button></div><p class="jp">'+escape(ja)+'</p>'+
    '<p class="g4-sentence-status" role="status"></p></div>';
  }
+const g4Ruby=(text,hint)=>window.KP_GRADE4_PINYIN?.rubyHTML(text,hint)??escape(text);
 const markZh=(value,cls='')=>'<span class="'+cls+'" lang="zh-Hans">'+escape(value)+'</span>';
-const g4Known=new Set(['的','在','人','下','上','前','后','左','右','左边','右边','穿白衣服','那儿','哪儿','站着','车票','要','没','了','有','给','把','被','拿','戴眼镜','穿白衣服','小王','小林','小音','中间',
- ...Object.keys(baseGlosses),...lessons.map(row=>row[1]),...grade4Vocabulary.flat().map(row=>row[0])]);
-const simplifiedCue=/[边镜戴吗说话车辆书长钟间关开问买卖这样见听对还没馆电汉语认写题张两几哪从东钱广图门师谁习简动红蓝绿进过给转发级现为却离报经实与变读饭块钥]/u;
-function mixedZh(text,mode='note'){
- const source=String(text??'');
- if(!window.KP_GRADE4_PINYIN)return escape(source);
- if(mode==='answer'&&!/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(source)&&/\p{Script=Han}/u.test(source))return markZh(source);
- return source.split(/(\p{Script=Han}+(?:[，、]\p{Script=Han}+)*)/u).map((part,i)=>{
-   if(i%2===0)return escape(part);
-   if(g4Known.has(part)||simplifiedCue.test(part))return markZh(part,'g4-inline-chinese');
-   return escape(part);
- }).join('');
-}
-const line=(zh,ja)=>'<div><p class="pre4-lookup-sentence g4-cn" lang="zh-Hans">'+escape(zh)+'</p><p class="jp">'+escape(ja)+'</p></div>';
+// Japanese guidance stays a flat line of text. Chinese examples are marked explicitly.
+const grammarParticles={的:'de',得:'de',地:'de',了:'le'};
+const explain=q=>'<p class="g4-explanation" lang="ja">'+escape(q.tip??'')+'</p>'+
+ (q.example?'<div class="g4-explanation-example" lang="zh-Hans">'+escape(q.example)+'</div>':'');
+const zhChoices=(key,q)=>!!q.choiceZh||q.label==='聞き取り・応答'||q.label==='語順・指定位置'||q.label==='読解・文脈'||
+ /^筆記・(文法|声調|文の選択)$/.test(q.label||'')||
+ (!q.audioChoices&&key.split(':').length===3&&Number(key.split(':')[2])===8);
+const line=(zh,ja)=>'<div><p class="pre4-lookup-sentence g4-cn" lang="zh-Hans" data-g4-raw="'+escape(zh)+'">'+g4Ruby(zh)+'</p><p class="jp">'+escape(ja)+'</p></div>';
 const card=body=>'<section class="g4-card">'+body+'</section>';
 const link=(url,title)=>'<a class="g4-go" href="'+url+'">'+title+'</a>';
 let lessonListen=null;
@@ -190,7 +185,7 @@ function renderStage(panel,n){
    anchor:lessonId(n*4+i),locked:!progress.unlocked(n,i+1),done:progress.done(n,i+1),href:'?lesson='+(n*4+i),
    icon:['🌱','🍃','🌼','🍀'][i],palette:palettes[n],title:row[0],note:row[1],isLesson:true
  }));
- const supplement=n===0?'./games/exam-support/grade4-first/index.html?v=301.775':'./games/exam-support/grade4-scenes/index.html?chapter='+n+'&v=301.775';
+ const supplement=n===0?'./games/exam-support/grade4-first/index.html?v=301.777':'./games/exam-support/grade4-scenes/index.html?chapter='+n+'&v=301.777';
  const title=window.KP_EXAM_SCENE_TITLES?.grade4[n]||stages[n];
  panel.innerHTML=trailMap('lessons',stages[n]+'のレッスン',stops)+
   `<nav class="pre4-journey-links g4-chapter-tools" aria-label="${escape(stages[n])}の練習">
@@ -295,14 +290,18 @@ function sceneHeader(scene,label){
   '<div class="g4-scene-meter-stops" aria-hidden="true">'+stops+'</div></div>'+
   '<small class="g4-scene-qno">'+escape(label)+' · '+(position+1)+' / '+queue.length+'</small>';
 }
-const photoArtAlt={
- library:'窓のある図書館で、二人が一冊の本を囲んでいる。',
- town:'町の交差点で、地図を手にしたパンダが道を探している。',
- album:'建物の入口の前に白い服のパンダが立ち、離れた場所に色の違う服の二人がいる。',
- group:'赤い服の子が左に、眼鏡をかけた人が中央に、青い服の子が右に立っている。',
- station:'駅舎の入口と窓口の前に二人が立っている。'
+const photoFrames={
+ library:{file:'mission-library-301.777.webp',alt:'図書館の入口で地図を広げる子と、本を手にした先生。',cue:'約束の相手は、図書館の入口で待っている。'},
+ dog:{file:'mission-dog-301.777.webp',alt:'ソファのすぐ隣、敷物の上に座る子犬。',cue:'読書コーナーから、首輪の鈴が聞こえた。'},
+ rain:{file:'mission-rain-301.777.webp',alt:'雨の町角で地図を持ち、道を探しているパンダ。',cue:'雨が降り出した。町の人の声を頼りにしよう。'},
+ album:{file:'mission-album-301.777.webp',alt:'入口の前で白い服の子が舞い落ちる葉に手を伸ばしている。',cue:'葉っぱが舞い込んだ一瞬を、アルバムの一枚に。'},
+ sister:{file:'photo-student-301.764.webp',alt:'校庭で撮った集合写真。眼鏡をかけた子が並んでいる。',cue:'集合写真の顔をよく見て、もう一枚に説明をつけよう。'}
 };
-const photoArt=id=>'<figure class="g4-mission-art" data-art="'+id+'"><img src="./games/exam-support/grade4-first/mission-'+id+'-301.775.svg" width="600" height="255" alt="'+escape(photoArtAlt[id])+'"><span class="g4-art-spark" aria-hidden="true">✦</span></figure>';
+function photoArt(id){
+ const frame=photoFrames[id];if(!frame)return '';
+ return '<figure class="g4-mission-art" data-art="'+id+'"><img src="./games/exam-support/grade4-first/'+frame.file+'" width="720" height="405" alt="'+escape(frame.alt)+'">'+
+ '<span class="g4-art-spark" aria-hidden="true">✦</span><figcaption>'+escape(frame.cue)+'</figcaption></figure>';
+}
 const partRecordsKey='koepanda.grade4.lesson2.parts.v1';
 let sceneSession=false;
 function photoStorage(){
@@ -320,7 +319,7 @@ function study(){
  const pilot=lesson===1&&window.KP_GRADE4_PHOTO_STUDY;
  const route=window.KP_GRADE4_PHOTO_ROUTE;
  const dialogue=(pilot?pilot.demoControls:button('▶ 会話を聞く','audio'))+(pilot?photoLessonLine(a,ja,0)+photoLessonLine(b,jb,1):line(a,ja)+line(b,jb))+
- '<hr><section id="wordCard"><h2><b lang="zh-Hans" data-g4-native-pinyin>'+escape(word)+'</b> <small class="g4-existing-py" lang="zh-Latn-pinyin">'+escape(py)+'</small></h2><p>'+escape(meaning)+'</p></section><p>'+mixedZh(tip)+'</p>'+button('▶ '+word+'を聞く','word');
+ '<hr><section id="wordCard"><h2><b lang="zh-Hans" >'+g4Ruby(word,py)+'</b></h2><p>'+escape(meaning)+'</p></section><p>'+escape(tip)+'</p>'+button('▶ '+word+'を聞く','word');
  if(!pilot||!route){
    window.KP_COURSE_NARRATION.prefetch([a,b]);
    show(mapHeader(title,'会話を聞いて、気になることばをタップ',icons[stage])+card(dialogue+button('練習へ','start',true)));
@@ -336,7 +335,7 @@ function study(){
  }
  if(photoPart==='hanzi'){
    back.href='?lesson=1';
-   const choices=['戴','镜','旁','边'].map((char,i)=>'<button type="button" data-act="photo-char-'+char+'" aria-pressed="false"><strong lang="zh-Hans" data-g4-native-pinyin>'+char+'</strong><small class="g4-existing-py" lang="zh-Latn-pinyin">'+['dài','jìng','páng','biān'][i]+'</small></button>').join('');
+   const choices=['戴','镜','旁','边'].map((char,i)=>'<button type="button" data-act="photo-char-'+char+'" aria-pressed="false"><strong lang="zh-Hans" >'+g4Ruby(char,['dài','jìng','páng','biān'][i])+'</strong></button>').join('');
    show(mapHeader('漢字工房','第2課 · 約3〜5分',icons[stage])+
       '<section class="g4-card g4-lesson-chars g4-workshop-stop"><p>練習したい字を選ぼう。筆順を見て、なぞってから書いてみよう。</p><div class="g4-lesson-char-choices">'+choices+'</div><div data-photo-char-pad></div><p data-photo-char-status role="status"></p></section>'+photoLessonNav());
    return;
@@ -365,11 +364,10 @@ function vocabulary(){
    const examples=[grade4VocabularyContexts[chapterWords],...grade4SentenceLessons[chapterWords]]
      .filter((example,index)=>index===group);
    return card('<h2>'+markZh(rows[0][0],'g4-inline-chinese')+' 〜 '+markZh(rows.at(-1)[0],'g4-inline-chinese')+'</h2>'+
-     '<dl class="g4-vocab">'+rows.map(([word,reading,meaning],index)=>'<div><dt><b lang="zh-Hans" data-g4-native-pinyin>'+escape(word)+'</b> <small class="g4-existing-py" lang="zh-Latn-pinyin">'+
-       escape(reading)+'</small></dt><dd>'+escape(meaning)+'</dd>'+
+     '<dl class="g4-vocab">'+rows.map(([word,reading,meaning],index)=>'<div><dt><b lang="zh-Hans" >'+g4Ruby(word,reading)+'</b></dt><dd>'+escape(meaning)+'</dd>'+
        button('🔊 '+word,'word-say-'+encodeURIComponent(word))+'<details><summary>例文</summary>'+line(grade4WordExamples[chapterWords][start+index],'')+button('▶ 例文を聞く','say-'+encodeURIComponent(grade4WordExamples[chapterWords][start+index]))+'</details></div>').join('')+'</dl>'+
      examples.map(([word,zh,ja,tip])=>'<div class="g4-reading"><h3>'+markZh(word,'g4-inline-chinese')+' の使い方</h3>'+
-       line(zh,ja)+button('▶ 例文を聞く','say-'+encodeURIComponent(zh))+'<p>'+mixedZh(tip)+'</p></div>').join('')+
+       line(zh,ja)+button('▶ 例文を聞く','say-'+encodeURIComponent(zh))+'<p>'+escape(tip)+'</p></div>').join('')+
      '<div class="g4-vocab-actions">'+labels.map((label,mode)=>button(label,'vocab-'+start+'-'+mode)).join('')+'</div>');
  });
  show(mapHeader('ことばの教室',stages[chapterWords]+' · '+words.length+'語',icons[chapterWords])+groups.join(''));
@@ -422,7 +420,7 @@ function vocabularyExercise(stage,index,mode){
  const peers=[words[(index+3)%words.length],words[(index+8)%words.length],words[(index+13)%words.length]];
  const tip=word+'（'+reading+'）＝ '+meaning;
  if(mode===0)return {label:'語の意味',prompt:'このことばの意味は？',body:'<p class="g4-cn">'+escape(word)+'</p>',choices:[meaning,...peers.map(row=>row[2])],tip};
- if(mode===1)return {label:'聞き取り',prompt:'聞こえたことばを選ぼう',audio:word,choices:[word,...peers.map(row=>row[0])],tip};
+ if(mode===1)return {label:'聞き取り',prompt:'聞こえたことばを選ぼう',audio:word,choiceZh:true,choices:[word,...peers.map(row=>row[0])],tip};
  return {label:'漢字を書く',prompt:'簡体字で書いてみよう',body:'<p>'+escape(reading)+' ／ '+escape(meaning)+'</p>',word,tip};
 }
 function exercise(k){
@@ -436,24 +434,24 @@ function exercise(k){
 // the model conversation. Keep the practice type and saved keys unchanged.
 function photoTransferQuestion(type){
  switch(type){
-  case 0: return {label:'読解',prompt:'地図を持っているのは誰？',readAloud:'小林在图书馆门口等我。小林旁边那个拿着地图的人是小王。拿着书的人是老师。',
+  case 0: return {art:'library',label:'読解',prompt:'地図を持っているのは誰？',readAloud:'小林在图书馆门口等我。小林旁边那个拿着地图的人是小王。拿着书的人是老师。',
    body:'<div class="g4-reading g4-transfer-reading"><small>図書館で待ち合わせ</small>'+
     line('小林在图书馆门口等我。','')+line('小林旁边那个拿着地图的人是小王。','')+line('拿着书的人是老师。','')+'</div>',
    choices:['王さん','林さん','先生','話している人'],tip:'「拿着地图的人」は地図を持っている人。本文では、その人を「小王」と紹介しています。'};
   case 1: return {label:'ピンイン・発音',prompt:'抜けたピンインを選ぼう',compactPinyin:true,fixedListen:'grade4-photo-listen-pangbian-301.773.mp3',
    body:'<div class="g4-py-example"><span lang="zh-Hans">旁边</span><span>páng <b aria-label="空欄">＿＿</b></span></div>',audio:'旁边',
    choices:['biān','piān','biǎn','biàn'],tip:'páng は上がる第2声、biān は高く平らな第1声。'};
-  case 2: return {label:'ことばの意味',prompt:'犬はどこにいる？',body:line('小狗在沙发旁边。',''),
-   choices:['ソファのすぐそば','ソファの下','ソファの上','ソファの前'],tip:'「旁边」はすぐそば。「下」「上」「前」と区別しましょう。'};
-  case 4: return {label:'聞き取り',prompt:'聞こえた内容に合う案内を選ぼう',audio:'雨伞在椅子旁边。',fixedListen:'grade4-photo-listen-umbrella-301.773.mp3',
+  case 2: return {art:'dog',label:'ことばの意味',prompt:'犬はどこにいる？',body:line('小狗在沙发旁边。',''),
+   choices:['ソファのすぐそば','ソファの下','ソファの上','ソファの前'],example:'旁边',tip:'ソファのすぐそば。前・上・下とは区別しましょう。'};
+  case 4: return {art:'rain',label:'聞き取り',prompt:'聞こえた内容に合う案内を選ぼう',audio:'雨伞在椅子旁边。',fixedListen:'grade4-photo-listen-umbrella-301.773.mp3',
    choices:['傘は椅子のそば','傘は机のそば','かばんは椅子のそば','傘は椅子の下'],tip:'「雨伞」は傘。「椅子旁边」は椅子のそば。物と場所の両方を聞き取ります。'};
-  case 5: return {label:'日文中訳・記述',handwrite:true,prompt:'地図の吹き出しに、自分で一文を書こう',
+  case 5: return {label:'日文中訳・記述',handwrite:true,prompt:'駅で待っている人を、一文で説明しよう',
    body:'<p>「切符売り場の窓口のそばに立っている人は、私のクラスメートです。」を中国語にしましょう。</p>',
    model:'站在售票窗口旁边的人是我的同学。',
    tip:'「站在售票窗口旁边」が「人」を説明します。「售票窗口旁边站着的人是我同学。」のような言い方もできます。意味と語順を見比べましょう。'};
-  case 8: return {label:'文法・空欄',prompt:'空欄に合う一字は？',body:line('拿着车票＿＿人在门口等我。',''),
-   choices:['的','得','地','了'],tip:'「拿着车票」が「人」を説明します。「説明＋的＋人」にします。'};
-  case 9: return {label:'語順',prompt:'「白い服を着ている人は入口にいます。」',words:['穿白衣服','的','人','在','门口'],
+  case 8: return {choiceZh:true,grammarParticles:true,label:'文法・空欄',prompt:'空欄に合う一字は？',body:line('拿着车票＿＿人在门口等我。',''),
+   choices:['的','得','地','了'],example:'拿着车票的人',tip:'「切符を持っている」という説明と「人」の間に「的」を入れます。'};
+  case 9: return {art:'album',label:'語順',prompt:'「白い服を着ている人は入口にいます。」',words:['穿白衣服','的','人','在','门口'],
    tip:'どんな人かを先に。「穿白衣服＋的＋人」と組み立ててから、場所を続けます。',solution:'穿白衣服的人在门口'};
   case 10: return {label:'聞き取り',prompt:'腕時計と地図は、それぞれどこにある？',audio:'我的手表在照片旁边，地图在电脑下面。',fixedListen:'grade4-photo-listen-watch-301.773.mp3',
    choices:['腕時計：写真のそば ／ 地図：パソコンの下','腕時計：パソコンの下 ／ 地図：写真のそば','腕時計：写真の下 ／ 地図：パソコンのそば','腕時計：パソコンのそば ／ 地図：写真の下'],
@@ -474,7 +472,7 @@ function lessonExercise(k){
  const [title,w,p,m,a,ja,b,jb,prompt,yes,no,other,tip]=lessons[i];
  if(t===10||t===11){const peers=[lessons[(i+1)%lessons.length],lessons[(i+7)%lessons.length]];const choices=[...new Set([ja,jb,...peers.map(r=>r[5])])];return {label:t===10?'聞き取り':'読解',prompt:t===10?'音声に合う日本語を選ぼう':'文の意味を選ぼう',audio:t===10?a:null,body:t===11?line(a,''):'',choices,tip:a+' ／ '+ja};}
  if(t===9){const [prompt,...words]=sentenceOrder[i];return {prompt,words,tip,solution:words.join('')};}
- if(t===8){const [sentence,yes,no,other,tip]=transfer[i];return {prompt:'空欄に合うことばは？',body:line(sentence,''),choices:[yes,no,other],tip};}
+ if(t===8){const [sentence,yes,no,other,tip]=transfer[i];return {prompt:'空欄に合うことばは？',body:line(sentence,''),choiceZh:true,choices:[yes,no,other],tip};}
  if(t>=6){
    const story=stories[Math.floor(i/4)],at=t===6?2:7;
    return {prompt:story[at],body:t===6?line(story[1],''):'',audio:t===7?story[1]:null,choices:story.slice(at+1,at+4),tip:story[at+4],transcript:story[1]};
@@ -547,7 +545,7 @@ function examPaper(round){
    const passage=grade4MockReadings[round][1];
    const masked=passage.replace(phrase,phrase.replace(correct,'＿＿'));
    if(masked===passage)throw Error('Missing passage phrase: '+phrase);
-   questions[50+i]={label:'筆記・文章読解',prompt:'前後を読んで空欄に合う語を選ぼう',body:line(masked,''),choices:[correct,a,b,c],points:questions[50+i].points,tip};
+   questions[50+i]={label:'筆記・文章読解',prompt:'前後を読んで空欄に合う語を選ぼう',body:line(masked,''),choiceZh:true,choices:[correct,a,b,c],points:questions[50+i].points,tip};
  });
  questions.slice(0,20).forEach(q=>q.audioChoices=true);
  return questions;
@@ -560,7 +558,7 @@ let currentOptions=[],finishTimer,finishing=false;
 function lessonReadingControls(root){
  if(!root||paper>=0||chapterWords>=0||challenge>=0||!/^grade4:\d+:\d+$/.test(queue[position]||''))return;
  root.querySelectorAll('.pre4-lookup-sentence').forEach(lineEl=>{
-   const sentence=lineEl.textContent?.trim();
+   const sentence=(lineEl.dataset.g4Raw||lineEl.textContent)?.trim();
    if(!sentence||lineEl.closest('.g4-transfer-reading')||/＿＿/.test(sentence)||
       !/[。！？]/.test(sentence)||lineEl.parentElement.querySelector('[data-act="practice-line-audio"]'))return;
    const b=document.createElement('button');b.type='button';b.className='g4-practice-line-audio';
@@ -576,7 +574,7 @@ function question(){
  const prefix=label=>scene?sceneHeader(scene,label):'<small>'+escape(label)+' · '+(position+1)+' / '+queue.length+(baseTotal&&!reviewing&&position>=baseTotal?' · おさらい':'')+'</small>';
  const questionCard=body=>scene?'<section class="g4-card g4-scene-question">'+body+'</section>':card(body);
  if(q.words){
-   show(questionCard(prefix(q.label||'一文を組み立てる')+'<h2>'+escape(q.prompt)+'</h2>'+(scene?photoArt(q.art||scene.id):'')+'<p>ことばをドラッグ、または順番にタップ</p><div id="g4slots"></div><hr><div id="g4bank"></div>'+button('答え合わせ','order',true)+'<div id="feedback" aria-live="polite"></div>'));
+   show(questionCard(prefix(q.label||'一文を組み立てる')+'<h2>'+escape(q.prompt)+'</h2>'+(scene?photoArt(q.art):'')+'<p>ことばをドラッグ、または順番にタップ</p><div id="g4slots"></div><hr><div id="g4bank"></div>'+button('答え合わせ','order',true)+'<div id="feedback" aria-live="polite"></div>'));
    const submit=main.querySelector('[data-act="order"]');
    let order;
    const builder=window.KP_SENTENCE_TILES({words:q.words,bank:mix(q.words.map((_,i)=>i)),slots:main.querySelector('#g4slots'),choices:main.querySelector('#g4bank'),onChange(values){order=values;submit.disabled=values.includes(null);}});
@@ -585,10 +583,14 @@ function question(){
  }
  currentOptions=q.choices?mix(q.choices):[];
  const noHint=q.compactPinyin||/ピンイン|読み方|声調/.test(q.prompt+' '+(q.label||''));
- const isChinese=v=>!q.audioChoices&&(/^[\p{Script=Han}\p{Punctuation}\s＋＿]+$/u.test(v)&&/\p{Script=Han}/u.test(v)&&((paper>=0&&/声調|文法|文の選択/.test(q.label))||/漢字・選択|語順・指定位置|文法・空欄|読解・文脈|聞き取り・応答/.test(q.label)||q.audio===q.choices?.[0]||v.includes('。')||(k.split(':').length===3&&Number(k.split(':')[2])===8)||simplifiedCue.test(v)));
- const option=(v,j)=>q.mapChoices?'<button type="button" data-act="pick'+j+'" class="g4-scene-map-choice">'+v.split(' ／ ').map(s=>'<span>'+escape(s)+'</span>').join('')+'</button>':isChinese(v)?'<button type="button" data-act="pick'+j+'" data-g4-chinese lang="zh-Hans">'+escape(v)+'</button>':button(q.audioChoices?'選択肢 '+(j+1):v,'pick'+j);
+ const option=(v,j)=>{
+   if(q.mapChoices)return '<button type="button" data-act="pick'+j+'" class="g4-scene-map-choice">'+v.split(' ／ ').map(s=>'<span>'+escape(s)+'</span>').join('')+'</button>';
+   if(!q.audioChoices&&zhChoices(k,q))return '<button type="button" data-act="pick'+j+'" data-g4-chinese="'+escape(v)+'" lang="zh-Hans"'+
+      (q.grammarParticles?' data-g4-reading="'+escape(grammarParticles[v])+'"':'')+'>'+escape(v)+'</button>';
+   return button(q.audioChoices?'選択肢 '+(j+1):v,'pick'+j);
+ };
  const input=q.word?'<div id="g4write"></div>':currentOptions.length?'<div class="choices'+(q.compactPinyin?' g4-py-choices':q.mapChoices?' g4-scene-map-choices':'')+'">'+currentOptions.map(option).join('')+'</div>':'<textarea aria-label="中国語の答え" lang="zh" id="response"></textarea>'+button(q.model?'解答例と見比べる':'答え合わせ','check',true);
- show(questionCard(prefix(q.label||types[Number(queue[position].split(':')[2])])+'<h2>'+escape(q.prompt)+'</h2>'+(scene?photoArt(q.art||scene.id):'')+(noHint?'<div data-g4-py-muted>'+(q.body||'')+'</div>':q.body||'')+(q.fixedListen?'<button type="button" data-act="listen" class="g4-fixed-listen" data-listen-state="idle">▶ 聞く</button><p class="g4-fixed-listen-status" role="status"></p>':q.audio?button('▶ 聞く','listen'):'')+(q.readAloud?button('▶ 本文を聞く','read-passage')+'<p class="g4-read-status" role="status"></p>':'')+((noHint&&q.label?.includes('声調'))?'<div data-g4-py-muted>'+input+'</div>':input)+'<div id="feedback" aria-live="polite"></div>'));
+ show(questionCard(prefix(q.label||types[Number(queue[position].split(':')[2])])+'<h2>'+escape(q.prompt)+'</h2>'+(scene?photoArt(q.art):'')+(noHint?'<div data-g4-py-muted>'+(q.body||'')+'</div>':q.body||'')+(q.fixedListen?'<button type="button" data-act="listen" class="g4-fixed-listen" data-listen-state="idle">▶ 聞く</button><p class="g4-fixed-listen-status" role="status"></p>':q.audio?button('▶ 聞く','listen'):'')+(q.readAloud?button('▶ 本文を聞く','read-passage')+'<p class="g4-read-status" role="status"></p>':'')+((noHint&&q.label?.includes('声調'))?'<div data-g4-py-muted>'+input+'</div>':input)+'<div id="feedback" aria-live="polite"></div>'));
  lessonReadingControls(main);
  if(q.handwrite)window.KP_GRADE4_INK?.mount(main.querySelector('#response'));
  if(q.word)window.KP_HANDWRITE(main.querySelector('#g4write'),q.word,ok=>grade(ok));
@@ -601,8 +603,12 @@ function grade(ok,selectedIndex){
  if(q.choices){main.querySelectorAll('.choices button').forEach((b,i)=>{const right=currentOptions[i]===q.choices[0];if(right||i===selectedIndex){b.classList.add(right?'g4-correct':'g4-wrong');if(b.hasAttribute('data-g4-chinese')){b.dataset.g4Chinese=currentOptions[i];}b.textContent=(right?'○ ':'× ')+currentOptions[i];}});}
  main.querySelectorAll('button[data-act]:not([data-act="listen"]):not([data-act="read-passage"]):not([data-act="practice-line-audio"]),textarea').forEach(el=>el.disabled=true);
  document.querySelector('#feedback').classList.toggle('g4-py-result',!!q.compactPinyin);
- document.querySelector('#feedback').innerHTML='<div class="g4-feedback"><strong>'+(ok?'○ 正解！':'× 不正解 · ここを確認しよう')+'</strong>'+(q.compactPinyin?'<span class="g4-py-answer">旁边 <span class="g4-existing-py" lang="zh-Latn-pinyin">· pángbiān</span></span>':'<p>'+(q.word||q.model||q.solution?markZh(q.word||q.model||q.solution):mixedZh(q.choices?.[0]))+'</p>')+mixedZh(q.tip)+(q.transcript?'<details><summary>本文を読む</summary>'+line(q.transcript,'')+'</details>':'')+'</div>'+button(position+1===queue.length?'結果を見る':'次へ','next',true);
- main.querySelectorAll('[data-g4-py-muted]').forEach(el=>{el.removeAttribute('data-g4-py-muted');window.KP_GRADE4_PINYIN?.scan(el);});
+ const response=q.word||q.model||q.solution||q.choices?.[0]||'';
+ const answer=q.compactPinyin?'<span class="g4-py-answer" lang="zh-Hans">'+g4Ruby('旁边','páng biān')+'</span>':
+   q.example||!response?'':'<p class="g4-answer-line">'+(q.word||q.model||q.solution||zhChoices(k,q)?markZh(response):escape(response))+'</p>';
+ document.querySelector('#feedback').innerHTML='<div class="g4-feedback"><strong>'+(ok?'○ 正解！':'× 不正解 · ここを確認しよう')+'</strong>'+answer+explain(q)+
+ (q.transcript?'<details><summary>本文を読む</summary>'+line(q.transcript,'')+'</details>':'')+'</div>'+
+ button(position+1===queue.length?'結果を見る':'次へ','next',true);
  if(ok)main.querySelector('.g4-mission-art')?.classList.add('is-solved');
  lessonReadingControls(main.querySelector('#feedback'));
  if(q.compactPinyin){
@@ -678,7 +684,7 @@ main.addEventListener('click',e=>{
    listen.textContent='▶ '+word+'を聞く';
    main.querySelectorAll('.kp-lookup-word').forEach(el=>el.setAttribute('aria-pressed',String(el===selected)));
    const display=(reading,meaning)=>{
-     card.innerHTML='<h2><b lang="zh-Hans" data-g4-native-pinyin>'+escape(word)+'</b> <small class="g4-existing-py" lang="zh-Latn-pinyin">'+escape(reading)+'</small></h2><p>'+escape(meaning)+'</p>';
+     card.innerHTML='<h2><b lang="zh-Hans" >'+g4Ruby(word,reading)+'</b></h2><p>'+escape(meaning)+'</p>';
    };
    const gloss=dictionary.get(word);
    if(gloss)display(gloss[0],gloss[1]);
@@ -759,7 +765,7 @@ main.addEventListener('click',e=>{
  if(action.startsWith('pick'))grade(currentOptions[Number(action.slice(4))]===q.choices[0],Number(action.slice(4)));
  if(action==='check'){
    const input=document.querySelector('#response');if(!input.value.trim()){input.focus();return;}
-   input.readOnly=true;e.target.disabled=true;document.querySelector('#feedback').innerHTML='<h3>解答例</h3>'+line(q.model,'')+'<p>'+mixedZh(q.tip)+'</p>'+button('意味と語順が合っていた','yes')+button('復習に入れる','no');
+   input.readOnly=true;e.target.disabled=true;document.querySelector('#feedback').innerHTML='<h3>解答例</h3>'+line(q.model,'')+explain(q)+button('意味と語順が合っていた','yes')+button('復習に入れる','no');
   lessonReadingControls(main.querySelector('#feedback'));return;
  }
  if(action==='yes'||action==='no')grade(action==='yes');
@@ -781,7 +787,7 @@ else if(challenge>=0){
  queue=[key(challenge*4,7),key(challenge*4,6)];question();
 }else if(params.has('review'))review();
 else if(lesson===0 && params.get('layout')!=='classic'){
- const entry = new URL('./games/exam-support/grade4-friend-lesson/index.html?v=301.775',location.href);
+ const entry = new URL('./games/exam-support/grade4-friend-lesson/index.html?v=301.777',location.href);
  location.replace(entry.href);
 }
 else if(lesson===0 && params.get('layout')==='classic' && params.get('practice')==='1'){

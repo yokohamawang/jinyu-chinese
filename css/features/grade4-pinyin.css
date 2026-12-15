@@ -16,3 +16,17 @@ html[data-g4-pinyin=off] :is(.g4-pinyin-note,.g4-existing-py,.g4-embedded-py,.gl
 @media(max-width:360px){.kp-course-nav .kp-course-nav-mascot{display:none}}
 
 html[data-g4-pinyin="off"] .kp-lookup-dialog>h2+p{display:none!important}
+/* Same top/character pairing as the Pre-4 reader, never apply to Japanese copy. */
+.g4-ruby{display:inline-flex;flex-direction:column-reverse;align-items:center;vertical-align:baseline;min-width:1.06em;margin:0 .018em;line-height:1.24;letter-spacing:0;break-inside:avoid;white-space:nowrap}
+.g4-ruby>.g4-ruby-hanzi{display:block;font-size:1em;line-height:1.24;text-align:center}
+.g4-ruby>.g4-ruby-pinyin{display:block;font-size:clamp(13px,.59em,22px);min-height:1.26em;font-weight:620;line-height:1.25;letter-spacing:0;color:#3a6a5c;text-align:center}
+.g4-cn{line-break:strict;overflow-wrap:normal}
+.g4-cn .kp-lookup-word{vertical-align:baseline}
+.g4-cn .kp-lookup-word .g4-ruby-pinyin{color:#3a6a5c}
+.g4-ruby:has(.g4-ruby-pinyin){text-align:center}
+html[data-g4-pinyin=off] .g4-ruby{min-width:0;margin:0}
+.g4-lesson-char-choices button>strong:has(.g4-ruby){line-height:1.13}
+[id="g4bank"] button:has(.g4-ruby),[id="g4slots"] button:has(.g4-ruby){display:inline-block;vertical-align:middle}
+html[data-g4-pinyin] :is(#answer,#prompt,#recap) ruby:not(.g4-ruby)>rt{font-size:clamp(13px,.58em,20px);font-weight:630}
+html[data-g4-pinyin=on] .g4-ruby{margin-inline:.04em}
+.g4-ruby>.g4-ruby-pinyin{font-size:clamp(14px,.59em,22px);padding-inline:.09em}

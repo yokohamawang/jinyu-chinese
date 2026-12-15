@@ -13,24 +13,37 @@
   ['同班','tóngbān'],['旁边','pángbiān'],['老师','lǎoshī'],['眼镜','yǎnjìng'],['门口','ménkǒu'],
   ['地图','dìtú'],['图书馆','túshūguǎn'],['小林','Xiǎo Lín'],['小王','Xiǎo Wáng'],['小音','Xiǎoyīn'],['王老师','Wáng lǎoshī'],
   ['认识','rènshi'],['里面','lǐmiàn'],['便宜','piányi'],['时候','shíhou'],['学生','xuésheng'],['睡觉','shuìjiào'],
-  ['什么','shénme'],['东西','dōngxi'],['行李','xíngli'],['得','de']]);
- const phrases=[...explicit.keys()].filter(s=>s.length>1).sort((a,b)=>b.length-a.length);
- const er=new Set(['哪儿','这儿','那儿','点儿','玩儿','会儿','块儿','事儿']);
- function read(raw){
-   if(explicit.has(raw))return explicit.get(raw);
-   const data=engine.pinyin(raw,{type:'array',toneSandhi:false});
-   const chars=[...raw], groups=[];
-   for(let i=0;i<chars.length;){
-     const tail=chars.slice(i).join('');
-     const erhua=[...er].find(x=>tail.startsWith(x));
-     const phrase=erhua||phrases.find(x=>tail.startsWith(x));
-     if(phrase&&(phrase!=='东西'||!tail.startsWith('东西南北'))){
-       groups.push(explicit.get(phrase)||data[i]+'r');i+=[...phrase].length;continue;
+  ['什么','shénme'],['东西','dōngxi'],['行李','xíngli'],['小狗','xiǎogǒu'],['沙发','shāfā'],['车票','chēpiào'],['姐姐','jiějie']]);
+ const erhua=new Set(['哪儿','这儿','那儿','点儿','玩儿','会儿','块儿','事儿']);
+ function syllables(raw,provided){
+   const chars=[...raw];
+   const result=engine.pinyin(raw,{type:'array',toneSandhi:false});
+   const authored=provided?.trim().split(/\s+/);
+   if(authored?.length===chars.length)return authored;
+   if(chars.length===1&&provided)return [provided];
+   for(let i=1;i<chars.length;i++)if(erhua.has(chars[i-1]+chars[i]))result[i]='r';
+   return result;
+ }
+ const read=raw=>explicit.get(raw)||syllables(raw).join(' ');
+ function rubyFragment(raw,provided){
+   const tones=syllables(raw,provided);
+   const frag=document.createDocumentFragment();
+   [...raw].forEach((glyph,i)=>{
+     if(!han.test(glyph)||!tones[i]||tones[i]===glyph){
+       const plain=document.createElement('span');plain.dataset.hanzi=glyph;plain.textContent=glyph;frag.append(plain);
+       return;
      }
-     const c=chars[i];
-     groups.push(han.test(c)?data[i]:c);i++;
-   }
-   return groups.join(' ').replace(/ +([，。！？、；：,.!?;:)）])/g,'$1').replace(/([（(]) +/g,'$1');
+     const ruby=document.createElement('ruby');ruby.className='g4-ruby';ruby.dataset.hanzi=glyph;
+     const base=document.createElement('span');base.className='g4-ruby-hanzi';base.textContent=glyph;
+     const rt=document.createElement('rt');rt.className='g4-ruby-pinyin';rt.lang='zh-Latn-pinyin';
+     rt.textContent=tones[i];rt.setAttribute('aria-hidden','true');
+     ruby.append(base,rt);frag.append(ruby);
+   });
+   return frag;
+ }
+ function rubyHTML(raw,provided){
+   const box=document.createElement('span');
+   box.append(rubyFragment(raw,provided));return box.innerHTML;
  }
  function set(){
    html.dataset.g4Pinyin=enabled?'on':'off';
@@ -44,25 +57,31 @@
  });
  set();
  const selector='.g4-cn,[data-g4-chinese],#g4slots button,#g4bank button,#g4write [lang^="zh"],[lang="zh-Hans"],[lang="zh-CN"],.chinese-line,#slots button';
- const decorate=(node,s,provided)=>{
-   if(!s||!han.test(s)||node.closest('[data-g4-native-pinyin],[data-g4-py-muted]')||node.matches('textarea,input')||node.querySelector('rt,.g4-pinyin-note,[data-g4-chinese],[lang^="zh"]'))return;
-   const note=document.createElement('span');
-   note.className='g4-pinyin-note';note.lang='zh-Latn-pinyin';note.setAttribute('aria-hidden','true');
-   note.textContent=provided||read(s);
-   // Keep sentence reading outside the lookup target: its text is also used by the audio player and dictionary.
-   if(node.matches('.pre4-lookup-sentence')){
-     let next=node.nextElementSibling;
-     if(next?.classList.contains('g4-pinyin-note')){next.textContent=note.textContent;return;}
-     node.after(note);
-   }else node.append(note);
+ const decorate=(node,raw,provided)=>{
+   if(!raw||!han.test(raw)||node.closest('[data-g4-native-pinyin],[data-g4-py-muted]')||node.matches('textarea,input')||node.querySelector('rt,.g4-ruby,[data-g4-chinese],[lang^="zh"]'))return;
+   // Shared lookup can decorate before this observer. Keep its buttons and segment full sentences first.
+   if(node.matches('.pre4-lookup-sentence')&&node.dataset.lookupReady){
+     const tones=syllables(raw,provided);
+     const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
+     const texts=[];for(let n=walker.nextNode();n;n=walker.nextNode())texts.push(n);
+     let cursor=0;
+     for(const n of texts){
+       const count=[...n.data].length, part=n.data;
+       if(han.test(part))n.replaceWith(rubyFragment(part,tones.slice(cursor,cursor+count).join(' ')));
+       cursor+=count;
+     }
+     return;
+   }
+   const prefix=node.hasAttribute('data-g4-chinese')?node.textContent.match(/^[○×]\s*/)?.[0]||'':'';
+   node.replaceChildren(prefix,rubyFragment(raw,provided));
  };
- const autoText=(node)=>{
-   if(!node.matches(selector)||node.classList.contains('g4-pinyin-note')||node.closest('[aria-hidden="true"],[data-g4-native-pinyin],[data-g4-py-muted],.kp-lookup-dialog'))return;
-   if(node.querySelector('.g4-pinyin-note,rt'))return;
-   const raw=node.dataset.g4Chinese||node.textContent.trim();
+ function autoText(node){
+   if(!node.matches(selector)||node.closest('[aria-hidden="true"],[data-g4-native-pinyin],[data-g4-py-muted],.kp-lookup-dialog'))return;
+   if(node.querySelector('rt,.g4-ruby'))return;
+   const raw=node.dataset.g4Chinese||node.dataset.g4Raw||node.textContent.trim();
    if(!chinese.test(raw))return;
    decorate(node,raw,node.dataset.g4Reading);
- };
+ }
  function scan(root){
    if(root.nodeType!==1)return;
    autoText(root);root.querySelectorAll(selector).forEach(autoText);
@@ -72,10 +91,10 @@
    const roots=new Set();
    for(const m of records){
      if(m.target.nodeType===1&&m.target.matches(selector))roots.add(m.target);
-     for(const n of m.addedNodes)if(n.nodeType===1&&!n.classList.contains('g4-pinyin-note'))roots.add(n);
+     for(const n of m.addedNodes)if(n.nodeType===1&&!n.classList.contains('g4-ruby'))roots.add(n);
    }
    roots.forEach(scan);
  });
  observer.observe(document.body,{childList:true,subtree:true});
- window.KP_GRADE4_PINYIN={read,scan,decorate};
+ window.KP_GRADE4_PINYIN={read,scan,decorate,rubyHTML};
 })();

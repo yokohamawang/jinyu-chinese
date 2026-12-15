@@ -32,3 +32,8 @@ header.g4-nav .kp-course-nav-mascot{grid-column:4;grid-row:1}
  header.pr-top.kp-course-nav.g4-nav,body:has(> #pre4Main .g4-world-inline) > header.pr-top.kp-course-nav.g4-nav{grid-template-columns:44px minmax(0,1fr) max-content!important}
  header.pr-top.kp-course-nav.g4-nav .kp-course-nav-mascot{display:none!important}
 }
+.g4-mission-art img{aspect-ratio:16/9;object-fit:cover}
+.g4-mission-art figcaption{font-size:.78rem;line-height:1.5;padding:.42rem .68rem;margin:0;color:#3a584b;background:#f3f5ec;text-wrap:pretty}
+.g4-feedback .g4-explanation{display:block;margin:.48em 0 0;line-height:1.65;line-break:strict;overflow-wrap:break-word}
+.g4-explanation-example{border-inline-start:3px solid #92b69f;padding:.12rem .52rem;margin:.65rem 0 .15rem;line-height:1.34;font-weight:740}
+.g4-feedback .g4-answer-line{margin:.4em 0 .25em}
