@@ -15,6 +15,7 @@
     '<span class="g4-demo-copy" aria-hidden="true"><strong>'+demoTitle+'</strong><small data-demo-note>小音と友だち ・ 約5秒</small></span>'+
     '<span class="g4-demo-line" aria-hidden="true">'+waveform+'</span></button>'+
     '<button type="button" data-photo-demo-echo hidden>▶ 答えを聞いてまねする</button><p class="g4-photo-demo-caption" data-photo-demo-caption role="status"></p>';
+  function chineseCaption(text){const span=document.createElement('span');span.lang='zh-Hans';span.textContent=text;return span;}
   function mountDemo(root){
     if(!root)return;
     const stage=el(root,'.g4-photo-cinema'),button=el(root,'[data-photo-demo]'),caption=el(root,'[data-photo-demo-caption]'),name=el(root,'[data-cinema-name]');
@@ -39,10 +40,10 @@
         onStart(){if(!current())return;
           setDemoState('playing');
           stage.dataset.photoShot='question';name.hidden=false;name.textContent='小音';
-          caption.textContent='小音：'+lineA;
+          caption.replaceChildren('小音：',chineseCaption(lineA));
           // 1.704s first clip + fixed .012/.09 second narrator spacing.
           timer=setTimeout(()=>{if(current()){
-            stage.dataset.photoShot='answer';name.textContent='友だち';caption.textContent='友だち：'+lineB;
+            stage.dataset.photoShot='answer';name.textContent='友だち';caption.replaceChildren('友だち：',chineseCaption(lineB));
           }},1806);
         },
         onEnd(){clearTimeout(timer);if(current()){ready();if(stage.dataset.photoShot==='answer')echo.hidden=false;}},

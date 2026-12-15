@@ -9,7 +9,7 @@
  document.title=data.title+'｜小音の会話ノート · KoePanda';
  const player=$('voice'), urls=new Map(), bins=new Map();
  const progress=$('progress'), start=$('start'), play=$('play'), slowBtn=$('slow');
- let i=0,solved=false,slow=false,shownPinyin=false,order=[],playing=0,timer;
+ let i=0,solved=false,slow=false,shownPinyin=true,order=[],playing=0,timer;
  const getMedia=key=>{
    if(!urls.has(key))return null;
    return urls.get(key)[slow?1:0];
@@ -109,7 +109,7 @@
    const prompt=clear($('prompt'));prompt.hidden=q.mode==='meaning';prompt.lang=q.mode==='cloze'?'zh-CN':'ja';
    const c=clear($('choices'));c.hidden=false;c.dataset.mode=q.mode;
    if(q.mode==='cloze'){
-    charNodes(q.left,prompt);const blank=document.createElement('span');blank.className='blank';blank.textContent='？';blank.setAttribute('aria-label','空欄');prompt.append(blank);charNodes(q.right,prompt);
+    charNodes(q.left,prompt,true);const blank=document.createElement('span');blank.className='blank';blank.textContent='？';blank.setAttribute('aria-label','空欄');prompt.append(blank);charNodes(q.right,prompt,true);
    }
    if(q.mode==='order'){prompt.textContent=q.ja;renderOrder(q);}
    if(q.opts)for(const opt of q.opts){

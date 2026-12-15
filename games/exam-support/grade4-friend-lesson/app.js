@@ -196,7 +196,7 @@ function render(){
   const dock=elem('div','dock');dock.setAttribute('aria-label','選んだことば');card.append(dock,pool,status);
   function redraw(){
    dock.replaceChildren();pool.replaceChildren();
-   for(const w of seq)dock.append(button(w,'sub',()=>{if(!locked){seq.splice(seq.indexOf(w),1);status.textContent='';redraw();}}));
+   for(const w of seq){const placed=button(w,'sub',()=>{if(!locked){seq.splice(seq.indexOf(w),1);status.textContent='';redraw();}});placed.lang='zh-CN';dock.append(placed);}
    for(const w of q.opts){
     const tile=button(w,'',()=>{
      if(locked||seq.includes(w))return;

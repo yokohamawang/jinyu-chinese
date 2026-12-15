@@ -58,7 +58,7 @@ function main(){
   phase='result';generation++;enabling(false);$('replay').disabled=true;$('slow').disabled=true;
   $('status').textContent='文ができた！';$('instruction').textContent='アルバムに追加';
   $('answer').textContent=s.zh;$('meaning').textContent=s.ja;$('explain').textContent=s.note;$('pinyin').textContent=s.py;
-  $('result').hidden=false;$('slots').hidden=true;$('photo-stamp').textContent=s.stamp;book.classList.add('lit');$('progress').children[idx].className='done';
+  $('pinyin').hidden=false;$('result').hidden=false;$('slots').hidden=true;$('photo-stamp').textContent=s.stamp;book.classList.add('lit');$('progress').children[idx].className='done';
   const spoken=audio(s.key,1);
   Promise.all([spoken,new Promise(r=>{timer=setTimeout(r,3250);})]).then(()=>{
    if(phase!=='result')return;
@@ -70,7 +70,7 @@ function main(){
   phase='done';book.classList.remove('lit');book.classList.add('done');$('stage').hidden=true;$('ending').hidden=false;deck.hidden=true;
   $('recap').replaceChildren(...scenes.map(s=>{
    const d=document.createElement('details'), label=document.createElement('summary'), img=document.createElement('img'), zh=document.createElement('strong'), ja=document.createElement('p'), py=document.createElement('p'), sound=document.createElement('button');
-   label.textContent=s.title;img.src='./'+s.key+'.webp';img.alt='';img.loading='lazy';zh.textContent=s.zh;zh.lang='zh-Hans';ja.textContent=s.ja;py.textContent=s.py;py.lang='zh-Latn-pinyin';sound.className='short';sound.textContent='♪ この文を聞く';
+   label.textContent=s.title;img.src='./'+s.key+'.webp';img.alt='';img.loading='lazy';zh.textContent=s.zh;zh.lang='zh-Hans';zh.dataset.g4NativePinyin='';ja.textContent=s.ja;py.textContent=s.py;py.lang='zh-Latn-pinyin';sound.className='short';sound.textContent='♪ この文を聞く';
    sound.onclick=()=>audio(s.key,1);
    d.append(label,img,zh,ja,py,sound);return d;
   }));$('recap').hidden=false;
