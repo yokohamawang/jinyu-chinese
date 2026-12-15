@@ -45,7 +45,7 @@ const chapterWords=indexParam('words',stages.length);
 const paper=indexParam('mock',grade4MockReadings.length);
 const photoPart=lesson>=0&&lesson<=1?params.get('part'):null;
 const speakingPath='./games/exam-support/grade4-friend-lesson/index.html';
-function openSpeaking(){location.replace(speakingPath+'?mode=speak&lesson='+lesson+'&v=301.785');}
+function openSpeaking(){location.replace(speakingPath+'?mode=speak&lesson='+lesson+'&v=301.786');}
 function speakingLink(){return link('?lesson='+lesson+'&part=speak','まねして話す');}
 const sceneRoute=()=>lesson===1?window.KP_GRADE4_PHOTO_ROUTE:lesson===0&&params.get('layout')!=='classic'?window.KP_GRADE4_FRIEND:null;
 let vocabStart=0;
@@ -338,7 +338,7 @@ function friendsStudy(){
    return;
  }
  if(photoPart==='study'||photoPart==='speak'){
-   if(photoPart==='speak')openSpeaking();else location.replace(speakingPath+'?mode=study&v=301.785');return;
+   if(photoPart==='speak')openSpeaking();else location.replace(speakingPath+'?mode=study&v=301.786');return;
  }
  if(photoPart==='pair'){
    back.href='?lesson=0#g4-friend-game';

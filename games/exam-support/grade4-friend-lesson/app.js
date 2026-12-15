@@ -3,6 +3,7 @@
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const mode=params.get('mode');
+if(mode==='speak')document.documentElement.dataset.grade4Speaking='true';
 const scoped=mode==='study'||mode==='speak';
 const courseId=mode==='speak'&&/^\d+$/.test(params.get('lesson')||'')&&typeof lessons!=='undefined'&&Number(params.get('lesson'))<lessons.length?Number(params.get('lesson')):0;
 const course=courseId>0?lessons[courseId]:null;
@@ -17,7 +18,8 @@ if(course){
   img.alt='校庭で撮った集合写真';hero.querySelector('span').textContent='集合写真を見ながら';
  }else hero.remove();
 }
-const lines=course?[4,6].map((at,i)=>({speaker:i===0?'一文目':'二文目',text:course[at],ja:course[at+1],file:null})):[
+const photoClips=['audio/photo-question-301.786.mp3','audio/photo-reply-301.786.mp3'];
+const lines=course?[4,6].map((at,i)=>({speaker:i===0?'一文目':'二文目',text:course[at],ja:course[at+1],file:courseId===1?photoClips[i]:null})):[
  {speaker:'小音',text:'我和小林同班。',ja:'私と小林さんは同じクラスです。',file:'audio/first.mp3'},
  {speaker:'小音',text:'我们每天一起上课。',ja:'私たちは毎日一緒に授業を受けます。',file:'audio/second.mp3'}
 ];
@@ -40,11 +42,47 @@ const glossary=$('glossary'), glossaryOpen=$('glossaryOpen'), audioSession=windo
 const glossaryAudio=$('glossaryAudio'), glossaryStatus=$('glossaryStatus');
 let glossaryPlayback=0, activeGlossaryKey=null;
 const narrator=window.KP_COURSE_NARRATION;
+const nativeClips=new Map();
+const packedClips=new Map();
+function warmReference(line){
+ if(line.file)return;
+ const entry=window.KP_COURSE_CLIPS?.[line.text];
+ if(!entry)return;
+ const [file,offset,length]=entry;
+ if(!packedClips.has(file)){
+  const request=fetch('../../../assets/audio/course-lessons/'+file).then(r=>{
+   if(!r.ok)throw Error('reference audio unavailable');
+   return r.arrayBuffer();
+  });
+  packedClips.set(file,request);
+ }
+ packedClips.get(file).then(bytes=>{
+  if(offset<0||length<4||offset+length>bytes.byteLength)return;
+  const clip=bytes.slice(offset,offset+length),header=new Uint8Array(clip,0,4);
+  const wave=header[0]===82&&header[1]===73&&header[2]===70&&header[3]===70;
+  nativeClips.set(line.text,URL.createObjectURL(new Blob([clip],{type:wave?'audio/wav':'audio/mpeg'})));
+ }).catch(()=>{});
+}
+const referenceFile=line=>line.file||nativeClips.get(line.text);
+let referenceUi=null;
+function clearReferenceUi(){
+ if(!referenceUi)return;
+ referenceUi.button.textContent='▶ お手本';
+ referenceUi=null;
+}
 if(course){
- const dl=glossary.querySelector('dl'),term=elem('span','','');
- term.lang='zh-CN';term.textContent=course[1];
- const item=elem('div'),dt=elem('dt');dt.append(term,elem('span','gloss-py',' '+course[2]));
- item.append(dt,elem('dd','',course[3]));dl.replaceChildren(item);
+ const words=courseId===1?[
+  ['姐姐','jiě jie','お姉さん'],['哪儿','nǎ r','どこ'],['老师','lǎo shī','先生'],
+  ['旁边','páng biān','すぐそば・隣'],['那个','nà ge','あの・その'],
+  ['戴眼镜','dài yǎn jìng','眼鏡をかける'],['就是','jiù shì','まさに〜です']
+ ]:[[course[1],null,course[3]]];
+ const dl=glossary.querySelector('dl');dl.classList.add('speak-words');
+ dl.replaceChildren(...words.map(([zh,pinyin,meaning])=>{
+   const term=elem('span','',zh);term.lang='zh-CN';
+   if(pinyin)term.dataset.g4Reading=pinyin;
+   const item=elem('div'),dt=elem('dt');dt.append(term);
+   item.append(dt,elem('dd','',meaning));return item;
+ }));
  glossary.querySelector('button[data-clip]')?.remove();
 }
 function stopGlossaryAudio(){
@@ -86,29 +124,45 @@ function elem(tag,cls='',txt=''){const e=document.createElement(tag);if(cls)e.cl
 function button(label,cls,fn){const b=elem('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;}
 function chinese(text){const n=elem('p','chinese-line',text);n.lang='zh-CN';return n;}
 function stopModel(){
- ++currentSound;if(course)narrator?.stop();model.onended=null;model.onerror=null;model.onpause=null;model.pause();
+ ++currentSound;clearReferenceUi();if(course)narrator?.stop();model.onplaying=null;model.onended=null;model.onerror=null;model.onpause=null;model.pause();
  lesson.querySelectorAll('.active').forEach(e=>e.classList.remove('active'));
 }
 function modelSpeed(){return slow?.88:1;}
-function playModel(file,finish=()=>{},failed=()=>{}){
+function playModel(file,finish=()=>{},failed=()=>{},started=()=>{},ui=null){
  stopModel();recorded.pause();$('audioError').replaceChildren();
  const token=currentSound;
+ if(ui)referenceUi=ui;
+ audioSession?.preparePlayback?.();
  if(model.getAttribute('src')!==file)model.setAttribute('src',file);
  else if(model.error)model.load();
- else model.currentTime=0;
+ else {try{model.currentTime=0;}catch(_){}}
  model.playbackRate=modelSpeed();model.preservesPitch=true;model.webkitPreservesPitch=true;
  model.onended=()=>{if(token===currentSound&&model.ended&&model.getAttribute('src')===file){lesson.querySelectorAll('.active').forEach(e=>e.classList.remove('active'));finish();}};
  const onError=()=>{if(token===currentSound){$('audioError').textContent='音声を再生できませんでした。';if(i===-1) $('startAudio').textContent='▶ もう一度聞く';failed();}};
+ model.onplaying=()=>{if(token===currentSound)started();};
  model.onerror=onError;model.play().catch(onError);
 }
 function modelError(){ $('audioError').textContent='音声を再生できませんでした。'; }
-function playLine(line){
- if(!course){playModel(line.file);return;}
+function playLine(line,button,status){
+ if(referenceUi?.button===button){stopModel();return;}
+ status.textContent='';
+ const ui={button};
+ const onStart=()=>{if(referenceUi===ui)button.textContent='■ お手本を止める';};
+ const onEnd=()=>{if(referenceUi===ui)clearReferenceUi();};
+ const onError=()=>{onEnd();status.textContent='お手本を再生できませんでした。もう一度お試しください。';};
+ const file=referenceFile(line);
+ if(file){playModel(file,onEnd,onError,onStart,ui);button.textContent='音声を準備中…';return;}
  stopModel();recorded.pause();$('audioError').replaceChildren();
- narrator.play(line.text,{rate:slow?.7:.9,onError:modelError});
+ referenceUi=ui;button.textContent='音声を準備中…';
+ if(narrator)narrator.play(line.text,{rate:slow?.7:.9,onStart,onEnd,onError});else onError();
 }
 function playDialogue(done){
  if(!course){playModel('audio/dialogue.wav',done);return;}
+ const files=lines.map(referenceFile);
+ if(files.every(Boolean)){
+  playModel(files[0],()=>playModel(files[1],done,done),done);
+  return;
+ }
  stopModel();recorded.pause();$('audioError').replaceChildren();
  narrator.play(lines.map(l=>l.text),{rate:slow?.7:.9,onEnd:done,onError:modelError});
 }
@@ -168,7 +222,7 @@ function drawDialogue(card,isReview){
   start.textContent='↻ 最初から聞く';
   playDialogue(isReview||mode==='study'?()=>{start.textContent='↻ もう一度聞く';}:()=>move(0));
  });start.id=isReview?'reviewAudio':'startAudio';
- const continued=button(isReview?'練習に戻る':mode==='study'?'まねして話す':'練習へ','sub',isReview?resumePractice:mode==='study'?()=>location.assign('?mode=speak&v=301.785'):()=>move(0));
+ const continued=button(isReview?'練習に戻る':mode==='study'?'まねして話す':'練習へ','sub',isReview?resumePractice:mode==='study'?()=>location.assign('?mode=speak&v=301.786'):()=>move(0));
  if(isReview)continued.id='resumePractice';
  controls.append(start,continued);card.append(controls,elem('p','note',isReview?'答えはそのまま。聞き直したら、同じ問題に戻れます。':'二つの文を続けて聞きます。'));hideTranslations();
 }
@@ -344,11 +398,13 @@ function writeTranslation(card,q,l){
 }
 function speaking(card,q,l){
  const local=i;
+ card.classList.add('speak-card');
  card.append(chinese(l.text),elem('p','ja',l.ja));hideTranslations();
  card.append(elem('p','note','録音はこの画面で聞き返せます。保存・送信はされません。'));
  const row=elem('div','controls'),tail=elem('div','controls'),info=elem('p','status');info.setAttribute('role','status');
  const playInfo=elem('p','status');playInfo.hidden=true;playInfo.setAttribute('role','status');
- const modelButton=button('▶ お手本','sub',()=>playLine(l));
+ const referenceStatus=elem('p','status');referenceStatus.setAttribute('role','status');
+ const modelButton=button('▶ お手本','sub',()=>playLine(l,modelButton,referenceStatus));
  let replaySequence=0;
  const own=button('▶ 自分の声','sub',()=>{
   const playback=++replaySequence;playInfo.hidden=true;stopModel();recorded.currentTime=0;
@@ -416,7 +472,7 @@ function speaking(card,q,l){
  });
  row.append(rec,modelButton);tail.append(own,next);
  card.append(row,tail);
- card.append(info,playInfo);
+ card.append(referenceStatus,info,playInfo);
 }
 window.addEventListener('pagehide',()=>{
  ++captureEpoch;clearTimeout(advanceTimer);if(stopRecording)stopRecording(false);stopModel();stopGlossaryAudio();recorded.pause();
@@ -429,7 +485,7 @@ window.addEventListener('pageshow',event=>{
  }
  resumeAdvance();
 });
-if(course)narrator?.prefetch(lines.map(l=>l.text));
+if(course)lines.forEach(warmReference);
 else if(mode!=='speak'){model.preload='auto';model.src='audio/dialogue.wav';}
 if(mode==='speak')i=questions.length-2;
 render();

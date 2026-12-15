@@ -94,3 +94,11 @@ main{--paper:#f4f7f1;--green:#225b49}
 .write-grid,.write-cell,.write-grid canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
 .write-cell{position:relative;min-width:0;aspect-ratio:1}
 .write-grid canvas{position:absolute;inset:0;display:block;width:100%;height:100%;aspect-ratio:auto;-webkit-tap-highlight-color:transparent}
+
+/* Keep the lesson title separate from its controls on narrow screens. */
+[data-grade4-speaking] .heading{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;justify-items:start;margin-block:.65rem}
+[data-grade4-speaking] .heading #tools{display:flex;flex-wrap:wrap;max-width:100%;gap:.3rem}
+[data-grade4-speaking] .heading h1{overflow-wrap:anywhere}
+[data-grade4-speaking] .speak-card .status:empty{display:none}
+#glossary .speak-words>div{grid-template-columns:minmax(112px,auto) minmax(0,1fr)}
+#glossary .speak-words dd{line-height:1.45}
