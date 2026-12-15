@@ -256,9 +256,5 @@
 .g4-study-vocab button.g4-study-word-audio{min-width:44px;min-height:44px;width:auto;padding:.35rem .65rem;margin:0}
 .g4-study-word-status:empty{display:none}
 .g4-study-vocab .g4-vocab-tip{margin:.75rem 0 0}
-
-.g4-ink-extra{margin:.45rem 0 0;color:#405f55}
-.g4-ink-extra summary{display:list-item;padding:.68rem .2rem;min-height:44px;box-sizing:border-box;width:fit-content;cursor:pointer;font-size:.84rem;font-weight:700;touch-action:manipulation}
-.g4-ink-extra[open]{padding:0 .55rem .55rem;background:#eef5f0;border:1px solid #c5d8d1;border-radius:12px}
-.g4-ink-extra p{line-height:1.5;color:#405f55}
-.g4-ink-answer .g4-ink-extra button{font-size:.83rem!important;margin:.18rem 0 0!important}
+.g4-ink-answer .g4-ink-privacy{font-size:.75rem;line-height:1.45;margin:.4rem 0 .5rem;color:#405f55}
+.g4-ink-answer .g4-ink-online-retry{font-size:.83rem!important;margin:.45rem 0 0!important}

@@ -1,6 +1,6 @@
 /* Supplemental stroke medians from hanzi-writer-data (ARPHICPL.TXT). */
 window.KP_GRADE4_EXTRA_MEDIANS={"們":[[[278,-818],[304,-794],[315,-767],[285,-702],[245,-629],[163,-503],[102,-425],[47,-371]],[[230,-550],[238,-493],[239,-416],[229,-204],[216,-97],[222,-32]],[[357,-683],[386,-652],[396,-591],[395,-310],[379,-135],[384,-64]],[[418,-668],[431,-662],[518,-692],[548,-668],[540,-600],[538,-488],[531,-466],[517,-465]],[[424,-559],[444,-575],[483,-576]],[[425,-453],[428,-462],[511,-483]],[[628,-746],[650,-722],[662,-695],[665,-543],[675,-483]],[[676,-734],[687,-725],[705,-723],[812,-752],[831,-745],[859,-717],[861,-76],[839,-28],[726,-72]],[[690,-612],[738,-633],[789,-632]],[[696,-508],[707,-517],[730,-522],[806,-531],[825,-522]]],"邊":[[[628,-835],[596,-833],[560,-774],[550,-767]],[[461,-756],[494,-717],[505,-599],[521,-531]],[[508,-742],[523,-738],[681,-778],[714,-768],[732,-745],[719,-709],[689,-555]],[[520,-679],[637,-702],[653,-697]],[[531,-611],[537,-620],[627,-640],[657,-637]],[[538,-544],[547,-555],[658,-570],[669,-577]],[[574,-542],[618,-510],[627,-494]],[[396,-483],[405,-445],[373,-364],[370,-336]],[[431,-427],[445,-435],[566,-462],[661,-475],[747,-495],[809,-498],[835,-488],[852,-465],[791,-390]],[[518,-434],[531,-413],[520,-386],[475,-333],[446,-314]],[[631,-456],[647,-442],[650,-388],[672,-368],[700,-363],[748,-374],[772,-370]],[[572,-365],[617,-332]],[[427,-271],[477,-267],[719,-316],[773,-312]],[[616,-242],[632,-246],[673,-240],[706,-222],[712,-212],[690,-144],[658,-87],[633,-66],[561,-110]],[[605,-258],[584,-245],[552,-197],[519,-166],[472,-134],[413,-112]],[[195,-691],[282,-642],[301,-613]],[[82,-415],[138,-415],[226,-441],[247,-435],[261,-421],[253,-377],[219,-301],[225,-270],[269,-194],[271,-162],[255,-126]],[[86,-89],[132,-79],[208,-106],[266,-107],[318,-95],[606,1],[724,29],[801,28],[950,-5]]],"售":[[[352,-797],[368,-781],[381,-748],[359,-707],[305,-632],[220,-533],[147,-463],[101,-430]],[[318,-595],[318,-572],[331,-547],[327,-386],[317,-307],[323,-249]],[[522,-829],[599,-789],[622,-760]],[[413,-674],[443,-667],[507,-670],[600,-686],[699,-712],[754,-711]],[[457,-540],[488,-541],[667,-583],[715,-578]],[[446,-436],[479,-435],[687,-476],[730,-471]],[[557,-653],[584,-636],[591,-625],[586,-375],[570,-351]],[[356,-307],[364,-300],[401,-297],[541,-322],[727,-344],[758,-344],[813,-328]],[[316,-180],[317,-172],[360,-127],[396,48]],[[317,-183],[389,-164],[540,-185],[644,-211],[684,-212],[712,-193],[725,-176],[695,-79],[668,-60]],[[413,-16],[435,-3],[657,-29],[706,-29],[736,-18]]],"裡":[[[303,-795],[390,-746],[409,-717]],[[89,-500],[145,-487],[298,-532],[334,-529],[338,-524],[323,-475],[221,-313],[138,-215],[43,-135]],[[288,-369],[301,-323],[297,-185],[285,-63],[290,2]],[[424,-435],[441,-409],[401,-359],[391,-359]],[[361,-350],[434,-296],[453,-262]],[[472,-646],[501,-623],[512,-596],[564,-356]],[[531,-643],[547,-634],[632,-655],[799,-683],[832,-682],[858,-671],[881,-642],[860,-574],[843,-477],[818,-402],[824,-367]],[[593,-508],[734,-539],[768,-533]],[[583,-374],[594,-388],[615,-394],[720,-416],[775,-421]],[[635,-631],[672,-611],[678,-583],[674,-162],[673,-145],[653,-124]],[[561,-242],[583,-236],[633,-238],[764,-267],[813,-267]],[[402,-81],[453,-71],[682,-102],[878,-119],[918,-114],[966,-97]]]};
-/* Open-answer handwriting: local suggestions by default, optional one-character online lookup. */
+/* Open-answer handwriting uses the dictionary's online recognizer, with local fallback. */
 (() => {
  'use strict';
  const N=10, D=260;
@@ -129,6 +129,8 @@ window.KP_GRADE4_EXTRA_MEDIANS={"們":[[[278,-818],[304,-794],[315,-767],[285,-7
   if(!input||input.dataset.inkReady)return;
   const wrap=document.createElement('div');wrap.className='g4-ink-answer';input.before(wrap);
   const mode=el(wrap,'button','✎ 手書きで入力');mode.className='g4-ink-mode';mode.setAttribute('aria-expanded','false');
+  const notice=el(wrap,'p','手書き入力では、1文字ずつ筆跡をGoogleに送って認識します。入力済みの文は送信しません。');
+  notice.className='g4-ink-privacy';
   const panel=el(wrap,'section');panel.hidden=true;panel.setAttribute('aria-label','手書き入力');
   const answer=el(panel,'div');answer.className='g4-ink-draft';
   const draft=el(answer,'div');draft.lang='zh-Hans';draft.setAttribute('aria-label','入力した文');
@@ -139,15 +141,12 @@ window.KP_GRADE4_EXTRA_MEDIANS={"們":[[[278,-818],[304,-794],[315,-767],[285,-7
   const action=el(panel,'div');action.className='g4-ink-actions';
   const undo=el(action,'button','一画戻す'),clear=el(action,'button','書き直す'),finish=el(action,'button','入力を終える');
   finish.className='g4-ink-finish';
-  const extra=el(panel,'details');extra.className='g4-ink-extra';extra.hidden=true;
-  el(extra,'summary','文字が見つからないとき');
-  el(extra,'p','書いた1文字の筆跡だけをGoogleに送って候補を探します。入力済みの文は送信しません。');
-  const online=el(extra,'button','オンラインで候補を探す');
+  const online=el(panel,'button','オンライン認識を再試行');online.className='g4-ink-online-retry';online.hidden=true;
   const ctx=pad.getContext('2d');if(!ctx){wrap.remove();return;}
   input.dataset.inkReady='1';
   const idle='一文字ずつ書くと、候補が出ます。';
   let active=null, lines=[], timer=0, caret=[input.value.length,input.value.length];
-  let search=null, localChoices=[];
+  let search=null;
   const canSuggest=()=>lines.length>0&&active===null&&!panel.hidden&&!input.readOnly&&!input.disabled&&wrap.isConnected;
   function stopSearch(){
    if(search)search.abort();
@@ -168,7 +167,7 @@ window.KP_GRADE4_EXTRA_MEDIANS={"們":[[[278,-818],[304,-794],[315,-767],[285,-7
    undo.disabled=clear.disabled=!lines.length||input.readOnly||input.disabled;
   }
   function hideCandidates(){
-   stopSearch();localChoices=[];list.hidden=true;list.replaceChildren();extra.hidden=true;extra.open=false;
+   stopSearch();list.hidden=true;list.replaceChildren();online.hidden=true;
   }
   function reset(message=idle){clearTimeout(timer);lines=[];hideCandidates();status.textContent=message;draw();}
   function modeTo(ink,focus=false){
@@ -192,15 +191,16 @@ window.KP_GRADE4_EXTRA_MEDIANS={"們":[[[278,-818],[304,-794],[315,-767],[285,-7
   function queueCandidates(){
    clearTimeout(timer);
    if(!lines.length||active!==null||panel.hidden||input.readOnly||input.disabled)return;
-   timer=setTimeout(showCandidates,480);
+   timer=setTimeout(recognizeOnline,650);
   }
-  function showCandidates(){
+  function renderFallback(message){
    if(!canSuggest())return;
-   try{localChoices=candidates(lines);}catch(err){localChoices=[];console.warn('Grade 4 handwriting suggestions unavailable',err);}
-   renderChoices(localChoices);
+   let localChoices=[];
+   try{localChoices=candidates(lines);}catch(_){}
+   renderChoices(localChoices,message+(localChoices.length?' 下の候補から選べます。':' キーボード入力も使えます。'));
+   online.hidden=false;
   }
   function renderChoices(choices,message){
-   extra.hidden=false;
    list.replaceChildren();
    for(const char of choices){
     const b=el(list,'button',char);b.lang='zh-Hans';b.setAttribute('aria-label',char+'を入力');
@@ -214,7 +214,7 @@ window.KP_GRADE4_EXTRA_MEDIANS={"們":[[[278,-818],[304,-794],[315,-767],[285,-7
    list.hidden=!choices.length;
    status.textContent=message||(choices.length?'タップして文字を選ぶ':'候補が見つかりません。書き直すか、キーボードで入力してください。');
   }
-  online.onclick=async()=>{
+  async function recognizeOnline(){
    if(!canSuggest()||search)return;
    const request=new AbortController();search=request;online.disabled=true;
    const timeout=setTimeout(()=>request.abort(),4500);
@@ -233,17 +233,17 @@ window.KP_GRADE4_EXTRA_MEDIANS={"們":[[[278,-818],[304,-794],[315,-767],[285,-7
     if(!canSuggest()||search!==request)return;
     const entries=data?.[1]?.[0]?.[1];
     const onlineChoices=Array.isArray(entries)?entries.filter(c=>typeof c==='string'&&/^\p{Script=Han}$/u.test(c)).map(c=>simplified[c]||c):[];
-    if(!onlineChoices.length){renderChoices(localChoices,'オンラインの候補は見つかりませんでした。');return;}
-    const combined=[...new Set([...onlineChoices,...localChoices])].slice(0,12);
-    extra.open=false;
-    renderChoices(combined,'タップして文字を選ぶ');
+    if(!onlineChoices.length){renderFallback('オンラインの候補が見つかりませんでした。');return;}
+    online.hidden=true;
+    renderChoices([...new Set(onlineChoices)].slice(0,8));
    }catch(_){
-    if(search===request&&canSuggest())renderChoices(localChoices,'オンラインで見つけられませんでした。手書き候補はそのまま使えます。');
+    if(search===request&&canSuggest())renderFallback('オンライン認識に接続できませんでした。');
    }finally{
     clearTimeout(timeout);
     if(search===request){search=null;online.disabled=false;}
    }
-  };
+  }
+  online.onclick=recognizeOnline;
   mode.onclick=()=>{if(!input.readOnly&&!input.disabled)modeTo(panel.hidden,!panel.hidden);};
   finish.onclick=()=>{
    if(active!==null)return;
