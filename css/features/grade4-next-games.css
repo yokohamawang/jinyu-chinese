@@ -1,0 +1,55 @@
+.gn-game{--ink:#22543f;--edge:#bacfba;--tint:#eff6e7;display:grid;gap:.65rem;color:var(--ink)}
+.gn-game *{box-sizing:border-box;min-width:0}
+.gn-game h2,.gn-game h3,.gn-game p{margin:0}
+.gn-title{display:flex;justify-content:space-between;gap:.65rem;align-items:center}
+.gn-title small{font-size:.75rem;font-weight:780;color:#567064}
+.gn-title h2{font-size:clamp(1.15rem,5vw,1.6rem);line-height:1.24}
+.gn-title>b{flex:none;background:var(--tint);border-radius:99px;padding:.38rem .64rem;font-size:.85rem}
+.gn-game h3{font-size:1.04rem}
+.gn-game button{border:1px solid var(--edge);background:#fff;color:inherit;border-radius:.72rem;margin:0;min-height:44px;padding:.4rem .56rem;font-size:.83rem;font-weight:740;touch-action:manipulation;cursor:pointer;transition:background .15s,transform .12s}
+.gn-game button:enabled:active{transform:translateY(2px)}
+.gn-game button:focus-visible{outline:3px solid #13775d;outline-offset:2px}
+.gn-game button:disabled{cursor:default;opacity:.55;box-shadow:none}
+.gn-clue,.gn-hint{padding:.65rem .75rem;border-radius:.8rem;background:var(--tint);line-height:1.5}
+.gn-clue{display:grid;gap:.4rem;justify-items:start}
+.gn-game [lang="zh-Hans"]{word-break:keep-all;overflow-wrap:anywhere}
+.gn-compass{font-size:.9rem;font-weight:760}
+.gn-compass small{color:#426e59;margin-inline-start:.35rem}
+.gn-board{position:relative;isolation:isolate;display:grid;grid-template:repeat(4,1fr)/repeat(4,1fr);width:min(100%,25rem);aspect-ratio:1;margin:auto;background:radial-gradient(ellipse at 5% 4%,#f9e4b4,transparent 43%),radial-gradient(ellipse at 83% 91%,#bfdfc5,transparent 47%),#e5f4de;border:1px solid #b9d9b9;border-radius:1rem;place-items:center}
+.gn-board svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.gn-road{stroke:#fff9eb;stroke-width:8px;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.gn-walked{stroke:#359970}
+.gn-game .gn-node{display:flex;flex-direction:column;justify-content:center;align-items:center;width:min(90%,4.1rem);aspect-ratio:1;min-height:0;padding:.1rem;gap:.12rem;font-size:clamp(.63rem,2.8vw,.91rem);line-height:1.06;border-radius:.65rem}
+.gn-node>span[aria-hidden]{font-size:1.05rem}
+.gn-node rt{font-size:.64em!important}
+.gn-game .gn-node:disabled{background:#fff7e5;opacity:.82}
+.gn-game .gn-node:enabled{border:2px solid #568b61;box-shadow:0 2px 0 #42886338}
+.gn-game .gn-node.gn-here{outline:2px solid #286e4e;background:#f8ffd7;opacity:1;animation:gn-arrive .23s ease-out both}
+.gn-node i{width:.34rem;height:.34rem;border-radius:50%;background:#558567}
+.gn-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.38rem}
+.gn-controls>b{font-size:.83rem;margin-inline-start:auto}
+.gn-pass button,.gn-complete button{background:#176246;color:#fff;border-color:#176246}
+.gn-status,.gn-hint,.gn-guide{font-size:.88rem;line-height:1.46}
+.gn-status{font-weight:740}
+.gn-status:empty{display:none}
+.gn-timeline{--ink:#604031;--edge:#dcc6a9;--tint:#fbefdb}
+.gn-slots{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.34rem;background:#855b47;padding:.52rem;border-radius:.8rem}
+.gn-slots button{display:grid;place-items:center;gap:.1rem;min-height:53px;padding:.22rem;border-style:dashed;background:#fffaf1}
+.gn-slots button[aria-pressed="true"]{outline:2px solid #fbd982;background:#fff3c9}
+.gn-slots button span{font-size:1.18rem}
+.gn-slots button small,.gn-card small{font-size:.66rem}
+.gn-deck{display:grid;gap:.4rem}
+.gn-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.32rem}
+.gn-card button:first-child{display:grid;grid-template-columns:1.35rem minmax(0,1fr) auto;text-align:left;align-items:center;gap:.3rem;background:#fffbf3}
+.gn-card button>span:first-child{font-size:1.1rem}
+.gn-placed{margin:0;padding:.42rem .45rem .42rem 1.58rem;background:#fcf2e3;border-radius:.7rem;font-size:.84rem}
+.gn-placed li{padding:.28rem .2rem;line-height:1.5}
+.gn-story-play li{animation:gn-rise .34s ease-out both;animation-delay:calc(var(--i)*.14s)}
+.gn-complete{text-align:center;padding:1rem .5rem;background:var(--tint);border-radius:.85rem}
+.gn-complete span{font-size:2.45rem;color:#c78330}
+.gn-complete p{font-weight:800;padding:.38rem}
+.gn-pass,.gn-complete{animation:gn-rise .24s ease-out both}
+@keyframes gn-arrive{from{transform:scale(.82)}to{transform:scale(1)}}
+@keyframes gn-rise{from{transform:translateY(6px);opacity:.3}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.gn-game *{animation:none!important;transition:none!important}}
+
