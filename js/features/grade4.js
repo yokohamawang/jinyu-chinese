@@ -346,6 +346,13 @@ function study(){
       '<section class="g4-card g4-lesson-chars g4-workshop-stop"><p>練習したい字を選ぼう。筆順を見て、なぞってから書いてみよう。</p><div class="g4-lesson-char-choices">'+choices+'</div><div data-photo-char-pad></div><p data-photo-char-status role="status"></p></section>'+photoLessonNav());
    return;
  }
+ const hunt=window.KP_GRADE4_HUNT;
+ if(photoPart==='hunt'&&hunt){
+   back.href='?lesson=1#g4-hunt-entry';
+   show('<section class="g4-card gh-shell" aria-label="小音の写真探偵"><div id="g4-hunt-game"></div></section>'+photoLessonNav());
+   hunt.mount(main.querySelector('#g4-hunt-game'));
+   return;
+ }
  if(route.scenes.some(scene=>scene.id===photoPart)){
    sceneSession=true;
    back.href='?lesson=1';
@@ -358,7 +365,8 @@ function study(){
  '<li><a href="?lesson=1&amp;part=study"><span class="g4-part-icon" aria-hidden="true">💬</span><span><strong>会話とことば</strong><small>写真を見て、二人の会話を聞こう</small></span></a></li>'+
  '<li><a href="?lesson=1&amp;part=hanzi"><span class="g4-part-icon" aria-hidden="true">✍</span><span><strong>漢字工房</strong><small><span lang="zh-Hans">戴</span> ・ <span lang="zh-Hans">镜</span> ・ <span lang="zh-Hans">旁</span> ・ <span lang="zh-Hans">边</span></small></span></a></li></ol></section>'+
  '<section class="g4-card g4-part-menu" aria-label="場面練習"><h2>写真探偵のミッション</h2><p>好きな場面から。区切りごとに終われます。</p><ol>'+
- route.scenes.map(scene=>'<li data-tone="'+scene.tone+'"><a href="?lesson=1&amp;part='+scene.id+'">'+sceneIcon(scene)+'<span><strong>'+escape(scene.name)+'</strong><small>'+escape(scene.cue)+' · '+scene.types.length+'問'+(records[scene.id]?' <span class="g4-part-done">✓ 済</span>':'')+'</small></span></a></li>').join('')+'</ol></section>');
+ route.scenes.map(scene=>'<li data-tone="'+scene.tone+'"><a href="?lesson=1&amp;part='+scene.id+'">'+sceneIcon(scene)+'<span><strong>'+escape(scene.name)+'</strong><small>'+escape(scene.cue)+' · '+scene.types.length+'問'+(records[scene.id]?' <span class="g4-part-done">✓ 済</span>':'')+'</small></span></a></li>').join('')+'</ol></section>'+(hunt?.preview()||''));
+ if(location.hash==='#g4-hunt-entry')requestAnimationFrame(()=>document.querySelector('#g4-hunt-entry')?.scrollIntoView({block:'nearest'}));
 }
 function vocabulary(){
  back.href='?stage='+chapterWords;
