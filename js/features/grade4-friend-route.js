@@ -9,6 +9,7 @@
  {id:'afterclass',name:'放課後、それぞれの行き先',tone:'album',cue:'行き先を読み取り、メモを書く',types:[11,5],icon:'<path d="M4 5l5-2 6 2 5-2v16l-5 2-6-2-5 2zm5-2v16m6-14v16"/>'}
  ];
  const reading=['我和小林同班。','放学以后，小林去图书馆。','我回家。'];
+ const readingAudio=Object.freeze(Object.fromEntries(reading.map((text,i)=>[text,'grade4-afterclass-'+(i+1)+'-301.795.mp3'])));
  const questions={
   0:{art:'friendsClass',label:'読解',prompt:'小林さんと話し手は、どんな関係？',lines:['这是小林。','我和他同班。'],choices:['同じクラスの友だち','別のクラスの友だち','先生と生徒','兄と妹'],example:'我和他同班。',tip:'「和」は相手をつなぎ、「同班」は同じクラスだと伝えることばです。'},
   1:{label:'声調・ピンイン',prompt:'「同班」のピンインを選ぼう',audio:'同班',fixedListen:friendAudio+'tongban.mp3',choices:['tóngbān','tóngbǎn','tǒngbān','tòngbān'],example:'同班',tip:'同は上がる第2声、班は高く平らな第1声です。'},
@@ -18,7 +19,7 @@
   8:{art:'friendsMorning',label:'文法・空欄',prompt:'「一緒に」に合うことばは？',lines:['我和小林＿＿去学校。'],choiceZh:true,choices:['一起','已经','只','又'],complete:'我和小林一起去学校。',answerListen:'grade4-cloze-school-301.792.mp3',tip:'「一緒に」を表すことばを、「学校へ行く」という動作の前に置きます。'},
   9:{art:'friendsMorning',label:'語順',prompt:'「私たちは毎日一緒に授業を受けます。」',words:['我们','每天','一起','上课'],solution:'我们每天一起上课。',answerListen:friendAudio+'second.mp3',tip:'だれが → いつもどのくらい → 一緒に → 何をする、の順です。'},
   10:{art:'friendsMorning',label:'聞き取り',prompt:'二人はどのくらいの頻度で一緒に授業を受ける？',audio:'我们每天一起上课。',fixedListen:friendAudio+'second.mp3',choices:['毎日','毎週','ときどき','今日だけ'],transcript:'我们每天一起上课。',tip:'「毎日」を表すことばに注目して聞こう。'},
-  11:{art:'friendsAfternoon',label:'読解',prompt:'放課後、図書館へ行くのは誰？',lines:reading,choices:['小林さんだけ','話し手だけ','二人とも','どちらも行かない'],example:'小林去图书馆。我回家。',tip:'前半は小林さん、後半は話し手。主語が変わるところに注目します。'},
+  11:{art:'friendsAfternoon',label:'読解',prompt:'放課後、図書館へ行くのは誰？',lines:reading,lineAudio:readingAudio,choices:['小林さんだけ','話し手だけ','二人とも','どちらも行かない'],example:'小林去图书馆。我回家。',tip:'前半は小林さん、後半は話し手。主語が変わるところに注目します。'},
   5:{label:'日文中訳・記述',handwrite:true,prompt:'クラスの紹介に、一文を添えよう',body:'<p>「私は李さんと毎日一緒に授業を受けます。」を中国語で書きましょう。</p>',
       model:'我和小李每天一起上课。',tip:'相手、頻度、動作の順に組み立てます。「每天我和小李一起上课。」のように、頻度を先に置く言い方もできます。'}
  };
