@@ -195,12 +195,18 @@ function renderStage(panel,n){
  }));
  const supplement=n===0?'./games/exam-support/grade4-first/index.html?v=301.779':'./games/exam-support/grade4-scenes/index.html?chapter='+n+'&v=301.779';
  const title=window.KP_EXAM_SCENE_TITLES?.grade4[n]||stages[n];
+ const summaryId='g4-chapter-summary-'+n;
+ const reviewLinks=[
+   {href:supplement,label:'場面練習',detail:title},
+   {href:'?words='+n,label:'ことばの教室',detail:grade4Vocabulary[n].length+'語'},
+   {href:'?challenge='+n,label:'章末チャレンジ',detail:stories[n][0]}
+ ];
  panel.innerHTML=trailMap('lessons',stages[n]+'のレッスン',stops)+
-  `<nav class="pre4-journey-links g4-chapter-tools" aria-label="${escape(stages[n])}の練習">
-    <a href="${escape(supplement)}">${escape(title)} <span aria-hidden="true">›</span></a>
-    <a href="?words=${n}">ことばの教室 · ${grade4Vocabulary[n].length}語 <span aria-hidden="true">›</span></a>
-    <a href="?challenge=${n}">章末チャレンジ · ${escape(stories[n][0])} <span aria-hidden="true">›</span></a>
-  </nav>`;
+   '<section class="g4-chapter-tools g4-chapter-summary" aria-labelledby="'+summaryId+'">'+
+   '<h3 id="'+summaryId+'">第'+(n+1)+'章のまとめ</h3>'+
+   '<ul class="g4-chapter-summary-links">'+reviewLinks.map(item=>
+    '<li><a href="'+escape(item.href)+'"><span><b>'+escape(item.label)+'</b><small>'+escape(item.detail)+'</small></span><span class="g4-summary-arrow" aria-hidden="true">›</span></a></li>'
+   ).join('')+'</ul></section>';
 
 }
 async function map(){

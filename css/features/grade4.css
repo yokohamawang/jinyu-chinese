@@ -50,13 +50,25 @@
  grid-template-columns:var(--trail-shoulder) var(--trail-lane) minmax(0,1fr);
 }
 .g4-world-inline > .pre4-trail-stops > li:nth-child(odd) .g4-subtrail li:nth-child(even) .pre4-landmark-label{grid-column:3}
-.g4-world-inline .g4-stage-panel .g4-chapter-tools{
- display:grid;margin:14px 0 0;gap:6px;
+.g4-world-inline .g4-stage-panel .g4-chapter-summary {
+ margin:clamp(25px,7vw,42px) 0 0;
+ padding:clamp(10px,3vw,16px);
+ border:1px solid var(--g4-edge);
+ border-radius:18px;background:var(--g4-paper);color:var(--g4-ink);
+ box-shadow:0 3px 0 color-mix(in srgb,var(--g4-edge) 22%,transparent);
 }
-.g4-world-inline > .pre4-trail-stops > li:nth-child(odd) .g4-chapter-tools{
+.g4-world-inline > .pre4-trail-stops > li:nth-child(odd) .g4-chapter-summary{
  margin-inline-start:calc(clamp(56px,16vw,86px) + clamp(9px,8%,44px) + 2 * clamp(7px,2vw,13px));
 }
-.g4-world-inline > .pre4-trail-stops > li:nth-child(even) .g4-chapter-tools{
+.g4-world-inline > .pre4-trail-stops > li:nth-child(even) .g4-chapter-summary{
  margin-inline-end:calc(clamp(56px,16vw,86px) + clamp(9px,8%,44px) + 2 * clamp(7px,2vw,13px));
 }
-.g4-world-inline .g4-stage-panel .g4-chapter-tools a {min-height:44px;font-size:.875rem}
+.g4-chapter-summary h3{margin:0 0 .55rem;font-size:clamp(.95rem,4vw,1.12rem);line-height:1.4}
+.g4-chapter-summary .g4-chapter-summary-links{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.g4-chapter-summary-links li+li{border-top:1px solid color-mix(in srgb,var(--g4-edge) 35%,transparent)}
+.g4-chapter-summary-links a{display:flex;align-items:center;justify-content:space-between;gap:.55rem;min-height:44px;padding:.48rem .2rem;color:inherit;font-size:.88rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere}
+.g4-chapter-summary-links a:focus-visible{outline:2px solid var(--g4-ink);outline-offset:2px;border-radius:5px}
+.g4-chapter-summary-links a:active{transform:translateY(1px)}
+.g4-chapter-summary-links b,.g4-chapter-summary-links small{display:block}
+.g4-chapter-summary-links small{margin-top:.13rem;font-size:.75rem;color:color-mix(in srgb,var(--g4-ink) 90%,white)}
+.g4-summary-arrow{flex:0 0 auto;font-size:1.15rem}
