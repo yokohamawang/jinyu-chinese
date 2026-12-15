@@ -53,7 +53,7 @@
       passed.add(id);
       return '合格！ 学習ルートで進み具合を確認できます。';
     }
-    return {unlocked,finish,preview,done:(chapter,number)=>passed.has(key(chapter,number))};
+    return {unlocked,finish,preview,localPracticeScope:preview?'':user?.id||'',done:(chapter,number)=>passed.has(key(chapter,number))};
   }
   window.KP_LESSON_UNLOCK = {load};
   window.addEventListener('pageshow',event=>{if(event.persisted) location.reload();});

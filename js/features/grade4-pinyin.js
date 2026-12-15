@@ -43,7 +43,7 @@
    set();
  });
  set();
- const selector='.g4-cn,[data-g4-chinese],#g4slots button,#g4bank button,#g4write [lang^="zh"],[lang="zh-Hans"],[lang="zh-CN"],.chinese-line,#slots button,.kp-lookup-dialog h2';
+ const selector='.g4-cn,[data-g4-chinese],#g4slots button,#g4bank button,#g4write [lang^="zh"],[lang="zh-Hans"],[lang="zh-CN"],.chinese-line,#slots button';
  const decorate=(node,s,provided)=>{
    if(!s||!han.test(s)||node.closest('[data-g4-native-pinyin],[data-g4-py-muted]')||node.matches('textarea,input')||node.querySelector('rt,.g4-pinyin-note,[data-g4-chinese],[lang^="zh"]'))return;
    const note=document.createElement('span');
@@ -57,7 +57,7 @@
    }else node.append(note);
  };
  const autoText=(node)=>{
-   if(!node.matches(selector)||node.classList.contains('g4-pinyin-note')||node.closest('[aria-hidden="true"],[data-g4-native-pinyin],[data-g4-py-muted]'))return;
+   if(!node.matches(selector)||node.classList.contains('g4-pinyin-note')||node.closest('[aria-hidden="true"],[data-g4-native-pinyin],[data-g4-py-muted],.kp-lookup-dialog'))return;
    if(node.querySelector('.g4-pinyin-note,rt'))return;
    const raw=node.dataset.g4Chinese||node.textContent.trim();
    if(!chinese.test(raw))return;

@@ -305,8 +305,13 @@ const photoArtAlt={
 const photoArt=id=>'<figure class="g4-mission-art" data-art="'+id+'"><img src="./games/exam-support/grade4-first/mission-'+id+'-301.775.svg" width="600" height="255" alt="'+escape(photoArtAlt[id])+'"><span class="g4-art-spark" aria-hidden="true">✦</span></figure>';
 const partRecordsKey='koepanda.grade4.lesson2.parts.v1';
 let sceneSession=false;
+function photoStorage(){
+ const scope=progress?.localPracticeScope;
+ return scope?[localStorage,partRecordsKey+':'+scope]:[sessionStorage,partRecordsKey];
+}
 function photoRecords(){
- try{return JSON.parse(sessionStorage.getItem(partRecordsKey)||'{}')||{};}catch(_){return {};}
+ try{const [storage,name]=photoStorage();return JSON.parse(storage.getItem(name)||'{}')||{};}
+ catch(_){return {};}
 }
 function photoLessonNav(){return '<a class="g4-part-return" href="?lesson=1">‹　小節一覧へ</a>';}
 function study(){
@@ -613,7 +618,7 @@ async function finishPhotoPart(){
  const route=window.KP_GRADE4_PHOTO_ROUTE, scene=route.scenes.find(s=>s.id===photoPart);
  const records=photoRecords();
  records[scene.id]={correct:baseScore,score};
- try{sessionStorage.setItem(partRecordsKey,JSON.stringify(records));}catch(_){}
+ try{const [storage,name]=photoStorage();storage.setItem(name,JSON.stringify(records));}catch(_){}
  const completed=route.scenes.filter(s=>records[s.id]);
  const next=route.scenes.find(s=>!records[s.id]);
  const all=completed.length===route.scenes.length;

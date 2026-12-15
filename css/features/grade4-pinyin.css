@@ -14,3 +14,5 @@ html[data-g4-pinyin=off] :is(.g4-pinyin-note,.g4-existing-py,.g4-embedded-py,.gl
 .g4-inline-chinese{display:inline-block;vertical-align:baseline}
 .g4-inline-chinese .g4-pinyin-note{font-size:.79em;margin-top:0}
 @media(max-width:360px){.kp-course-nav .kp-course-nav-mascot{display:none}}
+
+html[data-g4-pinyin="off"] .kp-lookup-dialog>h2+p{display:none!important}
