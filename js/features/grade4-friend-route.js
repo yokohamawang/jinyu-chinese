@@ -14,10 +14,10 @@
   1:{label:'声調・ピンイン',prompt:'「同班」のピンインを選ぼう',audio:'同班',fixedListen:friendAudio+'tongban.mp3',choices:['tóngbān','tóngbǎn','tǒngbān','tòngbān'],example:'同班',tip:'同は上がる第2声、班は高く平らな第1声です。'},
   2:{label:'ことばの意味',prompt:'「同班」とは、どういうこと？',choices:['同じクラス','同じ学年でも別のクラス','同じ家に住む','同じ場所で働く'],example:'他们同班。',tip:'「同じクラスにいる」という関係を表します。'},
   3:{label:'漢字を書く',prompt:'「同じクラス」を簡体字で書こう',body:'<p>tóngbān ／ 同じクラス</p>',word:'同班',tip:'「同」と「班」を順番に書きます。「班」の真ん中の形に気をつけましょう。'},
-  4:{revealArt:'friendsClass',label:'聞き取り',prompt:'小音は小林さんをどう紹介した？',audio:'我和小林同班。',fixedListen:friendAudio+'first.mp3',choices:['同じクラスです','別のクラスです','兄です','先生です'],transcript:'我和小林同班。',tip:'誰との関係か、そしてどんな関係かを聞き分けよう。'},
+  4:{art:'friendsMorning',label:'聞き取り',prompt:'小音は小林さんをどう紹介した？',audio:'我和小林同班。',fixedListen:friendAudio+'first.mp3',choices:['同じクラスです','別のクラスです','兄です','先生です'],transcript:'我和小林同班。',tip:'誰との関係か、そしてどんな関係かを聞き分けよう。'},
   8:{art:'friendsMorning',label:'文法・空欄',prompt:'「一緒に」に合うことばは？',lines:['我和小林＿＿去学校。'],choiceZh:true,choices:['一起','已经','只','又'],example:'我和小林一起去学校。',tip:'「一緒に」を表すことばを、「学校へ行く」という動作の前に置きます。'},
   9:{art:'friendsMorning',label:'語順',prompt:'「私たちは毎日一緒に授業を受けます。」',words:['我们','每天','一起','上课'],solution:'我们每天一起上课。',tip:'だれが → いつもどのくらい → 一緒に → 何をする、の順です。'},
-  10:{revealArt:'friendsMorning',label:'聞き取り',prompt:'二人はどのくらいの頻度で一緒に授業を受ける？',audio:'我们每天一起上课。',fixedListen:friendAudio+'second.mp3',choices:['毎日','毎週','ときどき','今日だけ'],transcript:'我们每天一起上课。',tip:'「毎日」を表すことばに注目して聞こう。'},
+  10:{art:'friendsMorning',label:'聞き取り',prompt:'二人はどのくらいの頻度で一緒に授業を受ける？',audio:'我们每天一起上课。',fixedListen:friendAudio+'second.mp3',choices:['毎日','毎週','ときどき','今日だけ'],transcript:'我们每天一起上课。',tip:'「毎日」を表すことばに注目して聞こう。'},
   11:{art:'friendsAfternoon',label:'読解',prompt:'放課後、図書館へ行くのは誰？',lines:reading,choices:['小林さんだけ','話し手だけ','二人とも','どちらも行かない'],example:'小林去图书馆。我回家。',tip:'前半は小林さん、後半は話し手。主語が変わるところに注目します。'},
   5:{label:'日文中訳・記述',handwrite:true,prompt:'クラスの紹介に、一文を添えよう',body:'<p>「私は李さんと毎日一緒に授業を受けます。」を中国語で書きましょう。</p>',
       model:'我和小李每天一起上课。',tip:'相手、頻度、動作の順に組み立てます。「每天我和小李一起上课。」のように、頻度を先に置く言い方もできます。'}
