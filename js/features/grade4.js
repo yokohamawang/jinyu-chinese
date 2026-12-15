@@ -521,9 +521,9 @@ function photoTransferQuestion(type){
    model:'站在售票窗口旁边的人是我的同学。',
    tip:'「站在售票窗口旁边」が「人」を説明します。「售票窗口旁边站着的人是我同学。」のような言い方もできます。意味と語順を見比べましょう。'};
   case 8: return {choiceZh:true,grammarParticles:true,label:'文法・空欄',prompt:'空欄に合う一字は？',body:line('拿着车票＿＿人在门口等我。',''),
-   choices:['的','得','地','了'],example:'拿着车票的人',tip:'「切符を持っている」という説明と「人」の間に「的」を入れます。'};
+   choices:['的','得','地','了'],complete:'拿着车票的人在门口等我。',answerListen:'grade4-cloze-ticket-301.792.mp3',tip:'「切符を持っている」という説明と「人」の間に「的」を入れます。'};
   case 9: return {art:'album',label:'語順',prompt:'「白い服を着ている人は入口にいます。」',words:['穿白衣服','的','人','在','门口'],
-   tip:'どんな人かを先に。「穿白衣服＋的＋人」と組み立ててから、場所を続けます。',solution:'穿白衣服的人在门口'};
+   tip:'どんな人かを先に。「穿白衣服＋的＋人」と組み立ててから、場所を続けます。',solution:'穿白衣服的人在门口。',answerListen:'grade4-order-album-301.792.mp3'};
   case 10: return {label:'聞き取り',prompt:'腕時計と地図は、それぞれどこにある？',audio:'我的手表在照片旁边，地图在电脑下面。',fixedListen:'grade4-photo-listen-watch-301.773.mp3',
    choices:['腕時計：写真のそば ／ 地図：パソコンの下','腕時計：パソコンの下 ／ 地図：写真のそば','腕時計：写真の下 ／ 地図：パソコンのそば','腕時計：パソコンのそば ／ 地図：写真の下'],
    tip:'「手表在照片旁边」で腕時計の場所、「地图在电脑下面」で地図の場所が分かります。'};
@@ -543,7 +543,7 @@ function lessonExercise(k){
  const [title,w,p,m,a,ja,b,jb,prompt,yes,no,other,tip]=lessons[i];
  if(t===10||t===11){const peers=[lessons[(i+1)%lessons.length],lessons[(i+7)%lessons.length]];const choices=[...new Set([ja,jb,...peers.map(r=>r[5])])];return {label:t===10?'聞き取り':'読解',prompt:t===10?'音声に合う日本語を選ぼう':'文の意味を選ぼう',audio:t===10?a:null,body:t===11?line(a,''):'',choices,tip:a+' ／ '+ja};}
  if(t===9){const [prompt,...words]=sentenceOrder[i];return {prompt,words,tip,solution:words.join('')};}
- if(t===8){const [sentence,yes,no,other,tip]=transfer[i];return {prompt:'空欄に合うことばは？',body:line(sentence,''),choiceZh:true,choices:[yes,no,other],tip};}
+ if(t===8){const [sentence,yes,no,other,tip]=transfer[i];return {prompt:'空欄に合うことばは？',body:line(sentence,''),choiceZh:true,choices:[yes,no,other],complete:sentence.replace(/＿{2,}|_{2,}/,yes),tip};}
  if(t>=6){
    const story=stories[Math.floor(i/4)],at=t===6?2:7;
    return {prompt:story[at],body:t===6?line(story[1],''):'',audio:t===7?story[1]:null,choices:story.slice(at+1,at+4),tip:story[at+4],transcript:story[1]};
@@ -666,22 +666,33 @@ function question(){
  if(q.handwrite)window.KP_GRADE4_INK?.mount(main.querySelector('#response'));
  if(q.word)window.KP_HANDWRITE(main.querySelector('#g4write'),q.word,ok=>grade(ok));
 }
+function lessonAnswerSentence(k,q){
+ if(paper>=0||chapterWords>=0||challenge>=0||!/^grade4:\d+:\d+$/.test(k))return '';
+ const text=q.complete||q.solution||'';
+ return text&&!/[。！？]$/.test(text)?text+'。':text;
+}
 let pendingWrite=Promise.resolve(true);
 function grade(ok,selectedIndex){
  if(answered)return;answered=true;stopLessonListen();
- if(ok)window.KP_AUDIO_SESSION?.playCorrectAnswer?.();else window.KP_WRONG_ANSWER_SOUND?.play();
- const k=queue[position],q=exercise(k);if(ok){score++;if(baseTotal&&!reviewing&&(sceneSession||lesson===1&&window.KP_GRADE4_PHOTO_ROUTE?lessonTypes.includes(Number(k.split(':')[2])):position<baseTotal))baseScore++;missed.delete(k);if(paper>=0&&!reviewing)sectionScores[position<20?'listening':'written']+=q.points;}else missed.add(k);
+ const k=queue[position],q=exercise(k),sentence=lessonAnswerSentence(k,q);
+ const autoRead=!!(sentence&&q.answerListen);
+ if(!autoRead){if(ok)window.KP_AUDIO_SESSION?.playCorrectAnswer?.();else window.KP_WRONG_ANSWER_SOUND?.play();}
+ if(ok){score++;if(baseTotal&&!reviewing&&(sceneSession||lesson===1&&window.KP_GRADE4_PHOTO_ROUTE?lessonTypes.includes(Number(k.split(':')[2])):position<baseTotal))baseScore++;missed.delete(k);if(paper>=0&&!reviewing)sectionScores[position<20?'listening':'written']+=q.points;}else missed.add(k);
  if(q.choices){main.querySelectorAll('.choices button').forEach((b,i)=>{const right=currentOptions[i]===q.choices[0];if(right||i===selectedIndex){b.classList.add(right?'g4-correct':'g4-wrong');if(b.hasAttribute('data-g4-chinese')){b.dataset.g4Chinese=currentOptions[i];}b.textContent=(right?'○ ':'× ')+currentOptions[i];}});}
  main.querySelectorAll('button[data-act]:not([data-act="listen"]):not([data-act="read-passage"]):not([data-act="practice-line-audio"]),textarea').forEach(el=>el.disabled=true);
  document.querySelector('#feedback').classList.toggle('g4-py-result',!!q.compactPinyin);
  const response=q.word||q.model||q.solution||q.choices?.[0]||'';
  const answer=q.compactPinyin?'<span class="g4-py-answer" lang="zh-Hans">'+g4Ruby('旁边','páng biān')+'</span>':
-   q.example||!response?'':'<p class="g4-answer-line">'+(q.word||q.model||q.solution||zhChoices(k,q)?markZh(response):escape(response))+'</p>';
+   sentence?'<div class="g4-answered-sentence">'+line(sentence,'')+'</div>':q.example||!response?'':'<p class="g4-answer-line">'+(q.word||q.model||q.solution||zhChoices(k,q)?markZh(response):escape(response))+'</p>';
  document.querySelector('#feedback').innerHTML='<div class="g4-feedback"><strong>'+(ok?'○ 正解！':'× 不正解 · ここを確認しよう')+'</strong>'+answer+(q.revealArt?photoArt(q.revealArt):'')+explain(q)+
  (q.transcript?'<details><summary>本文を読む</summary>'+line(q.transcript,'')+'</details>':'')+'</div>'+
  button(position+1===queue.length?'結果を見る':'次へ','next',true);
  if(ok)main.querySelector('.g4-mission-art')?.classList.add('is-solved');
  lessonReadingControls(main.querySelector('#feedback'));
+ if(autoRead){
+   const control=main.querySelector('.g4-answered-sentence [data-act="practice-line-audio"]');
+   if(control){control.dataset.fixedFile=q.answerListen;playLessonListen(q.answerListen,control);}
+ }
  if(q.compactPinyin){
    const next=main.querySelector('[data-act="next"]');
    const bottom=(window.visualViewport?.height||innerHeight)+(window.visualViewport?.offsetTop||0)-52;
@@ -689,7 +700,7 @@ function grade(ok,selectedIndex){
    if(excess>0)window.scrollBy({top:excess,behavior:'instant'});
  }else document.querySelector('#feedback').scrollIntoView({block:'nearest'});
  const api=window.KP_ACCOUNT_API;if(!(lesson>=0&&progress?.preview)&&api?.recordPracticeAttempt)pendingWrite=pendingWrite.then(()=>api.recordPracticeAttempt(k,'grade4',ok)).catch(()=>false);
- if(position+1===queue.length&&paper<0){window.KoepandaRewardReveal?.prepareRewardAudio?.();if(!currentPhotoScene(k)){const index=position;finishTimer=setTimeout(()=>{if(answered&&!finishing&&position===index)finish();},2200);}}
+ if(position+1===queue.length&&paper<0){window.KoepandaRewardReveal?.prepareRewardAudio?.();if(!sentence&&!currentPhotoScene(k)){const index=position;finishTimer=setTimeout(()=>{if(answered&&!finishing&&position===index)finish();},2200);}}
 }
 async function finishPhotoPart(){
  const route=sceneRoute(), scene=route.scenes.find(s=>s.id===photoPart);
@@ -790,6 +801,8 @@ main.addEventListener('click',e=>{
  }
  if(action==='practice-line-audio'){
   const b=e.target.closest('[data-act]'),status=b.nextElementSibling;
+  if(b.dataset.fixedFile){playLessonListen(b.dataset.fixedFile,b);return;}
+  stopLessonListen();
   const idle=()=>{b.dataset.playing='';b.textContent='▶ 文をもう一度聞く';};
   if(b.dataset.playing){window.KP_COURSE_NARRATION.stop();idle();return;}
   b.dataset.playing='1';b.textContent='準備中…';if(status)status.textContent='';
@@ -817,6 +830,7 @@ main.addEventListener('click',e=>{
  if(action==='retry'){queue=[...missed];position=score=0;reviewing=true;question();return;}
  const q=exercise(queue[position]);
  if(action==='read-passage'&&q.readAloud){
+   stopLessonListen();
    const control=e.target.closest('[data-act]'),status=main.querySelector('.g4-read-status');
    const idle=()=>{control.dataset.playing='';control.textContent='▶ 本文をもう一度聞く';};
    if(control.dataset.playing){window.KP_COURSE_NARRATION.stop();idle();return;}

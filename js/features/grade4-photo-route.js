@@ -16,10 +16,10 @@
    tip:'学校の右に図書館、スーパーの後ろに食堂。どこを基準にした位置かにも注目しよう。',mapChoices:true},
   18:{art:'sister',label:'語順・指定位置',prompt:'3番目に入るのはどれ？',
    body:'<p class="g4-scene-hint">「あの眼鏡をかけている人は私の姉です。」という文に並べよう。</p><div class="g4-scene-ordinal" aria-label="3番目が空欄"><span>1</span><span>2</span><b>3 ?</b><span>4</span></div>',
-   choices:['的人','那个','戴眼镜','是我姐姐'],example:'那个戴眼镜的人是我姐姐。',tip:'眼鏡をかけている、という特徴を人の前に置きます。'},
+   choices:['的人','那个','戴眼镜','是我姐姐'],complete:'那个戴眼镜的人是我姐姐。',tip:'眼鏡をかけている、という特徴を人の前に置きます。'},
   19:{label:'読解・文脈',prompt:'写真メモに足りない位置は？',
    lines:['王老师在中间。','照片左边只有一位同学，她穿红衣服。','她站在王老师的＿＿。','她就是我姐姐。'],
-   choices:['左边','右边','中间','后边'],tip:'赤い服の生徒は写真の左です。「中间」は真ん中、「后边」は後ろです。'}
+   choices:['左边','右边','中间','后边'],complete:'她站在王老师的左边。','赤い服の生徒は写真の左です。「中间」は真ん中、「后边」は後ろです。'}
  };
  window.KP_GRADE4_PHOTO_ROUTE=Object.freeze({scenes,additions,types:scenes.flatMap(s=>s.types)});
 })();
