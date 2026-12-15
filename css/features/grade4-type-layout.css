@@ -1,0 +1,16 @@
+/* Japanese wrapping and Chinese ruby are shared across all Grade 4 views. */
+:is(.g4-photo-learn,.g4-scene-question,.g4-study-vocab,.gd-game,#lesson) :is(h1,h2,h3,.jp,.ja,.g4-explanation){
+  line-break:strict;
+  overflow-wrap:normal;
+  word-break:normal;
+}
+:is(.g4-photo-learn,.g4-scene-question,.gd-game,#lesson) :is(h1,h2,h3){text-wrap:balance}
+:is(.g4-photo-learn,.g4-scene-question,#lesson) :is(.jp,.ja,.g4-explanation){text-wrap:pretty}
+.g4-dialogue-original>.g4-cn,.g4-study-vocab dt,.g4-study-vocab dd{min-inline-size:0}
+.g4-study-vocab dd{line-break:strict;overflow-wrap:break-word;word-break:normal}
+/* U+2060 connects the mark to its host without changing any underlying Chinese text. */
+:is([data-hanzi="。"],[data-hanzi="，"],[data-hanzi="、"],[data-hanzi="？"],[data-hanzi="！"],[data-hanzi="："],[data-hanzi="；"],[data-hanzi="…"],[data-hanzi="）"],[data-hanzi="」"],[data-hanzi="』"],[data-hanzi="》"],[data-hanzi="】"])::before{content:"\2060"}
+:is([data-hanzi="（"],[data-hanzi="「"],[data-hanzi="『"],[data-hanzi="《"],[data-hanzi="【"])::after{content:"\2060"}
+.chinese-line{line-break:strict;overflow-wrap:normal;word-break:normal}
+:is(.g4-cn,.chinese-line,.g4-study-vocab,.gd-clue) .g4-ruby{vertical-align:bottom}
+:is([data-hanzi="。"],[data-hanzi="，"],[data-hanzi="、"],[data-hanzi="？"],[data-hanzi="！"],[data-hanzi="："],[data-hanzi="；"],[data-hanzi="…"],[data-hanzi="）"],[data-hanzi="」"],[data-hanzi="』"],[data-hanzi="》"],[data-hanzi="】"],[data-hanzi="（"],[data-hanzi="「"],[data-hanzi="『"],[data-hanzi="《"],[data-hanzi="【"]){vertical-align:bottom;line-height:1.24}

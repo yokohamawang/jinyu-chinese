@@ -10,7 +10,7 @@
  let enabled=true;
  try{enabled=localStorage.getItem(key)!=='off';}catch(_){}
  const explicit=new Map([['哪儿','nǎr'],['这儿','zhèr'],['那儿','nàr'],['点儿','diǎnr'],['玩儿','wánr'],
-  ['同班','tóngbān'],['一起','yìqǐ'],['旁边','pángbiān'],['老师','lǎoshī'],['眼镜','yǎnjìng'],['门口','ménkǒu'],
+  ['同班','tóngbān'],['一起','yìqǐ'],['一下','yíxià'],['旁边','pángbiān'],['老师','lǎoshī'],['眼镜','yǎnjìng'],['门口','ménkǒu'],
   ['地图','dìtú'],['图书馆','túshūguǎn'],['小林','Xiǎo Lín'],['小王','Xiǎo Wáng'],['小音','Xiǎoyīn'],['王老师','Wáng lǎoshī'],
   ['认识','rènshi'],['里面','lǐmiàn'],['便宜','piányi'],['时候','shíhou'],['学生','xuésheng'],['睡觉','shuìjiào'],
   ['什么','shénme'],['东西','dōngxi'],['行李','xíngli'],['小狗','xiǎogǒu'],['沙发','shāfā'],['车票','chēpiào'],['姐姐','jiějie']]);
@@ -23,7 +23,9 @@
    if(chars.length===1&&provided)return [provided];
    for(let i=1;i<chars.length;i++){
      if(erhua.has(chars[i-1]+chars[i]))result[i]='r';
-     if(chars[i-1]+chars[i]==='一起')result[i-1]='yì';
+     const word=chars[i-1]+chars[i];
+     if(word==='一起'||(word==='一点'&&chars[i+1]==='儿'))result[i-1]='yì';
+     else if(word==='一下'||word==='一共')result[i-1]='yí';
    }
    return result;
  }
