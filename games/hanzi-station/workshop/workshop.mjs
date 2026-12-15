@@ -8,7 +8,8 @@ const requested=new URLSearchParams(location.search).get('deck')||'';
 const practiceChar=new URLSearchParams(location.search).get('practice')||'';
 const friendChars=['同','班','每','课'];
 const extraChars=['上','银','医','院','认','识','去','年','春'];
-const practice=friendChars.includes(practiceChar)||extraChars.includes(practiceChar)||['戴','镜','旁','边'].includes(practiceChar);
+const dailyChars=[..."经常雨路正做饭等已吃喝先改星期两"];
+const practice=dailyChars.includes(practiceChar)||friendChars.includes(practiceChar)||extraChars.includes(practiceChar)||['戴','镜','旁','边'].includes(practiceChar);
 const custom=/^pre4-u\d{2}-l\d{2}$/.test(requested);
 let bank=fourth?fourthBank:third?thirdBank:second?secondBank:firstBank;
 import {judge} from './geometry.mjs';
@@ -197,7 +198,7 @@ if(embedded){
   const sendPractice=(type)=>parent.postMessage({type,char:practiceChar,height:Math.ceil(app.getBoundingClientRect().height)},location.origin);
   const notice=$('#practice-load');
   notice.hidden=false;
-  import(friendChars.includes(practiceChar)?'./bank-grade4-friend.mjs?v=301.782':extraChars.includes(practiceChar)?'./bank-grade4-next.mjs?v=301.798':'./bank-grade4-photo.mjs?v=301.771').then(({bank:practiceBank})=>{
+  import(dailyChars.includes(practiceChar)?'./bank-grade4-daily.mjs?v=301.802':friendChars.includes(practiceChar)?'./bank-grade4-friend.mjs?v=301.782':extraChars.includes(practiceChar)?'./bank-grade4-next.mjs?v=301.798':'./bank-grade4-photo.mjs?v=301.771').then(({bank:practiceBank})=>{
    bank=practiceBank;
    chars=[{char:practiceChar}];
    $('#practice-modes').hidden=false;

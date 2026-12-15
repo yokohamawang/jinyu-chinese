@@ -12,3 +12,13 @@ In 301.798 the four scene illustrations are original. Existing course narration 
 301.799 covers all story scenes, including the workplace reading. Context art is visible before answering; if a picture would disclose who works in a bank, who went to the bookstore, or where two people met, it appears only on the answer card. Mobile verification should check both states, not just the lesson menu.
 
 Starting with 301.800, the Lesson 2 vocabulary section is the shared course-card template for subsequent lessons. Supply vocabulary content and its optional audio source via `lessonWords`, not a second renderer or style. The recorded practice glossary uses the Lesson 2 list renderer. Preserve the other course interactions, pinyin, story and progress. Vary the games and content, not the common controls.
+
+## 301.801–301.802: one teaching view
+
+Lesson 1 renders its existing five playable words inline below the dialogue, using the shared Lesson 2 template in `grade4-study-vocabulary.js` and its CSS. Keep the word popup available in recording/review, where the inline list is not present.
+
+For lessons 3 onward, reuse `studyCard`, `photoLessonLine`, the shared inline vocabulary, the same audio player and recording entry. The Lesson 2 player appearance and assets are unchanged. A story supplies two dialogue-matched frames and a transition time; the transition follows playback time and never runs ahead while audio is loading. Only the scenario, vocabulary content and bonus games should vary by lesson.
+
+Chapter 2 (lessons 5–8) keeps the original teaching sentences and audio and adds three short scenario exercises per lesson. Only public, already-published KoePanda audio is used for the new fixed clips. Each full conversation is a local assembly of its own two original lines, with one brief pause for the scene change; short listening and reading clips are exact existing sentences. Keep the optional games independent of the exam pass score.
+
+QA: on both narrow and regular mobile widths, verify each lesson's spoken first/second sentence, two story states, visible vocabulary, pinyin on/off, recording reference, each workshop character, each practice scene, score and all levels of its bonus game. Review should preserve the same story context and not reveal the answer early. Do not mark the following chapter complete until those checks pass.

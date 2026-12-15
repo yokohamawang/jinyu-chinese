@@ -9,12 +9,15 @@
   const waveform = '<svg class="g4-photo-wave" viewBox="0 0 350 32" preserveAspectRatio="none" focusable="false" aria-hidden="true">'+
     bars.map((height,i)=>'<rect x="'+(i*10+2)+'" y="'+((32-height)/2)+'" width="3" height="'+height+'" rx="1.5" style="--wave-delay:-'+((i*73)%760)+'ms;--wave-time:'+(510+(i*113)%390)+'ms"/>').join('')+'</svg>';
   const picture = `<figure class="g4-photo-picture g4-photo-cinema" id="g4-lesson-photo" tabindex="-1" data-photo-shot="poster"><img class="g4-cinema-photo" src="${scene}" width="830" height="464" alt="校庭の集合写真。小音、眼鏡をかけたレッサーパンダ、うさぎが並んでいます。"><span class="g4-cinema-backdrop" aria-hidden="true"></span><span class="g4-cinema-actor g4-actor-ask" aria-hidden="true"></span><span class="g4-cinema-actor g4-actor-answer" aria-hidden="true"></span><span class="g4-cinema-name" data-cinema-name hidden></span></figure>`;
-  const demoTitle = '写真のひとコマ';
-  const demoControls = '<button type="button" class="g4-photo-demo-btn" data-photo-demo data-demo-state="idle" aria-label="'+demoTitle+'を再生（音声付き・約5秒）">'+
+  function demoControlsFor(demoTitle, demoNote) {
+    return '<button type="button" class="g4-photo-demo-btn" data-photo-demo data-demo-state="idle" aria-label="'+demoTitle+'を再生（音声付き）">'+
     '<span class="g4-demo-medallion" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path class="g4-demo-play" d="M9 5.75a.8.8 0 0 1 1.2-.69l10 6.25a.8.8 0 0 1 0 1.38l-10 6.25a.8.8 0 0 1-1.2-.69Z"/><rect class="g4-demo-stop" x="7" y="7" width="10" height="10" rx="2"/></svg></span>'+
-    '<span class="g4-demo-copy" aria-hidden="true"><strong>'+demoTitle+'</strong><small data-demo-note>小音と友だち ・ 約5秒</small></span>'+
+    '<span class="g4-demo-copy" aria-hidden="true"><strong>'+demoTitle+'</strong><small data-demo-note>'+demoNote+'</small></span>'+
     '<span class="g4-demo-line" aria-hidden="true">'+waveform+'</span></button>'+
     '<button type="button" data-photo-demo-echo hidden>▶ 答えを聞いてまねする</button><p class="g4-photo-demo-caption" data-photo-demo-caption role="status"></p>';
+  }
+  const demoTitle='写真のひとコマ';
+  const demoControls=demoControlsFor(demoTitle,'小音と友だち ・ 約5秒').replace('（音声付き）','（音声付き・約5秒）');
   function chineseCaption(text){const span=document.createElement('span');span.lang='zh-Hans';span.textContent=text;return span;}
   function mountDemo(root){
     if(!root)return;
@@ -51,6 +54,50 @@
       });
     });
     echo.addEventListener('click',()=>narrator.play(lineB,{rate:.9}));
+  }
+  const html = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function pictureFor(first, second){
+    const shot=(frame,phase)=>'<img class="g4-cinema-photo g4-story-beat g4-story-'+phase+'" src="./games/exam-support/grade4-first/'+html(frame.file)+'" width="830" height="464" alt="'+html(frame.alt)+'"'+(phase==='answer'?' hidden':'')+'>';
+    return '<figure class="g4-photo-picture g4-photo-cinema g4-story-cinema" tabindex="-1" data-photo-shot="poster">'+shot(first,'poster')+shot(second,'answer')+
+      '<span class="g4-cinema-name" data-cinema-name hidden></span></figure>';
+  }
+  function mountStory(root,story,beforePlay){
+    if(!root)return;
+    const stage=el(root,'.g4-story-cinema'),button=el(root,'[data-photo-demo]'),caption=el(root,'[data-photo-demo-caption]');
+    const name=el(root,'[data-cinema-name]'),echo=el(root,'[data-photo-demo-echo]'),notes=el(root,'[data-demo-note]');
+    const frames=[el(stage,'.g4-story-poster'),el(stage,'.g4-story-answer')];
+    const audio=new Audio();audio.preload='none';audio.src='./assets/audio/course-lessons/'+story.file;
+    let active=false,beat=-1,run=0;
+    const state=(value,note=story.note)=>{
+      button.dataset.demoState=value;notes.textContent=note;
+      button.setAttribute('aria-label',value==='playing'?'再生を止める':value==='loading'?'音声の準備を取り消す':story.title+'を再生（音声付き）');
+    };
+    const frame=(i)=>{
+      if(i===beat)return;
+      beat=i;stage.dataset.photoShot=i===1?'answer':i===0?'question':'poster';
+      frames[0].hidden=i===1;frames[1].hidden=i!==1;name.hidden=i<0;
+      if(i>=0){name.textContent=story.roles[i];caption.replaceChildren(story.roles[i]+'：',chineseCaption(story.lines[i]));}
+      else caption.textContent='';
+    };
+    const stop=()=>{++run;active=false;audio.pause();state('idle');frame(-1);echo.hidden=true;};
+    const failed=()=>{if(!active)return;stop();caption.textContent='音声を再生できませんでした。もう一度お試しください。';};
+    audio.onplaying=()=>{if(active){state('playing','再生中');frame(audio.currentTime>=story.cut?1:0);}};
+    audio.ontimeupdate=()=>{if(active&&audio.currentTime>=story.cut)frame(1);};
+    audio.onended=()=>{if(active){active=false;frame(1);state('idle','もう一度');echo.hidden=false;}};
+    audio.onerror=failed;
+    button.addEventListener('click',()=>{
+      if(active){stop();return;}
+      beforePlay();window.KP_COURSE_NARRATION.stop();const now=++run;active=true;echo.hidden=true;frame(-1);
+      caption.textContent='音声を準備しています…';state('loading','音声を準備中…');
+      window.KP_AUDIO_SESSION?.preparePlayback?.();
+      try{if(audio.error)audio.load();else audio.currentTime=0;audio.play().catch(()=>{if(now===run)failed();});}
+      catch(_){if(now===run)failed();}
+    });
+    root.addEventListener('click',event=>{
+      if(active&&event.target.closest('button[data-act]'))stop();
+    },true);
+    echo.addEventListener('click',()=>el(root,'[data-act="sentence-1"]')?.click());
+    window.addEventListener('pagehide',stop,{once:true});
   }
   const markup = `<section class="g4-card g4-photo-study" aria-labelledby="g4photo-heading">
     <div class="g4-photo-topline">
@@ -227,5 +274,5 @@
       }
     });
   }
-  window.KP_GRADE4_PHOTO_STUDY = {markup,picture,demoControls,mountDemo,mount};
+  window.KP_GRADE4_PHOTO_STUDY = {markup,picture,demoControls,mountDemo,mount,pictureFor,demoControlsFor,mountStory};
 })();

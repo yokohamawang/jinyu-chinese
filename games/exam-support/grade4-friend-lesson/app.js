@@ -17,10 +17,16 @@ if(course){
  if(courseId===1){
   const img=hero.querySelector('img');img.src='../grade4-first/photo-student-301.764.webp';
   img.alt='校庭で撮った集合写真';hero.querySelector('span').textContent='集合写真を見ながら';
- }else hero.remove();
+ }else{
+  const frame=window.KP_G4_STUDY_STORIES?.[courseId]?.frames?.[0];
+  if(frame){const img=hero.querySelector('img');img.src='../grade4-first/'+frame.file;img.alt=frame.alt;hero.querySelector('span').textContent=window.KP_G4_STUDY_STORIES[courseId].title;}
+  else hero.remove();
+ }
 }
 const photoClips=['audio/photo-question-301.786.mp3','audio/photo-reply-301.786.mp3'];
-const lines=course?[4,6].map((at,i)=>({speaker:i===0?'一文目':'二文目',text:course[at],ja:course[at+1],file:courseId===1?photoClips[i]:null})):[
+const authored=window.KP_G4_NEXT_LESSONS?.[courseId];
+const authoredRef=i=>authored?'../../../assets/audio/course-lessons/'+(authored.clip?authored.clip(authored.dialogue[i]):'g4-next-'+authored.dialogue[i]+'-301.798.mp3'):null;
+const lines=course?[4,6].map((at,i)=>({speaker:i===0?'一文目':'二文目',text:course[at],ja:course[at+1],file:courseId===1?photoClips[i]:authoredRef(i)})):[
  {speaker:'小音',text:'我和小林同班。',ja:'私と小林さんは同じクラスです。',file:'audio/first.mp3'},
  {speaker:'小音',text:'我们每天一起上课。',ja:'私たちは毎日一緒に授業を受けます。',file:'audio/second.mp3'}
 ];
