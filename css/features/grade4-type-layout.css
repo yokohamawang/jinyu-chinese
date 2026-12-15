@@ -14,3 +14,4 @@
 .chinese-line{line-break:strict;overflow-wrap:normal;word-break:normal}
 :is(.g4-cn,.chinese-line,.g4-study-vocab,.gd-clue) .g4-ruby{vertical-align:bottom}
 :is([data-hanzi="。"],[data-hanzi="，"],[data-hanzi="、"],[data-hanzi="？"],[data-hanzi="！"],[data-hanzi="："],[data-hanzi="；"],[data-hanzi="…"],[data-hanzi="）"],[data-hanzi="」"],[data-hanzi="』"],[data-hanzi="》"],[data-hanzi="】"],[data-hanzi="（"],[data-hanzi="「"],[data-hanzi="『"],[data-hanzi="《"],[data-hanzi="【"]){vertical-align:bottom;line-height:1.24}
+.g4-punct-pack{display:inline-block;white-space:nowrap;vertical-align:bottom}
