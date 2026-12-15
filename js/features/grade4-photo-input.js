@@ -24,21 +24,63 @@ window.KP_GRADE4_EXTRA_MEDIANS={"們":[[[278,-818],[304,-794],[315,-767],[285,-7
   });
  }
  function shapeCost(a,b,reversed=false){let d=0;for(let i=0;i<N;i++){const v=b[reversed?N-1-i:i];d+=Math.hypot(a[i][0]-v[0],a[i][1]-v[1]);}return d/N;}
+
+ const simplified=Object.freeze({"並":"并","來":"来","係":"系","個":"个","側":"侧","傘":"伞","備":"备","冊":"册","別":"别","動":"动","務":"务","員":"员","問":"问","園":"园","報":"报","場":"场","寧":"宁","尋":"寻","師":"师","庫":"库","張":"张","強":"强","後":"后","復":"复","態":"态","慣":"惯","掃":"扫","掛":"挂","採":"采","換":"换","時":"时","書":"书","業":"业","機":"机","欄":"栏","決":"决","涼":"凉","準":"准","漢":"汉","潔":"洁","熱":"热","現":"现","異":"异","確":"确","種":"种","筆":"笔","節":"节","範":"范","簡":"简","約":"约","紅":"红","紙":"纸","級":"级","細":"细","紹":"绍","終":"终","組":"组","結":"结","緒":"绪","練":"练","習":"习","聞":"闻","職":"职","華":"华","葉":"叶","複":"复","見":"见","計":"计","記":"记","許":"许","評":"评","詞":"词","試":"试","話":"话","該":"该","誌":"志","認":"认","誕":"诞","誘":"诱","語":"语","誰":"谁","調":"调","謝":"谢","議":"议","護":"护","貝":"贝","財":"财","買":"买","貸":"贷","資":"资","質":"质","贈":"赠","車":"车","較":"较","連":"连","週":"周","進":"进","遊":"游","運":"运","過":"过","達":"达","違":"违","遠":"远","選":"选","郵":"邮","鉛":"铅","銀":"银","録":"录","鍵":"键","鏡":"镜","長":"长","門":"门","閉":"闭","開":"开","間":"间","陽":"阳","階":"阶","際":"际","離":"离","難":"难","電":"电","韻":"韵","響":"响","順":"顺","頑":"顽","領":"领","頭":"头","頻":"频","題":"题","額":"额","願":"愿","類":"类","風":"风","飛":"飞","飯":"饭","飲":"饮","飼":"饲","飾":"饰","館":"馆","魚":"鱼","鮮":"鲜","鳥":"鸟","紀":"纪","預":"预","論":"论","構":"构","補":"补","婦":"妇","線":"线","購":"购","孫":"孙","親":"亲","絡":"络","減":"减","極":"极","請":"请","敗":"败","諾":"诺","捨":"舍","釣":"钓","煩":"烦","恥":"耻","測":"测","導":"导","鳴":"鸣","誤":"误","協":"协","積":"积","緊":"紧","鍛":"锻","們":"们","邊":"边","裡":"里"});
+ // Common free-writing form: connected vertical in 走 and a shallow rising final stroke.
+ const inkVariants=[['起',[[[25,10],[24,28],[25,52],[28,69]],[[11,29],[24,26],[39,27]],[[13,47],[26,44],[39,41]],[[37,56],[47,57],[54,53]],[[16,57],[12,73],[4,88]],[[15,73],[18,79],[49,80],[78,79],[91,78],[96,73]],[[55,25],[67,22],[78,18],[84,18],[84,23],[74,41]],[[63,43],[76,42],[87,41]],[[69,43],[64,49],[65,57],[71,61],[80,61],[91,55],[91,48]]]]];
+ const gridSize=23;
+ function inkRaster(strokes){
+  const n=gridSize, cells=new Uint8Array(n*n);
+  function dot(x,y){let i=Math.max(0,Math.min(n-1,Math.round((x+.5)*(n-1)))),j=Math.max(0,Math.min(n-1,Math.round((y+.5)*(n-1))));cells[j*n+i]=1;}
+  for(const stroke of strokes){
+   let [x,y]=stroke[0];dot(x,y);
+   for(const [a,b] of stroke.slice(1)){
+    const steps=Math.max(1,Math.ceil(Math.max(Math.abs(a-x),Math.abs(b-y))*n*1.5));
+    for(let i=1;i<=steps;i++)dot(x+(a-x)*i/steps,y+(b-y)*i/steps);
+    x=a;y=b;
+   }
+  }
+  const points=[];
+  const d=new Float32Array(n*n);
+  for(let i=0;i<cells.length;i++){d[i]=cells[i]?0:2*n;if(cells[i])points.push(i);}
+  for(let pass=0;pass<2;pass++){
+   const sign=pass?-1:1;
+   for(let k=0;k<d.length;k++){
+    const j=pass?d.length-k-1:k,x=j%n,y=(j-x)/n;
+    if(x*sign>=(pass?-(n-2):1))d[j]=Math.min(d[j],1+d[j-sign]);
+    const above=y-sign;
+    if(above<0||above>=n)continue;
+    const t=above*n+x;
+    d[j]=Math.min(d[j],1+d[t],x?1.414+d[t-1]:Infinity,x<n-1?1.414+d[t+1]:Infinity);
+   }
+  }
+  return {points,d};
+ }
+ function layoutCost(a,b){
+   const directed=(p,d)=>p.reduce((sum,i)=>sum+Math.min(8,d[i]),0)/p.length;
+   return (directed(a.points,b.d)+directed(b.points,a.d))*.5/gridSize;
+ }
  function candidates(lines){
-  if(!reference)reference=Object.entries({...window.KP_WRITE_MEDIANS,...window.KP_GRADE4_EXTRA_MEDIANS})
+  if(!reference)reference=Object.entries({...window.KP_WRITE_MEDIANS,...window.KP_GRADE4_EXTRA_MEDIANS}).concat(inkVariants)
    .filter(([,v])=>Array.isArray(v)&&v.length&&v.every(x=>x.length))
-   .map(([c,v])=>[c,normalize(v)]);
-  const strokes=normalize(lines);
-  return reference.flatMap(([char,target])=>{
+   .map(([char,v])=>{const strokes=normalize(v);return {char,strokes,raster:inkRaster(strokes)};});
+  const strokes=normalize(lines), ink=inkRaster(strokes);
+  const ranked=reference.flatMap(({char,strokes:target,raster})=>{
    const diff=Math.abs(strokes.length-target.length);
-   if(diff>1)return [];
+   if(diff>Math.min(6,Math.max(2,Math.round(target.length*.42))))return [];
+   const layout=layoutCost(ink,raster);
+   return [{char,target,diff,layout,rank:layout+diff*.006}];
+  }).sort((a,b)=>a.rank-b.rank).slice(0,55);
+  for(const item of ranked){
+   const {target,diff}=item;
    const edges=[];
-   strokes.forEach((a,i)=>target.forEach((b,j)=>edges.push([Math.min(shapeCost(a,b),shapeCost(a,b,true)+.022)+Math.min(.06,.013*Math.abs(i-j)),i,j])));
+   strokes.forEach((a,i)=>target.forEach((b,j)=>edges.push([Math.min(shapeCost(a,b),shapeCost(a,b,true)+.022)+Math.min(.045,.008*Math.abs(i-j)),i,j])));
    edges.sort((a,b)=>a[0]-b[0]);
    const seen=new Set(),used=new Set();let cost=0;
    for(const [d,i,j] of edges)if(!seen.has(i)&&!used.has(j)){seen.add(i);used.add(j);cost+=d;}
-   return [[char,cost/Math.min(strokes.length,target.length)+diff*.1]];
-  }).sort((a,b)=>a[1]-b[1]).slice(0,8).map(([c])=>c);
+   item.rank=item.layout*.75+(cost/Math.min(strokes.length,target.length))*.25+diff*.006;
+  }
+  return [...new Set(ranked.sort((a,b)=>a.rank-b.rank).map(x=>simplified[x.char]||x.char))].slice(0,8);
  }
  function mount(input){
   if(!input||input.dataset.inkReady)return;
