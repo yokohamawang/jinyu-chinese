@@ -356,7 +356,7 @@ function friendsStudy(){
    return;
  }
  if(photoPart==='study'||photoPart==='speak'){
-   if(photoPart==='speak')openSpeaking();else location.replace(speakingPath+'?mode=study&v=301.800');return;
+   if(photoPart==='speak')openSpeaking();else location.replace(speakingPath+'?mode=study&v=301.801');return;
  }
  if(photoPart==='pair'){
    back.href='?lesson=0#g4-friend-game';
@@ -424,15 +424,7 @@ function nextStudy(){
   (window.KP_G4_NEXT_GAME?'<section class="g4-card g4-next-promo" id="g4-next-game-entry">'+photoArt(route.hero)+'<div><small>おまけゲーム</small><h2>'+escape(route.game[0])+'</h2><p>'+escape(route.game[1])+'</p>'+link(linkTo('game'),'遊ぶ　›')+'</div></section>':''));
  if(location.hash==='#g4-next-game-entry')requestAnimationFrame(()=>document.querySelector('#g4-next-game-entry')?.scrollIntoView({block:'nearest'}));
 }
-function lessonWords(words,tip,fixedSource){
- return '<hr><section class="g4-study-vocab" aria-labelledby="g4-study-vocab-title">'+
- '<h2 id="g4-study-vocab-title">会話に出てきたことば <small>'+words.length+'項目</small></h2><dl>'+
- words.map(([zh,py,ja,audio])=>'<div><dt><span lang="zh-Hans">'+g4Ruby(zh,py)+'</span></dt><dd>'+escape(ja)+'</dd>'+
- (audio?'<button type="button" class="g4-study-word-audio" data-act="word-say-'+encodeURIComponent(zh)+'"'+
-  (fixedSource?' data-fixed-file="'+escape(fixedSource(audio))+'" data-icon-only data-resume-label="▶"':'')+
-  ' aria-label="'+escape(zh)+'の発音を聞く">▶</button>':'')+'</div>').join('')+
- '</dl><p class="g4-study-word-status" data-course-audio-status role="status"></p><p class="g4-vocab-tip">'+escape(tip)+'</p></section>';
-}
+const lessonWords=window.KP_GRADE4_STUDY_VOCAB.render;
 function study(){
  const [title,word,py,meaning,a,ja,b,jb,,,,,tip]=lessons[lesson];
  back.href='?stage='+stage+'#grade4-lesson-'+lesson;

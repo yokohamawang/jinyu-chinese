@@ -41,6 +41,7 @@ const lesson=$('lesson'),root=$('content'),model=$('model'),recorded=$('recorded
 const review=$('review'),revisit=$('revisit'),reviewBack=$('reviewBack');
 const glossary=$('glossary'), glossaryOpen=$('glossaryOpen'), audioSession=window.KP_AUDIO_SESSION;
 const glossaryAudio=$('glossaryAudio'), glossaryStatus=$('glossaryStatus');
+if(mode==='study')glossaryOpen.closest('footer').hidden=true;
 let glossaryPlayback=0, activeGlossaryKey=null;
 const narrator=window.KP_COURSE_NARRATION;
 const nativeClips=new Map();
@@ -68,7 +69,7 @@ const referenceFile=line=>line.file||nativeClips.get(line.text);
 let referenceUi=null;
 function clearReferenceUi(){
  if(!referenceUi)return;
- referenceUi.button.textContent='▶ お手本';
+ referenceUi.button.textContent=referenceUi.resetLabel??'▶ お手本';
  referenceUi=null;
 }
 if(course){
@@ -210,6 +211,26 @@ document.addEventListener('visibilitychange',resumeAdvance);
 function move(n){cancelAdvance();stopModel();recorded.pause();if(stopRecording){stopRecording(false);stopRecording=null;}if(recordURL){URL.revokeObjectURL(recordURL);recordURL=null;recorded.removeAttribute('src');}
  i=n;render();
 }
+function drawStudyWords(card){
+ const words=Array.from(glossary.querySelectorAll('.word-list > div'),row=>{
+   const term=row.querySelector('.gloss-hanzi'),key=row.querySelector('[data-clip]');
+   return [term.textContent,term.dataset.g4Reading,row.querySelector('dd').textContent,key.dataset.clip];
+ });
+ const renderer=window.KP_GRADE4_STUDY_VOCAB;
+ card.insertAdjacentHTML('beforeend',renderer.render(words,'「一起」は動作の前に置きます。',clip=>'audio/'+clip+'.mp3'));
+ const section=card.querySelector('.g4-study-vocab'),status=section.querySelector('[role="status"]');
+ section.addEventListener('click',event=>{
+   const key=event.target.closest('button[data-fixed-file]');
+   if(!key)return;
+   if(referenceUi?.button===key){stopModel();return;}
+   status.textContent='';
+   const ui={button:key,resetLabel:'▶'};
+   const reset=()=>{if(referenceUi===ui)clearReferenceUi();};
+   playModel(key.dataset.fixedFile,reset,()=>{reset();status.textContent='再生できませんでした。もう一度お試しください。';},()=>{
+     if(referenceUi===ui)key.textContent='■';
+   },ui);
+ });
+}
 function drawDialogue(card,isReview){
  for(const l of lines){
   const b=elem('div','bubble');const role=elem('div','role');
@@ -248,7 +269,7 @@ function render(){
  $('counter').textContent=i<0?'4級 · 第1課':i>=questions.length?'完了':mode==='speak'?(i-questions.length+3)+' / 2':(i+1)+' / '+questions.length;
  $('title').textContent=i>=questions.length?'レッスン完了':title;
  const card=elem('section','card');root.append(card);
- if(i<0){$('phase').textContent='人と出会う';drawDialogue(card,false);return;}
+ if(i<0){$('phase').textContent='人と出会う';drawDialogue(card,false);if(mode==='study')drawStudyWords(card);return;}
  if(i>=questions.length){
   $('phase').textContent='おつかれさまでした';
   card.append(elem('h2','','今日の二文を、もう一度。'),...lines.map(l=>chinese(l.text)),
