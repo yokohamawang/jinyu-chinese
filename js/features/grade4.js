@@ -45,7 +45,7 @@ const chapterWords=indexParam('words',stages.length);
 const paper=indexParam('mock',grade4MockReadings.length);
 const photoPart=lesson>=0&&(lesson<=1||window.KP_G4_NEXT_LESSONS?.[lesson])?params.get('part'):null;
 const speakingPath='./games/exam-support/grade4-friend-lesson/index.html';
-function openSpeaking(){location.replace(speakingPath+'?mode=speak&lesson='+lesson+'&v=301.787');}
+function openSpeaking(){location.replace(speakingPath+'?mode=speak&lesson='+lesson+'&v=301.800');}
 function speakingLink(){return link('?lesson='+lesson+'&part=speak','まねして話す');}
 const authoredRoute=(i=lesson)=>window.KP_G4_NEXT_LESSONS?.[i];
 const sceneRoute=()=>lesson===1?window.KP_GRADE4_PHOTO_ROUTE:params.get('layout')==='classic'?null:lesson===0?window.KP_GRADE4_FRIEND:authoredRoute();
@@ -140,10 +140,9 @@ function stopLessonListen(){
  if(button.isConnected){button.dataset.listenState='idle';button.textContent=button.dataset.resumeLabel||(button.dataset.act==='practice-line-audio'?'▶ 文をもう一度聞く':'▶ もう一度聞く');}
 }
 window.addEventListener('pagehide',stopLessonListen);
-function playLessonListen(file,button){
+function playLessonListen(file,button,status=button.nextElementSibling){
  const same=lessonListen?.button===button;
  stopLessonListen();
- const status=button.nextElementSibling;
  status.textContent='';
  if(same)return;
  window.KP_COURSE_NARRATION.stop();
@@ -155,11 +154,11 @@ function playLessonListen(file,button){
   stopLessonListen();
   if(status.isConnected)status.textContent='音声を再生できませんでした。もう一度お試しください。';
  };
- button.dataset.listenState='loading';button.textContent='読み込み中…（タップで停止）';
+ button.dataset.listenState='loading';button.textContent=button.hasAttribute('data-icon-only')?'…':'読み込み中…（タップで停止）';
  audio.onplaying=()=>{
   if(!owns())return;
   clearTimeout(playback.timer);
-  button.dataset.listenState='playing';button.textContent='■ 再生中';
+  button.dataset.listenState='playing';button.textContent=button.hasAttribute('data-icon-only')?'■':'■ 再生中';
  };
  audio.onended=audio.onpause=()=>{if(owns())stopLessonListen();};
  audio.onerror=fail;
@@ -357,7 +356,7 @@ function friendsStudy(){
    return;
  }
  if(photoPart==='study'||photoPart==='speak'){
-   if(photoPart==='speak')openSpeaking();else location.replace(speakingPath+'?mode=study&v=301.787');return;
+   if(photoPart==='speak')openSpeaking();else location.replace(speakingPath+'?mode=study&v=301.800');return;
  }
  if(photoPart==='pair'){
    back.href='?lesson=0#g4-friend-game';
@@ -392,9 +391,9 @@ function nextStudy(){
  if(photoPart==='study'){
    back.href=href;
    const dialogue=[{zh:a,ja},{zh:b,ja:jb}].map((r,i)=>'<div class="g4-next-turn">'+line(r.zh,r.ja)+nextFixed('▶ 文を聞く','g4-next-'+route.dialogue[i]+'-301.798.mp3')+'</div>').join('');
-   const vocab=route.vocab.map(([zh,py,meaning,file])=>'<div class="g4-next-word"><div><b lang="zh-Hans">'+g4Ruby(zh,py)+'</b><p lang="ja">'+escape(meaning)+'</p></div><div>'+nextFixed('▶ 聞く','g4-next-'+file+'-301.798.mp3')+'</div></div>').join('');
+   const vocab=lessonWords(route.vocab,route.glossTip,file=>'g4-next-'+file+'-301.798.mp3');
    show(mapHeader('会話とことば','第'+(lesson+1)+'課',icons[stage])+'<section class="g4-card g4-next-teach">'+photoArt(route.hero)+dialogue+
-    '<h2>会話と場面のことば</h2>'+vocab+'<p lang="ja">'+escape(route.glossTip)+'</p>'+speakingLink()+'</section>'+photoLessonNav());
+    vocab+speakingLink()+'</section>'+photoLessonNav());
    return;
  }
  if(photoPart==='hanzi'){
@@ -425,11 +424,13 @@ function nextStudy(){
   (window.KP_G4_NEXT_GAME?'<section class="g4-card g4-next-promo" id="g4-next-game-entry">'+photoArt(route.hero)+'<div><small>おまけゲーム</small><h2>'+escape(route.game[0])+'</h2><p>'+escape(route.game[1])+'</p>'+link(linkTo('game'),'遊ぶ　›')+'</div></section>':''));
  if(location.hash==='#g4-next-game-entry')requestAnimationFrame(()=>document.querySelector('#g4-next-game-entry')?.scrollIntoView({block:'nearest'}));
 }
-function lessonTwoWords(words,tip){
+function lessonWords(words,tip,fixedSource){
  return '<hr><section class="g4-study-vocab" aria-labelledby="g4-study-vocab-title">'+
  '<h2 id="g4-study-vocab-title">会話に出てきたことば <small>'+words.length+'項目</small></h2><dl>'+
  words.map(([zh,py,ja,audio])=>'<div><dt><span lang="zh-Hans">'+g4Ruby(zh,py)+'</span></dt><dd>'+escape(ja)+'</dd>'+
- (audio?'<button type="button" class="g4-study-word-audio" data-act="word-say-'+encodeURIComponent(zh)+'" aria-label="'+escape(zh)+'の発音を聞く">▶</button>':'')+'</div>').join('')+
+ (audio?'<button type="button" class="g4-study-word-audio" data-act="word-say-'+encodeURIComponent(zh)+'"'+
+  (fixedSource?' data-fixed-file="'+escape(fixedSource(audio))+'" data-icon-only data-resume-label="▶"':'')+
+  ' aria-label="'+escape(zh)+'の発音を聞く">▶</button>':'')+'</div>').join('')+
  '</dl><p class="g4-study-word-status" data-course-audio-status role="status"></p><p class="g4-vocab-tip">'+escape(tip)+'</p></section>';
 }
 function study(){
@@ -438,7 +439,7 @@ function study(){
  const pilot=lesson===1&&window.KP_GRADE4_PHOTO_STUDY;
  const route=window.KP_GRADE4_PHOTO_ROUTE;
  const words=pilot&&window.KP_GRADE4_LESSON2_WORDS;
- const glossary=words?.length?lessonTwoWords(words,tip):
+ const glossary=words?.length?lessonWords(words,tip):
    '<hr><section id="wordCard"><h2><b lang="zh-Hans" >'+g4Ruby(word,py)+'</b></h2><p>'+escape(meaning)+'</p></section><p>'+escape(tip)+'</p>'+button('▶ '+word+'を聞く','word');
  const dialogue=(pilot?pilot.demoControls:button('▶ 会話を聞く','audio'))+(pilot?photoLessonLine(a,ja,0)+photoLessonLine(b,jb,1):line(a,ja)+line(b,jb))+glossary;
  if(!pilot||!route){
@@ -850,6 +851,8 @@ main.addEventListener('click',e=>{
  }
  const action=e.target.closest('[data-act]')?.dataset.act;if(!action)return;
  if(action.startsWith('word-say-')){
+   const b=e.target.closest('button[data-act]');
+   if(b?.dataset.fixedFile){playLessonListen(b.dataset.fixedFile,b,main.querySelector('.g4-study-word-status'));return;}
    speak(decodeURIComponent(action.slice(9)), undefined, true);
    return;
  }

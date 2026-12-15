@@ -4,6 +4,7 @@ const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const mode=params.get('mode');
 if(mode==='speak')document.documentElement.dataset.grade4Speaking='true';
+if(mode==='study')document.documentElement.dataset.grade4Study='true';
 const scoped=mode==='study'||mode==='speak';
 const courseId=mode==='speak'&&/^\d+$/.test(params.get('lesson')||'')&&typeof lessons!=='undefined'&&Number(params.get('lesson'))<lessons.length?Number(params.get('lesson')):0;
 const course=courseId>0?lessons[courseId]:null;
@@ -71,7 +72,8 @@ function clearReferenceUi(){
  referenceUi=null;
 }
 if(course){
- const words=courseId===1?(window.KP_GRADE4_LESSON2_WORDS||[]):[[course[1],null,course[3]]];
+ const words=courseId===1?(window.KP_GRADE4_LESSON2_WORDS||[]):
+   (window.KP_G4_NEXT_LESSONS?.[courseId]?.vocab||[[course[1],null,course[3]]]);
  const dl=glossary.querySelector('dl');dl.classList.add('speak-words');
  dl.replaceChildren(...words.map(([zh,pinyin,meaning])=>{
    const term=elem('span','',zh);term.lang='zh-CN';

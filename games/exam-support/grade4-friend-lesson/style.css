@@ -99,3 +99,8 @@ main{--paper:#f4f7f1;--green:#225b49}
 [data-grade4-speaking] .speak-card .status:empty{display:none}
 #glossary .speak-words>div{grid-template-columns:minmax(112px,auto) minmax(0,1fr)}
 #glossary .speak-words dd{line-height:1.45}
+/* Keep the study title and controls out from under the scrolling return bar. */
+[data-grade4-study] .lesson-nav{position:static;box-shadow:none}
+[data-grade4-study] .heading{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;justify-items:start;margin-block:.65rem}
+[data-grade4-study] .heading #tools{display:flex;flex-wrap:wrap;max-width:100%;gap:.3rem}
+[data-grade4-study] .heading h1{overflow-wrap:anywhere}
