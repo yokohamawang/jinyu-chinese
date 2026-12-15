@@ -71,11 +71,7 @@ function clearReferenceUi(){
  referenceUi=null;
 }
 if(course){
- const words=courseId===1?[
-  ['姐姐','jiě jie','お姉さん'],['哪儿','nǎ r','どこ'],['老师','lǎo shī','先生'],
-  ['旁边','páng biān','すぐそば・隣'],['那个','nà ge','あの・その'],
-  ['戴眼镜','dài yǎn jìng','眼鏡をかける'],['就是','jiù shì','まさに〜です']
- ]:[[course[1],null,course[3]]];
+ const words=courseId===1?(window.KP_GRADE4_LESSON2_WORDS||[]):[[course[1],null,course[3]]];
  const dl=glossary.querySelector('dl');dl.classList.add('speak-words');
  dl.replaceChildren(...words.map(([zh,pinyin,meaning])=>{
    const term=elem('span','',zh);term.lang='zh-CN';
@@ -222,7 +218,7 @@ function drawDialogue(card,isReview){
   start.textContent='↻ 最初から聞く';
   playDialogue(isReview||mode==='study'?()=>{start.textContent='↻ もう一度聞く';}:()=>move(0));
  });start.id=isReview?'reviewAudio':'startAudio';
- const continued=button(isReview?'練習に戻る':mode==='study'?'まねして話す':'練習へ','sub',isReview?resumePractice:mode==='study'?()=>location.assign('?mode=speak&v=301.786'):()=>move(0));
+ const continued=button(isReview?'練習に戻る':mode==='study'?'まねして話す':'練習へ','sub',isReview?resumePractice:mode==='study'?()=>location.assign('?mode=speak&v=301.787'):()=>move(0));
  if(isReview)continued.id='resumePractice';
  controls.append(start,continued);card.append(controls,elem('p','note',isReview?'答えはそのまま。聞き直したら、同じ問題に戻れます。':'二つの文を続けて聞きます。'));hideTranslations();
 }

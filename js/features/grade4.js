@@ -45,7 +45,7 @@ const chapterWords=indexParam('words',stages.length);
 const paper=indexParam('mock',grade4MockReadings.length);
 const photoPart=lesson>=0&&lesson<=1?params.get('part'):null;
 const speakingPath='./games/exam-support/grade4-friend-lesson/index.html';
-function openSpeaking(){location.replace(speakingPath+'?mode=speak&lesson='+lesson+'&v=301.786');}
+function openSpeaking(){location.replace(speakingPath+'?mode=speak&lesson='+lesson+'&v=301.787');}
 function speakingLink(){return link('?lesson='+lesson+'&part=speak','まねして話す');}
 const sceneRoute=()=>lesson===1?window.KP_GRADE4_PHOTO_ROUTE:lesson===0&&params.get('layout')!=='classic'?window.KP_GRADE4_FRIEND:null;
 let vocabStart=0;
@@ -338,7 +338,7 @@ function friendsStudy(){
    return;
  }
  if(photoPart==='study'||photoPart==='speak'){
-   if(photoPart==='speak')openSpeaking();else location.replace(speakingPath+'?mode=study&v=301.786');return;
+   if(photoPart==='speak')openSpeaking();else location.replace(speakingPath+'?mode=study&v=301.787');return;
  }
  if(photoPart==='pair'){
    back.href='?lesson=0#g4-friend-game';
@@ -362,13 +362,22 @@ function friendsStudy(){
  '</ol></section>'+route.preview());
  if(location.hash==='#g4-friend-game')requestAnimationFrame(()=>document.querySelector('#g4-friend-game')?.scrollIntoView({block:'nearest'}));
 }
+function lessonTwoWords(words,tip){
+ return '<hr><section class="g4-study-vocab" aria-labelledby="g4-study-vocab-title">'+
+ '<h2 id="g4-study-vocab-title">会話に出てきたことば <small>'+words.length+'項目</small></h2><dl>'+
+ words.map(([zh,py,ja,audio])=>'<div><dt><span lang="zh-Hans">'+g4Ruby(zh,py)+'</span></dt><dd>'+escape(ja)+'</dd>'+
+ (audio?'<button type="button" class="g4-study-word-audio" data-act="word-say-'+encodeURIComponent(zh)+'" aria-label="'+escape(zh)+'の発音を聞く">▶</button>':'')+'</div>').join('')+
+ '</dl><p class="g4-study-word-status" data-course-audio-status role="status"></p><p class="g4-vocab-tip">'+escape(tip)+'</p></section>';
+}
 function study(){
  const [title,word,py,meaning,a,ja,b,jb,,,,,tip]=lessons[lesson];
  back.href='?stage='+stage+'#grade4-lesson-'+lesson;
  const pilot=lesson===1&&window.KP_GRADE4_PHOTO_STUDY;
  const route=window.KP_GRADE4_PHOTO_ROUTE;
- const dialogue=(pilot?pilot.demoControls:button('▶ 会話を聞く','audio'))+(pilot?photoLessonLine(a,ja,0)+photoLessonLine(b,jb,1):line(a,ja)+line(b,jb))+
- '<hr><section id="wordCard"><h2><b lang="zh-Hans" >'+g4Ruby(word,py)+'</b></h2><p>'+escape(meaning)+'</p></section><p>'+escape(tip)+'</p>'+button('▶ '+word+'を聞く','word');
+ const words=pilot&&window.KP_GRADE4_LESSON2_WORDS;
+ const glossary=words?.length?lessonTwoWords(words,tip):
+   '<hr><section id="wordCard"><h2><b lang="zh-Hans" >'+g4Ruby(word,py)+'</b></h2><p>'+escape(meaning)+'</p></section><p>'+escape(tip)+'</p>'+button('▶ '+word+'を聞く','word');
+ const dialogue=(pilot?pilot.demoControls:button('▶ 会話を聞く','audio'))+(pilot?photoLessonLine(a,ja,0)+photoLessonLine(b,jb,1):line(a,ja)+line(b,jb))+glossary;
  if(!pilot||!route){
    window.KP_COURSE_NARRATION.prefetch([a,b]);
    show(mapHeader(title,'会話を聞いて、気になることばをタップ',icons[stage])+card(dialogue+'<p>お手本を聞いて録音し、聞き比べる</p>'+speakingLink()+button('練習へ','start',true)));
@@ -405,7 +414,7 @@ function study(){
  const records=photoRecords();
  show(mapHeader(title,'第2課',icons[stage])+
  '<section class="g4-card g4-part-menu" aria-label="会話と漢字"><h2>まず学ぶ</h2><ol>'+
- '<li><a href="?lesson=1&amp;part=study"><span class="g4-part-icon" aria-hidden="true">💬</span><span><strong>会話とことば</strong><small>写真を見て、二人の会話を聞こう</small></span></a></li>'+
+ '<li><a href="?lesson=1&amp;part=study"><span class="g4-part-icon" aria-hidden="true">💬</span><span><strong>会話とことば</strong><small>写真で会話を聞く・ことば '+(words?.length||1)+'項目</small></span></a></li>'+
  '<li><a href="?lesson=1&amp;part=speak"><span class="g4-part-icon" aria-hidden="true">🎙</span><span><strong>まねして話す</strong><small>お手本を聞いて録音し、聞き比べる</small></span></a></li>'+
  '<li><a href="?lesson=1&amp;part=hanzi"><span class="g4-part-icon" aria-hidden="true">✍</span><span><strong>漢字工房</strong><small><span lang="zh-Hans">戴</span> ・ <span lang="zh-Hans">镜</span> ・ <span lang="zh-Hans">旁</span> ・ <span lang="zh-Hans">边</span></small></span></a></li></ol></section>'+
  '<section class="g4-card g4-part-menu" aria-label="場面練習"><h2>写真探偵のミッション</h2><p>好きな場面から。区切りごとに終われます。</p><ol>'+
