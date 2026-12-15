@@ -388,6 +388,55 @@
     const result=await snapshot.client.from('kp_greeting_cards').update({read_at:new Date().toISOString()}).eq('id',id).eq('to_user',snapshot.user.id).is('read_at',null);
     if(result.error)throw result.error;await refresh(ctx);
   }
+  async function tradeSession(){
+  const client=await window.KP_ACCOUNT_API?.getClient();
+  if(!client)throw Error('sign_in_required');
+  const {data,error}=await client.auth.getSession();
+  if(error)throw error;
+  if(!data?.session?.user)throw Error('sign_in_required');
+  return {client,user:data.session.user};
+}
+  function tradeArt(ctx,item){
+  const sticker=ctx.STICKERS?.find(x=>x.id===item.sticker_key);
+  const art=sticker?.art?'assets/stickers/'+sticker.art:String(item.art_path||'').replace(/^\.\//,'');
+  return /^assets\/stickers\/[a-z0-9_./-]+$/i.test(art)?`<img src="./${esc(art)}" width="60" height="60" alt="" loading="lazy">`:`<span aria-hidden="true">${esc(item.glyph||'🎟️')}</span>`;
+}
+  async function beginBookTrade(ctx,instance){
+  const {client,user}=await tradeSession();
+  const [mine,relations]=await Promise.all([
+    client.from('kp_user_stickers').select('id,sticker_key').eq('user_id',user.id).eq('id',instance).eq('is_favorite',false).is('locked_trade_id',null).maybeSingle(),
+    client.from('kp_friendships').select('user_low,user_high').eq('status','accepted').or(`user_low.eq.${user.id},user_high.eq.${user.id}`)
+  ]);
+  if(mine.error||relations.error)throw mine.error||relations.error;
+  if(!mine.data)throw Error('offered_sticker_unavailable');
+  const ids=[...new Set((relations.data||[]).map(row=>row.user_low===user.id?row.user_high:row.user_low))];
+  if(!ids.length){ctx.modal('シールを交換',`<p>交換するには、まず友だちを追加してください。</p><button class="kp-primary" type="button" data-action="book-trade-friends">友だちへ</button>`);return;}
+  const result=await client.from('kp_social_profiles').select('user_id,nickname,avatar_key').in('user_id',ids);
+  if(result.error)throw result.error;
+  const profiles=Object.fromEntries((result.data||[]).map(row=>[row.user_id,row]));
+  const own=ctx.STICKERS?.find(x=>x.id===mine.data.sticker_key);
+  ctx.modal('シールを交換',`<div class="kp-book-trade"><div class="kp-book-trade-offer">${tradeArt(ctx,mine.data)}<div><small>あなたが渡すシール</small><b>${esc(own?.name||'選んだシール')}</b></div></div><h3>1. 交換する友だちを選ぶ</h3><div class="kp-book-trade-people">${ids.map(id=>`<button type="button" data-action="book-trade-partner" data-offer="${esc(instance)}" data-friend="${esc(id)}" data-name="${esc(friendName(id,profiles))}">${avatarMarkup(profiles[id]?.avatar_key,friendName(id,profiles))}<b>${esc(friendName(id,profiles))}</b><span aria-hidden="true">›</span></button>`).join('')}</div></div>`);
+}
+  async function chooseBookTradePartner(ctx,button){
+  if(button.disabled)return;
+  button.disabled=true;
+  const parent=button.closest('dialog');
+  try {
+    const {client,user}=await tradeSession();
+    const instance=button.dataset.offer,friend=button.dataset.friend;
+    const [mine,theirs]=await Promise.all([
+      client.from('kp_user_stickers').select('id,sticker_key').eq('user_id',user.id).eq('id',instance).eq('is_favorite',false).is('locked_trade_id',null).maybeSingle(),
+      client.rpc('kp_list_friend_stickers',{p_friend:friend})
+    ]);
+    if(parent&&!parent.open)return;
+    if(mine.error||theirs.error)throw mine.error||theirs.error;
+    if(!mine.data)throw Error('offered_sticker_unavailable');
+    const own=ctx.STICKERS?.find(x=>x.id===mine.data.sticker_key);
+    const title=esc(own?.name||'選んだシール');
+    const choices=theirs.data||[];
+    ctx.modal('シールを交換',`<div class="kp-book-trade"><div class="kp-book-trade-offer">${tradeArt(ctx,mine.data)}<div><small>あなたが渡すシール</small><b>${title}</b></div></div><h3>2. ${esc(button.dataset.name)}さんから受け取るシールを選ぶ</h3>${choices.length?`<form id="kpTradeCreateForm" class="kp-book-trade-form" data-friend="${esc(friend)}" data-book="true"><input type="hidden" name="offer_ids" value="${esc(instance)}"><div class="kp-book-trade-grid">${choices.map(item=>`<label><input name="want_ids" type="radio" value="${esc(item.sticker_instance_id)}" required>${tradeArt(ctx,item)}<b>${esc(item.title||'シール')}</b></label>`).join('')}</div><p>相手が承認すると交換されます。渡したシールはページから外れ、受け取ったシールはケースに入ります。</p><p class="kp-book-trade-error" role="alert"></p><div class="kp-book-trade-footer"><button type="button" class="kp-secondary" data-action="book-trade-back" data-offer="${esc(instance)}">友だちを選び直す</button><button type="submit" class="kp-primary">交換を申し込む</button></div></form>`:`<p>この友だちには交換できるシールがまだありません。</p><button type="button" class="kp-secondary" data-action="book-trade-back" data-offer="${esc(instance)}">友だちを選び直す</button>`}</div>`);
+  }finally{button.disabled=false;}
+}
   async function openTrade(ctx,friendId){
     const [mineRes,theirsRes]=await Promise.all([
       snapshot.client.from('kp_user_stickers').select('id,sticker_key').eq('user_id',snapshot.user.id).eq('is_favorite',false).is('locked_trade_id',null),
@@ -411,12 +460,28 @@
     const data=new FormData(form);const offers=data.getAll('offer_ids').map(String);const wants=data.getAll('want_ids').map(String);
     if(!offers.length||!wants.length){ctx.toast('両方から交換するシールを選んでください。');return;}
     if(offers.length>10||wants.length>10){ctx.toast('一度に選べるシールは各10枚までです。');return;}
-    const result=await snapshot.client.rpc('kp_create_sticker_trade',{p_friend:form.dataset.friend,p_offer_ids:offers,p_want_ids:wants});
-    if(result.error)throw result.error;ctx.closeModal();ctx.toast('交換を申し込みました。相手の返事を待ちましょう。');await refresh(ctx);
+    const fromBook=form.dataset.book==='true', submit=form.querySelector('[type="submit"],button:not([type])'), errorBox=form.querySelector('.kp-book-trade-error');
+    if(form.dataset.submitting==='yes')return;
+    form.dataset.submitting='yes';if(submit)submit.disabled=true;if(errorBox)errorBox.textContent='';
+    try{
+      const {client}=fromBook?await tradeSession():snapshot;
+      const result=await client.rpc('kp_create_sticker_trade',{p_friend:form.dataset.friend,p_offer_ids:offers,p_want_ids:wants});
+      if(result.error)throw result.error;
+    }catch(error){
+      if(!errorBox)throw error;
+      errorBox.textContent=errText(error);
+      return;
+    }finally{delete form.dataset.submitting;if(submit)submit.disabled=false;}
+    ctx.closeModal();
+    if(fromBook){ctx.state.bookReady=false;ctx.state.bookTradeChoosing=false;}
+    activeTab='activity';
+    ctx.toast('交換を申し込みました。友だちの「交流」で確認できます。');
+    await refresh(ctx);
   }
   async function replyTrade(ctx,id,accept){
     const result=await snapshot.client.rpc('kp_reply_sticker_trade',{p_trade_id:id,p_accept:accept});
     if(result.error)throw result.error;
+    if(result.data==='completed')ctx.state.bookReady=false;
     ctx.toast(result.data==='completed'?'交換が成立しました。':result.data==='declined'?'交換を断りました。':result.data==='expired'?'申請の期限が切れています。':'処理しました。');await refresh(ctx);
   }
   async function cancelTrade(ctx,id){
@@ -425,6 +490,7 @@
   }
   window.KoepandaFeatures.friends=shell;
   window.KoepandaFeatures.friends.mount=mount;
+  window.KoepandaFeatures.friends.openBookTrade=(ctx,id)=>safeAction(ctx,()=>beginBookTrade(ctx,id));
   window.KoepandaFeatures.friends.actions={
     'friends-retry':ctx=>safeAction(ctx,()=>refresh(ctx)),
     'friends-scan-qr':ctx=>safeAction(ctx,()=>openQrScanner(ctx)),
@@ -443,6 +509,9 @@
       const result=await snapshot.client.rpc('kp_reply_friend',{p_request_id:b.dataset.id,p_accept:b.dataset.accept==='true'});
       if(result.error)throw result.error;ctx.toast(result.data==='accepted'?'友だちになりました。':'申請を断りました。');await refresh(ctx);
     }),
+    'book-trade-friends':ctx=>{ctx.closeModal();activeTab='friends';ctx.setPage('friends');ctx.render();},
+    'book-trade-partner':(ctx,b)=>safeAction(ctx,()=>chooseBookTradePartner(ctx,b)),
+    'book-trade-back':(ctx,b)=>safeAction(ctx,()=>beginBookTrade(ctx,b.dataset.offer)),
     'trade-open':(ctx,b)=>safeAction(ctx,()=>openTrade(ctx,b.dataset.id)),
     'trade-reply':(ctx,b)=>safeAction(ctx,()=>replyTrade(ctx,b.dataset.id,b.dataset.accept==='true')),
     'trade-cancel':(ctx,b)=>safeAction(ctx,()=>cancelTrade(ctx,b.dataset.id)),

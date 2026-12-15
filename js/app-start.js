@@ -1325,6 +1325,55 @@ try {
     const result=await snapshot.client.from('kp_greeting_cards').update({read_at:new Date().toISOString()}).eq('id',id).eq('to_user',snapshot.user.id).is('read_at',null);
     if(result.error)throw result.error;await refresh(ctx);
   }
+  async function tradeSession(){
+  const client=await window.KP_ACCOUNT_API?.getClient();
+  if(!client)throw Error('sign_in_required');
+  const {data,error}=await client.auth.getSession();
+  if(error)throw error;
+  if(!data?.session?.user)throw Error('sign_in_required');
+  return {client,user:data.session.user};
+}
+  function tradeArt(ctx,item){
+  const sticker=ctx.STICKERS?.find(x=>x.id===item.sticker_key);
+  const art=sticker?.art?'assets/stickers/'+sticker.art:String(item.art_path||'').replace(/^\.\//,'');
+  return /^assets\/stickers\/[a-z0-9_./-]+$/i.test(art)?`<img src="./${esc(art)}" width="60" height="60" alt="" loading="lazy">`:`<span aria-hidden="true">${esc(item.glyph||'🎟️')}</span>`;
+}
+  async function beginBookTrade(ctx,instance){
+  const {client,user}=await tradeSession();
+  const [mine,relations]=await Promise.all([
+    client.from('kp_user_stickers').select('id,sticker_key').eq('user_id',user.id).eq('id',instance).eq('is_favorite',false).is('locked_trade_id',null).maybeSingle(),
+    client.from('kp_friendships').select('user_low,user_high').eq('status','accepted').or(`user_low.eq.${user.id},user_high.eq.${user.id}`)
+  ]);
+  if(mine.error||relations.error)throw mine.error||relations.error;
+  if(!mine.data)throw Error('offered_sticker_unavailable');
+  const ids=[...new Set((relations.data||[]).map(row=>row.user_low===user.id?row.user_high:row.user_low))];
+  if(!ids.length){ctx.modal('シールを交換',`<p>交換するには、まず友だちを追加してください。</p><button class="kp-primary" type="button" data-action="book-trade-friends">友だちへ</button>`);return;}
+  const result=await client.from('kp_social_profiles').select('user_id,nickname,avatar_key').in('user_id',ids);
+  if(result.error)throw result.error;
+  const profiles=Object.fromEntries((result.data||[]).map(row=>[row.user_id,row]));
+  const own=ctx.STICKERS?.find(x=>x.id===mine.data.sticker_key);
+  ctx.modal('シールを交換',`<div class="kp-book-trade"><div class="kp-book-trade-offer">${tradeArt(ctx,mine.data)}<div><small>あなたが渡すシール</small><b>${esc(own?.name||'選んだシール')}</b></div></div><h3>1. 交換する友だちを選ぶ</h3><div class="kp-book-trade-people">${ids.map(id=>`<button type="button" data-action="book-trade-partner" data-offer="${esc(instance)}" data-friend="${esc(id)}" data-name="${esc(friendName(id,profiles))}">${avatarMarkup(profiles[id]?.avatar_key,friendName(id,profiles))}<b>${esc(friendName(id,profiles))}</b><span aria-hidden="true">›</span></button>`).join('')}</div></div>`);
+}
+  async function chooseBookTradePartner(ctx,button){
+  if(button.disabled)return;
+  button.disabled=true;
+  const parent=button.closest('dialog');
+  try {
+    const {client,user}=await tradeSession();
+    const instance=button.dataset.offer,friend=button.dataset.friend;
+    const [mine,theirs]=await Promise.all([
+      client.from('kp_user_stickers').select('id,sticker_key').eq('user_id',user.id).eq('id',instance).eq('is_favorite',false).is('locked_trade_id',null).maybeSingle(),
+      client.rpc('kp_list_friend_stickers',{p_friend:friend})
+    ]);
+    if(parent&&!parent.open)return;
+    if(mine.error||theirs.error)throw mine.error||theirs.error;
+    if(!mine.data)throw Error('offered_sticker_unavailable');
+    const own=ctx.STICKERS?.find(x=>x.id===mine.data.sticker_key);
+    const title=esc(own?.name||'選んだシール');
+    const choices=theirs.data||[];
+    ctx.modal('シールを交換',`<div class="kp-book-trade"><div class="kp-book-trade-offer">${tradeArt(ctx,mine.data)}<div><small>あなたが渡すシール</small><b>${title}</b></div></div><h3>2. ${esc(button.dataset.name)}さんから受け取るシールを選ぶ</h3>${choices.length?`<form id="kpTradeCreateForm" class="kp-book-trade-form" data-friend="${esc(friend)}" data-book="true"><input type="hidden" name="offer_ids" value="${esc(instance)}"><div class="kp-book-trade-grid">${choices.map(item=>`<label><input name="want_ids" type="radio" value="${esc(item.sticker_instance_id)}" required>${tradeArt(ctx,item)}<b>${esc(item.title||'シール')}</b></label>`).join('')}</div><p>相手が承認すると交換されます。渡したシールはページから外れ、受け取ったシールはケースに入ります。</p><p class="kp-book-trade-error" role="alert"></p><div class="kp-book-trade-footer"><button type="button" class="kp-secondary" data-action="book-trade-back" data-offer="${esc(instance)}">友だちを選び直す</button><button type="submit" class="kp-primary">交換を申し込む</button></div></form>`:`<p>この友だちには交換できるシールがまだありません。</p><button type="button" class="kp-secondary" data-action="book-trade-back" data-offer="${esc(instance)}">友だちを選び直す</button>`}</div>`);
+  }finally{button.disabled=false;}
+}
   async function openTrade(ctx,friendId){
     const [mineRes,theirsRes]=await Promise.all([
       snapshot.client.from('kp_user_stickers').select('id,sticker_key').eq('user_id',snapshot.user.id).eq('is_favorite',false).is('locked_trade_id',null),
@@ -1348,12 +1397,28 @@ try {
     const data=new FormData(form);const offers=data.getAll('offer_ids').map(String);const wants=data.getAll('want_ids').map(String);
     if(!offers.length||!wants.length){ctx.toast('両方から交換するシールを選んでください。');return;}
     if(offers.length>10||wants.length>10){ctx.toast('一度に選べるシールは各10枚までです。');return;}
-    const result=await snapshot.client.rpc('kp_create_sticker_trade',{p_friend:form.dataset.friend,p_offer_ids:offers,p_want_ids:wants});
-    if(result.error)throw result.error;ctx.closeModal();ctx.toast('交換を申し込みました。相手の返事を待ちましょう。');await refresh(ctx);
+    const fromBook=form.dataset.book==='true', submit=form.querySelector('[type="submit"],button:not([type])'), errorBox=form.querySelector('.kp-book-trade-error');
+    if(form.dataset.submitting==='yes')return;
+    form.dataset.submitting='yes';if(submit)submit.disabled=true;if(errorBox)errorBox.textContent='';
+    try{
+      const {client}=fromBook?await tradeSession():snapshot;
+      const result=await client.rpc('kp_create_sticker_trade',{p_friend:form.dataset.friend,p_offer_ids:offers,p_want_ids:wants});
+      if(result.error)throw result.error;
+    }catch(error){
+      if(!errorBox)throw error;
+      errorBox.textContent=errText(error);
+      return;
+    }finally{delete form.dataset.submitting;if(submit)submit.disabled=false;}
+    ctx.closeModal();
+    if(fromBook){ctx.state.bookReady=false;ctx.state.bookTradeChoosing=false;}
+    activeTab='activity';
+    ctx.toast('交換を申し込みました。友だちの「交流」で確認できます。');
+    await refresh(ctx);
   }
   async function replyTrade(ctx,id,accept){
     const result=await snapshot.client.rpc('kp_reply_sticker_trade',{p_trade_id:id,p_accept:accept});
     if(result.error)throw result.error;
+    if(result.data==='completed')ctx.state.bookReady=false;
     ctx.toast(result.data==='completed'?'交換が成立しました。':result.data==='declined'?'交換を断りました。':result.data==='expired'?'申請の期限が切れています。':'処理しました。');await refresh(ctx);
   }
   async function cancelTrade(ctx,id){
@@ -1362,6 +1427,7 @@ try {
   }
   window.KoepandaFeatures.friends=shell;
   window.KoepandaFeatures.friends.mount=mount;
+  window.KoepandaFeatures.friends.openBookTrade=(ctx,id)=>safeAction(ctx,()=>beginBookTrade(ctx,id));
   window.KoepandaFeatures.friends.actions={
     'friends-retry':ctx=>safeAction(ctx,()=>refresh(ctx)),
     'friends-scan-qr':ctx=>safeAction(ctx,()=>openQrScanner(ctx)),
@@ -1380,6 +1446,9 @@ try {
       const result=await snapshot.client.rpc('kp_reply_friend',{p_request_id:b.dataset.id,p_accept:b.dataset.accept==='true'});
       if(result.error)throw result.error;ctx.toast(result.data==='accepted'?'友だちになりました。':'申請を断りました。');await refresh(ctx);
     }),
+    'book-trade-friends':ctx=>{ctx.closeModal();activeTab='friends';ctx.setPage('friends');ctx.render();},
+    'book-trade-partner':(ctx,b)=>safeAction(ctx,()=>chooseBookTradePartner(ctx,b)),
+    'book-trade-back':(ctx,b)=>safeAction(ctx,()=>beginBookTrade(ctx,b.dataset.offer)),
     'trade-open':(ctx,b)=>safeAction(ctx,()=>openTrade(ctx,b.dataset.id)),
     'trade-reply':(ctx,b)=>safeAction(ctx,()=>replyTrade(ctx,b.dataset.id,b.dataset.accept==='true')),
     'trade-cancel':(ctx,b)=>safeAction(ctx,()=>cancelTrade(ctx,b.dataset.id)),
@@ -1528,15 +1597,18 @@ try {
     const used=new Set(pages.flatMap(p=>(p.items||[]).map(i=>i.userStickerId)));
     const available=owned.filter(st=>!used.has(st.id));
     const selected=items.find(it=>it.id===state.selectedBookSticker);
+    const canSwap=st=>st&&!st.locked_trade_id&&!st.is_favorite;
+    const choosing=!!state.bookTradeChoosing;
+    const selectedOwned=selected&&owned.find(st=>st.id===selected.userStickerId);
     const selectedInOtherPage=selected&&pages.some(p=>p!==page&&p.items.some(it=>it.userStickerId===selected.userStickerId));
-    return `<section class="kp-book-shell ${coverById(state.bookCover).className}"><div class="kp-open-book-head"><button class="kp-book-back" data-action="close-book" aria-label="自分のページへ戻る"><span aria-hidden="true">←</span> 自分のページへ戻る</button><div><span>MY STICKER BOOK</span><b>${escapeText(page.title||`シールページ ${state.bookPage+1}`)}</b></div><button class="kp-cover-change-mini" data-action="show-covers" aria-label="表紙を変更">表紙を変更</button></div>${renderBookGuide()}${available.length?`<aside class="kp-book-inventory-notice" role="status"><span>🎁</span><div><b>シールケースに${available.length}枚あるよ</b><small>貼りたいシールをタップすると、このページに貼れます。</small></div><button data-action="jump-to-inventory">シールケース ↓</button></aside>`:''}<div class="kp-book-page-wrap"><div class="kp-page-spine" aria-hidden="true">⋮</div><div class="kp-sticker-book" id="kpStickerBook" aria-label="シールを置くページ"><div class="kp-page-caption">${state.bookPage===0?'わたしのお気に入り':'シールコレクション'}</div>${items.map((it,i)=>{const s=state.bookCatalog.find(x=>x.id===it.stickerKey);if(!s)return'';return `<button class="kp-placed-sticker${s.squish?' is-squishy':''} ${state.selectedBookSticker===it.id?'selected':''}" data-action="select-sticker" data-index="${i}" style="left:${it.x}%;top:${it.y}%" aria-label="${safe(s.name)}"><img draggable="false" src="./assets/stickers/${safe(s.art)}" alt="${safe(s.name)}"></button>`;}).join('')}${!items.length&&available.length?'<div class="kp-empty-page-hint">シールケースで好きなシールをタップして貼ろう。</div>':''}<div class="kp-book-hint">ドラッグで並べ替え・タップで選択</div></div></div>${selected?`<div class="kp-selected-sticker-bar"><button data-action="remove-sticker">${selectedInOtherPage?'このページからはがす':'ケースに戻す'}</button><button class="kp-discard-sticker" data-action="ask-discard-sticker">削除する</button></div>`:''}<div class="kp-page-navigation"><button class="kp-page-arrow" data-action="previous-page" ${state.bookPage===0?'disabled':''} aria-label="前のページ">‹</button><span><b>${state.bookPage+1}</b><small> / ${pages.length} ページ</small></span><button class="kp-page-arrow" data-action="next-page" ${state.bookPage>=pages.length-1?'disabled':''} aria-label="次のページ">›</button><button class="kp-add-page" data-action="add-page" ${pageAddDisabled?'disabled':''}>${state.bookPageCreating?'ページ作成中…':'＋ 新しいページ'}</button></div>${emptyTail>=MAX_TRAILING_EMPTY_PAGES?'<p class="kp-page-limit-note" role="status">空白ページは2ページまでです。貼りはじめると追加できます。</p>':''}<div class="kp-inventory-heading" id="kpStickerInventory"><div><b>シールケース</b><small>${available.length} 枚</small></div><span>タップで貼る</span></div><div class="kp-sticker-inventory">${available.map(st=>{const s=state.bookCatalog.find(x=>x.id===st.sticker_key);if(!s)return'';return `<button class="kp-inventory-sticker" data-action="place-sticker" data-sticker-instance="${safe(st.id)}" aria-label="${safe(s.name)}を貼る"><img draggable="false" src="./assets/stickers/${safe(s.art)}" alt=""><small>${safe(s.name)}</small></button>`;}).join('')||`<div class="kp-empty-stickers"><b>${owned.length?'ケースに未使用のシールはありません':'ケースは空です'}</b><br>新しく受け取ったシールがここに入ります。</div>`}</div>${state.coversOpen?renderCoverPicker(state.bookCover,state.bookCoverOptionPage):''}<div class="kp-book-save-state" aria-live="polite">${state.bookSaving?'保存中…':state.bookError?'保存できませんでした。通信を確認してください。':'変更は自動で保存されます'}</div></section>`;
+    return `<section class="kp-book-shell ${coverById(state.bookCover).className}"><div class="kp-open-book-head"><button class="kp-book-back" data-action="close-book" aria-label="自分のページへ戻る"><span aria-hidden="true">←</span> 自分のページへ戻る</button><div><span>MY STICKER BOOK</span><b>${escapeText(page.title||`シールページ ${state.bookPage+1}`)}</b></div><button class="kp-cover-change-mini" data-action="show-covers" aria-label="表紙を変更">表紙を変更</button></div>${renderBookGuide()}${available.length?`<aside class="kp-book-inventory-notice" role="status"><span>🎁</span><div><b>シールケースに${available.length}枚あるよ</b><small>貼りたいシールをタップすると、このページに貼れます。</small></div><button data-action="jump-to-inventory">シールケース ↓</button></aside>`:''}<div class="kp-book-page-wrap"><div class="kp-page-spine" aria-hidden="true">⋮</div><div class="kp-sticker-book" id="kpStickerBook" aria-label="シールを置くページ"><div class="kp-page-caption">${state.bookPage===0?'わたしのお気に入り':'シールコレクション'}</div>${items.map((it,i)=>{const s=state.bookCatalog.find(x=>x.id===it.stickerKey);if(!s)return'';return `<button class="kp-placed-sticker${s.squish?' is-squishy':''} ${state.selectedBookSticker===it.id?'selected':''}" data-action="select-sticker" data-index="${i}" style="left:${it.x}%;top:${it.y}%" aria-label="${safe(s.name)}"><img draggable="false" src="./assets/stickers/${safe(s.art)}" alt="${safe(s.name)}"></button>`;}).join('')}${!items.length&&available.length?'<div class="kp-empty-page-hint">シールケースで好きなシールをタップして貼ろう。</div>':''}<div class="kp-book-hint">ドラッグで並べ替え・タップで選択</div></div></div>${selected?`<div class="kp-selected-sticker-bar">${canSwap(selectedOwned)?'<button class="kp-book-trade-link" type="button" data-action="book-trade-select">このシールを交換</button>':selectedOwned?.locked_trade_id?'<small>交換の返事待ち</small>':''}<button data-action="remove-sticker">${selectedInOtherPage?'このページからはがす':'ケースに戻す'}</button><button class="kp-discard-sticker" data-action="ask-discard-sticker">削除する</button></div>`:''}<div class="kp-page-navigation"><button class="kp-page-arrow" data-action="previous-page" ${state.bookPage===0?'disabled':''} aria-label="前のページ">‹</button><span><b>${state.bookPage+1}</b><small> / ${pages.length} ページ</small></span><button class="kp-page-arrow" data-action="next-page" ${state.bookPage>=pages.length-1?'disabled':''} aria-label="次のページ">›</button><button class="kp-add-page" data-action="add-page" ${pageAddDisabled?'disabled':''}>${state.bookPageCreating?'ページ作成中…':'＋ 新しいページ'}</button></div>${emptyTail>=MAX_TRAILING_EMPTY_PAGES?'<p class="kp-page-limit-note" role="status">空白ページは2ページまでです。貼りはじめると追加できます。</p>':''}<div class="kp-inventory-heading" id="kpStickerInventory"><div><b>シールケース</b><small>${available.length} 枚</small></div>${available.some(canSwap)||choosing?`<button type="button" class="kp-book-trade-link" data-action="book-trade-mode" aria-pressed="${choosing}">${choosing?'貼るモードに戻る':'交換するシールを選ぶ'}</button>`:'<span>タップで貼る</span>'}</div>${choosing?'<p class="kp-book-trade-hint" role="status">渡すシールを1枚タップしてください。</p>':''}<div class="kp-sticker-inventory">${available.map(st=>{const s=state.bookCatalog.find(x=>x.id===st.sticker_key);if(!s)return'';return `<button class="kp-inventory-sticker" data-action="${choosing?'book-trade-select':'place-sticker'}" data-sticker-instance="${safe(st.id)}" ${choosing&&!canSwap(st)?'disabled':''} aria-label="${safe(s.name)}${choosing?'を交換する':'を貼る'}"><img draggable="false" src="./assets/stickers/${safe(s.art)}" alt=""><small>${safe(s.name)}</small></button>`;}).join('')||`<div class="kp-empty-stickers"><b>${owned.length?'ケースに未使用のシールはありません':'ケースは空です'}</b><br>新しく受け取ったシールがここに入ります。</div>`}</div>${state.coversOpen?renderCoverPicker(state.bookCover,state.bookCoverOptionPage):''}<div class="kp-book-save-state" aria-live="polite">${state.bookSaving?'保存中…':state.bookError?'保存できませんでした。通信を確認してください。':'変更は自動で保存されます'}</div></section>`;
   };
   feature.mount=ctx=>{if(ctx.state.bookReady)return;const seq=++loadSequence;loadBook(ctx,seq).catch(e=>{if(seq!==loadSequence)return;console.warn('[Koepanda] sticker book sync failed',e);ctx.state.bookReady=true;ctx.state.bookLoadError=true;ctx.render();});};
   feature.actions={
     account:ctx=>document.getElementById('kpAccountTrigger')?.click(),
     retry:ctx=>{ctx.state.bookReady=false;ctx.state.bookError=false;ctx.state.bookLoadError=false;ctx.render();},
     'open-book':ctx=>{ctx.state.bookOpen=true;ctx.save();ctx.render();requestAnimationFrame(()=>{normalizePageLayout(ctx);ctx.root.querySelector('.kp-open-book-head')?.scrollIntoView({behavior:'smooth',block:'start'});});},
-    'close-book':ctx=>{ctx.state.bookOpen=false;ctx.state.coversOpen=false;ctx.setSelectedSticker(null);ctx.setPage('self');ctx.render();},
+    'close-book':ctx=>{ctx.state.bookOpen=false;ctx.state.coversOpen=false;ctx.state.bookTradeChoosing=false;ctx.setSelectedSticker(null);ctx.setPage('self');ctx.render();},
     'show-covers':ctx=>{ctx.state.coversOpen=true;ctx.state.bookCoverOptionPage=Math.floor(Math.max(0,COVERS.findIndex(c=>c.id===ctx.state.bookCover))/COVERS_PER_PAGE);ctx.render();},
     'hide-covers':ctx=>{ctx.state.coversOpen=false;ctx.render();},
     'cover-page':(ctx,b)=>{ctx.state.bookCoverOptionPage=clamp(+b.dataset.page||0,0,LAST_COVER_PAGE);ctx.render();},
@@ -1544,6 +1616,8 @@ try {
     'previous-page':ctx=>flip(ctx,-1), 'next-page':ctx=>flip(ctx,1),
     'add-page':ctx=>addPage(ctx),
     'jump-to-inventory':ctx=>ctx.root.querySelector('#kpStickerInventory')?.scrollIntoView({behavior:'smooth',block:'center'}),
+    'book-trade-mode':ctx=>{ctx.state.bookTradeChoosing=!ctx.state.bookTradeChoosing;ctx.render();},
+    'book-trade-select':(ctx,b)=>{const id=b.dataset.stickerInstance||selectedItem(ctx)?.userStickerId;if(id)window.KoepandaFeatures.friends?.openBookTrade(ctx,id);},
     'place-sticker':(ctx,b)=>place(ctx,b.dataset.stickerInstance),
     'select-sticker':(ctx,b)=>{const item=ctx.state.bookPages[ctx.state.bookPage].items[+b.dataset.index];if(suppressPlacedClick===item?.id&&Date.now()<suppressClickUntil){suppressPlacedClick='';return;}ctx.state.selectedBookSticker=item?.id;ctx.setSelectedSticker(ctx.state.selectedBookSticker);ctx.render();},
     'remove-sticker':ctx=>removeSelected(ctx),
@@ -1642,7 +1716,7 @@ try {
     const [settings,pages,inventory,discards]=await Promise.all([
       client.from('kp_sticker_book_settings').select('cover_key').eq('user_id',user.id).maybeSingle(),
       client.from('kp_sticker_book_pages').select('id,title,page_order').eq('user_id',user.id).order('page_order'),
-      client.from('kp_user_stickers').select('id,sticker_key').eq('user_id',user.id),
+      client.from('kp_user_stickers').select('id,sticker_key,is_favorite,locked_trade_id').eq('user_id',user.id),
       client.from('kp_sticker_book_discards').select('user_sticker_id').eq('user_id',user.id)
     ]);for(const r of [settings,pages,inventory,discards])if(r.error)throw r.error;if(seq!==loadSequence)return;
     ctx.state.bookCover=settings.data?.cover_key||ctx.state.bookCover||'xiaoyin_sparkle';const discarded=new Set((discards.data||[]).map(row=>row.user_sticker_id));
