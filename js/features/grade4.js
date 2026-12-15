@@ -43,7 +43,8 @@ const lesson=indexParam('lesson',lessons.length);
 const stage=lesson>=0 ? Math.floor(lesson/4) : indexParam('stage',stages.length);
 const chapterWords=indexParam('words',stages.length);
 const paper=indexParam('mock',grade4MockReadings.length);
-const photoPart=lesson===1?params.get('part'):null;
+const photoPart=lesson>=0&&lesson<=1?params.get('part'):null;
+const sceneRoute=()=>lesson===1?window.KP_GRADE4_PHOTO_ROUTE:lesson===0&&params.get('layout')!=='classic'?window.KP_GRADE4_FRIEND:null;
 let vocabStart=0;
 let vocabEnd=0;
 const dictionary=window.KP_PRE4_LOOKUP.words();
@@ -74,7 +75,7 @@ window.KP_PRE4_LOOKUP.mount(main,()=>dictionary,lesson===1?{
  status.append(' ',retry);
 }
 function openPhotoWorkshop(char,retry=false){
- if(!['戴','镜','旁','边'].includes(char))return;
+ if(!(lesson===0?window.KP_GRADE4_FRIEND?.workshop.some(entry=>entry[0]===char):['戴','镜','旁','边'].includes(char)))return;
  const pad=main.querySelector('[data-photo-char-pad]'),status=main.querySelector('[data-photo-char-status]');
  if(!pad||!status)return;
  const current=pad.querySelector('iframe');
@@ -84,7 +85,7 @@ function openPhotoWorkshop(char,retry=false){
  const frame=document.createElement('iframe');
  frame.className='g4-workshop-frame';frame.dataset.char=char;
  frame.title=char+'の漢字工房';
- frame.src='./games/hanzi-station/workshop/index.html?practice='+encodeURIComponent(char)+'&v=301.772';
+ frame.src='./games/hanzi-station/workshop/index.html?practice='+encodeURIComponent(char)+'&v=301.782';
  pad.replaceChildren(frame);
  setTimeout(()=>{
   if(frame.dataset.ready!=='1'&&!frame.dataset.error)workshopStatus(frame,'slow');
@@ -159,7 +160,7 @@ function playLessonListen(file,button){
  playback.timer=setTimeout(fail,9000);
  try{
   window.KP_AUDIO_SESSION?.preparePlayback?.();
-  audio.src='./assets/audio/course-lessons/'+file;
+  audio.src=file.startsWith('./games/exam-support/grade4-friend-lesson/audio/')?file:'./assets/audio/course-lessons/'+file;
   // Call play in the same touch/click, before any fetch or decode awaits.
   const pending=audio.play();pending?.catch(fail);
  }catch{fail();}
@@ -280,13 +281,13 @@ function sceneIcon(scene){
  return '<svg viewBox="0 0 24 24" class="g4-scene-icon" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+scene.icon+'</svg>';
 }
 function currentPhotoScene(k){
- const route=window.KP_GRADE4_PHOTO_ROUTE;
- if(lesson!==1||reviewing||!baseTotal||!route)return null;
- const parts=k.split(':');if(parts.length!==3||parts[1]!=='1')return null;
+ const route=sceneRoute();
+ if(reviewing||!baseTotal||!route||(!sceneSession&&lesson!==1))return null;
+ const parts=k.split(':');if(parts.length!==3||Number(parts[1])!==lesson)return null;
  return route.scenes.find(s=>s.types.includes(Number(parts[2])))||null;
 }
 function sceneHeader(scene,label){
- const route=window.KP_GRADE4_PHOTO_ROUTE;
+ const route=sceneRoute();
  const step=route.scenes.indexOf(scene);
  const stops=route.scenes.map((_,i)=>'<span class="'+(i===step?'is-here':i<step?'is-past':'')+'"></span>').join('');
  return '<div class="g4-scene-meter" data-tone="'+scene.tone+'">'+sceneIcon(scene)+
@@ -295,6 +296,9 @@ function sceneHeader(scene,label){
   '<small class="g4-scene-qno">'+escape(label)+' · '+(position+1)+' / '+queue.length+'</small>';
 }
 const photoFrames={
+ friendsClass:{file:'class.webp',alt:'教室で隣り合って授業を受ける小音と小林。',cue:'教室で、小音がとなりの友だちを紹介する。'},
+ friendsMorning:{pano:true,file:'friend-morning-301.782.webp',alt:'朝の校門を小音と小林がいっしょに通る。',cue:'ベルが鳴る前に、二人はいっしょに教室へ。'},
+ friendsAfternoon:{pano:true,file:'friend-afternoon-301.782.webp',alt:'放課後の分かれ道。小林は本を持って図書館へ、小音は家へ向かう。',cue:'放課後、二人は分かれ道で手を振った。'},
  library:{file:'mission-library-301.777.webp',alt:'図書館の入口で地図を広げる子と、本を手にした先生。',cue:'約束の相手は、図書館の入口で待っている。'},
  dog:{file:'mission-dog-301.777.webp',alt:'ソファのすぐ隣、敷物の上に座る子犬。',cue:'読書コーナーから、首輪の鈴が聞こえた。'},
  umbrella:{file:'mission-umbrella-301.780.webp',alt:'木の椅子のすぐ横に、赤い傘がある。',cue:'椅子のすぐそばに、赤い傘が見つかった。'},
@@ -305,10 +309,10 @@ const photoFrames={
 };
 function photoArt(id){
  const frame=photoFrames[id];if(!frame)return '';
- return '<figure class="g4-mission-art" data-art="'+id+'"><img src="./games/exam-support/grade4-first/'+frame.file+'" width="720" height="405" alt="'+escape(frame.alt)+'">'+
+ return '<figure class="g4-mission-art'+(frame.pano?' g4-friend-panorama':'')+'" data-art="'+id+'"><img src="./games/exam-support/grade4-first/'+frame.file+'" width="'+(frame.pano?920:720)+'" height="'+(frame.pano?257:405)+'" alt="'+escape(frame.alt)+'">'+
  '<span class="g4-art-spark" aria-hidden="true">✦</span><figcaption>'+escape(frame.cue)+'</figcaption></figure>';
 }
-const partRecordsKey='koepanda.grade4.lesson2.parts.v1';
+const partRecordsKey='koepanda.grade4.lesson'+(lesson+1)+'.parts.v1';
 let sceneSession=false;
 function photoStorage(){
  const scope=progress?.localPracticeScope;
@@ -318,7 +322,43 @@ function photoRecords(){
  try{const [storage,name]=photoStorage();return JSON.parse(storage.getItem(name)||'{}')||{};}
  catch(_){return {};}
 }
-function photoLessonNav(){return '<a class="g4-part-return" href="?lesson=1">‹　小節一覧へ</a>';}
+function photoLessonNav(){return '<a class="g4-part-return" href="?lesson='+lesson+'">‹　小節一覧へ</a>';}
+function friendsStudy(){
+ const route=window.KP_GRADE4_FRIEND;
+ if(!route){study();return;}
+ back.href='?stage=0#grade4-lesson-0';
+ if(photoPart==='hanzi'){
+   back.href='?lesson=0';
+   const chars=route.workshop.map(([char,py])=>'<button type="button" data-act="photo-char-'+char+'" aria-pressed="false"><strong lang="zh-Hans">'+g4Ruby(char,py)+'</strong></button>').join('');
+   show(mapHeader('漢字工房','第1課',icons[0])+
+     '<section class="g4-card g4-lesson-chars g4-workshop-stop"><p>この課で習ったことばから、練習する字を選ぼう。</p><div class="g4-lesson-char-choices">'+chars+'</div><div data-photo-char-pad></div><p data-photo-char-status role="status"></p></section>'+photoLessonNav());
+   return;
+ }
+ if(photoPart==='study'||photoPart==='speak'){
+   location.replace('./games/exam-support/grade4-friend-lesson/index.html?mode='+photoPart+'&v=301.782');return;
+ }
+ if(photoPart==='pair'){
+   back.href='?lesson=0#g4-friend-game';
+   show('<section class="g4-card gh-shell" aria-label="教室のペア探し"><div id="g4-friend-pair"></div></section>'+photoLessonNav());
+   route.mount(main.querySelector('#g4-friend-pair'));return;
+ }
+ if(route.scenes.some(scene=>scene.id===photoPart)){
+   sceneSession=true;back.href='?lesson=0';
+   startLesson().catch(()=>show(card('練習を開けませんでした。'+link('?lesson=0','小節一覧へ'))));return;
+ }
+ const records=photoRecords();
+ const row=(part,icon,title,note)=>'<li><a href="?lesson=0&amp;part='+part+'"><span class="g4-part-icon" aria-hidden="true">'+icon+'</span><span><strong>'+title+'</strong><small>'+note+'</small></span></a></li>';
+ const chars=route.workshop.map(([z,py])=>'<span lang="zh-Hans">'+g4Ruby(z,py)+'</span>').join(' ・ ');
+ show(mapHeader('友だちを紹介する','第1課',icons[0])+
+ '<section class="g4-card g4-part-menu" aria-label="会話と漢字"><h2>まず学ぶ</h2><ol>'+
+ row('study','💬','会話とことば','二つの文を聞いて、ことばを確かめる')+
+ row('speak','🎙','まねして話す','お手本を聞いて録音し、聞き比べる')+
+ row('hanzi','✍','漢字工房',chars)+'</ol></section>'+
+ '<section class="g4-card g4-part-menu" aria-label="場面練習"><h2>友だちと過ごす一日</h2><p>教室から放課後へ。好きな場面から練習できます。</p><ol>'+
+ route.scenes.map(scene=>'<li data-tone="'+scene.tone+'"><a href="?lesson=0&amp;part='+scene.id+'">'+sceneIcon(scene)+'<span><strong>'+escape(scene.name)+'</strong><small>'+escape(scene.cue)+' · '+scene.types.length+'問'+(records[scene.id]?' <span class="g4-part-done">✓ 済</span>':'')+'</small></span></a></li>').join('')+
+ '</ol></section>'+route.preview());
+ if(location.hash==='#g4-friend-game')requestAnimationFrame(()=>document.querySelector('#g4-friend-game')?.scrollIntoView({block:'nearest'}));
+}
 function study(){
  const [title,word,py,meaning,a,ja,b,jb,,,,,tip]=lessons[lesson];
  back.href='?stage='+stage+'#grade4-lesson-'+lesson;
@@ -412,8 +452,8 @@ async function startLesson(){
  if(starting)return;starting=true;
  const start=main.querySelector('[data-act="start"]');if(start)start.disabled=true;
  try{
- const route=lesson===1&&window.KP_GRADE4_PHOTO_ROUTE;
- const selected=sceneSession&&route.scenes.find(s=>s.id===photoPart);
+ const route=sceneRoute();
+ const selected=sceneSession&&route?.scenes.find(s=>s.id===photoPart);
  queue=(selected?selected.types:route?route.types:lessonTypes).map(t=>key(lesson,t));baseTotal=selected?selected.types.filter(t=>lessonTypes.includes(t)).length:lessonTypes.length;baseScore=0;
  const engine=window.KP_ADAPTIVE_PRACTICE;
  if(!route&&engine&&lesson>0){
@@ -439,6 +479,10 @@ function vocabularyExercise(stage,index,mode){
 }
 function exercise(k){
  const parts=k.split(':');
+ if(parts.length===3&&parts[1]==='0'&&params.get('layout')!=='classic'&&window.KP_GRADE4_FRIEND?.questions[parts[2]]){
+   const q=window.KP_GRADE4_FRIEND.questions[parts[2]];
+   return q.lines?{...q,body:'<div class="g4-reading">'+q.lines.map(text=>line(text,'')).join('')+'</div>'}:q;
+ }
  if(parts.length===4&&parts[3]==='10')return legacyPapers[Number(parts[1])][Number(parts[2])];
  if(parts.length===4)return mockPapers[Number(parts[1])][Number(parts[2])];
  if(parts.length===5)return vocabularyExercise(...parts.slice(1,4).map(Number));
@@ -613,7 +657,7 @@ let pendingWrite=Promise.resolve(true);
 function grade(ok,selectedIndex){
  if(answered)return;answered=true;stopLessonListen();
  if(ok)window.KP_AUDIO_SESSION?.playCorrectAnswer?.();else window.KP_WRONG_ANSWER_SOUND?.play();
- const k=queue[position],q=exercise(k);if(ok){score++;if(baseTotal&&!reviewing&&(lesson===1&&window.KP_GRADE4_PHOTO_ROUTE?lessonTypes.includes(Number(k.split(':')[2])):position<baseTotal))baseScore++;missed.delete(k);if(paper>=0&&!reviewing)sectionScores[position<20?'listening':'written']+=q.points;}else missed.add(k);
+ const k=queue[position],q=exercise(k);if(ok){score++;if(baseTotal&&!reviewing&&(sceneSession||lesson===1&&window.KP_GRADE4_PHOTO_ROUTE?lessonTypes.includes(Number(k.split(':')[2])):position<baseTotal))baseScore++;missed.delete(k);if(paper>=0&&!reviewing)sectionScores[position<20?'listening':'written']+=q.points;}else missed.add(k);
  if(q.choices){main.querySelectorAll('.choices button').forEach((b,i)=>{const right=currentOptions[i]===q.choices[0];if(right||i===selectedIndex){b.classList.add(right?'g4-correct':'g4-wrong');if(b.hasAttribute('data-g4-chinese')){b.dataset.g4Chinese=currentOptions[i];}b.textContent=(right?'○ ':'× ')+currentOptions[i];}});}
  main.querySelectorAll('button[data-act]:not([data-act="listen"]):not([data-act="read-passage"]):not([data-act="practice-line-audio"]),textarea').forEach(el=>el.disabled=true);
  document.querySelector('#feedback').classList.toggle('g4-py-result',!!q.compactPinyin);
@@ -635,7 +679,7 @@ function grade(ok,selectedIndex){
  if(position+1===queue.length&&paper<0){window.KoepandaRewardReveal?.prepareRewardAudio?.();if(!currentPhotoScene(k)){const index=position;finishTimer=setTimeout(()=>{if(answered&&!finishing&&position===index)finish();},2200);}}
 }
 async function finishPhotoPart(){
- const route=window.KP_GRADE4_PHOTO_ROUTE, scene=route.scenes.find(s=>s.id===photoPart);
+ const route=sceneRoute(), scene=route.scenes.find(s=>s.id===photoPart);
  const records=photoRecords();
  records[scene.id]={correct:baseScore,score};
  try{const [storage,name]=photoStorage();storage.setItem(name,JSON.stringify(records));}catch(_){}
@@ -643,11 +687,11 @@ async function finishPhotoPart(){
  const next=route.scenes.find(s=>!records[s.id]);
  const all=completed.length===route.scenes.length;
  const combined=completed.reduce((n,s)=>n+records[s.id].correct,0);
- const retry='<a class="g4-part-return" href="?lesson=1&amp;part='+scene.id+'">この場面をもう一度</a>';
+ const retry='<a class="g4-part-return" href="?lesson='+lesson+'&amp;part='+scene.id+'">この場面をもう一度</a>';
  show(card('<h2>'+escape(scene.name)+' · 結果</h2><p>'+queue.length+'問中 '+score+'問できました。</p>'+
    '<p>場面 '+completed.length+' / '+route.scenes.length+' 完了</p>'+
    (all?'<p>合格判定：'+combined+' / '+lessonTypes.length+'問</p><p id="g4PassStatus" role="status">合格記録を確認しています…</p>':'')+
-   (next?link('?lesson=1&part='+next.id,'次の場面へ'):'')+retry+photoLessonNav()));
+   (next?link('?lesson='+lesson+'&part='+next.id,'次の場面へ'):'')+retry+photoLessonNav()));
  if(!all)return;
  const wasDone=progress.done(stage,lesson%4+1);
  const node=main.querySelector('#g4PassStatus');
@@ -728,7 +772,7 @@ main.addEventListener('click',e=>{
    question();
    return;
  }
- if(lesson===1&&action.startsWith('photo-char-')){
+ if((lesson===0||lesson===1)&&action.startsWith('photo-char-')){
   openPhotoWorkshop(action.slice(11));return;
  }
  if(action==='practice-line-audio'){
@@ -800,10 +844,7 @@ else if(challenge>=0){
  back.href='?stage='+challenge;
  queue=[key(challenge*4,7),key(challenge*4,6)];question();
 }else if(params.has('review'))review();
-else if(lesson===0 && params.get('layout')!=='classic'){
- const entry = new URL('./games/exam-support/grade4-friend-lesson/index.html?v=301.779',location.href);
- location.replace(entry.href);
-}
+else if(lesson===0 && params.get('layout')!=='classic')friendsStudy();
 else if(lesson===0 && params.get('layout')==='classic' && params.get('practice')==='1'){
  back.href='?stage=0#grade4-lesson-0';
  await startLesson();

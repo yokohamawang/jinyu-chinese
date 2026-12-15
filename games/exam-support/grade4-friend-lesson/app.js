@@ -1,6 +1,9 @@
 'use strict';
 (()=>{
 const $=id=>document.getElementById(id);
+const mode=new URLSearchParams(location.search).get('mode');
+const scoped=mode==='study'||mode==='speak';
+if(scoped){$('routeBack').href='../../../grade4.html?lesson=0';$('routeBack').textContent='小節一覧へ';}
 const lines=[
  {speaker:'小音',text:'我和小林同班。',ja:'私と小林さんは同じクラスです。',file:'audio/first.mp3'},
  {speaker:'小音',text:'我们每天一起上课。',ja:'私たちは毎日一緒に授業を受けます。',file:'audio/second.mp3'}
@@ -129,9 +132,9 @@ function drawDialogue(card,isReview){
  const controls=elem('div','controls');
  const start=button('▶ 会話を聞く','primary',()=>{
   start.textContent='↻ 最初から聞く';
-  playModel('audio/dialogue.wav',isReview?()=>{start.textContent='↻ もう一度聞く';}:()=>move(0));
+  playModel('audio/dialogue.wav',isReview||mode==='study'?()=>{start.textContent='↻ もう一度聞く';}:()=>move(0));
  });start.id=isReview?'reviewAudio':'startAudio';
- const continued=button(isReview?'練習に戻る':'練習へ','sub',isReview?resumePractice:()=>move(0));
+ const continued=button(isReview?'練習に戻る':mode==='study'?'まねして話す':'練習へ','sub',isReview?resumePractice:mode==='study'?()=>location.assign('?mode=speak&v=301.782'):()=>move(0));
  if(isReview)continued.id='resumePractice';
  controls.append(start,continued);card.append(controls,elem('p','note',isReview?'答えはそのまま。聞き直したら、同じ問題に戻れます。':'二つの文を続けて聞きます。'));hideTranslations();
 }
@@ -155,8 +158,8 @@ function render(){
  const practice=i>=0&&i<questions.length;
  revisit.hidden=!practice;reviewBack.hidden=true;root.replaceChildren();$('audioError').textContent='';locked=false;seq=[];
  lesson.classList.toggle('practice',i!==-1);
- $('bar').style.width=i<0?'0%':i>=questions.length?'100%':Math.round((i+1)/questions.length*100)+'%';
- $('counter').textContent=i<0?'4級 · 第1課':i>=questions.length?'完了':(i+1)+' / '+questions.length;
+ $('bar').style.width=i<0?'0%':i>=questions.length?'100%':Math.round((mode==='speak'?(i-questions.length+3)/2:(i+1)/questions.length)*100)+'%';
+ $('counter').textContent=i<0?'4級 · 第1課':i>=questions.length?'完了':mode==='speak'?(i-questions.length+3)+' / 2':(i+1)+' / '+questions.length;
  $('title').textContent=i>=questions.length?'レッスン完了':'友だちを紹介する';
  const card=elem('section','card');root.append(card);
  if(i<0){$('phase').textContent='人と出会う';drawDialogue(card,false);return;}
@@ -165,11 +168,11 @@ function render(){
   card.append(elem('h2','','今日の二文を、もう一度。'),...lines.map(l=>chinese(l.text)),
    elem('p','note','「同班」で関係、「毎日」で頻度、「一緒に」でだれかとする行動を伝えました。'));
   const row=elem('div','controls');
-  row.append(button('▶ 二文を聞く','primary',()=>playModel('audio/dialogue.wav')),button('最初から','sub',()=>{attempts=corrections=spoken=0;move(-1);}));
+  row.append(button('▶ 二文を聞く','primary',()=>playModel('audio/dialogue.wav')),button('最初から','sub',()=>{attempts=corrections=spoken=0;move(mode==='speak'?questions.length-2:-1);}));
   const route=elem('a','back','学習ロードに戻る');route.href=$('routeBack').href;
   const confirm=elem('a','back primary','確認問題へ');
   confirm.href='../../../grade4.html?lesson=0&layout=classic&practice=1';
-  card.append(row,confirm,route,elem('p','note','学習記録は確認問題を終えると保存されます。'));return;
+  if(scoped){route.textContent='小節一覧へ';card.append(row,route);}else card.append(row,confirm,route,elem('p','note','学習記録は確認問題を終えると保存されます。'));return;
  }
  const q=questions[i],l=lines[q.line];
  $('phase').textContent=q.label;card.append(elem('h2','',q.title));
@@ -382,5 +385,6 @@ function speaking(card,q,l){
 }
 window.addEventListener('pagehide',()=>{clearTimeout(advanceTimer);if(stopRecording)stopRecording(false);stopModel();stopGlossaryAudio();recorded.pause();});
 window.addEventListener('pageshow',resumeAdvance);
+if(mode==='speak')i=questions.length-2;
 render();
 })();

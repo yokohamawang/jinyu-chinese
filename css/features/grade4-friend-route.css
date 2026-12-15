@@ -1,0 +1,13 @@
+.fg-deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.48rem;margin:.75rem 0}
+.fg-deck .fg-cell{margin:0;min-width:0;min-height:69px;padding:.45rem .32rem;appearance:none;display:grid;place-items:center;border:1px solid #a77744;border-radius:12px;background:repeating-linear-gradient(125deg,#af7444 0 9px,#9d663b 9px 17px);color:#fff4cc;box-shadow:0 3px 0 #764729;cursor:pointer;touch-action:manipulation}
+.fg-back{display:grid;place-items:center;border:1px solid #e5c090;border-radius:50%;width:36px;height:36px;font-size:1.43rem;line-height:1}
+.fg-deck .fg-cell.is-flipped{background:#fff9e8;color:#315449;border-color:#ccab79;box-shadow:0 2px 0 #b69568;animation:fg-turn .24s ease-out}
+.fg-deck .fg-cell.is-paired{background:#e3eedc;color:#2f563e;opacity:1;border-color:#86a280;box-shadow:none}
+.fg-face{font-weight:750;max-width:100%;line-height:1.35;overflow-wrap:anywhere}
+.fg-face[lang^=zh]{font-size:1.2rem}
+.fg-turns,.fg-guide{font-size:.83rem;color:#72543a;line-height:1.53}
+.fg-turns{margin:.3rem 0 .75rem!important}
+@keyframes fg-turn{from{transform:rotateY(66deg);opacity:.55}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.fg-deck .fg-cell.is-flipped{animation:none}}
+
+.g4-mission-art.g4-friend-panorama img{aspect-ratio:920/257;object-fit:contain}
