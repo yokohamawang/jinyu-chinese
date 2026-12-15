@@ -44,6 +44,9 @@ const stage=lesson>=0 ? Math.floor(lesson/4) : indexParam('stage',stages.length)
 const chapterWords=indexParam('words',stages.length);
 const paper=indexParam('mock',grade4MockReadings.length);
 const photoPart=lesson>=0&&lesson<=1?params.get('part'):null;
+const speakingPath='./games/exam-support/grade4-friend-lesson/index.html';
+function openSpeaking(){location.replace(speakingPath+'?mode=speak&lesson='+lesson+'&v=301.785');}
+function speakingLink(){return link('?lesson='+lesson+'&part=speak','まねして話す');}
 const sceneRoute=()=>lesson===1?window.KP_GRADE4_PHOTO_ROUTE:lesson===0&&params.get('layout')!=='classic'?window.KP_GRADE4_FRIEND:null;
 let vocabStart=0;
 let vocabEnd=0;
@@ -335,7 +338,7 @@ function friendsStudy(){
    return;
  }
  if(photoPart==='study'||photoPart==='speak'){
-   location.replace('./games/exam-support/grade4-friend-lesson/index.html?mode='+photoPart+'&v=301.782');return;
+   if(photoPart==='speak')openSpeaking();else location.replace(speakingPath+'?mode=study&v=301.785');return;
  }
  if(photoPart==='pair'){
    back.href='?lesson=0#g4-friend-game';
@@ -368,14 +371,14 @@ function study(){
  '<hr><section id="wordCard"><h2><b lang="zh-Hans" >'+g4Ruby(word,py)+'</b></h2><p>'+escape(meaning)+'</p></section><p>'+escape(tip)+'</p>'+button('▶ '+word+'を聞く','word');
  if(!pilot||!route){
    window.KP_COURSE_NARRATION.prefetch([a,b]);
-   show(mapHeader(title,'会話を聞いて、気になることばをタップ',icons[stage])+card(dialogue+button('練習へ','start',true)));
+   show(mapHeader(title,'会話を聞いて、気になることばをタップ',icons[stage])+card(dialogue+'<p>お手本を聞いて録音し、聞き比べる</p>'+speakingLink()+button('練習へ','start',true)));
    return;
  }
  if(photoPart==='study'){
    back.href='?lesson=1';
    window.KP_COURSE_NARRATION.prefetch([a,b]);
    show(mapHeader('会話とことば','第2課',icons[stage])+
-     '<section class="g4-card g4-photo-learn">'+pilot.picture+dialogue+'</section>'+photoLessonNav());
+     '<section class="g4-card g4-photo-learn">'+pilot.picture+dialogue+'<hr>'+speakingLink()+'</section>'+photoLessonNav());
    pilot.mountDemo(main.querySelector('.g4-photo-learn'));
    return;
  }
@@ -403,6 +406,7 @@ function study(){
  show(mapHeader(title,'第2課',icons[stage])+
  '<section class="g4-card g4-part-menu" aria-label="会話と漢字"><h2>まず学ぶ</h2><ol>'+
  '<li><a href="?lesson=1&amp;part=study"><span class="g4-part-icon" aria-hidden="true">💬</span><span><strong>会話とことば</strong><small>写真を見て、二人の会話を聞こう</small></span></a></li>'+
+ '<li><a href="?lesson=1&amp;part=speak"><span class="g4-part-icon" aria-hidden="true">🎙</span><span><strong>まねして話す</strong><small>お手本を聞いて録音し、聞き比べる</small></span></a></li>'+
  '<li><a href="?lesson=1&amp;part=hanzi"><span class="g4-part-icon" aria-hidden="true">✍</span><span><strong>漢字工房</strong><small><span lang="zh-Hans">戴</span> ・ <span lang="zh-Hans">镜</span> ・ <span lang="zh-Hans">旁</span> ・ <span lang="zh-Hans">边</span></small></span></a></li></ol></section>'+
  '<section class="g4-card g4-part-menu" aria-label="場面練習"><h2>写真探偵のミッション</h2><p>好きな場面から。区切りごとに終われます。</p><ol>'+
  route.scenes.map(scene=>'<li data-tone="'+scene.tone+'"><a href="?lesson=1&amp;part='+scene.id+'">'+sceneIcon(scene)+'<span><strong>'+escape(scene.name)+'</strong><small>'+escape(scene.cue)+' · '+scene.types.length+'問'+(records[scene.id]?' <span class="g4-part-done">✓ 済</span>':'')+'</small></span></a></li>').join('')+'</ol></section>'+(hunt?.preview()||''));
@@ -844,6 +848,7 @@ else if(challenge>=0){
  back.href='?stage='+challenge;
  queue=[key(challenge*4,7),key(challenge*4,6)];question();
 }else if(params.has('review'))review();
+else if(lesson>=0 && params.get('part')==='speak')openSpeaking();
 else if(lesson===0 && params.get('layout')!=='classic')friendsStudy();
 else if(lesson===0 && params.get('layout')==='classic' && params.get('practice')==='1'){
  back.href='?stage=0#grade4-lesson-0';
