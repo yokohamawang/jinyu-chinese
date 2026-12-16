@@ -36,3 +36,9 @@
 @keyframes gm-play{from{transform:scale(1.03);opacity:.65}to{transform:scale(1);opacity:1}}
 @keyframes gm-spark{from{transform:translateY(8px) scale(.8);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.gm-shot img,.gm-stars{animation:none}.gm-meeting button{transition:none}}
+.gm-meeting .gm-title{font-size:clamp(1.06rem,4.7vw,1.55rem);line-height:1.28;margin-top:-5px;font-weight:850;line-break:strict;text-wrap:balance;overflow-wrap:normal}
+.gm-film li:not(.gm-exposed) small{color:#f1f2df;font-weight:650}
+.gm-zh{line-break:strict;overflow-wrap:normal;word-break:normal}
+.gm-word{display:inline-block;vertical-align:bottom;white-space:nowrap}
+.gm-choice{display:flex;gap:7px;align-items:center}
+.gm-meeting .gm-choice::before{margin:0;flex:none}

@@ -21,7 +21,17 @@ function mount(root,route){
  let step='plan', branch='', spoken='', frames=[], note='', audio=null, serial=0;
  const found=new Set();
  root.classList.add('gm-meeting');
- const zh=s=>'<span lang="zh-Hans">'+(window.KP_GRADE4_PINYIN?.rubyHTML(s)||s)+'</span>';
+ const wordParts={
+  '星期六上午我有课。':['星期六','上午','我','有课。'],
+  '那就星期六上午见吧。':['那就','星期六','上午','见吧。'],
+  '那就改到下午两点吧。':['那就','改到','下午','两点吧。'],
+  '那就星期天下午见吧。':['那就','星期天','下午','见吧。'],
+  '我们下午两点在广场见。':['我们','下午','两点','在','广场','见。'],
+  '我们上午十点在广场见。':['我们','上午','十点','在','广场','见。'],
+  '我们星期天下午两点在广场见。':['我们','星期天','下午','两点','在','广场','见。'],
+  '我们星期六下午两点在广场见。':['我们','星期六','下午','两点','在','广场','见。']
+ };
+ const zh=s=>'<span lang="zh-Hans" class="gm-zh">'+(wordParts[s]||[s]).map(w=>'<span class="gm-word g4-cn">'+(window.KP_GRADE4_PINYIN?.rubyHTML(w)||w)+'</span>').join('')+'</span>';
  const button=(id,label,kind='')=>'<button type="button" data-meeting="'+id+'" class="'+kind+'">'+label+'</button>';
  const image=(key)=>'<img src="'+folder+art[key][0]+'" alt="'+art[key][1]+'" width="840" height="420">';
  Object.values(art).forEach(([file])=>{const preload=new Image();preload.src=folder+file;});
@@ -56,7 +66,7 @@ function mount(root,route){
    const f=frames[i];
    return '<li'+(f?' class="gm-exposed"':'')+'>'+(f?image(f.key):'<span aria-hidden="true">✦</span>')+'<small>'+(f?f.label:'カット '+(i+1))+'</small></li>';
   }).join('');
-  root.innerHTML='<div class="gm-head"><div><small>おまけゲーム ・ ことばで短編を撮る</small><h2 tabindex="-1">小音の待ち合わせシアター</h2></div>'+button('reset','最初から','gm-mini')+'</div>'+
+  root.innerHTML='<div class="gm-head"><small>おまけゲーム ・ ことばで短編を撮る</small>'+button('reset','最初から','gm-mini')+'</div><h2 class="gm-title">小音の待ち合わせシアター</h2>'+
    '<ol class="gm-film" aria-label="撮影したカット">'+film+'</ol>'+
    '<figure class="gm-shot'+(ending?' gm-ending gm-'+branch:'')+'" data-scene="'+step+'">'+image(meta[0])+
    '<span class="gm-clap">'+meta[1]+'</span>'+(ending?'<span class="gm-stars" aria-hidden="true">✦ ✧ ✦</span>':'')+'</figure>'+
