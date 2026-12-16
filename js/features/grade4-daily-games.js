@@ -3,12 +3,6 @@
 'use strict';
 const html=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const zh=(text,hint)=>'<span lang="zh-Hans" data-g4-reading="'+html(hint||'')+'">'+(window.KP_GRADE4_PINYIN?.rubyHTML(text,hint)||html(text))+'</span>';
-const rooms=[
- [[0,1,2,3],[0,1,0,2],[0,1,3,4]],
- [[0,0,1,2],[0,1,3,1],[0,1,3,4]],
- [[0,1,3,2],[0,1,0,1],[4,1,3,4]]
-];
-const roomNames=['玄関','廊下','客間','台所','庭'];
 const mealStages=[
  {text:'我还没吃，想先喝点儿水。',order:['water'],menu:['rice','water','tea'],hint:'まだ食べていない。今、先にほしいものは？',audio:'meal-b'},
  {text:'我想先喝水，再吃米饭。',order:['water','rice'],menu:['tea','rice','water','apple'],hint:'「先…再…」の順にトレーへ。'},
@@ -19,18 +13,14 @@ function textButton(id,label,attrs=''){return '<button type="button" data-move="
 function mount(root,lesson){
  if(lesson===4){window.KP_G4_COMMUTE_GAME.mount(root);return;}
  if(lesson===7){window.KP_G4_MEETING_GAME.mount(root,window.KP_G4_NEXT_LESSONS[lesson]);return;}
- const mode=lesson-5;
+ if(lesson===5){window.KP_G4_PHONE_GAME.mount(root);return;}
+ if(lesson!==6)return;
  const route=window.KP_G4_NEXT_LESSONS[lesson];
- let level=0,filled=[],pos=0,called=false,spent=false,done=false,status='',audio=null;
+ let level=0,filled=[],done=false,status='',audio=null;
  const stop=()=>{if(audio){audio.pause();audio=null;}};
  window.addEventListener('pagehide',stop,{once:true});
- const reset=()=>{stop();filled=[];pos=0;called=false;spent=false;done=false;status='';draw();};
+ const reset=()=>{stop();filled=[];done=false;status='';draw();};
  function win(msg){done=true;status=msg;}
- function telephone(){
-  const grid=rooms[level],target=[3,6,10][level];
-  return '<p>小音のいるマスから、上下左右の部屋に動けます。まず台所のそばでお母さんを呼び、客間の電話をつなごう。</p><div class="gd-rooms">'+grid.flat().map((room,i)=>textButton('room'+i,'<span aria-hidden="true">'+(pos===i?'🐼':['🚪','↔','☎️','🍳','🌿'][room])+'</span><small>'+roomNames[room]+'</small>','aria-label="'+roomNames[room]+(pos===i?' 小音がいる':'')+'" '+(pos===i?'aria-current="location" ':'')+(done?'disabled':''))).join('')+'</div>'+
-  '<div class="gd-actions">'+textButton('call',zh('叫妈妈','jiào mā ma')+' <small>お母さんを呼ぶ</small>',done||!adjacent(pos,target)?'disabled':'')+textButton('connect','☎️ つなぐ','class="gd-primary"'+(done||grid.flat()[pos]!==2||!called?' disabled':''))+'</div>';
- }
  function meal(){
   const s=mealStages[level];
   return '<div class="gd-clue">'+zh(s.text)+(s.audio?textButton('audio','▶ 聞く'):'')+'</div>'+
@@ -39,24 +29,17 @@ function mount(root,lesson){
  }
  function draw(focus){
   root.innerHTML='<div class="gd-head"><div><small>おまけゲーム ・ '+(level+1)+' / 3</small><h2>'+html(route.game[0])+'</h2></div>'+textButton('reset','やり直す')+'</div>'+
-   '<div class="gd-body">'+[telephone,meal][mode]()+'</div>'+
+   '<div class="gd-body">'+meal()+'</div>'+
    '<p class="gd-status'+(done?' gd-done':'')+'" role="status">'+html(status)+'</p>'+
    (done?(level===2?'<p class="gd-finale">全ステージクリア！ ✦</p>':textButton('next','次のステージ　›','class="gd-primary"')):'');
   if(focus)root.querySelector('button[data-move="'+CSS.escape(focus)+'"]:not(:disabled)')?.focus({preventScroll:true});
  }
- function adjacent(a,b){return Math.abs(a%4-b%4)+Math.abs(Math.floor(a/4)-Math.floor(b/4))===1;}
  root.classList.add('gd-game');
  root.addEventListener('click',e=>{
   const key=e.target.closest('[data-move]');if(!key||key.disabled)return;
   const id=key.dataset.move;if(id==='reset'){reset();return;}if(id==='next'){level++;reset();return;}if(done)return;
   if(id==='audio'){stop();audio=new Audio('./assets/audio/course-lessons/'+route.clip(mealStages[level].audio));audio.play().catch(()=>{status='音声を再生できませんでした。';draw(id);});return;}
-  if(id.startsWith('room')){
-   const n=+id.slice(4),room=rooms[level].flat()[n];if(!adjacent(n,pos)){status='隣の部屋に一歩ずつ移動しよう。';}
-   else if(room===3){status='火を使っている台所には入らず、隣から声をかけよう。';}
-   else{pos=n;status=called?'お母さんが来るよ。客間の電話へ。':'「妈妈正在做饭。」台所のそばへ行こう。';}
-  }else if(id==='call'){called=true;status='「你等一下，我去叫她。」お母さんに声が届いた！';}
-  else if(id==='connect'&&called)win('電話がつながった！');
-  else if(id.startsWith('food:')){
+  if(id.startsWith('food:')){
    if(filled.length<mealStages[level].order.length)filled.push(id.slice(5));
    else status='トレーがいっぱいです。のせた品を押すと戻せます。';
   }else if(id.startsWith('remove:')){filled.splice(+id.slice(7),1);status='品物を戻しました。';}
@@ -71,4 +54,3 @@ function mount(root,lesson){
 }
 window.KP_G4_DAILY_GAME={mount};
 })();
-
