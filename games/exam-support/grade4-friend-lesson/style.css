@@ -104,3 +104,5 @@ main{--paper:#f4f7f1;--green:#225b49}
 [data-grade4-study] .heading{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;justify-items:start;margin-block:.65rem}
 [data-grade4-study] .heading #tools{display:flex;flex-wrap:wrap;max-width:100%;gap:.3rem}
 [data-grade4-study] .heading h1{overflow-wrap:anywhere}
+
+#lesson :is(.chinese-line,.bubble)[data-g4-speaking="true"]{background:#fff1c8;box-shadow:inset 0 0 0 2px #a66318;border-radius:10px;color:#69400c}

@@ -117,7 +117,12 @@
         src.buffer=buffers[i++];src.connect(ctx.destination);op.source=src;
         const wait=i===1?0.012:.09;
         src.onended=()=>{src.disconnect();if(own(op))next();};
-        src.start(ctx.currentTime+wait);if(i===1)callbacks.onStart?.();
+        src.start(ctx.currentTime+wait);
+        if(i===1)callbacks.onStart?.();
+        if(callbacks.onClip){
+         const index=i-1;
+         op.timer=setTimeout(()=>{if(own(op)&&op.source===src)callbacks.onClip(index,parts[index]);},wait*1000);
+        }
       }
       next();
      })

@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const mode=params.get('mode');
 if(mode==='speak')document.documentElement.dataset.grade4Speaking='true';
-if(mode==='study')document.documentElement.dataset.grade4Study='true';
+if(mode==='study'){location.replace('../../../grade4.html?lesson=0&part=study&v=301.811');return;}
 const scoped=mode==='study'||mode==='speak';
 const courseId=mode==='speak'&&/^\d+$/.test(params.get('lesson')||'')&&typeof lessons!=='undefined'&&Number(params.get('lesson'))<lessons.length?Number(params.get('lesson')):0;
 const course=courseId>0?lessons[courseId]:null;
@@ -128,7 +128,12 @@ let reviewing=false, savedPhase='', i=-1, slow=false, jp=false, currentSound=0, 
 function elem(tag,cls='',txt=''){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;}
 function button(label,cls,fn){const b=elem('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;}
 function chinese(text){const n=elem('p','chinese-line',text);n.lang='zh-CN';return n;}
+function markReference(target){
+ lesson.querySelectorAll('[data-g4-speaking]').forEach(n=>n.removeAttribute('data-g4-speaking'));
+ target?.setAttribute('data-g4-speaking','true');
+}
 function stopModel(){
+ markReference(null);
  ++currentSound;clearReferenceUi();if(course)narrator?.stop();model.onplaying=null;model.onended=null;model.onerror=null;model.onpause=null;model.pause();
  lesson.querySelectorAll('.active').forEach(e=>e.classList.remove('active'));
 }
@@ -151,9 +156,9 @@ function modelError(){ $('audioError').textContent='音声を再生できませ�
 function playLine(line,button,status){
  if(referenceUi?.button===button){stopModel();return;}
  status.textContent='';
- const ui={button};
- const onStart=()=>{if(referenceUi===ui)button.textContent='■ お手本を止める';};
- const onEnd=()=>{if(referenceUi===ui)clearReferenceUi();};
+ const ui={button},target=button.closest('.speak-card')?.querySelector('.chinese-line');
+ const onStart=()=>{if(referenceUi===ui){button.textContent='■ お手本を止める';markReference(target);}};
+ const onEnd=()=>{if(referenceUi===ui){clearReferenceUi();markReference(null);}};
  const onError=()=>{onEnd();status.textContent='お手本を再生できませんでした。もう一度お試しください。';};
  const file=referenceFile(line);
  if(file){playModel(file,onEnd,onError,onStart,ui);button.textContent='音声を準備中…';return;}
@@ -165,7 +170,8 @@ function playDialogue(done){
  if(!course){playModel('audio/dialogue.wav',done);return;}
  const files=lines.map(referenceFile);
  if(files.every(Boolean)){
-  playModel(files[0],()=>playModel(files[1],done,done),done);
+  const bubbles=()=>[...(reviewing?review:root).querySelectorAll('.bubble')];
+  playModel(files[0],()=>playModel(files[1],()=>{markReference(null);done?.();},()=>{markReference(null);done?.();},()=>markReference(bubbles()[1])),()=>{markReference(null);done?.();},()=>markReference(bubbles()[0]));
   return;
  }
  stopModel();recorded.pause();$('audioError').replaceChildren();

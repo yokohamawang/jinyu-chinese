@@ -253,3 +253,16 @@
 .g4-photo-learn .g4-story-cinema .g4-story-beat{opacity:1;background:#e6eee5;object-fit:cover;object-position:center}
 .g4-photo-learn .g4-story-cinema .g4-story-beat[hidden]{display:none!important}
 .g4-photo-learn .g4-story-cinema[data-photo-shot="answer"] .g4-story-answer{inset:0;width:100%;height:100%;border-radius:0;box-shadow:none}
+
+/* Highlight the active utterance without moving the text or its control. */
+.g4-dialogue-line[data-g4-speaking="true"]{
+ background:#fff1c8;box-shadow:inset 0 0 0 2px #a66318;border-radius:12px;
+}
+.g4-dialogue-line[data-g4-speaking="true"] :is(.g4-cn,.g4-ruby-pinyin),
+.g4-study-vocab [data-g4-speaking="true"] dt{color:#69400c}
+.g4-study-vocab dl>div[data-g4-speaking="true"]{
+ background:#fff1c8;box-shadow:inset 0 0 0 2px #a66318;border-radius:10px;
+}
+.g4-cn[data-g4-speaking="true"]{
+ background:#fff1c8;outline:2px solid #a66318;border-radius:8px;
+}

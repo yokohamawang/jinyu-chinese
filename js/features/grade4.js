@@ -45,7 +45,7 @@ const chapterWords=indexParam('words',stages.length);
 const paper=indexParam('mock',grade4MockReadings.length);
 const photoPart=lesson>=0&&(lesson<=1||window.KP_G4_NEXT_LESSONS?.[lesson])?params.get('part'):null;
 const speakingPath='./games/exam-support/grade4-friend-lesson/index.html';
-function openSpeaking(){location.replace(speakingPath+'?mode=speak&lesson='+lesson+'&v=301.802');}
+function openSpeaking(){location.replace(speakingPath+'?mode=speak&lesson='+lesson+'&v=301.811');}
 function speakingLink(){return link('?lesson='+lesson+'&part=speak','まねして話す');}
 const authoredRoute=(i=lesson)=>window.KP_G4_NEXT_LESSONS?.[i];
 const sceneRoute=()=>lesson===1?window.KP_GRADE4_PHOTO_ROUTE:params.get('layout')==='classic'?null:lesson===0?window.KP_GRADE4_FRIEND:authoredRoute();
@@ -134,10 +134,15 @@ let lessonListen=null;
 function stopLessonListen(){
  const current=lessonListen;if(!current)return;
  lessonListen=null;clearTimeout(current.timer);
- const {audio,button}=current;
+ const {audio,button,target}=current;
+ target?.removeAttribute('data-g4-speaking');
  audio.onplaying=audio.onended=audio.onerror=audio.onpause=null;
  audio.pause();
  if(button.isConnected){button.dataset.listenState='idle';if(button.classList.contains('g4-sentence-listen'))button.dataset.sentenceState='idle';setListenIcon(button,button.dataset.resumeLabel||(button.dataset.act==='practice-line-audio'?'▶ 文をもう一度聞く':'▶ もう一度聞く'));}
+}
+function listenTarget(button){
+ return button.closest('.g4-dialogue-line,.g4-study-vocab dl > div')||
+   (button.dataset.act==='practice-line-audio'&&button.previousElementSibling?.matches('.g4-cn')?button.previousElementSibling:null);
 }
 function setListenIcon(button,label){const icon=button.matches('.g4-sentence-listen')?button.firstElementChild:button;if(icon)icon.textContent=label;}
 window.addEventListener('pagehide',stopLessonListen);
@@ -148,7 +153,7 @@ function playLessonListen(file,button,status=button.nextElementSibling){
  if(same)return;
  window.KP_COURSE_NARRATION.stop();
  const audio=new Audio();
- const playback={audio,button,timer:null};lessonListen=playback;
+ const playback={audio,button,target:listenTarget(button),timer:null};lessonListen=playback;
  const owns=()=>lessonListen===playback;
  const fail=()=>{
   if(!owns())return;
@@ -159,6 +164,7 @@ function playLessonListen(file,button,status=button.nextElementSibling){
  audio.onplaying=()=>{
   if(!owns())return;
   clearTimeout(playback.timer);
+  playback.target?.setAttribute('data-g4-speaking','true');
   button.dataset.listenState='playing';if(button.matches('.g4-sentence-listen'))button.dataset.sentenceState='playing';setListenIcon(button,button.hasAttribute('data-icon-only')?'■':'■ 再生中');
  };
  audio.onended=audio.onpause=()=>{if(owns())stopLessonListen();};
@@ -356,9 +362,19 @@ function friendsStudy(){
      '<section class="g4-card g4-lesson-chars g4-workshop-stop"><p>この課で習ったことばから、練習する字を選ぼう。</p><div class="g4-lesson-char-choices">'+chars+'</div><div data-photo-char-pad></div><p data-photo-char-status role="status"></p></section>'+photoLessonNav());
    return;
  }
- if(photoPart==='study'||photoPart==='speak'){
-   if(photoPart==='speak')openSpeaking();else location.replace(speakingPath+'?mode=study&v=301.801');return;
+ if(photoPart==='study'){
+   const [,,,,a,ja,b,jb]=lessons[0],pilot=window.KP_GRADE4_PHOTO_STUDY;
+   const scene={file:'class.webp',alt:'教室で隣り合って授業を受ける小音と小林'};
+   const story={title:'教室のひとコマ',note:'小音と小林',lines:[a,b],roles:['小音','小音'],source:friendRecording('dialogue','wav'),cut:1.968};
+   back.href='?lesson=0';
+   studyCard(pilot.pictureFor(scene,scene),pilot.demoControlsFor(story.title,story.note),
+      photoLessonLine(a,ja,0,friendRecording('first'),'一文目')+
+      photoLessonLine(b,jb,1,friendRecording('second'),'二文目'),
+      lessonWords(friendWords,'「和」は相手をつなぎ、「一起」は一緒にすることを表します。',f=>friendRecording(f)));
+   pilot.mountStory(main.querySelector('.g4-photo-learn'),story,stopLessonListen);
+   return;
  }
+ if(photoPart==='speak'){openSpeaking();return;}
  if(photoPart==='pair'){
    back.href='?lesson=0#g4-friend-game';
    show('<section class="g4-card gh-shell" aria-label="教室のペア探し"><div id="g4-friend-pair"></div></section>'+photoLessonNav());
@@ -373,7 +389,7 @@ function friendsStudy(){
  const chars=route.workshop.map(([z,py])=>'<span lang="zh-Hans">'+g4Ruby(z,py)+'</span>').join(' ・ ');
  show(mapHeader('友だちを紹介する','第1課',icons[0])+
  '<section class="g4-card g4-part-menu" aria-label="会話と漢字"><h2>まず学ぶ</h2><ol>'+
- row('study','💬','会話とことば','二つの文を聞いて、ことばを確かめる')+
+ row('study','💬','会話とことば','教室の会話を聞く・ことば '+friendWords.length+'項目')+
  row('speak','🎙','まねして話す','お手本を聞いて録音し、聞き比べる')+
  row('hanzi','✍','漢字工房',chars)+'</ol></section>'+
  '<section class="g4-card g4-part-menu" aria-label="場面練習"><h2>友だちと過ごす一日</h2><p>教室から放課後へ。好きな場面から練習できます。</p><ol>'+
@@ -429,6 +445,14 @@ function nextStudy(){
  if(location.hash==='#g4-next-game-entry')requestAnimationFrame(()=>document.querySelector('#g4-next-game-entry')?.scrollIntoView({block:'nearest'}));
 }
 const lessonWords=window.KP_GRADE4_STUDY_VOCAB.render;
+const friendRecording=(file,ext='mp3')=>'./games/exam-support/grade4-friend-lesson/audio/'+file+'.'+ext;
+const friendWords=[
+ ['同班','tóng bān','同じクラスにいる','tongban'],
+ ['和','hé','〜と（人や物をつなぐ）','he'],
+ ['每天','měi tiān','毎日','meitian'],
+ ['一起','yì qǐ','一緒に','yiqi'],
+ ['上课','shàng kè','授業を受ける','shangke']
+];
 function studyCard(picture,player,dialogue,glossary){
  show(mapHeader('会話とことば','第'+(lesson+1)+'課',icons[stage])+
   '<section class="g4-card g4-photo-learn">'+picture+player+dialogue+glossary+'<hr>'+speakingLink()+'</section>'+photoLessonNav());
@@ -450,8 +474,10 @@ function study(){
  if(photoPart==='study'){
    back.href='?lesson=1';
    window.KP_COURSE_NARRATION.prefetch([a,b]);
-   studyCard(pilot.picture,pilot.demoControls,photoLessonLine(a,ja,0)+photoLessonLine(b,jb,1),glossary);
-   pilot.mountDemo(main.querySelector('.g4-photo-learn'));
+   studyCard(pilot.picture,pilot.demoControls,
+      photoLessonLine(a,ja,0,friendRecording('photo-question-301.786'))+
+      photoLessonLine(b,jb,1,friendRecording('photo-reply-301.786')),glossary);
+   pilot.mountDemo(main.querySelector('.g4-photo-learn'),stopLessonListen);
    return;
  }
  if(photoPart==='hanzi'){
@@ -852,7 +878,16 @@ main.addEventListener('click',e=>{
  if(action.startsWith('word-say-')){
    const b=e.target.closest('button[data-act]');
    if(b?.dataset.fixedFile){playLessonListen(b.dataset.fixedFile,b,main.querySelector('.g4-study-word-status'));return;}
-   speak(decodeURIComponent(action.slice(9)), undefined, true);
+   stopLessonListen();
+   const target=listenTarget(b),status=main.querySelector('.g4-study-word-status');
+   if(b.dataset.listenState==='playing'||b.dataset.listenState==='loading'){window.KP_COURSE_NARRATION.stop();return;}
+   if(status)status.textContent='';
+   b.dataset.listenState='loading';
+   window.KP_COURSE_NARRATION.play(decodeURIComponent(action.slice(9)),{rate:.9,singleWord:true,
+    onStart(){b.dataset.listenState='playing';b.textContent='■';target?.setAttribute('data-g4-speaking','true');},
+    onEnd(){b.dataset.listenState='idle';b.textContent='▶';target?.removeAttribute('data-g4-speaking');},
+    onError(){if(status)status.textContent='音声を再生できませんでした。もう一度お試しください。';}
+   });
    return;
  }
  if(action.startsWith('say-')){
@@ -875,10 +910,11 @@ main.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'),status=b.nextElementSibling;
   if(b.dataset.fixedFile){playLessonListen(b.dataset.fixedFile,b);return;}
   stopLessonListen();
-  const idle=()=>{b.dataset.playing='';b.textContent='▶ 文をもう一度聞く';};
+  const target=listenTarget(b);
+  const idle=()=>{b.dataset.playing='';b.textContent='▶ 文をもう一度聞く';target?.removeAttribute('data-g4-speaking');};
   if(b.dataset.playing){window.KP_COURSE_NARRATION.stop();idle();return;}
   b.dataset.playing='1';b.textContent='準備中…';if(status)status.textContent='';
-  window.KP_COURSE_NARRATION.play(b.dataset.speak,{rate:.9,onStart:()=>{b.textContent='■ 止める';},onEnd:idle,
+  window.KP_COURSE_NARRATION.play(b.dataset.speak,{rate:.9,onStart:()=>{b.textContent='■ 止める';target?.setAttribute('data-g4-speaking','true');},onEnd:idle,
    onError:()=>{idle();if(status)status.textContent='音声を再生できませんでした。';}});return;
  }
  if(action==='load'){review();return;}
