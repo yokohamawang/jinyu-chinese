@@ -120,7 +120,7 @@ function film(root){
   }else{
    body='<p class="gn-film-success">✦ 三本のフィルムを復元しました。</p><div class="gn-film-shelf">'+cases.map((x,i)=>ui('review',shot(x[5][0])+'<span>'+H(x[0])+'</span>','data-n="'+i+'"')).join('')+'</div>'+ui('restart','最初から遊ぶ');
   }
-  root.innerHTML='<section class="gn-game gn-film"><header class="gn-title"><div><small>おまけゲーム · 第4課</small><h2>思い出フィルム編集室</h2></div><b>'+seen+' / 3</b></header><h3>'+(step==='shelf'?'復元したフィルム':H(c[0]))+'</h3>'+body+'</section>';
+  root.innerHTML='<section class="gn-game gn-film"><header class="gn-title"><div><small>おまけゲーム · 第4課</small><h2>思い出フィルム編集室</h2></div><b aria-label="'+(step==='shelf'?'全3話クリア':'第'+(n+1)+'話・全3話')+'">'+(step==='shelf'?seen:n+1)+' / 3</b></header><h3>'+(step==='shelf'?'復元したフィルム':H(c[0]))+'</h3>'+body+'</section>';
   if(focus)root.querySelector(focus)?.focus({preventScroll:true});
  }
  const reset=()=>{stop();chosen=[];clueIndex=0;hint=false;spliceAt=-1;draftOut=false;msg='';step='edit';draw();};
