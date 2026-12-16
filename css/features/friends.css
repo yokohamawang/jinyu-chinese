@@ -259,3 +259,40 @@
 .kp-book-trade-footer{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;margin-top:10px}
 .kp-book-trade-footer button{min-width:0;min-height:44px;white-space:normal;padding:8px;text-align:center}
 @media(max-width:360px){.kp-book-trade-footer{grid-template-columns:1fr}.kp-book-trade-footer [type=submit]{grid-row:1}}
+
+/* One-for-one sticker exchange and its read-only walkthrough. */
+.kp-trade-flow,.kp-trade-inbox-list{display:grid;gap:12px;min-width:0}
+.kp-trade-flow h3{margin:2px 0;color:#244e40;font-size:1rem;line-height:1.45;overflow-wrap:anywhere}
+.kp-trade-flow p{margin:0;line-height:1.55}
+.kp-trade-note{display:block;color:#4f655b;font-size:.81rem;line-height:1.5}
+.kp-trade-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.kp-trade-guide-link,.kp-trade-answer button,.kp-trade-shortcuts button{min-height:44px;touch-action:manipulation}
+.kp-book-trade-guide-link{margin:.55rem 0;width:fit-content;max-width:100%;font-size:.84rem}
+.kp-trade-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kp-trade-pick button,.kp-trade-demo-action{appearance:none;display:grid;place-items:center;align-content:center;gap:6px;min-width:0;min-height:112px;padding:8px;border:1px solid #bad6c9;border-radius:14px;background:#f5faf6;color:#245241;font:inherit;font-size:.84rem;text-align:center;overflow-wrap:anywhere;touch-action:manipulation}
+.kp-trade-pick button:active,.kp-trade-answer button:active{transform:translateY(2px)}
+.kp-trade-pick button:focus-visible,.kp-trade-answer button:focus-visible,.kp-trade-guide-link:focus-visible{outline:2px solid #2b6f58;outline-offset:2px}
+.kp-trade-pick img,.kp-trade-side img,.kp-trade-demo-action img{display:block;width:56px;height:56px;object-fit:contain}
+.kp-trade-answer{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.kp-trade-answer button{flex:1 0 auto;max-width:100%;white-space:normal}
+.kp-trade-answer .kp-primary{flex:2 1 auto}
+.kp-trade-compare{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:4px;align-items:center;color:#284e43}
+.kp-trade-side{align-self:stretch;display:grid;align-content:start;justify-items:center;gap:4px;min-width:0;background:#fcf5e8;border:1px solid #ebd7b4;border-radius:14px;padding:8px 4px;font-size:.84rem;text-align:center;overflow-wrap:anywhere}
+.kp-trade-side.is-get{background:#eaf6ef;border-color:#c6e1d1}
+.kp-trade-side>ul{display:grid;gap:5px;width:100%;list-style:none;padding:0;margin:0}
+.kp-trade-side li{display:grid;justify-items:center;gap:2px;font-size:.8rem}
+.kp-trade-swap{color:#4a6659;text-align:center;font-size:1.2rem}
+.kp-trade-card.kp-friend-item{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);align-items:stretch}
+.kp-trade-card.is-actionable{border:1px solid #94bea9}
+.kp-trade-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}
+.kp-trade-card-head>div{min-width:0}
+.kp-trade-card-head small{display:block;color:#536b60;font-size:.75rem}
+.kp-trade-demo{display:grid;gap:8px;border:1px dashed #b5cdbf;border-radius:16px;padding:9px;background:#fbfdf8;color:#294e41}
+.kp-trade-demo-book{display:grid;place-items:center;border-radius:12px;padding:6px;background:repeating-linear-gradient(#fbf5e6 0 22px,#ece5d1 23px,#fbf5e6 24px)}
+.kp-trade-demo-action{width:fit-content;cursor:default}
+.kp-trade-demo-nav{display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:.79rem}
+.kp-trade-demo-nav b{border-radius:20px;background:#dfefe4;padding:2px 7px}
+.kp-trade-demo-button{display:block;padding:7px 9px;border-radius:10px;background:#286b53;color:white;font-weight:750;text-align:center;font-size:.81rem}
+@media(prefers-reduced-motion:reduce){.kp-trade-pick button:active,.kp-trade-answer button:active{transform:none;filter:brightness(.95)}}
+.kp-book-trade-shortcuts{margin:.55rem 0 .7rem}
+.kp-book-trade-shortcuts button{flex:1 1 8.25rem;font-size:.82rem}
