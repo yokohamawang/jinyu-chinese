@@ -719,7 +719,7 @@ function question(){
    const submit=main.querySelector('[data-act="order"]');
    let order;
    const builder=window.KP_SENTENCE_TILES({words:q.words,bank:mix(q.words.map((_,i)=>i)),slots:main.querySelector('#g4slots'),choices:main.querySelector('#g4bank'),onChange(values){order=values;submit.disabled=values.includes(null);}});
-   submit.onclick=()=>{if(order.includes(null)||answered)return;builder.lock();grade(order.every((v,i)=>q.words[v]===q.words[i]));};
+   submit.onclick=()=>{if(order.includes(null)||answered)return;builder.lock();grade([q.words,...(q.orderAlternates||[])].some(answer=>order.length===answer.length&&order.every((v,i)=>q.words[v]===answer[i])));};
    return;
  }
  currentOptions=q.choices?mix(q.choices):[];

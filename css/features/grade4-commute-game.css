@@ -1,0 +1,55 @@
+/* The traffic board is independent of the lesson and the other bonus games. */
+.cm-game{--cm-dark:#244e42;--cm-green:#276951;--cm-line:#bbcfc0;display:grid;gap:.65rem;color:var(--cm-dark);min-width:0}
+.cm-game .cm-top{display:flex;justify-content:space-between;align-items:center;gap:.3rem;flex-wrap:wrap}
+.cm-top small{font-size:.75rem}.cm-top h2{margin:.04rem 0 0;font-size:clamp(1.15rem,5.8vw,1.5rem);line-height:1.25}
+.cm-game button{min-height:44px;margin:0;padding:.42rem .62rem;touch-action:manipulation}
+.cm-game button:enabled:active{transform:translateY(2px);filter:brightness(.94)}
+.cm-game button:focus-visible{outline:3px solid #916629;outline-offset:2px}
+.cm-game .cm-quiet{border-radius:12px;background:#f5f9f3;font-size:.8rem;box-shadow:0 2px 0 #243b3033}
+.cm-story{display:grid;position:relative;isolation:isolate;min-height:120px;align-items:end;overflow:hidden;border:1px solid #d5d7c6;border-radius:15px;background:#304f42}
+.cm-story img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 52%;z-index:-2}
+.cm-story:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 15%,#132a1dce 91%);z-index:-1}
+.cm-story>div{display:grid;padding:.5rem .7rem;color:white;text-shadow:0 1px 3px #132a1d}
+.cm-story>div small{color:#fff8e6;font-size:.74rem}
+.cm-clock{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.32rem;font-size:.8rem}
+.cm-time{font-size:1.42rem;font-variant-numeric:tabular-nums;line-height:1}
+.cm-pass{border:1px solid #ddbd75;background:#fff2d4;border-radius:20px;padding:.2rem .55rem;font-weight:850;color:#694c1e}
+.cm-forecast{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.16rem}
+.cm-forecast>span{position:relative;display:grid;text-align:center;align-content:center;min-width:0;padding:.15rem 0 .2rem;background:#F3F6F0;border:1px solid #d8e3d8;border-radius:7px;font-size:.82rem;line-height:1.14}
+.cm-forecast small{font-size:clamp(.51rem,2.45vw,.64rem);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.cm-forecast .is-now{border-color:#4d8a70;background:#cee9d8;font-weight:850}
+.cm-forecast i{position:absolute;right:.12rem;bottom:.05rem;color:#9a4b03;font-style:normal;font-weight:820}
+.cm-board{border:1px solid #bdccbb;border-radius:14px;background:#f6f8ed;padding:.34rem .4rem .45rem;display:grid;gap:.26rem}
+.cm-board-label{display:flex;align-items:center;justify-content:space-between;gap:.3rem;padding:.08rem .18rem .18rem;font-size:.76rem}
+.cm-lane{display:grid;grid-template-columns:minmax(62px,22%) 1fr minmax(63px,24%);gap:.25rem;align-items:center;text-align:center}
+.cm-lane.is-selected{background:#e0eee1;border-radius:10px}
+.cm-game .cm-lane button{display:flex;align-items:center;justify-content:center;gap:.18rem;padding:.25rem .17rem;min-height:44px;border-radius:9px;font-size:.68rem}
+.cm-lane button[aria-pressed=true]{outline:2px solid #39876b;outline-offset:-2px}
+.cm-lane button:disabled{opacity:.77}
+.cm-lane button span{font-size:1rem}
+.cm-rider-status{display:block;font-size:.64rem;line-height:1.18}
+.cm-lane.is-arrived .cm-rider-status{font-weight:850;color:#236342}
+.cm-road{position:relative;height:24px;margin:.1rem 12px .1rem 3px;border-radius:16px;background:repeating-linear-gradient(90deg,#faf6df 0 6px,transparent 6px 12px) center center/100% 2px no-repeat,#9ca78f}
+.cm-goal{font-size:1rem;position:absolute;right:-14px;top:-3px;line-height:1.55}
+.cm-moving{--moved:calc(1px + var(--pos)*100%);position:absolute;z-index:1;left:clamp(1px,var(--moved),calc(100% - 15px));top:-1px;background:var(--rider);color:white;border-radius:8px;width:24px;height:26px;display:grid;place-items:center;box-shadow:0 2px 2px #24463766;font-size:.85rem}
+.cm-moving>svg{width:17px;height:17px}
+.cm-moving.is-moving{animation:cm-trip .33s cubic-bezier(.15,.7,.28,1) both}
+@keyframes cm-trip{from{left:clamp(1px,calc(var(--start)*100%),calc(100% - 15px));transform:translateY(-2px)}}
+.cm-palette{display:grid;gap:.3rem}.cm-palette>b{font-size:.85rem}
+.cm-game .cm-palette button{display:grid;grid-template-columns:25px minmax(0,1fr) auto;gap:.5rem;width:100%;text-align:left;align-items:center;border-radius:12px;background:#fbfcf5;padding:.35rem .48rem;border:1px solid #bbcdc0;box-shadow:0 2px 0 #304e3740}
+.cm-palette button:disabled{opacity:.6;box-shadow:none}
+.cm-palette button>span:nth-child(2){display:grid;gap:.08rem;min-width:0}
+.cm-palette button [lang=zh-Hans]{font-size:1.07rem;line-break:strict;overflow-wrap:normal}
+.cm-palette button small{font-size:.69rem}
+.cm-transport-icon{display:grid;place-items:center;color:var(--cm-green)}
+.cm-transport-icon svg{width:22px;height:22px}
+.cm-arrive{font-size:.8rem;color:var(--cm-green);text-align:right;white-space:nowrap}.cm-arrive.is-late{color:#98452b}
+.cm-caption{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.35rem;background:#eaf4eb;border-radius:12px;padding:.42rem .55rem;font-size:.95rem;min-width:0}
+.cm-caption [lang=zh-Hans]{min-width:0;line-break:strict;overflow-wrap:normal;flex:1 1 125px}
+.cm-result{padding:.6rem .7rem;border-radius:13px;background:#f7e8dd;border:1px solid #e4bdab}
+.cm-result.is-won{background:#edf7e1;border-color:#b8d0a4;animation:cm-win .3s ease-out both}
+.cm-result p,.cm-log{margin:.12rem 0 .25rem;font-size:.77rem;line-height:1.5}
+.cm-game .cm-solid{color:white;background:#286b51}
+.cm-controls{display:flex;flex-wrap:wrap;gap:.35rem}.cm-controls .cm-quiet:disabled{opacity:.55}
+@keyframes cm-win{from{opacity:.5;transform:scale(.97)}}
+@media(prefers-reduced-motion:reduce){.cm-moving.is-moving,.cm-result.is-won{animation:none}.cm-game button:enabled:active{transform:none}}
