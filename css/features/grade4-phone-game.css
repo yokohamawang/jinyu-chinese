@@ -32,8 +32,8 @@
 .gp-notice{background:#fff0c9;color:#5a420d}
 .gm-win{background:#e0efdb;color:#1d5739;font-weight:800}
 .gp-game .gm-receiver,.gp-game .gm-mom{position:absolute;z-index:2;bottom:9%;display:grid;place-items:center;width:35%;font-size:.82rem;font-weight:800;min-height:62px}
-.gp-game .gm-receiver{left:7%;color:#fff;background:#235c46;border-color:#82bca2;touch-action:none;transform:translate(var(--drag-x,0),var(--drag-y,0))}
-.gp-game .gm-receiver.is-dragging{z-index:3;pointer-events:auto}
+.gp-game .gm-receiver{left:7%;color:#fff;background:#235c46;border-color:#82bca2;touch-action:manipulation}
+
 .gp-game .gm-receiver[aria-pressed=true]{outline:3px solid #ffc961}
 .gp-game .gm-mom{right:7%;bottom:9%;background:#fff1c4;border:2px dashed #a66f1f}
 .gm-phone-icon{width:1.7rem;height:1.7rem;pointer-events:none}
@@ -51,3 +51,7 @@
 .gm-kitchen .gp-head h2{grid-column:1/-1}
 .gm-token-line{min-width:0;line-break:strict}
 .gm-token{display:inline-block;vertical-align:bottom;white-space:nowrap}
+
+.gm-stage[data-phase=passing] .gm-receiver{animation:gm-pass .46s ease-in-out both;z-index:4}
+@keyframes gm-pass{0%{left:7%;transform:translateY(0)}50%{transform:translateY(-38%) rotate(-12deg)}100%{left:58%;transform:translateY(0) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.gm-stage[data-phase=passing] .gm-receiver{animation:none;left:58%}}

@@ -14,12 +14,12 @@ const phone='<svg class="gm-phone-icon" viewBox="0 0 48 48" aria-hidden="true"><
 function mount(root){
  if(!root)return;
  root.classList.add('gp-game','gm-kitchen');
- let stage=0,phase='ready',notice='',started=0,raf=0,timer=0,audio=null,drag=null,selected=false,suppress=false,tries=0,tapMode=false;
+ let stage=0,phase='ready',notice='',started=0,raf=0,timer=0,audio=null,selected=false,tries=0,tapMode=false;
  const q=s=>root.querySelector(s);
  const btn=(id,t,m='')=>'<button type="button" data-phone="'+id+'" '+m+'>'+t+'</button>';
  const stopMotion=()=>{cancelAnimationFrame(raf);clearTimeout(timer);};
  const stopSound=()=>{if(audio){audio.pause();audio=null;}};
- function reset(n=0){stopMotion();stopSound();stage=n;phase='ready';notice='';tries=0;tapMode=false;drag=null;selected=false;draw();}
+ function reset(n=0){stopMotion();stopSound();stage=n;phase='ready';notice='';tries=0;tapMode=false;selected=false;draw();}
  const at=()=>{const x=((performance.now()-started)%3400)/1700;return x<1?x:2-x;};
  function meter(){
   if(stage!==0||phase!=='run'||!root.isConnected)return;
@@ -31,9 +31,9 @@ function mount(root){
   const done=phase==='done',row=script[stage],transfer=stage===1,active=phase==='run';
   const bg=transfer&&done?'phone-talk-301.802.webp':row[3];
   const top=transfer?'受話器をママに渡そう':'金色でパンケーキを返そう';
-  const hint=transfer?(selected?'次にママのところを押す':'受話器をスライド。タップ2回でも渡せます。'):(active?'金色の帯に入ったらフライパンをタップ':'フライパンをタップしてスタート');
-  const surface=transfer?(done?'':btn('receiver',phone+'<span>受話器</span>','class="gm-receiver" aria-pressed="'+selected+'"')+
-       btn('mom','<img src="'+art+'phone-cook-301.802.webp" alt=""><span>ママ</span>','class="gm-mom" aria-label="ママに渡す"')):
+  const hint=transfer?(selected?'次にママをタップ':'受話器をタップして持ち上げよう'):(active?'金色の帯に入ったらフライパンをタップ':'フライパンをタップしてスタート');
+  const surface=transfer?(done?'':btn('receiver',phone+'<span>受話器</span>','class="gm-receiver" aria-pressed="'+selected+'"'+(phase==='passing'?' disabled':''))+
+       btn('mom','<img src="'+art+'phone-cook-301.802.webp" alt=""><span>ママ</span>','class="gm-mom" aria-label="ママに渡す"'+(phase==='passing'?' disabled':''))):
     btn('pan',pan+cake+(phase==='ready'?'<span class="gm-start">タップで開始</span>':''),'class="gm-pan" '+((done||phase==='flip')?'disabled':'')+' aria-label="'+(active?'パンケーキを返す':'フライパンをタップしてスタート')+'"');
   const act=done?'<p class="gm-win" role="status">✦ '+(transfer?'ママが電話に出たよ！':'ふわっと一回転！ きれいに焼けたよ。')+'</p>'+
         btn('next',transfer?'もう一度遊ぶ':'次は電話を渡す ›','class="gp-main"'):
@@ -51,37 +51,13 @@ function mount(root){
   timer=setTimeout(()=>{if(!root.isConnected)return;phase='done';draw();q('[data-phone="next"]')?.focus({preventScroll:true});},630);
  }
  function deliver(){
-  if(stage!==1||phase==='done')return;
-  drag=null;selected=false;phase='done';notice='';draw();q('[data-phone="next"]')?.focus({preventScroll:true});
+  if(stage!==1||phase!=='ready'||!selected)return;
+  phase='passing';notice='';draw();
+  timer=setTimeout(()=>{
+   if(!root.isConnected)return;
+   selected=false;phase='done';draw();q('[data-phone="next"]')?.focus({preventScroll:true});
+  },500);
  }
- root.addEventListener('pointerdown',e=>{
-  if(stage!==1||phase==='done'||!e.target.closest('[data-phone="receiver"]')||!e.isPrimary)return;
-  suppress=false;
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,moved:false};
-  e.target.closest('[data-phone="receiver"]').setPointerCapture(e.pointerId);
- });
- root.addEventListener('pointermove',e=>{
-  if(!drag||drag.id!==e.pointerId)return;
-  drag.dx=e.clientX-drag.x;drag.dy=e.clientY-drag.y;
-  if(Math.hypot(drag.dx,drag.dy)>7)drag.moved=true;
-  if(drag.moved){
-   const b=q('[data-phone="receiver"]');b.style.setProperty('--drag-x',drag.dx+'px');b.style.setProperty('--drag-y',drag.dy+'px');
-   b.classList.add('is-dragging');
-  }
- });
- const end=(e,cancel=false)=>{
-  if(!drag||drag.id!==e.pointerId)return;
-  const moved=drag.moved;drag=null;
-  const rec=q('[data-phone="receiver"]');rec?.classList.remove('is-dragging');
-  rec?.style.removeProperty('--drag-x');rec?.style.removeProperty('--drag-y');
-  if(cancel||!moved)return;
-  suppress=true;
-  const box=q('[data-phone="mom"]').getBoundingClientRect();
-  if(e.clientX>=box.left-12&&e.clientX<=box.right+12&&e.clientY>=box.top-12&&e.clientY<=box.bottom+12)deliver();
-  else{notice='もう少し右のママのところへ。';draw();}
- };
- root.addEventListener('pointerup',end);
- root.addEventListener('pointercancel',e=>end(e,true));
  root.addEventListener('click',e=>{
   const b=e.target.closest('[data-phone]');if(!b||b.disabled||!root.contains(b))return;
   const k=b.dataset.phone;
@@ -102,8 +78,8 @@ function mount(root){
    if(at()>=.44&&at()<=.76){finishPan();return;}
    tries++;notice='おっと、まだ！ 金色の帯で押そう。';draw();q('[data-phone="pan"]')?.focus({preventScroll:true});return;
   }
-  if(k==='receiver'&&stage===1){if(suppress){suppress=false;return;}selected=!selected;notice='';draw();q(selected?'[data-phone="mom"]':'[data-phone="receiver"]')?.focus({preventScroll:true});return;}
-  if(k==='mom'&&stage===1){if(selected)deliver();else{notice='まず受話器を選ぼう。';draw();}}
+  if(k==='receiver'&&stage===1&&phase==='ready'){selected=!selected;notice='';draw();q(selected?'[data-phone="mom"]':'[data-phone="receiver"]')?.focus({preventScroll:true});return;}
+  if(k==='mom'&&stage===1&&phase==='ready'){if(selected)deliver();else{notice='まず受話器を選ぼう。';draw();}}
  });
  window.addEventListener('pagehide',()=>{stopMotion();stopSound();},{once:true});
  draw();
