@@ -1,108 +1,112 @@
-/* Grade 4 lesson 6: local switchboard puzzle; no real calls or course writes. */
+/* Lesson 6 two-action microgame. It does not read or write course progress. */
 (()=>{
 'use strict';
 const art='./games/exam-support/grade4-first/';
-const scenes=[
- {title:'お母さんへの電話',goal:'電話に出て、お母さんにつなごう。',lines:['mom']},
- {title:'ふたつの着信',goal:'お母さんと小音への電話を、間違えずにつなごう。',lines:['mom','self']},
- {title:'保留中の電話と伝言',goal:'一本はお母さんへ。もう一本は伝言を預かろう。',lines:['mom','memo']}
+const audioBase='./assets/audio/course-lessons/';
+const script=[
+ ['妈妈|正在|做饭。','妈妈正在做饭。','お母さんは料理中。','phone-cook-301.802.webp','g4-daily-phone-a-301.802.mp3'],
+ ['你|等一下，|我去|叫她。','你等一下，我去叫她。','ちょっと待って。呼んでくるね。','phone-door-301.802.webp','g4-daily-phone-b-301.802.mp3']
 ];
-const callers={
- mom:{avatar:'🐰',label:'お母さんあて',phrase:'请问，你妈妈在吗？',hint:'お母さんを呼んでほしいようです。'},
- self:{avatar:'🦊',label:'小音あて',phrase:'喂，是小音吗？',hint:'この電話は小音本人にかかってきました。'},
- memo:{avatar:'🐻',label:'伝言を頼みたい人',phrase:'我可以留个口信吗？',hint:'相手は伝言を残したいと言っています。'}
-};
-const say={
- hold:['等一下。','děng yí xià','少し待ってもらう','⏸'],
- own:['我就是小音。','wǒ jiù shì xiǎo yīn','自分で話す','💬'],
- note:['请留言。','qǐng liú yán','伝言を預かる','✎'],
- pass:['请接电话。','qǐng jiē diàn huà','お母さんに渡す','↗']
-};
-const pictures={ring:'phone-door-301.802.webp',cook:'phone-cook-301.802.webp',wait:'phone-wait-301.802.webp',talk:'phone-talk-301.802.webp'};
-const labels={ring:'着信中',live:'通話中',hold:'保留中',done:'対応済み'};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const zh=(s,py)=>'<span class="g4-cn" lang="zh-Hans">'+(window.KP_GRADE4_PINYIN?.rubyHTML(s,py)||esc(s))+'</span>';
+const zh=s=>'<span class="gm-token-line" lang="zh-Hans">'+s.split('|').map(word=>'<span class="gm-token g4-cn">'+(window.KP_GRADE4_PINYIN?.rubyHTML(word)||word)+'</span>').join('')+'</span>';
+const pan='<svg viewBox="0 0 181 110" aria-hidden="true" class="gm-pan-art"><defs><radialGradient id="gpPan"><stop stop-color="#64766e"/><stop offset="1" stop-color="#273f37"/></radialGradient></defs><path d="M118 55l47-14c13-4 17 11 5 16l-47 17z" fill="#2b473e"/><ellipse cx="75" cy="62" rx="61" ry="34" fill="#152f26"/><ellipse cx="75" cy="58" rx="62" ry="33" fill="url(#gpPan)" stroke="#7e9589" stroke-width="3"/><ellipse cx="75" cy="58" rx="51" ry="24" fill="#273e35" stroke="#566f63" stroke-width="2"/></svg>';
+const cake='<svg viewBox="0 0 84 60" aria-hidden="true" class="gm-cake"><ellipse cx="42" cy="34" rx="35" ry="20" fill="#a65e26"/><ellipse cx="42" cy="29" rx="35" ry="20" fill="#e8a74d"/><ellipse cx="42" cy="29" rx="28" ry="15" fill="#efbd67"/><path d="M28 23l16-6 13 5-15 7z" fill="#fff0a9"/><path d="M43 28l14-6v6l-14 7z" fill="#eec05d"/><path d="M28 23l15 5v7l-15-5z" fill="#f7d87b"/></svg>';
+const phone='<svg class="gm-phone-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M11 9c3-3 6-2 8 2l3 5c1 2 0 4-4 6 3 5 6 8 11 10 2-4 4-5 6-4l5 3c4 2 5 5 2 8-4 5-11 5-17 2C15 37 7 29 5 19 4 15 7 12 11 9z" fill="#fffaf0"/></svg>';
 function mount(root){
  if(!root)return;
- root.classList.add('gp-game');
- let stage=0,lines,active=-1,momReady=false,shot='ring',notice='',speech='',audio=null,lastResult='';
- const button=(id,t,attrs='')=>'<button type="button" data-phone="'+id+'" '+attrs+'>'+t+'</button>';
- const stop=()=>{if(audio){audio.pause();audio=null;}};
- function reset(next=stage){
-   stop();stage=next;lines=scenes[stage].lines.map(kind=>({kind,state:'ring'}));active=-1;momReady=false;shot='ring';notice='';speech='';lastResult='';draw();
+ root.classList.add('gp-game','gm-kitchen');
+ let stage=0,phase='ready',notice='',started=0,raf=0,timer=0,audio=null,drag=null,selected=false,suppress=false,tries=0,tapMode=false;
+ const q=s=>root.querySelector(s);
+ const btn=(id,t,m='')=>'<button type="button" data-phone="'+id+'" '+m+'>'+t+'</button>';
+ const stopMotion=()=>{cancelAnimationFrame(raf);clearTimeout(timer);};
+ const stopSound=()=>{if(audio){audio.pause();audio=null;}};
+ function reset(n=0){stopMotion();stopSound();stage=n;phase='ready';notice='';tries=0;tapMode=false;drag=null;selected=false;draw();}
+ const at=()=>{const x=((performance.now()-started)%3400)/1700;return x<1?x:2-x;};
+ function meter(){
+  if(stage!==0||phase!=='run'||!root.isConnected)return;
+  const t=at(),m=q('.gm-meter'),mark=q('.gm-needle');
+  if(mark){mark.style.left=(100*t)+'%';m.classList.toggle('is-gold',t>=.44&&t<=.76);}
+  raf=requestAnimationFrame(meter);
  }
- const finished=()=>lines.every(l=>l.state==='done');
- function draw(focus){
-  const s=scenes[stage],complete=finished(),l=lines[active],caller=l&&callers[l.kind];
-  const progress=lines.filter(x=>x.state==='done').length;
-  const first=active<0&&lines.every(x=>x.state==='ring');
-  const direction=first?'着信カードを押して電話に出よう':active>=0?'相手に合う中国語のセリフを押そう':complete?'対応できた！':momReady?'保留中の回線に戻り、お母さんに渡そう':'もう一本の着信に出よう';
-  const board=lines.map((line,i)=>{
-    const c=callers[line.kind],tag=String.fromCharCode(65+i),disabled=line.state==='done'||i===active;
-    const verb=line.state==='ring'?'電話に出る':line.state==='hold'?'保留に戻る':labels[line.state];
-    return button('line'+i,'<span aria-hidden="true">'+c.avatar+'</span><span><b>'+tag+' ・ '+verb+'</b><small>'+c.label+'</small></span>',
-      'class="gp-line gp-'+line.state+'" aria-label="'+esc(tag+' '+verb+' '+c.label)+'"'+(disabled?' disabled':''));
-  }).join('');
-  const choices=l?(l.kind==='mom'&&momReady?['pass','note']:stage===0?['hold','own']:['hold','own','note']):[];
-  const controls=choices.map(id=>{
-   const [text,py,ja,icon]=say[id];
-   return button(id,'<span class="gp-symbol" aria-hidden="true">'+icon+'</span><span>'+zh(text,py)+'<small>'+ja+'</small></span>','class="gp-say" aria-label="'+esc(ja)+'"');
-  }).join('');
-  const artfile=complete&&lastResult==='note'?pictures.wait:pictures[shot];
-  root.innerHTML='<header class="gp-head"><div><small>おまけゲーム ・ '+(stage+1)+' / 3</small><h2>小音の電話当番</h2></div>'+button('reset','やり直す','class="gp-quiet"')+'</header>'+
-   '<div class="gp-goal"><strong>'+s.title+'</strong><span>'+s.goal+'</span></div>'+
-   '<figure class="gp-picture" data-shot="'+shot+'"><img alt="" src="'+art+artfile+'" width="840" height="420">'+
-   '<span class="gp-caption">'+(shot==='ring'?'☎ 着信':shot==='cook'?'台所':shot==='wait'?'別の回線': '電話がつながった')+'</span></figure>'+
-   '<div class="gp-guide"><b>'+direction+'</b><span>'+progress+' / '+lines.length+'件</span></div>'+
-   '<div class="gp-board">'+board+'</div>'+
-   (caller?'<div class="gp-incoming"><small>電話の相手</small>'+zh(caller.phrase)+'</div><div class="gp-actions">'+controls+'</div>':'')+
-   (notice?'<p class="gp-notice" role="status">'+esc(notice)+'</p>':'')+
-   (speech?'<div class="gp-spoken">'+zh(speech)+(speech==='你等一下，我去叫她。'?button('listen','▶ この文を聞く','class="gp-quiet"'):'')+'</div>':'')+
-   (complete?'<div class="gp-finish"><b>✦ '+(stage===2?'すべての電話に対応できた！':'ステージクリア！')+'</b>'+button('next',stage===2?'最初から遊ぶ':'次のステージ ›','class="gp-main"')+'</div>':'');
-  if(focus)root.querySelector(focus)?.focus({preventScroll:true});
+ function draw(){
+  const done=phase==='done',row=script[stage],transfer=stage===1,active=phase==='run';
+  const bg=transfer&&done?'phone-talk-301.802.webp':row[3];
+  const top=transfer?'受話器をママに渡そう':'金色でパンケーキを返そう';
+  const hint=transfer?(selected?'次にママのところを押す':'受話器をスライド。タップ2回でも渡せます。'):(active?'金色の帯に入ったらフライパンをタップ':'フライパンをタップしてスタート');
+  const surface=transfer?(done?'':btn('receiver',phone+'<span>受話器</span>','class="gm-receiver" aria-pressed="'+selected+'"')+
+       btn('mom','<img src="'+art+'phone-cook-301.802.webp" alt=""><span>ママ</span>','class="gm-mom" aria-label="ママに渡す"')):
+    btn('pan',pan+cake+(phase==='ready'?'<span class="gm-start">タップで開始</span>':''),'class="gm-pan" '+((done||phase==='flip')?'disabled':'')+' aria-label="'+(active?'パンケーキを返す':'フライパンをタップしてスタート')+'"');
+  const act=done?'<p class="gm-win" role="status">✦ '+(transfer?'ママが電話に出たよ！':'ふわっと一回転！ きれいに焼けたよ。')+'</p>'+
+        btn('next',transfer?'もう一度遊ぶ':'次は電話を渡す ›','class="gp-main"'):
+     '<p class="gm-hint">'+(tapMode&&!transfer?'タイミングなし。フライパンを押して返そう。':hint)+'</p>'+
+     (notice?'<p class="gp-notice" role="status">'+notice+'</p>':'')+
+     (!transfer&&tries>=2&&!tapMode?btn('easy','タイミングなしで遊ぶ','class="gp-quiet"'):'');
+  root.innerHTML='<header class="gp-head"><small>おまけゲーム ・ '+(stage+1)+' / 2</small>'+btn('reset','やり直す','class="gp-quiet"')+'<h2>小音のキッチン大作戦</h2></header>'+
+    '<div class="gm-brief"><h3>'+top+'</h3><div class="gm-audio">'+zh(row[0])+btn('listen','▶ 聞く','class="gp-quiet"')+'</div><small>'+row[2]+'</small></div>'+
+    '<div class="gm-stage" data-phase="'+phase+'" data-kind="'+(transfer?'phone':'pan')+'"><img src="'+art+bg+'" alt="" width="840" height="420">'+
+      surface+'</div>'+
+    (!transfer?'<div class="gm-meter" aria-hidden="true"><i class="gm-zone"></i><i class="gm-needle"></i></div>':'')+act;
  }
- function claim(key){
-  const l=lines[active];if(!l)return;
-  speech='';
-  if(key==='hold'&&l.kind==='mom'&&!momReady){
-   l.state='hold';active=-1;shot='cook';speech='你等一下，我去叫她。';momReady=lines.length===1;
-   notice=momReady?'お母さんが来ました。保留中の回線に戻ろう。':'お母さんを呼びに行きます。その間に、もう一本の着信に出よう。';
-  }else if(key==='pass'&&l.kind==='mom'&&momReady){
-   l.state='done';active=-1;shot='talk';notice='お母さんと電話の相手が話し始めました。';lastResult='pass';
-  }else if((key==='own'&&l.kind==='self')||(key==='note'&&l.kind==='memo')){
-   l.state='done';active=-1;momReady=true;shot='wait';lastResult=key;
-   notice=key==='own'?'小音への用事が済みました。お母さんも来ました。A回線に戻ろう。':'伝言をメモしました。お母さんも来ました。A回線に戻ろう。';
-  }else{
-   notice=callers[l.kind].hint;
-   draw('[data-phone="'+key+'"]');return;
-  }
-  draw(finished()?'[data-phone="next"]':'[data-phone^="line"]:not(:disabled)');
+ function finishPan(){
+  stopMotion();phase='flip';notice='';draw();
+  timer=setTimeout(()=>{if(!root.isConnected)return;phase='done';draw();q('[data-phone="next"]')?.focus({preventScroll:true});},630);
  }
- root.addEventListener('click',event=>{
-  const b=event.target.closest('[data-phone]');if(!b||b.disabled||!root.contains(b))return;
-  const key=b.dataset.phone;
-  if(key==='listen'){
-   stop();window.KP_AUDIO_SESSION?.preparePlayback?.();
-   const sample=audio=new Audio('./assets/audio/course-lessons/g4-daily-phone-b-301.802.mp3');
-   sample.play().catch(()=>{if(sample===audio){notice='音声を再生できませんでした。';draw();}});return;
-  }
-  stop();
-  if(key==='reset'){reset();return;}
-  if(key==='next'){
-   reset((stage+1)%scenes.length);root.querySelector('.gp-head')?.scrollIntoView({block:'start'});return;
-  }
-  if(key.startsWith('line')){
-   const n=Number(key.slice(4)),l=lines[n];
-   if(active>=0){notice='いまの通話を終えるか、少し待ってもらってから、別の回線に出よう。';draw('[data-phone="line'+n+'"]');return;}
-   if(l.kind!=='mom'&&lines[0].state==='ring'){notice='先に鳴ったAの着信から出よう。';draw('[data-phone="line0"]');return;}
-   if(l.state==='hold'&&!momReady){notice='お母さんはまだ台所。先にもう一本の着信に出よう。';draw('[data-phone="line1"]');return;}
-   active=n;l.state='live';shot=l.kind==='mom'?(momReady?'cook':'ring'):'wait';notice='';speech='';
-   draw('[data-phone="'+(momReady&&l.kind==='mom'?'pass':l.kind==='mom'?'hold':l.kind==='self'?'own':'note')+'"]');return;
-  }
-  if(Object.hasOwn(say,key))claim(key);
+ function deliver(){
+  if(stage!==1||phase==='done')return;
+  drag=null;selected=false;phase='done';notice='';draw();q('[data-phone="next"]')?.focus({preventScroll:true});
+ }
+ root.addEventListener('pointerdown',e=>{
+  if(stage!==1||phase==='done'||!e.target.closest('[data-phone="receiver"]')||!e.isPrimary)return;
+  suppress=false;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,moved:false};
+  e.target.closest('[data-phone="receiver"]').setPointerCapture(e.pointerId);
  });
- window.addEventListener('pagehide',stop,{once:true});
- reset();
+ root.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  drag.dx=e.clientX-drag.x;drag.dy=e.clientY-drag.y;
+  if(Math.hypot(drag.dx,drag.dy)>7)drag.moved=true;
+  if(drag.moved){
+   const b=q('[data-phone="receiver"]');b.style.setProperty('--drag-x',drag.dx+'px');b.style.setProperty('--drag-y',drag.dy+'px');
+   b.classList.add('is-dragging');
+  }
+ });
+ const end=(e,cancel=false)=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const moved=drag.moved;drag=null;
+  const rec=q('[data-phone="receiver"]');rec?.classList.remove('is-dragging');
+  rec?.style.removeProperty('--drag-x');rec?.style.removeProperty('--drag-y');
+  if(cancel||!moved)return;
+  suppress=true;
+  const box=q('[data-phone="mom"]').getBoundingClientRect();
+  if(e.clientX>=box.left-12&&e.clientX<=box.right+12&&e.clientY>=box.top-12&&e.clientY<=box.bottom+12)deliver();
+  else{notice='もう少し右のママのところへ。';draw();}
+ };
+ root.addEventListener('pointerup',end);
+ root.addEventListener('pointercancel',e=>end(e,true));
+ root.addEventListener('click',e=>{
+  const b=e.target.closest('[data-phone]');if(!b||b.disabled||!root.contains(b))return;
+  const k=b.dataset.phone;
+  if(k==='reset'){reset(stage);return;}
+  if(k==='next'&&phase==='done'){reset((stage+1)%2);root.querySelector('.gp-head')?.scrollIntoView({block:'nearest'});return;}
+  if(k==='listen'){
+   stopSound();window.KP_AUDIO_SESSION?.preparePlayback?.();
+   const a=audio=new Audio(audioBase+script[stage][4]);a.play().catch(()=>{
+    if(audio!==a)return;
+    b.textContent='もう一度';b.setAttribute('aria-label','再生できませんでした。もう一度聞く');
+   });return;
+  }
+  if(k==='easy'){tapMode=true;notice='';draw();return;}
+  if(k==='pan'&&stage===0){
+   if(tapMode){finishPan();return;}
+   if(phase==='ready'){phase='run';started=performance.now();draw();meter();q('[data-phone="pan"]')?.focus({preventScroll:true});return;}
+   if(phase!=='run')return;
+   if(at()>=.44&&at()<=.76){finishPan();return;}
+   tries++;notice='おっと、まだ！ 金色の帯で押そう。';draw();q('[data-phone="pan"]')?.focus({preventScroll:true});return;
+  }
+  if(k==='receiver'&&stage===1){if(suppress){suppress=false;return;}selected=!selected;notice='';draw();q(selected?'[data-phone="mom"]':'[data-phone="receiver"]')?.focus({preventScroll:true});return;}
+  if(k==='mom'&&stage===1){if(selected)deliver();else{notice='まず受話器を選ぼう。';draw();}}
+ });
+ window.addEventListener('pagehide',()=>{stopMotion();stopSound();},{once:true});
+ draw();
 }
 window.KP_G4_PHONE_GAME={mount};
 })();
