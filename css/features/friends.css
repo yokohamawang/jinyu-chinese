@@ -305,3 +305,6 @@
 .kp-trade-demo-tabs>button[aria-pressed=true]{background:#e0f0e7;border:1px solid #80ac96;color:#224e3f;font-weight:750}
 .kp-trade-flow .kp-trade-guide-copy{color:#2d5447;font-size:.86rem;line-height:1.55}
 .kp-trade-guide-foot{position:sticky;bottom:0;z-index:2;background:#fff;padding:7px 0 3px;margin-top:0;border-top:1px solid #e0ebe4}
+.kp-trade-guide-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:.76rem;color:#4f655b;line-height:1.4}
+.kp-trade-guide-meta b{color:#315e4e;white-space:nowrap}
+.kp-trade-guide-meta span{white-space:nowrap}

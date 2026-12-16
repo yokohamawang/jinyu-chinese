@@ -510,20 +510,29 @@
     }finally{button.disabled=false;}
   }
   function tradeGuide(ctx,index=0,source='book'){
-    const page=Math.min(2,Math.max(0,Number(index)||0));
-    const rabbit={sticker_key:'zodiac_rabbit_kanji',title:'兔（tù）',art_path:'assets/stickers/zodiac/rabbit-kanji.svg'};
-    const dog={sticker_key:'zodiac_dog_kanji',title:'狗（gǒu）',art_path:'assets/stickers/zodiac/dog-kanji.svg'};
+    const page=Math.min(4,Math.max(0,Math.trunc(Number(index)||0)));
     const isCase=source==='case';
     const selectSource=(key,label)=>`<button type="button" class="kp-secondary" data-action="trade-guide" data-step="0" data-source="${key}" aria-pressed="${source===key}">${label}</button>`;
-    const shot=isCase?['case',312,'シールケースの右に「交換するシールを選ぶ」。その下にケースのシールが並ぶ。']:['book',542,'シール帳で兔を選ぶと、ページの下に「このシールを交換」「ケースに戻す」「削除する」が並ぶ。'];
-    const bookView=`<div class="kp-trade-demo-tabs">${selectSource('book','貼ってあるシール')}${selectSource('case','ケースのシール')}</div><img class="kp-trade-guide-shot" src="./assets/guide/sticker-exchange-${shot[0]}-301.806.jpg" width="708" height="${shot[1]}" alt="${esc(shot[2])}">`;
+    const image=(key,version,width,height,alt)=>`<img class="kp-trade-guide-shot" src="./assets/guide/sticker-exchange-${key}-${version}.jpg" width="${width}" height="${height}" alt="${esc(alt)}">`;
+    const bookView=`<div class="kp-trade-demo-tabs">${selectSource('book','貼ってあるシール')}${selectSource('case','ケースのシール')}</div>`+
+      (isCase?image('case','301.806',708,312,'シールケース右上に「交換するシールを選ぶ」。その下にシールが並ぶ。'):
+        image('book','301.806',708,542,'シールをタップすると、ページ下に「このシールを交換」が表示される。'));
     const pages=[
       ['渡すシールを選ぶ',isCase?'「交換するシールを選ぶ」を押してから、渡すシールをタップ。':'① 貼ってあるシールをタップ。② ページ下の「このシールを交換」を押す。',bookView],
-      ['相手と、ほしいシールを選ぶ','友だちを選び、ほしいシールを1枚タップします。2枚の絵を見比べて「交換を申し込む」を押します。',compareTrade(ctx,[rabbit],[dog])+'<span class="kp-trade-demo-button">交換を申し込む</span>'],
-      ['届いた交換に返事する','「友だち」→「交流」で、届いた交換を見ます。表示はいつも自分から見た向きです。よければ「この内容で交換する」。受け取ったシールはケースに入ります。','<div class="kp-trade-demo-nav">友だち <span>›</span> 交流 <b>1件</b></div>'+compareTrade(ctx,[dog],[rabbit])+'<span class="kp-trade-demo-button">この内容で交換する</span>']
+      ['交換する友だちを選ぶ','上に渡すシールが表示されます。その下で交換相手をタップ。',image('friend','301.807',628,648,'渡すシールの下に友だち一覧があり、例ではアオイが緑色の枠で示されている。')],
+      ['ほしいシールを1枚選ぶ','友だちのシールから、受け取りたい1枚をタップ。',image('want','301.807',628,720,'アオイから受け取れるシールが並び、例では犬のシールが緑色の枠で示されている。')],
+      ['2枚を見比べて申し込む','左が渡すシール、右が受け取るシール。よければ「交換を申し込む」。',image('confirm','301.807',628,598,'交換内容を確認する画面。左に渡すシール、右に受け取るシール。下に「交換を申し込む」と「選び直す」。')],
+      ['届いた交換に返事する','「友だち」→「交流」で受け取った申請を確認。よければ「この内容で交換する」。',image('accept','301.807',684,610,'届いた交換カード。自分が渡すシールと受け取るシールの下に「この内容で交換する」と「断る」。')]
     ];
     const [title,copy,example]=pages[page];
-    flowModal(ctx,'シール交換のやり方',`<p class="kp-trade-note">画面の例 ${page+1} / 3 ・ この画面では交換されません</p>${flowHeading(title)}<div class="kp-trade-demo${page===0?' is-book-screen':''}">${example}</div><p class="kp-trade-guide-copy">${copy}</p><div class="kp-trade-answer kp-trade-guide-foot">${page<2?`<button type="button" class="kp-primary" data-action="trade-guide" data-step="${page+1}">次の例を見る ›</button>`:'<button type="button" class="kp-primary" data-action="modal-close">閉じる</button>'}${page?`<button type="button" class="kp-secondary" data-action="trade-guide" data-step="${page-1}">前の例</button>`:''}</div>`);
+    const go=(step,label,style)=>`<button type="button" class="kp-${style}" data-action="trade-guide" data-step="${step}" data-source="${isCase?'case':'book'}">${label}</button>`;
+    flowModal(ctx,'シール交換のやり方',`<div class="kp-trade-guide-meta"><b>画面例 ${page+1} / ${pages.length}</b><span>例では交換されません</span></div>${flowHeading(title)}<div class="kp-trade-demo is-book-screen">${example}</div><p class="kp-trade-guide-copy">${copy}</p><div class="kp-trade-answer kp-trade-guide-foot">${page<pages.length-1?go(page+1,'次の例を見る ›','primary'):'<button type="button" class="kp-primary" data-action="modal-close">閉じる</button>'}${page?go(page-1,'前の例','secondary'):''}</div>`);
+    const step=ctx.root?.querySelector('.kp-trade-guide-meta');
+    const dialog=step?.closest('dialog');
+    if(dialog){
+      dialog.scrollTop=0;
+      requestAnimationFrame(()=>{if(step.isConnected&&dialog.open)dialog.scrollTop=0;});
+    }
   }
   async function createTrade(ctx,form){
     const data=new FormData(form);const offers=data.getAll('offer_ids').map(String);const wants=data.getAll('want_ids').map(String);
