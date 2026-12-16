@@ -417,6 +417,12 @@ function nextStudy(){
    const wordPath=file=>route.clip?route.clip(file):'g4-next-'+file+'-301.798.mp3';
    const dialogue=photoLessonLine(a,ja,0,wordPath(route.dialogue[0]),'一文目')+
      photoLessonLine(b,jb,1,wordPath(route.dialogue[1]),'二文目');
+   if(lesson===5&&window.KP_G4_PHONE_FILM){
+     const episode=window.KP_G4_PHONE_FILM;
+     studyCard(episode.markup(),'',dialogue,lessonWords(route.vocab,route.glossTip,wordPath));
+     episode.mount(main.querySelector('.g4-photo-learn'),stopLessonListen);
+     return;
+   }
    studyCard(pilot.pictureFor(...story.frames),pilot.demoControlsFor(escape(story.title),escape(story.note)),
      dialogue,lessonWords(route.vocab,route.glossTip,wordPath));
    pilot.mountStory(main.querySelector('.g4-photo-learn'),story,stopLessonListen);
@@ -428,7 +434,8 @@ function nextStudy(){
    show(mapHeader('漢字工房','第'+(lesson+1)+'課',icons[stage])+
     '<section class="g4-card g4-lesson-chars g4-workshop-stop"><p>字を選んで、なぞってから書こう。</p><div class="g4-lesson-char-choices">'+choices+'</div><div data-photo-char-pad></div><p data-photo-char-status role="status"></p></section>'+photoLessonNav());return;
  }
- const game=lesson<4?window.KP_G4_NEXT_GAME:window.KP_G4_DAILY_GAME;
+ if(lesson===5&&photoPart==='game'){location.replace(href+'&part=study#'+ 'g4-phone-film');return;}
+ const game=lesson===5?null:lesson<4?window.KP_G4_NEXT_GAME:window.KP_G4_DAILY_GAME;
  if(photoPart==='game'&&game){
    back.href=href+'#g4-next-game-entry';
    show('<section class="g4-card gh-shell"><div id="g4-next-game"></div></section>'+photoLessonNav());

@@ -13,7 +13,6 @@ function textButton(id,label,attrs=''){return '<button type="button" data-move="
 function mount(root,lesson){
  if(lesson===4){window.KP_G4_COMMUTE_GAME.mount(root);return;}
  if(lesson===7){window.KP_G4_MEETING_GAME.mount(root,window.KP_G4_NEXT_LESSONS[lesson]);return;}
- if(lesson===5){window.KP_G4_PHONE_GAME.mount(root);return;}
  if(lesson!==6)return;
  const route=window.KP_G4_NEXT_LESSONS[lesson];
  let level=0,filled=[],done=false,status='',audio=null;
