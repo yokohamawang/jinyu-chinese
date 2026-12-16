@@ -296,3 +296,12 @@
 @media(prefers-reduced-motion:reduce){.kp-trade-pick button:active,.kp-trade-answer button:active{transform:none;filter:brightness(.95)}}
 .kp-book-trade-shortcuts{margin:.55rem 0 .7rem}
 .kp-book-trade-shortcuts button{flex:1 1 8.25rem;font-size:.82rem}
+
+/* Crops rendered from the real mobile album, with demo data only. */
+.kp-trade-demo.is-book-screen{padding:5px;background:#fbfdfa;border:1px solid #d9e5de;gap:6px}
+.kp-trade-guide-shot{display:block;width:100%;height:auto;border-radius:9px}
+.kp-trade-demo-tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
+.kp-trade-demo-tabs>button{font-size:.77rem;min-height:44px;line-height:1.25;padding:4px 6px;white-space:normal;touch-action:manipulation}
+.kp-trade-demo-tabs>button[aria-pressed=true]{background:#e0f0e7;border:1px solid #80ac96;color:#224e3f;font-weight:750}
+.kp-trade-flow .kp-trade-guide-copy{color:#2d5447;font-size:.86rem;line-height:1.55}
+.kp-trade-guide-foot{position:sticky;bottom:0;z-index:2;background:#fff;padding:7px 0 3px;margin-top:0;border-top:1px solid #e0ebe4}

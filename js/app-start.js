@@ -1179,7 +1179,7 @@ try {
     if(!user){
       snapshot=null;
       setMessage(main,'ログインすると友だち機能を使えます。',false);
-      body.innerHTML=`<section class="kp-friends-card kp-friends-login"><img class="kp-friends-xiaoyin" src="./assets/brand/xiaoyin-friends.webp" alt="小音"><div class="kp-friends-login-copy"><h2>アカウントで友だちとつながろう</h2><p>招待コード、申請、シール、シール交換はアカウントに保存されます。端末を変えても続けられます。</p><button class="kp-primary" data-action="account">新規登録・ログイン</button></div></section>`;
+      body.innerHTML=`<section class="kp-friends-card kp-friends-login"><img class="kp-friends-xiaoyin" src="./assets/brand/xiaoyin-friends.webp" alt="小音"><div class="kp-friends-login-copy"><h2>アカウントで友だちとつながろう</h2><p>招待コード、申請、応援、シール交換はアカウントに保存されます。端末を変えても続けられます。</p><button class="kp-primary" data-action="account">新規登録・ログイン</button></div></section>`;
       return;
     }
     setMessage(main,'データベースと同期しています…',false);
@@ -1250,12 +1250,12 @@ try {
     const incomingGreetingsUnread=incomingGreetings.filter(g=>!g.read_at).length;
     const onlineCount=data.onlineCount??'—';
     const tab=(id,label,count)=>`<button class="kp-friends-tab ${activeTab===id?'is-active':''}" role="tab" aria-selected="${activeTab===id}" data-action="friends-tab" data-tab="${id}">${label}${count?`<span>${count}</span>`:''}</button>`;
-    const friendsPanel=`<section class="kp-friends-card"><div class="kp-friends-section-heading"><span class="kp-friends-section-icon"><img src="./assets/brand/xiaoyin-friends.webp" alt=""></span><div><h2>友だち一覧</h2><p>学習の様子を見たり、シールを送ったりできます。</p></div></div>
+    const friendsPanel=`<section class="kp-friends-card"><div class="kp-friends-section-heading"><span class="kp-friends-section-icon"><img src="./assets/brand/xiaoyin-friends.webp" alt=""></span><div><h2>友だち一覧</h2><p>学習の様子を見たり、応援を送ったりできます。</p></div></div>
       ${friends.length?`<div class="kp-friends-list">${friends.map(id=>{
         const p=profiles[id]||{};const summary=progress[id];
         const presence=!p.online_visible?'オンライン状態は非公開':onlineByFriend[id]===true?'オンライン':onlineByFriend[id]===false?'オフライン':'確認中';
         const learning=!p.progress_visible?`<div class="kp-learning-private">学習記録は非公開</div>`:summary?`<div class="kp-learning-summary"><span>${summary.studied_today?'今日は学習したよ':'今日はまだ学習していないよ'}</span><span>今週 <b>${Number(summary.weekly_days)||0}</b> 日</span><span><b>${Number(summary.completed_units)||0}</b> 単元完了</span></div>`:`<div class="kp-learning-private">学習記録を読み込めません</div>`;
-        return `<article class="kp-friend-item kp-friend-card-row"><div class="kp-friend-identity">${avatarMarkup(p.avatar_key,friendName(id,profiles))}<div class="kp-friend-info"><b>${esc(friendName(id,profiles))}</b><span class="kp-presence ${onlineByFriend[id]===true?'is-online':''}" data-presence-user="${esc(id)}"><i aria-hidden="true"></i><small data-presence-label>${esc(presence)}</small></span></div></div>${learning}<div class="kp-friend-actions"><button class="kp-secondary kp-friend-action" data-action="greet-friend" data-id="${esc(id)}">シール</button><button class="kp-primary kp-friend-action" data-action="trade-open" data-id="${esc(id)}">シール交換</button></div></article>`;
+        return `<article class="kp-friend-item kp-friend-card-row"><div class="kp-friend-identity">${avatarMarkup(p.avatar_key,friendName(id,profiles))}<div class="kp-friend-info"><b>${esc(friendName(id,profiles))}</b><span class="kp-presence ${onlineByFriend[id]===true?'is-online':''}" data-presence-user="${esc(id)}"><i aria-hidden="true"></i><small data-presence-label>${esc(presence)}</small></span></div></div>${learning}<div class="kp-friend-actions"><button class="kp-secondary kp-friend-action" data-action="greet-friend" data-id="${esc(id)}">応援する</button><button class="kp-primary kp-friend-action" data-action="trade-open" data-id="${esc(id)}">シール交換</button></div></article>`;
       }).join('')}</div>`:`<div class="kp-friends-empty"><span aria-hidden="true">🌱</span><b>友だちはまだいません</b><p>「申請」から招待コードを使って、友だちを追加できます。</p><button class="kp-secondary" data-action="friends-tab" data-tab="requests">招待コードでつながる</button></div>`}</section>`;
     const requestsPanel=`<section class="kp-friends-card kp-friend-request-guide" aria-labelledby="kpFriendRequestGuideTitle">
         <h2 id="kpFriendRequestGuideTitle">友だち追加の手順</h2>
@@ -1272,7 +1272,7 @@ try {
     const guideButton='<button type="button" class="kp-secondary kp-trade-guide-link" data-action="trade-guide">交換のやり方を見る</button>';
     const activityPanel=`<section id="kpTradeInbox" class="kp-friends-card"><div class="kp-friends-section-heading"><span class="kp-friends-section-icon">🎟️</span><div><h2>シール交換</h2><p>届いた交換は、渡すシールと受け取るシールを見て返事をします。</p></div></div>${guideButton}
       ${priority.length?`<div class="kp-friends-list kp-trade-inbox-list">${priority.slice(0,Math.max(8,incomingTrades.length+sentWaiting.length)).map(t=>tradeRow(ctx,data,t)).join('')}</div>`:`<div class="kp-friends-empty-inline">交換の申請はまだありません。</div>`}</section>
-      <section class="kp-friends-card"><div class="kp-friends-section-heading"><span class="kp-friends-section-icon">💌</span><div><h2>シール</h2><p>友だちから届いたシールを確認できます。</p></div><span class="kp-friends-count">${incomingGreetingsUnread}件 未読</span></div>${incomingGreetings.length?`<div class="kp-greeting-inbox">${incomingGreetings.slice(0,10).map(g=>`<article class="kp-greeting-item ${g.read_at?'is-read':'is-unread'}"><span aria-hidden="true">${esc(CARDS[g.card_key]?.icon||'💌')}</span><div><b>${esc(friendName(g.from_user,profiles))}</b><p>${esc(CARDS[g.card_key]?.text||'シールが届きました')}</p><small>${shortDate(g.created_at)}</small></div>${!g.read_at?`<button class="kp-secondary kp-friend-action" data-action="greeting-read" data-id="${esc(g.id)}">既読にする</button>`:''}</article>`).join('')}</div>`:`<div class="kp-friends-empty-inline">シールが届いたらここに表示されます。</div>`}</section>`;
+      <section class="kp-friends-card"><div class="kp-friends-section-heading"><span class="kp-friends-section-icon">💌</span><div><h2>届いた応援</h2><p>友だちからの応援メッセージです。</p></div><span class="kp-friends-count">${incomingGreetingsUnread}件 未読</span></div>${incomingGreetings.length?`<div class="kp-greeting-inbox">${incomingGreetings.slice(0,10).map(g=>`<article class="kp-greeting-item ${g.read_at?'is-read':'is-unread'}"><span aria-hidden="true">${esc(CARDS[g.card_key]?.icon||'💌')}</span><div><b>${esc(friendName(g.from_user,profiles))}</b><p>${esc(CARDS[g.card_key]?.text||'応援が届きました')}</p><small>${shortDate(g.created_at)}</small></div>${!g.read_at?`<button class="kp-secondary kp-friend-action" data-action="greeting-read" data-id="${esc(g.id)}">既読にする</button>`:''}</article>`).join('')}</div>`:`<div class="kp-friends-empty-inline">応援が届いたらここに表示されます。</div>`}</section>`;
     const panel=activeTab==='requests'?requestsPanel:activeTab==='activity'?activityPanel:friendsPanel+progressRanking(data.leaderboard);
     return `<section class="kp-friends-card kp-friends-profile-strip"><div class="kp-friend-identity">${avatarMarkup(profile.avatar_key,profile.nickname)}<div><b>${esc(profile.nickname||'あなた')}</b><small>あなたの友だちプロフィール</small></div></div><button class="kp-secondary" data-action="profile-open">プロフィール設定</button></section>
       <div class="kp-friends-overview" aria-label="友だちの状況"><div><b data-kp-online-count aria-live="polite">${onlineCount}</b><span>全サイトのオンライン人数</span></div><div><b>${friends.length}</b><span>友だち</span></div><div><b>${incoming.length}</b><span>届いた申請</span></div></div>
@@ -1319,12 +1319,12 @@ try {
   function greet(ctx,friendId){
     const name=friendName(friendId,snapshot.profiles);
     const cards=Object.entries(CARDS).map(([key,item])=>`<button class="kp-friend-card-choice" data-action="greeting-send" data-friend="${esc(friendId)}" data-card="${esc(key)}"><span>${item.icon}</span><b>${esc(item.text)}</b></button>`).join('');
-    ctx.modal('シールを送る',`<p class="kp-modal-copy">${esc(name)}さんに送るシールを選んでください。</p><div class="kp-friend-card-choices">${cards}</div><p class="kp-friends-modal-note">送っても、コレクションのシールは減りません。</p>`);
+    ctx.modal('応援を送る',`<p class="kp-modal-copy">${esc(name)}さんに送る応援メッセージをタップしてください。</p><div class="kp-friend-card-choices">${cards}</div><p class="kp-friends-modal-note">送っても、コレクションのシールは減りません。</p>`);
   }
   async function sendGreeting(ctx,button){
     const result=await snapshot.client.rpc('kp_send_greeting',{p_friend:button.dataset.friend,p_card_key:button.dataset.card});
     if(result.error)throw result.error;
-    ctx.closeModal();ctx.toast('シールを送りました。');await refresh(ctx);
+    ctx.closeModal();ctx.toast('応援を送りました。');await refresh(ctx);
   }
   async function markGreetingRead(ctx,id){
     const result=await snapshot.client.from('kp_greeting_cards').update({read_at:new Date().toISOString()}).eq('id',id).eq('to_user',snapshot.user.id).is('read_at',null);
@@ -1446,18 +1446,21 @@ try {
       pickOwn(ctx);
     }finally{button.disabled=false;}
   }
-  function tradeGuide(ctx,index=0){
+  function tradeGuide(ctx,index=0,source='book'){
     const page=Math.min(2,Math.max(0,Number(index)||0));
     const rabbit={sticker_key:'zodiac_rabbit_kanji',title:'兔（tù）',art_path:'assets/stickers/zodiac/rabbit-kanji.svg'};
     const dog={sticker_key:'zodiac_dog_kanji',title:'狗（gǒu）',art_path:'assets/stickers/zodiac/dog-kanji.svg'};
-    const card=(x,label)=>`<span class="kp-trade-demo-action">${tradeArt(ctx,x)}<b>${label}</b></span>`;
+    const isCase=source==='case';
+    const selectSource=(key,label)=>`<button type="button" class="kp-secondary" data-action="trade-guide" data-step="0" data-source="${key}" aria-pressed="${source===key}">${label}</button>`;
+    const shot=isCase?['case',312,'シールケースの右に「交換するシールを選ぶ」。その下にケースのシールが並ぶ。']:['book',542,'シール帳で兔を選ぶと、ページの下に「このシールを交換」「ケースに戻す」「削除する」が並ぶ。'];
+    const bookView=`<div class="kp-trade-demo-tabs">${selectSource('book','貼ってあるシール')}${selectSource('case','ケースのシール')}</div><img class="kp-trade-guide-shot" src="./assets/guide/sticker-exchange-${shot[0]}-301.806.jpg" width="708" height="${shot[1]}" alt="${esc(shot[2])}">`;
     const pages=[
-      ['渡すシールを選ぶ','シール帳で貼ってあるシールをタップし、「このシールを交換」を押します。ケースのシールなら「交換するシールを選ぶ」から。',`<div class="kp-trade-demo-book">${card(rabbit,'このシールを交換')}</div>`],
+      ['渡すシールを選ぶ',isCase?'「交換するシールを選ぶ」を押してから、渡すシールをタップ。':'① 貼ってあるシールをタップ。② ページ下の「このシールを交換」を押す。',bookView],
       ['相手と、ほしいシールを選ぶ','友だちを選び、ほしいシールを1枚タップします。2枚の絵を見比べて「交換を申し込む」を押します。',compareTrade(ctx,[rabbit],[dog])+'<span class="kp-trade-demo-button">交換を申し込む</span>'],
       ['届いた交換に返事する','「友だち」→「交流」で、届いた交換を見ます。表示はいつも自分から見た向きです。よければ「この内容で交換する」。受け取ったシールはケースに入ります。','<div class="kp-trade-demo-nav">友だち <span>›</span> 交流 <b>1件</b></div>'+compareTrade(ctx,[dog],[rabbit])+'<span class="kp-trade-demo-button">この内容で交換する</span>']
     ];
     const [title,copy,example]=pages[page];
-    flowModal(ctx,'シール交換のやり方',`<p class="kp-trade-note">画面の例 ${page+1} / 3 ・ この画面では交換されません</p>${flowHeading(title)}<div class="kp-trade-demo">${example}</div><p>${copy}</p><div class="kp-trade-answer">${page<2?`<button type="button" class="kp-primary" data-action="trade-guide" data-step="${page+1}">次の例を見る ›</button>`:'<button type="button" class="kp-primary" data-action="modal-close">閉じる</button>'}${page?`<button type="button" class="kp-secondary" data-action="trade-guide" data-step="${page-1}">前の例</button>`:''}</div>`);
+    flowModal(ctx,'シール交換のやり方',`<p class="kp-trade-note">画面の例 ${page+1} / 3 ・ この画面では交換されません</p>${flowHeading(title)}<div class="kp-trade-demo${page===0?' is-book-screen':''}">${example}</div><p class="kp-trade-guide-copy">${copy}</p><div class="kp-trade-answer kp-trade-guide-foot">${page<2?`<button type="button" class="kp-primary" data-action="trade-guide" data-step="${page+1}">次の例を見る ›</button>`:'<button type="button" class="kp-primary" data-action="modal-close">閉じる</button>'}${page?`<button type="button" class="kp-secondary" data-action="trade-guide" data-step="${page-1}">前の例</button>`:''}</div>`);
   }
   async function createTrade(ctx,form){
     const data=new FormData(form);const offers=data.getAll('offer_ids').map(String);const wants=data.getAll('want_ids').map(String);
@@ -1527,7 +1530,7 @@ try {
     'book-trade-friends':ctx=>{ctx.closeModal();activeTab='friends';ctx.setPage('friends');ctx.render();},
     'book-trade-partner':(ctx,b)=>safeAction(ctx,()=>chooseBookTradePartner(ctx,b)),
     'book-trade-back':(ctx,b)=>safeAction(ctx,()=>beginBookTrade(ctx,b.dataset.offer)),
-    'trade-guide':(ctx,b)=>tradeGuide(ctx,b.dataset.step),
+    'trade-guide':(ctx,b)=>tradeGuide(ctx,b.dataset.step,b.dataset.source),
     'trade-inbox':ctx=>{activeTab='activity';ctx.setPage('friends');ctx.render();},
     'trade-open':(ctx,b)=>safeAction(ctx,()=>openTrade(ctx,b.dataset.id,b)),
     'trade-pick-own':(ctx,b)=>{const f=tradeFlow;if(!f?.mine||b.dataset.flow!==String(f.serial))return;f.give=f.mine.find(x=>x.id===b.dataset.value);if(f.give)pickOther(ctx);},
