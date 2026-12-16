@@ -333,6 +333,7 @@ const photoFrames={
  rain:{file:'mission-rain-301.777.webp',alt:'雨の町角で地図を持ち、道を探しているパンダ。',cue:'雨が降り出した。町の人の声を頼りにしよう。'},
  station:{file:'mission-station-301.780.webp',alt:'緑の服の子は駅の入口。別の子は切符売り場の窓口のそばで、かばんの中を探している。',cue:'もうすぐ出発。入口と切符売り場では、二人が別々の場所にいる。'},
  album:{file:'mission-album-301.777.webp',alt:'入口の前で白い服の子が舞い落ちる葉に手を伸ばしている。',cue:'葉っぱが舞い込んだ一瞬を、アルバムの一枚に。'},
+ photoMemo:{file:'mission-photo-memo-301.812.webp',alt:'校庭の集合写真。中央に王先生、写真の左に赤い服の生徒、右に紺の服の生徒が立っている。',cue:'アルバムの写真とメモを見比べてみよう。'},
  sister:{file:'photo-student-301.764.webp',alt:'校庭で撮った集合写真。眼鏡をかけた子が並んでいる。',cue:'集合写真の顔をよく見て、もう一枚に説明をつけよう。'}
 };
 function photoArt(id){
@@ -611,7 +612,7 @@ function photoTransferQuestion(type){
    choices:['ソファのすぐそば','ソファの下','ソファの上','ソファの前'],example:'旁边',tip:'ソファのすぐそば。前・上・下とは区別しましょう。'};
   case 4: return {revealArt:'umbrella',label:'聞き取り',prompt:'聞こえた内容に合う案内を選ぼう',body:'<p class="g4-scene-hint">雨宿りした店で、傘の場所を聞こう。</p>',audio:'雨伞在椅子旁边。',fixedListen:'grade4-photo-listen-umbrella-301.773.mp3',
    choices:['傘は椅子のそば','傘は机のそば','かばんは椅子のそば','傘は椅子の下'],tip:'「雨伞」は傘。「椅子旁边」は椅子のそば。物と場所の両方を聞き取ります。'};
-  case 5: return {label:'日文中訳・記述',handwrite:true,prompt:'駅で待っている人を、一文で説明しよう',
+  case 5: return {art:'station',label:'日文中訳・記述',handwrite:true,prompt:'駅で待っている人を、一文で説明しよう',
    body:'<p>「切符売り場の窓口のそばに立っている人は、私のクラスメートです。」を中国語にしましょう。</p>',
    model:'站在售票窗口旁边的人是我的同学。',
    tip:'「站在售票窗口旁边」が「人」を説明します。「售票窗口旁边站着的人是我同学。」のような言い方もできます。意味と語順を見比べましょう。'};
