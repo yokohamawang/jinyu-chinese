@@ -70,7 +70,7 @@ const routes={
  29:translate('食卓で今のことを伝えよう','私はまだ朝食をとっていません。','我还没吃早饭。','我还没有吃早饭。','i-not-yet','「没」も「没有」も使えます。','mealTable')
  }},
  7:{hero:'meetingPlan',arc:'予定を合わせて広場へ',intro:'授業と待ち合わせが重なった。友だちと時間を調整して、広場で会おう。',
- game:['予定をずらすパズル','授業や別の用事を避けて、二人とも空いているマスに約束を動かそう。'],glossTip:'「改到」の後に新しい時刻を置きます。「吧」を添えると提案になります。',
+ game:['小音の待ち合わせシアター','中国語のセリフで約束を変えて、二つのエンディングを撮ろう。'],glossTip:'「改到」の後に新しい時刻を置きます。「吧」を添えると提案になります。',
  dialogue:['meeting-a','meeting-b'],workshop:[['改','gǎi'],['星','xīng'],['期','qī'],['两','liǎng']],
  vocab:[['星期六','xīng qī liù','土曜日'],['上午','shàng wǔ','午前'],['有课','yǒu kè','授業がある'],['那就','nà jiù','それなら・では'],['改','gǎi','変える','change'],['改到','gǎi dào','〜に変更する'],['下午','xià wǔ','午後'],['两点','liǎng diǎn','2時']],
  scenes:[scene('class-conflict','授業と約束が重なる','聞き取り・発音・ことば','town',ico.sun,[20,21,22]),scene('choose-time','次に会う時刻を決める','読む・空欄・語順・漢字','album',ico.place,[23,24,25,26]),scene('send-plan','友だちに変更を伝える','聞く・読む・ひと言書く','library',ico.pen,[27,28,29])],
@@ -90,3 +90,4 @@ const routes={
 for(const route of Object.values(routes))route.clip=clip;
 Object.assign(window.KP_G4_NEXT_LESSONS,routes);
 })();
+

@@ -15,21 +15,16 @@ const mealStages=[
  {text:'我已经喝水了。想吃米饭和苹果。',order:['rice','apple'],menu:['tea','rice','water','apple','bun'],hint:'もう済んだことはのせない。残りはどれ？'}
 ];
 const food={rice:['米饭','🍚'],water:['水','🥛'],tea:['茶','🍵'],apple:['苹果','🍎'],bun:['包子','🥟']};
-const planners=[
- {sentence:'星期六上午我有课。那就改到下午吧。',blocked:[1,1,0,1,0,0,1,1],valid:[2,3],span:1,cols:4},
- {sentence:'星期天上午没空。下午两点以后见面吧。',blocked:[0,1,0,0,1,0,1,0],valid:[7],span:1,cols:4},
- {sentence:'星期六下午两点有课。星期天下午两点开始，一起学习两个小时吧。',blocked:[0,1,1,0,1,0,0,0],valid:[6],span:2,cols:4}
-];
-const times=['10時','12時','14時','15時'];
 function textButton(id,label,attrs=''){return '<button type="button" data-move="'+html(id)+'" '+attrs+'>'+label+'</button>';}
 function mount(root,lesson){
  if(lesson===4){window.KP_G4_COMMUTE_GAME.mount(root);return;}
+ if(lesson===7){window.KP_G4_MEETING_GAME.mount(root,window.KP_G4_NEXT_LESSONS[lesson]);return;}
  const mode=lesson-5;
  const route=window.KP_G4_NEXT_LESSONS[lesson];
- let level=0,selected=null,filled=[],pos=0,called=false,spent=false,done=false,status='',audio=null;
+ let level=0,filled=[],pos=0,called=false,spent=false,done=false,status='',audio=null;
  const stop=()=>{if(audio){audio.pause();audio=null;}};
  window.addEventListener('pagehide',stop,{once:true});
- const reset=()=>{stop();selected=null;filled=[];pos=0;called=false;spent=false;done=false;status='';draw();};
+ const reset=()=>{stop();filled=[];pos=0;called=false;spent=false;done=false;status='';draw();};
  function win(msg){done=true;status=msg;}
  function telephone(){
   const grid=rooms[level],target=[3,6,10][level];
@@ -42,17 +37,9 @@ function mount(root,lesson){
    '<p>'+s.hint+' 食べ物を押してトレーにのせよう。</p><div class="gd-food">'+s.menu.map(x=>textButton('food:'+x,'<span aria-hidden="true">'+food[x][1]+'</span>'+zh(food[x][0]),filled.includes(x)||done?'disabled':'')).join('')+'</div><div class="gd-tray" aria-label="トレー">'+
    Array.from({length:s.order.length},(_,i)=>filled[i]?textButton('remove:'+i,food[filled[i]][1]+zh(food[filled[i]][0]),done?'disabled':'aria-label="'+food[filled[i]][0]+'をトレーから外す"'):'<span aria-label="空き">＋</span>').join('')+' </div>'+textButton('serve','出す','class="gd-primary"'+(done||filled.length!==s.order.length?' disabled':''));
  }
- function plan(){
-  const s=planners[level];
-  return '<div class="gd-clue">'+zh(s.sentence)+'</div><p>授業や別の用事のマスは使えません。入れたい時刻を押して'+(s.span>1?'、連続する二コマを選びましょう。':'、約束を動かしましょう。')+'</p>'+
-   '<div class="gd-calendar"><span></span>'+times.map(x=>'<span>'+x+'</span>').join('')+[0,1].map(row=>'<b>'+(row?'日':'土')+'</b>'+times.map((x,i)=>{
-    const at=row*s.cols+i,busy=s.blocked[at],active=selected!==null&&at>=selected&&at<selected+s.span&&Math.floor(at/s.cols)===Math.floor(selected/s.cols);
-    return textButton('slot'+at,busy?'×':active?'◆':'○','aria-label="'+(row?'日曜':'土曜')+x+' '+(busy?'用事あり':'空き')+'" aria-pressed="'+active+'"'+(busy||done?' disabled':''));
-   }).join('')).join('')+'</div>'+textButton('book','この予定にする','class="gd-primary"'+(done||selected===null?' disabled':''));
- }
  function draw(focus){
   root.innerHTML='<div class="gd-head"><div><small>おまけゲーム ・ '+(level+1)+' / 3</small><h2>'+html(route.game[0])+'</h2></div>'+textButton('reset','やり直す')+'</div>'+
-   '<div class="gd-body">'+[telephone,meal,plan][mode]()+'</div>'+
+   '<div class="gd-body">'+[telephone,meal][mode]()+'</div>'+
    '<p class="gd-status'+(done?' gd-done':'')+'" role="status">'+html(status)+'</p>'+
    (done?(level===2?'<p class="gd-finale">全ステージクリア！ ✦</p>':textButton('next','次のステージ　›','class="gd-primary"')):'');
   if(focus)root.querySelector('button[data-move="'+CSS.escape(focus)+'"]:not(:disabled)')?.focus({preventScroll:true});
@@ -77,13 +64,6 @@ function mount(root,lesson){
    const wanted=mealStages[level].order;
    if(filled.every((x,i)=>x===wanted[i]))win('ぴったりのトレー。いただきます！');
    else status='もう一度注文を見て、品物と順番を確かめよう。';
-  }else if(id.startsWith('slot')){
-   const at=+id.slice(4),s=planners[level];
-   if(s.span>1&&(at%s.cols+s.span>s.cols||s.blocked[at+1]))status='続けて空いている二コマを探そう。';
-   else{selected=at;status='選んだ時刻でよければ決定しよう。';}
-  }else if(id==='book'){
-   if(planners[level].valid.includes(selected))win('約束を変更できた。待ち合わせに行こう！');
-   else status='曜日と時刻を、上のひと言でもう一度確かめよう。';
   }
   draw(id);
  });
@@ -91,3 +71,4 @@ function mount(root,lesson){
 }
 window.KP_G4_DAILY_GAME={mount};
 })();
+
