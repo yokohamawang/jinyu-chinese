@@ -451,7 +451,7 @@ function nextStudy(){
   (game?'<section class="g4-card g4-next-promo" id="g4-next-game-entry">'+photoArt(route.hero)+'<div><small>おまけゲーム</small><h2>'+escape(route.game[0])+'</h2><p>'+escape(route.game[1])+'</p>'+link(linkTo('game'),'遊ぶ　›')+'</div></section>':''));
  if(location.hash==='#g4-next-game-entry')requestAnimationFrame(()=>document.querySelector('#g4-next-game-entry')?.scrollIntoView({block:'nearest'}));
 }
-const lessonWords=window.KP_GRADE4_STUDY_VOCAB.render;
+const lessonWords=(words,tip,fixedSource)=>window.KP_GRADE4_STUDY_VOCAB.render(words,tip,fixedSource,lesson+1);
 const friendRecording=(file,ext='mp3')=>'./games/exam-support/grade4-friend-lesson/audio/'+file+'.'+ext;
 const friendWords=[
  ['同班','tóng bān','同じクラスにいる','tongban'],
