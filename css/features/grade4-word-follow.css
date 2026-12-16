@@ -1,0 +1,9 @@
+/* Highlight the Chinese glyph and its pinyin as one unit, with no layout shift. */
+.g4-ruby[data-g4-word-now="true"]{
+ background:#ffe39a;color:#432607;border-radius:.22em;box-shadow:inset 0 -2px 0 #ae6318;
+}
+.g4-ruby[data-g4-word-now="true"]>.g4-ruby-pinyin{color:#69400c}
+.g4-study-vocab [data-g4-word-audio="true"] dt .g4-ruby{
+ background:#ffe39a;color:#432607;border-radius:.22em;box-shadow:inset 0 -2px 0 #ae6318;
+}
+.g4-study-vocab [data-g4-word-audio="true"] dt .g4-ruby-pinyin{color:#69400c}

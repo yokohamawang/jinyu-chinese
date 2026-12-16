@@ -128,12 +128,15 @@ let reviewing=false, savedPhase='', i=-1, slow=false, jp=false, currentSound=0, 
 function elem(tag,cls='',txt=''){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;}
 function button(label,cls,fn){const b=elem('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;}
 function chinese(text){const n=elem('p','chinese-line',text);n.lang='zh-CN';return n;}
-function markReference(target){
+let stopWordFollow=null,dialogueBeat=-1;
+function markReference(target,file){
+ stopWordFollow?.();stopWordFollow=null;
  lesson.querySelectorAll('[data-g4-speaking]').forEach(n=>n.removeAttribute('data-g4-speaking'));
- target?.setAttribute('data-g4-speaking','true');
+ stopWordFollow=window.KP_G4_WORD_FOLLOW?.start(target,file,()=>model.paused?NaN:model.currentTime);
+ if(!stopWordFollow)target?.setAttribute('data-g4-speaking','true');
 }
 function stopModel(){
- markReference(null);
+ dialogueBeat=-1;markReference(null);
  ++currentSound;clearReferenceUi();if(course)narrator?.stop();model.onplaying=null;model.onended=null;model.onerror=null;model.onpause=null;model.pause();
  lesson.querySelectorAll('.active').forEach(e=>e.classList.remove('active'));
 }
@@ -157,7 +160,7 @@ function playLine(line,button,status){
  if(referenceUi?.button===button){stopModel();return;}
  status.textContent='';
  const ui={button},target=button.closest('.speak-card')?.querySelector('.chinese-line');
- const onStart=()=>{if(referenceUi===ui){button.textContent='■ お手本を止める';markReference(target);}};
+ const onStart=()=>{if(referenceUi===ui){button.textContent='■ お手本を止める';markReference(target,file);}};
  const onEnd=()=>{if(referenceUi===ui){clearReferenceUi();markReference(null);}};
  const onError=()=>{onEnd();status.textContent='お手本を再生できませんでした。もう一度お試しください。';};
  const file=referenceFile(line);
@@ -167,11 +170,15 @@ function playLine(line,button,status){
  if(narrator)narrator.play(line.text,{rate:slow?.7:.9,onStart,onEnd,onError});else onError();
 }
 function playDialogue(done){
- if(!course){playModel('audio/dialogue.wav',done);return;}
+ if(!course){
+  const finish=()=>{markReference(null);done?.();};
+  playModel('audio/dialogue.wav',finish,()=>markReference(null));return;
+ }
  const files=lines.map(referenceFile);
  if(files.every(Boolean)){
-  const bubbles=()=>[...(reviewing?review:root).querySelectorAll('.bubble')];
-  playModel(files[0],()=>playModel(files[1],()=>{markReference(null);done?.();},()=>{markReference(null);done?.();},()=>markReference(bubbles()[1])),()=>{markReference(null);done?.();},()=>markReference(bubbles()[0]));
+  const bubble=(index)=>(reviewing?review:root).querySelectorAll('.bubble .chinese-line')[index];
+  const finish=()=>{markReference(null);done?.();};
+  playModel(files[0],()=>playModel(files[1],finish,finish,()=>markReference(bubble(1),files[1])),finish,()=>markReference(bubble(0),files[0]));
   return;
  }
  stopModel();recorded.pause();$('audioError').replaceChildren();
@@ -179,7 +186,11 @@ function playDialogue(done){
 }
 model.addEventListener('timeupdate',()=>{
  if((i!==-1&&!reviewing)||model.paused||model.getAttribute('src')!=='audio/dialogue.wav')return;
- (reviewing?review:root).querySelectorAll('.bubble').forEach((e,n)=>e.classList.toggle('active',n===(model.currentTime<1.968?0:1)));
+ const next=model.currentTime<1.968?0:1;
+ if(next===dialogueBeat)return;
+ dialogueBeat=next;
+ const line=(reviewing?review:root).querySelectorAll('.bubble .chinese-line')[next];
+ markReference(line,'dialogue.wav#'+next);
 });
 function hideTranslations(){lesson.querySelectorAll('.ja').forEach(e=>e.hidden=!jp);}
 $('translation').onclick=()=>{jp=!jp;$('translation').setAttribute('aria-pressed',String(jp));hideTranslations();};

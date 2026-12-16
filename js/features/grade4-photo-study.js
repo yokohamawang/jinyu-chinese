@@ -29,7 +29,7 @@
     if(!root)return;
     const stage=el(root,'.g4-photo-cinema'),button=el(root,'[data-photo-demo]'),caption=el(root,'[data-photo-demo-caption]'),name=el(root,'[data-cinema-name]');
     const narrator=window.KP_COURSE_NARRATION,echo=el(root,'[data-photo-demo-echo]');
-    let generation=0,playing=false;
+    let generation=0,playing=false,stopWords=null;
     const setDemoState=(state,replay=false)=>{
       button.dataset.demoState=state;
       const note=el(button,'[data-demo-note]');
@@ -37,13 +37,18 @@
       button.setAttribute('aria-label',playing?'再生を止める':loading?'音声の準備を取り消す':demoTitle+(replay?'をもう一度再生':'を再生（音声付き・約5秒）'));
       note.textContent=loading?'音声を準備中…':replay?'もう一度 ・ 約5秒':'小音と友だち ・ 約5秒';
     };
-    const ready=()=>{playing=false;follow(root,-1);setDemoState('idle',true);};
+    const ready=()=>{playing=false;stopWords?.();stopWords=null;follow(root,-1);setDemoState('idle',true);};
     const reset=()=>{stage.dataset.photoShot='poster';name.hidden=true;};
     const stop=()=>{++generation;if(playing)narrator.stop();reset();caption.textContent='';echo.hidden=true;ready();};
-    function cue(i){
+    function cue(i,clock){
       const speaker=i===0?'小音':'友だち';
       stage.dataset.photoShot=i===0?'question':'answer';name.hidden=false;name.textContent=speaker;
-      caption.replaceChildren(speaker+'：',chineseCaption(i===0?lineA:lineB));follow(root,i);
+      caption.replaceChildren(speaker+'：',chineseCaption(i===0?lineA:lineB));follow(root,-1);
+      stopWords?.();stopWords=null;
+      if(clock){
+       const line=root.querySelectorAll('.g4-dialogue-line .g4-cn')[i];
+       stopWords=window.KP_G4_WORD_FOLLOW?.start(line,i===0?'photo-question-301.786.mp3':'photo-reply-301.786.mp3',clock);
+      }
     }
     button.addEventListener('click',()=>{
       if(playing){stop();return;}
@@ -54,7 +59,7 @@
       narrator.play([lineA,lineB],{
         rate:.9,
         onStart(){if(current()){setDemoState('playing');cue(0);}},
-        onClip(i){if(current())cue(i);},
+        onClip(i,_,clock){if(current())cue(i,clock);},
         onEnd(){if(current()){ready();if(stage.dataset.photoShot==='answer')echo.hidden=false;}},
         onError(){if(current()){reset();caption.textContent='音声を再生できませんでした。もう一度お試しください。';ready();}}
       });
@@ -75,13 +80,19 @@
     const name=el(root,'[data-cinema-name]'),echo=el(root,'[data-photo-demo-echo]'),notes=el(root,'[data-demo-note]');
     const frames=[el(stage,'.g4-story-poster'),el(stage,'.g4-story-answer')];
     const audio=new Audio();audio.preload='none';audio.src=story.source||'./assets/audio/course-lessons/'+story.file;
-    let active=false,beat=-1,run=0;
+    let active=false,beat=-1,run=0,stopWords=null;
     const state=(value,note=story.note)=>{
       button.dataset.demoState=value;notes.textContent=note;
       button.setAttribute('aria-label',value==='playing'?'再生を止める':value==='loading'?'音声の準備を取り消す':story.title+'を再生（音声付き）');
     };
     const frame=(i)=>{
-      follow(root,active?i:-1);
+      stopWords?.();stopWords=null;
+      if(active&&i>=0){
+       const line=root.querySelectorAll('.g4-dialogue-line .g4-cn')[i];
+       const key=(story.source||story.file)+'#'+i;
+       stopWords=window.KP_G4_WORD_FOLLOW?.start(line,key,()=>audio.paused?NaN:audio.currentTime);
+      }
+      follow(root,active&&!stopWords?i:-1);
       if(i===beat)return;
       beat=i;stage.dataset.photoShot=i===1?'answer':i===0?'question':'poster';
       frames[0].hidden=i===1;frames[1].hidden=i!==1;name.hidden=i<0;

@@ -129,8 +129,6 @@ window.KP_GRADE4_EXTRA_MEDIANS={"們":[[[278,-818],[304,-794],[315,-767],[285,-7
   if(!input||input.dataset.inkReady)return;
   const wrap=document.createElement('div');wrap.className='g4-ink-answer';input.before(wrap);
   const mode=el(wrap,'button','✎ 手書きで入力');mode.className='g4-ink-mode';mode.setAttribute('aria-expanded','false');
-  const notice=el(wrap,'p','手書き入力では、1文字ずつ筆跡をGoogleに送って認識します。入力済みの文は送信しません。');
-  notice.className='g4-ink-privacy';
   const panel=el(wrap,'section');panel.hidden=true;panel.setAttribute('aria-label','手書き入力');
   const answer=el(panel,'div');answer.className='g4-ink-draft';
   const draft=el(answer,'div');draft.lang='zh-Hans';draft.setAttribute('aria-label','入力した文');

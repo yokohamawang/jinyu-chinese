@@ -45,7 +45,7 @@ const chapterWords=indexParam('words',stages.length);
 const paper=indexParam('mock',grade4MockReadings.length);
 const photoPart=lesson>=0&&(lesson<=1||window.KP_G4_NEXT_LESSONS?.[lesson])?params.get('part'):null;
 const speakingPath='./games/exam-support/grade4-friend-lesson/index.html';
-function openSpeaking(){location.replace(speakingPath+'?mode=speak&lesson='+lesson+'&v=301.811');}
+function openSpeaking(){location.replace(speakingPath+'?mode=speak&lesson='+lesson+'&v=301.813');}
 function speakingLink(){return link('?lesson='+lesson+'&part=speak','まねして話す');}
 const authoredRoute=(i=lesson)=>window.KP_G4_NEXT_LESSONS?.[i];
 const sceneRoute=()=>lesson===1?window.KP_GRADE4_PHOTO_ROUTE:params.get('layout')==='classic'?null:lesson===0?window.KP_GRADE4_FRIEND:authoredRoute();
@@ -135,6 +135,7 @@ function stopLessonListen(){
  const current=lessonListen;if(!current)return;
  lessonListen=null;clearTimeout(current.timer);
  const {audio,button,target}=current;
+ current.stopWords?.();target?.removeAttribute('data-g4-word-audio');
  target?.removeAttribute('data-g4-speaking');
  audio.onplaying=audio.onended=audio.onerror=audio.onpause=null;
  audio.pause();
@@ -164,7 +165,12 @@ function playLessonListen(file,button,status=button.nextElementSibling){
  audio.onplaying=()=>{
   if(!owns())return;
   clearTimeout(playback.timer);
-  playback.target?.setAttribute('data-g4-speaking','true');
+  if(!playback.stopWords){
+   const target=playback.target;
+   playback.stopWords=window.KP_G4_WORD_FOLLOW?.start(target?.matches('.g4-cn')?target:target?.querySelector('.g4-cn'),file,()=>audio.paused?NaN:audio.currentTime);
+   if(target?.closest('.g4-study-vocab'))target.setAttribute('data-g4-word-audio','true');
+   else if(!playback.stopWords)target?.setAttribute('data-g4-speaking','true');
+  }
   button.dataset.listenState='playing';if(button.matches('.g4-sentence-listen'))button.dataset.sentenceState='playing';setListenIcon(button,button.hasAttribute('data-icon-only')?'■':'■ 再生中');
  };
  audio.onended=audio.onpause=()=>{if(owns())stopLessonListen();};
@@ -885,8 +891,8 @@ main.addEventListener('click',e=>{
    if(status)status.textContent='';
    b.dataset.listenState='loading';
    window.KP_COURSE_NARRATION.play(decodeURIComponent(action.slice(9)),{rate:.9,singleWord:true,
-    onStart(){b.dataset.listenState='playing';b.textContent='■';target?.setAttribute('data-g4-speaking','true');},
-    onEnd(){b.dataset.listenState='idle';b.textContent='▶';target?.removeAttribute('data-g4-speaking');},
+    onStart(){b.dataset.listenState='playing';b.textContent='■';target?.setAttribute('data-g4-word-audio','true');},
+    onEnd(){b.dataset.listenState='idle';b.textContent='▶';target?.removeAttribute('data-g4-word-audio');},
     onError(){if(status)status.textContent='音声を再生できませんでした。もう一度お試しください。';}
    });
    return;
