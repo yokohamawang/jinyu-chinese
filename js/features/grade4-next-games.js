@@ -76,7 +76,7 @@ const cases=[
  ['消えた一日の記録','朝の出発から、写真を見返すまでの三カット。途中で予定が変わったことに注意。仮メモに誤りがあれば除外しよう。',['早上，我们一起去学校。','放学以后，我回家，他去图书馆。','后来，我们一起看了以前的照片。'],'二人が別の方向に進むカットが必要。図書館の中や夕方の町は、分かれ道ではありません。',['album','town','library','afternoon','morning','class'],['morning','afternoon','album']]
 ];
 function film(root){
- let n=0, chosen=[], open=new Set(), hint=false, step='edit', cursor=0, run=0, msg='', timer, seen=0, spliceAt=-1, draftOut=false;
+ let n=0, chosen=[], clueIndex=0, hint=false, step='edit', cursor=0, run=0, msg='', timer, seen=0, spliceAt=-1, draftOut=false;
  const counts=c=>c[5].length;
  const asset=id=>'./games/exam-support/grade4-first/'+stills[id][0];
  const shot=(id,active=false)=>'<img src="'+asset(id)+'" alt="'+H(stills[id][1])+'" '+(active?'fetchpriority="high"':'loading="lazy"')+'>';
@@ -90,17 +90,29 @@ function film(root){
    timer=setTimeout(beat,1650);
  }
  function draw(focus){
-  const c=cases[n],slots=Array.from({length:counts(c)},(_,i)=>{
-   const id=chosen[i];return ui('splice',id?shot(id)+'<span>'+H(stills[id][1])+(i===spliceAt?' ✓':'')+'</span>':'<span>＋</span>','data-n="'+i+'" aria-label="'+(id?H((i+1)+'番 '+stills[id][1]+'を選ぶ'):(i+1)+'番 空き')+'" '+(!id?'disabled':''));
+  const c=cases[n],full=chosen.length===counts(c);
+  const slots=chosen.map((id,i)=>ui('splice',shot(id)+'<span>'+(i+1)+'　'+H(stills[id][1])+(i===spliceAt?' ✓':'')+'</span>',
+    'data-n="'+i+'" aria-pressed="'+(i===spliceAt)+'" aria-label="'+H((i+1)+'番 '+stills[id][1]+'を選ぶ')+'"')).join('');
+  const clueTabs=c[2].map((_,i)=>ui('clue','手がかり '+(i+1),'data-n="'+i+'" aria-pressed="'+(clueIndex===i)+'"')).join('');
+  const gallery=c[4].map(id=>{
+   const index=chosen.indexOf(id);
+   return ui('take',shot(id)+'<span class="gn-film-choice-name">'+H(stills[id][1])+'</span>'+
+      '<span class="gn-film-choice-action">'+(index>=0?(index+1)+'枚目に選択済み ✓':'＋ この写真を選ぶ')+'</span>',
+      'data-id="'+id+'" aria-label="'+H(stills[id][1])+'を選ぶ" aria-pressed="'+(index>=0)+'"');
   }).join('');
-  const evidence=c[2].map((s,i)=>'<li>'+ui('clue','手がかり '+(i+1)+(open.has(i)?' −':' ＋'),'data-n="'+i+'" aria-expanded="'+open.has(i)+'"')+(open.has(i)?'<p class="gn-film-clue">'+zh(s)+'</p>':'')+'</li>').join('');
-  const gallery=c[4].map(id=>ui('take',shot(id)+'<span>'+H(stills[id][1])+(chosen.includes(id)?' ✓':'')+'</span>','data-id="'+id+'" aria-pressed="'+chosen.includes(id)+'"')).join('');
   let body='';
   if(step==='edit'){
-   body='<p>'+H(c[1])+'</p><ol class="gn-film-evidence">'+evidence+'</ol>'+
-    (n===2?'<aside class="gn-film-draft"><strong>仮メモ · 未確認</strong><p>'+zh('放学以后，我们一起去了图书馆。')+'</p>'+ui('draft',draftOut?'仮メモを戻す':'このメモを除外','aria-pressed="'+draftOut+'"')+(draftOut?'<b>　除外済み</b>':'')+'</aside>':'')+'<p class="gn-film-label">編集テープ <b>'+chosen.length+' / '+counts(c)+'</b></p><div class="gn-film-tape">'+slots+'</div>'+(spliceAt>=0?'<div class="gn-film-splice"><small>別のカットを押すと入れ替え</small>'+ui('remove','外す')+'</div>':'')+
-    '<p class="gn-film-label">素材箱 <small>押すとテープに入ります</small></p><div class="gn-film-gallery">'+gallery+'</div>'+
-    '<div class="gn-controls">'+ui('check','試写する',chosen.length===counts(c)?'':'disabled')+ui('hint',hint?'ヒントを閉じる':'ヒント','aria-expanded="'+hint+'"')+'</div>'+
+   const action=full?'写真を確認して、短編を上映しよう。':'手がかりに合う写真を1枚タップ';
+   body='<nav class="gn-film-flow" aria-label="遊び方"><span>① 手がかりを読む</span><span'+(full?'':' aria-current="step"')+'>② 写真を選ぶ</span><span'+(full?' aria-current="step"':'')+'>③ 上映する</span></nav>'+
+    '<section class="gn-film-brief" aria-label="今の手がかり">'+
+    '<div class="gn-film-evidence" aria-label="手がかりを切り替える">'+clueTabs+'</div>'+
+    '<p class="gn-film-clue">'+zh(c[2][clueIndex])+'</p></section>'+
+    '<div class="gn-film-pick-head"><h4>'+action+'</h4><b>'+chosen.length+' / '+counts(c)+'枚</b></div>'+
+    '<div class="gn-film-gallery">'+gallery+'</div>'+
+    (chosen.length?'<section class="gn-film-edit" aria-label="選んだ写真"><p class="gn-film-label">選んだ写真 <small>タップで入れ替え・取り消し</small></p><div class="gn-film-tape">'+slots+'</div>'+
+    (spliceAt>=0?'<div class="gn-film-splice"><small>別の写真を押すと入れ替え</small>'+ui('remove','選んだ写真を外す')+'</div>':'')+'</section>':'')+
+    (n===2&&full?'<aside class="gn-film-draft"><strong>最後にメモを確認</strong><p>下の仮メモは、手がかりと合っていますか？</p><p>'+zh('放学以后，我们一起去了图书馆。')+'</p>'+ui('draft',draftOut?'仮メモを戻す':'このメモを除外','aria-pressed="'+draftOut+'"')+(draftOut?'<b>　除外済み</b>':'')+'</aside>':'')+
+    '<div class="gn-controls gn-film-actions">'+(full?ui('check','▶ 合っているか確認して上映','class="gn-film-check"'):'')+ui('hint',hint?'ヒントを閉じる':'ヒントを見る','aria-expanded="'+hint+'"')+'</div>'+
     (hint?'<p class="gn-hint">'+H(c[3])+'</p>':'')+'<p class="gn-status" role="status">'+H(msg)+'</p>';
   }else if(step==='show'||step==='done'){
    body='<div class="gn-film-projector" aria-live="polite"><div class="gn-film-frame">'+shot(chosen[cursor],true)+'</div><p>'+H(stills[chosen[cursor]][1])+' · '+(cursor+1)+' / '+chosen.length+'</p><div class="gn-film-subtitle">'+zh(c[2][cursor])+'</div></div>'+
@@ -111,11 +123,11 @@ function film(root){
   root.innerHTML='<section class="gn-game gn-film"><header class="gn-title"><div><small>おまけゲーム · 第4課</small><h2>思い出フィルム編集室</h2></div><b>'+seen+' / 3</b></header><h3>'+(step==='shelf'?'復元したフィルム':H(c[0]))+'</h3>'+body+'</section>';
   if(focus)root.querySelector(focus)?.focus({preventScroll:true});
  }
- const reset=()=>{stop();chosen=[];open=new Set();hint=false;spliceAt=-1;draftOut=false;msg='';step='edit';draw();};
+ const reset=()=>{stop();chosen=[];clueIndex=0;hint=false;spliceAt=-1;draftOut=false;msg='';step='edit';draw();};
  root.addEventListener('click',e=>{
   const b=e.target.closest('[data-game]');if(!b||b.disabled||!root.contains(b))return;
   const a=b.dataset.game,i=Number(b.dataset.n),id=b.dataset.id,c=cases[n];
-  let f='[data-game="'+a+'"]';
+  let f='[data-game="'+a+'"]', nextAction=null;
   if(a==='draft'){draftOut=!draftOut;msg=draftOut?'仮メモを除外しました。':'仮メモを戻しました。';}
   else if(a==='splice'){
    if(spliceAt===i)spliceAt=-1;
@@ -125,23 +137,36 @@ function film(root){
   }else if(a==='take'){
    spliceAt=-1;
    const at=chosen.indexOf(id);
-   if(at>=0){chosen.splice(at,1);msg='カットを外しました。';}
-   else if(chosen.length===counts(c)){msg='テープがいっぱいです。上のカットを押して外せます。';}
-   else{chosen.push(id);msg='カットを入れました。';}
+   if(at>=0){chosen.splice(at,1);clueIndex=Math.min(chosen.length,counts(c)-1);msg='写真を外しました。';}
+   else if(chosen.length===counts(c)){msg='別の写真に変えるときは、先に選択済みの写真を外そう。';}
+   else{
+    chosen.push(id);clueIndex=Math.min(chosen.length,counts(c)-1);
+    msg=chosen.length===counts(c)?'写真がそろいました。':'次の手がかりに合う写真を選ぼう。';
+    nextAction=chosen.length===counts(c)?(n===2&&!draftOut?'[data-game="draft"]':'[data-game="check"]'):'.gn-film-brief';
+   }
    f+='[data-id="'+id+'"]';
-  }else if(a==='remove'){chosen.splice(spliceAt,1);spliceAt=-1;msg='カットを外しました。';f='[data-game="take"]';}
-  else if(a==='clue'){open.has(i)?open.delete(i):open.add(i);f+='[data-n="'+i+'"]';}
+  }else if(a==='remove'){chosen.splice(spliceAt,1);spliceAt=-1;clueIndex=chosen.length;msg='写真を外しました。';f='[data-game="take"]';}
+  else if(a==='clue'){clueIndex=i;f+='[data-n="'+i+'"]';}
   else if(a==='hint')hint=!hint;
   else if(a==='check'){
    if(c[5].every((x,i)=>x===chosen[i])&&n===2&&!draftOut){msg='カットは合っています。仮メモは本当に正しい？ 放課後の手がかりと比べよう。';}
    else if(c[5].every((x,i)=>x===chosen[i])){screen();root.querySelector('.gn-film-projector')?.scrollIntoView({block:'nearest'});return;}
    else msg=chosen.every(x=>c[5].includes(x))?'カットはそろいました。つなぐ順番を見直そう。':'別の場面がまざっています。手がかりと照らし合わせよう。';
-  }else if(a==='next'){if(n===2||seen===3){step='shelf';draw('[data-game="review"]');}else{n++;reset();}return;}
+  }else if(a==='next'){
+   if(n===2||seen===3){step='shelf';draw('[data-game="review"]');}else{n++;reset();}
+   root.querySelector('.gn-title')?.scrollIntoView({block:'start'});return;
+  }
   else if(a==='review'){n=i;chosen=[...cases[i][5]];screen();return;}
   else if(a==='replay'){screen();return;}
   else if(a==='restart'){n=0;seen=0;reset();return;}
   else return;
   draw(f);
+  if(nextAction){
+   const aim=root.querySelector(nextAction);
+   if(nextAction==='.gn-film-brief'){
+    if(aim?.getBoundingClientRect().top<85)aim.scrollIntoView({block:'start'});
+   }else if(aim){aim.scrollIntoView({block:'center'});aim.focus({preventScroll:true});}
+  }
  });
  window.addEventListener('pagehide',stop,{once:true});draw();
 }
