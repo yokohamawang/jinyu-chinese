@@ -19,7 +19,7 @@ const pitch=(zh,key,choices,tip,art)=>({...hear('聞こえたことばのピン�
 const meaning=(prompt,zh,key,choices,tip,art)=>({label:'ことばの意味',prompt,lines:[zh],lineAudio:{[zh]:clip(key)},choices,tip,art});
 const routes={
  4:{hero:'routineWalk',arc:'小音の一週間の通学',intro:'晴れの日と雨の日。小音が学校へ行く方法をたどろう。',
- game:['小音の通学作戦','天気と残り時間を見て、中国語で通学を指示。みんなを間に合わせよう。'],glossTip:'「经常」は動作の前、「〜的时候」はそのときの状況を伝えます。',
+ game:['小音の通学作戦','中国語のカードで小音を進めよう。水たまりや忘れ物を切り抜けて、学校に着こう。'],glossTip:'「经常」は動作の前、「〜的时候」はそのときの状況を伝えます。',
  dialogue:['routine-a','routine-b'],workshop:[['经','jīng'],['常','cháng'],['雨','yǔ'],['路','lù']],
  vocab:[['经常','jīng cháng','よく・しばしば','often'],['走路','zǒu lù','歩く'],['学校','xué xiào','学校'],['下雨','xià yǔ','雨が降る'],['时候','shí hou','とき'],['坐','zuò','（乗り物に）乗る'],['公共汽车','gōng gòng qì chē','バス']],
  scenes:[scene('morning-habit','いつもの通学路','聞き取り・発音・ことば','town',ico.sun,[20,21,22]),scene('rainy-way','雨の日の寄り道','読む・空欄・語順・漢字','library',ico.place,[23,24,25,26]),scene('class-note','通学メモを出す','聞く・読む・ひと言書く','album',ico.pen,[27,28,29])],
