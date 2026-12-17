@@ -3,6 +3,16 @@
 'use strict';
 const art='./games/exam-support/grade4-first/';
 const folder='./assets/audio/course-lessons/';
+// Keep the dialogue relaxed without shifting its pitch. Scene cues follow media time.
+const filmSpeed=0.85;
+function filmAudio(src){
+ const media=new Audio(src);
+ media.preservesPitch=true;
+ if('webkitPreservesPitch' in media)media.webkitPreservesPitch=true;
+ media.defaultPlaybackRate=filmSpeed;
+ media.playbackRate=filmSpeed;
+ return media;
+}
 const chapters=[{"title":"着信","image":"phone-ring-301.820.webp","alt":"小音の家。着信した電話。","visual":"ring","caption":"電話が鳴った。","speaker":"ナレーション","line":"来电话了！","ja":"電話だ！","start":0,"end":2.523,"speechAt":0.96},{"title":"小音が出る","image":"phone-approach-301.820.webp","alt":"小音が電話の音に気づき、受話器を取る。","visual":"enter","caption":"小音が電話に出た。","speaker":"","line":"","ja":"","start":2.523,"end":3.733,"speechAt":3.133},{"title":"料理中","image":"phone-cook-301.802.webp","alt":"お母さんが台所で料理をしている。","visual":"cook","caption":"","speaker":"小音","line":"妈妈正在做饭。","ja":"お母さんは今、料理をしています。","start":3.733,"end":6.163,"speechAt":4.043,"cue":"g4-daily-phone-a-301.802.mp3","leadImage":"phone-door-301.802.webp","switchAt":4.703},{"title":"待ってて","image":"phone-door-301.802.webp","alt":"小音が電話の相手に少し待ってほしいと伝える。","visual":"wait","caption":"","speaker":"小音","line":"你等一下，我去叫她。","ja":"ちょっと待って。呼んでくるね。","start":6.163,"end":9.591,"speechAt":6.303,"cue":"g4-daily-phone-b-301.802.mp3","cutawayAt":7.56},{"title":"ママを呼ぶ","image":"phone-stop-301.820.webp","alt":"お母さんが声に気づいて手を止める。","visual":"stop","caption":"お母さんが手を止めて、こちらを向いた。","speaker":"小音","line":"妈妈！","ja":"お母さん！","start":9.591,"end":11.556,"speechAt":10.231,"leadImage":"phone-cook-301.802.webp","switchAt":10.54},{"title":"受け渡し","image":"phone-handoff-301.820.webp","alt":"小音がスマートフォンをお母さんに渡す。","visual":"handoff","caption":"小音が戻ってきたお母さんに電話を渡した。","speaker":"","line":"","ja":"","start":11.556,"end":12.386,"speechAt":11.966},{"title":"電話に出る","image":"phone-talk-301.802.webp","alt":"お母さんが電話を受け取り、小音がそばにいる。","visual":"answer","caption":"お母さんが電話に出た。","speaker":"お母さん","line":"喂，您好。","ja":"もしもし、こんにちは。","start":12.386,"end":14.746,"speechAt":12.566}];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const zh=s=>'<span class="g4-cn" lang="zh-Hans">'+s.split(/(?<=，)/).map(part=>'<span class="g24-clause">'+(window.KP_GRADE4_PINYIN?.rubyHTML(part)||esc(part))+'</span>').join('')+'</span>';
@@ -18,7 +28,7 @@ function mount(root,beforePlay){
  const film=root?.querySelector('#g4-phone-film');if(!film)return;
  const q=s=>film.querySelector(s),screen=q('.g24-stage'),picture=q('img'),subtitle=q('.g24-subtitle'),cuts=q('.g24-strip');
  const state=q('.g24-status'),cover=q('.g24-cover'),player=q('.g24-player'),meter=q('progress');
- const audio=new Audio(folder+'g4-phone-episode-301.820.mp3');audio.preload='metadata';
+ const audio=filmAudio(folder+'g4-phone-episode-301.820.mp3');audio.preload='metadata';
  let current=-1,preview=false,sceneImage='',raf=0,clipRaf=0,ja=false,stopWords=null,run=0,started=false,finished=false,clip=null;
  const thumbs=chapters.map(({title},i)=>'<button type="button" data-film="shot'+i+'"><b>'+String(i+1).padStart(2,'0')+'</b><span>'+esc(title)+'</span></button>');
  cuts.innerHTML=thumbs.join('');
@@ -94,7 +104,7 @@ function mount(root,beforePlay){
   if(key==='repeat'){
    run++;halt();preview=true;label();beforePlay?.();window.KP_COURSE_NARRATION?.stop();window.KP_AUDIO_SESSION?.preparePlayback?.();
    state.textContent='';
-   const sample=clip=new Audio(folder+'g4-phone-episode-shot-'+(current+1)+'-301.820.mp3');
+   const sample=clip=filmAudio(folder+'g4-phone-episode-shot-'+(current+1)+'-301.820.mp3');
    const tick=()=>{if(sample!==clip||sample.paused||!film.isConnected)return;draw(chapters[current],chapters[current].start+sample.currentTime);clipRaf=requestAnimationFrame(tick);};
    sample.onplaying=()=>{if(sample===clip){label();renderCaption(chapters[current]);cancelAnimationFrame(clipRaf);tick();}};
    sample.onended=()=>{if(sample===clip)stopClip();};
