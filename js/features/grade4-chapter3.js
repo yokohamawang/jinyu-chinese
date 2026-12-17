@@ -999,9 +999,86 @@ const routes={
   }
  }
 };
-for(const r of Object.values(routes)){
+// Exact fixed clips from the published Mandarin recordings; leave dialogue and lesson scores untouched.
+const fixedWords={
+ "8": {
+  "北京": [
+   "vocab-1",
+   "g4-l9-vocab-1-301.825.mp3"
+  ],
+  "没去过": [
+   "vocab-2",
+   "g4-l9-vocab-2-301.825.mp3"
+  ],
+  "但是": [
+   "vocab-3",
+   "g4-l9-vocab-3-301.825.mp3"
+  ],
+  "上海": [
+   "vocab-4",
+   "g4-l9-vocab-4-301.825.mp3"
+  ]
+ },
+ "9": {
+  "作业": [
+   "vocab-1",
+   "g4-l10-vocab-1-301.825.mp3"
+  ],
+  "还没": [
+   "vocab-2",
+   "g4-l10-vocab-2-301.825.mp3"
+  ],
+  "还有": [
+   "vocab-3",
+   "g4-l10-vocab-3-301.825.mp3"
+  ],
+  "两道题": [
+   "vocab-4",
+   "g4-l10-vocab-4-301.825.mp3"
+  ]
+ },
+ "10": {
+  "妹妹": [
+   "vocab-1",
+   "g4-l11-vocab-1-301.825.mp3"
+  ],
+  "喜欢": [
+   "vocab-2",
+   "g4-l11-vocab-2-301.825.mp3"
+  ],
+  "比": [
+   "vocab-3",
+   "g4-l11-vocab-3-301.825.mp3"
+  ],
+  "快": [
+   "vocab-4",
+   "g4-l11-vocab-4-301.825.mp3"
+  ]
+ },
+ "11": {
+  "录音": [
+   "vocab-1",
+   "g4-l12-vocab-1-301.825.mp3"
+  ],
+  "一共": [
+   "vocab-2",
+   "g4-l12-vocab-2-301.825.mp3"
+  ],
+  "分钟": [
+   "vocab-3",
+   "g4-l12-vocab-3-301.825.mp3"
+  ]
+ }
+};
+for(const [i,r] of Object.entries(routes)){
+ const words=fixedWords[i];
+ r.vocab=r.vocab.map(([z,py,ja,original])=>{
+  if(!words[z])return [z,py,ja,original];
+  const [key,file]=words[z];
+  r.clips[key]=file;
+  return [z,py,ja,key];
+ });
  r.clip=id=>r.clips[id];
- delete r.clips.auto;
 }
 window.KP_G4_NEXT_LESSONS=Object.freeze({...window.KP_G4_NEXT_LESSONS,...routes});
 window.KP_G4_STUDY_STORIES=Object.freeze({...window.KP_G4_STUDY_STORIES,...{"8":{"title":"週末の旅を話そう","note":"小音と小林","roles":["小音","小林"],"frames":[{"file":"chapter3-9-301.824.webp","alt":"図書室で、小音と小林が旅の写真を見ながら話している。","cue":"写真を見ながら、旅の経験を聞いてみよう。","wide":true},{"file":"chapter3-9-detail-301.824.webp","alt":"図書室で、小音と小林が旅の写真を見ながら話している。","cue":"小林が、行ったことのある町の話を始める。","wide":true}],"file":"g4-l9-story-301.824.mp3","cut":1.8399999999999999},"9":{"title":"宿題の残りを確かめる","note":"小音と小林","roles":["小音","小林"],"frames":[{"file":"chapter3-10-301.824.webp","alt":"放課後に小音と小林が机で宿題のノートを開く。","cue":"帰る前に、宿題が終わったか確かめよう。","wide":true},{"file":"chapter3-10-detail-301.824.webp","alt":"放課後に小音と小林が机で宿題のノートを開く。","cue":"ノートを見ながら、残りを伝える。","wide":true}],"file":"g4-l10-story-301.824.mp3","cut":2.2},"10":{"title":"二人の泳ぎを見比べる","note":"小音のお話","roles":["小音","小音"],"frames":[{"file":"chapter3-11-301.824.webp","alt":"プールで小音と妹が別々のコースを楽しそうに泳いでいる。","cue":"小音が、妹の好きなことを話す。","wide":true},{"file":"chapter3-11-detail-301.824.webp","alt":"プールで小音と妹が別々のコースを楽しそうに泳いでいる。","cue":"二人の泳ぎを見て、比べる表現を聞こう。","wide":true}],"file":"g4-l11-story-301.824.mp3","cut":2.224},"11":{"title":"録音の回数と時間","note":"小音のお話","roles":["小音","小音"],"frames":[{"file":"chapter3-12-301.824.webp","alt":"小音が机で録音を聞き、回数を小さな珠で数えている。","cue":"同じ録音を、最初から最後まで聞き返す。","wide":true},{"file":"chapter3-12-detail-301.824.webp","alt":"小音が机で録音を聞き、回数を小さな珠で数えている。","cue":"何回聞いたかと、合計何分かを分けて答えよう。","wide":true}],"file":"g4-l12-story-301.824.mp3","cut":2.488}}});
