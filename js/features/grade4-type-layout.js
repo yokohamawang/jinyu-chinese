@@ -1,7 +1,7 @@
 /* Keep punctuation and its neighboring word in one line without touching lookup text. */
 (()=>{
  'use strict';
- const content='.g4-cn,.chinese-line,.gd-clue [lang^="zh"],.g4-study-vocab dt [lang^="zh"]';
+ const content='.g4-cn,.chinese-line,.gd-clue [lang^="zh"],.g4-study-vocab dt [lang^="zh"],.g4-photo-demo-caption [lang^="zh"]';
  const open=new Set(Array.from('（「『《【'));
  const close=new Set(Array.from('。，、？！：；…）」』》】'));
  let queued=false;
