@@ -437,7 +437,7 @@ function nextStudy(){
    phoneExtra.mount(main,stopLessonListen);
    return;
  }
- const game=lesson===5?null:lesson<4?window.KP_G4_NEXT_GAME:window.KP_G4_DAILY_GAME;
+ const game=lesson===5||!route.game?null:lesson<4?window.KP_G4_NEXT_GAME:window.KP_G4_DAILY_GAME;
  if(photoPart==='game'&&game){
    back.href=href+'#g4-next-game-entry';
    show('<section class="g4-card gh-shell"><div id="g4-next-game"></div></section>'+photoLessonNav());

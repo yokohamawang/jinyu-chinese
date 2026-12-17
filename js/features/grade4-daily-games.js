@@ -24,7 +24,7 @@ function mount(root,lesson){
   const s=mealStages[level];
   return '<div class="gd-clue">'+zh(s.text)+(s.audio?textButton('audio','▶ 聞く'):'')+'</div>'+
    '<p>'+s.hint+' 食べ物を押してトレーにのせよう。</p><div class="gd-food">'+s.menu.map(x=>textButton('food:'+x,'<span aria-hidden="true">'+food[x][1]+'</span>'+zh(food[x][0]),filled.includes(x)||done?'disabled':'')).join('')+'</div><div class="gd-tray" aria-label="トレー">'+
-   Array.from({length:s.order.length},(_,i)=>filled[i]?textButton('remove:'+i,food[filled[i]][1]+zh(food[filled[i]][0]),done?'disabled':'aria-label="'+food[filled[i]][0]+'をトレーから外す"'):'<span aria-label="空き">＋</span>').join('')+' </div>'+textButton('serve','出す','class="gd-primary"'+(done||filled.length!==s.order.length?' disabled':''));
+   Array.from({length:s.order.length},(_,i)=>filled[i]?textButton('remove:'+i,food[filled[i]][1]+zh(food[filled[i]][0]),done?'disabled':'aria-label="'+food[filled[i]][0]+'をトレーから外す"'):'<span aria-label="空き">＋</span>').join('')+'</div>';
  }
  function draw(focus){
   root.innerHTML='<div class="gd-head"><div><small>おまけゲーム ・ '+(level+1)+' / 3</small><h2>'+html(route.game[0])+'</h2></div>'+textButton('reset','やり直す')+'</div>'+
@@ -39,14 +39,16 @@ function mount(root,lesson){
   const id=key.dataset.move;if(id==='reset'){reset();return;}if(id==='next'){level++;reset();return;}if(done)return;
   if(id==='audio'){stop();audio=new Audio('./assets/audio/course-lessons/'+route.clip(mealStages[level].audio));audio.play().catch(()=>{status='音声を再生できませんでした。';draw(id);});return;}
   if(id.startsWith('food:')){
-   if(filled.length<mealStages[level].order.length)filled.push(id.slice(5));
-   else status='トレーがいっぱいです。のせた品を押すと戻せます。';
-  }else if(id.startsWith('remove:')){filled.splice(+id.slice(7),1);status='品物を戻しました。';}
-  else if(id==='serve'){
-   const wanted=mealStages[level].order;
-   if(filled.every((x,i)=>x===wanted[i]))win('ぴったりのトレー。いただきます！');
-   else status='もう一度注文を見て、品物と順番を確かめよう。';
-  }
+   const wanted=mealStages[level].order,dish=id.slice(5);
+   const matches=level===2?wanted.includes(dish)&&!filled.includes(dish):dish===wanted[filled.length];
+   if(!matches){
+    status=wanted.includes(dish)?'それは後で。今、先に出すものは？':'その品は今の注文には入っていません。';
+    draw(id);return;
+   }
+   filled.push(dish);
+   if(filled.length===wanted.length){win('ぴったりのトレー。いただきます！');draw(level<2?'next':null);return;}
+   status='トレーにのせました。次に出すものを選ぼう。';
+  }else if(id.startsWith('remove:')){filled.splice(+id.slice(7));status='品物を戻しました。';}
   draw(id);
  });
  draw();
