@@ -45,7 +45,7 @@ const chapterWords=indexParam('words',stages.length);
 const paper=indexParam('mock',grade4MockReadings.length);
 const photoPart=lesson>=0&&(lesson<=1||window.KP_G4_NEXT_LESSONS?.[lesson])?params.get('part'):null;
 const speakingPath='./games/exam-support/grade4-friend-lesson/index.html';
-function openSpeaking(){location.replace(speakingPath+'?mode=speak&lesson='+lesson+'&v=301.813');}
+function openSpeaking(){location.replace(speakingPath+'?mode=speak&lesson='+lesson+'&v=301.835');}
 function speakingLink(){return link('?lesson='+lesson+'&part=speak','まねして話す');}
 const authoredRoute=(i=lesson)=>window.KP_G4_NEXT_LESSONS?.[i];
 const sceneRoute=()=>lesson===1?window.KP_GRADE4_PHOTO_ROUTE:params.get('layout')==='classic'?null:lesson===0?window.KP_GRADE4_FRIEND:authoredRoute();

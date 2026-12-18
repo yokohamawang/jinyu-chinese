@@ -25,7 +25,13 @@ if(course){
 }
 const photoClips=['audio/photo-question-301.786.mp3','audio/photo-reply-301.786.mp3'];
 const authored=window.KP_G4_NEXT_LESSONS?.[courseId];
-const authoredRef=i=>authored?'../../../assets/audio/course-lessons/'+(authored.clip?authored.clip(authored.dialogue[i]):'g4-next-'+authored.dialogue[i]+'-301.798.mp3'):null;
+const assetBase='../../../assets/audio/course-lessons/';
+const authoredAudio=id=>{
+ if(!authored||!id)return null;
+ const file=authored.clip?authored.clip(id):'g4-next-'+id+'-301.798.mp3';
+ return file?assetBase+file:null;
+};
+const authoredRef=i=>authoredAudio(authored?.dialogue[i]);
 const lines=course?[4,6].map((at,i)=>({speaker:i===0?'一文目':'二文目',text:course[at],ja:course[at+1],file:courseId===1?photoClips[i]:authoredRef(i)})):[
  {speaker:'小音',text:'我和小林同班。',ja:'私と小林さんは同じクラスです。',file:'audio/first.mp3'},
  {speaker:'小音',text:'我们每天一起上课。',ja:'私たちは毎日一緒に授業を受けます。',file:'audio/second.mp3'}
@@ -82,10 +88,16 @@ if(course){
  const words=courseId===1?(window.KP_GRADE4_LESSON2_WORDS||[]):
    (window.KP_G4_NEXT_LESSONS?.[courseId]?.vocab||[[course[1],null,course[3]]]);
  const dl=glossary.querySelector('dl');dl.classList.add('speak-words');
- dl.replaceChildren(...words.map(([zh,pinyin,meaning])=>{
+ dl.replaceChildren(...words.map(([zh,pinyin,meaning,clip])=>{
    const term=elem('span','',zh);term.lang='zh-CN';
    if(pinyin)term.dataset.g4Reading=pinyin;
-   const item=elem('div'),dt=elem('dt');dt.append(term);
+   const item=elem('div'),dt=elem('dt'),file=authoredAudio(clip);
+   if(file){
+    const key=elem('button','gloss-key');key.type='button';key.dataset.wordAudio=file;
+    key.setAttribute('aria-label',zh+'の発音を聞く');
+    const play=elem('span','gloss-play','▶');play.setAttribute('aria-hidden','true');
+    term.classList.add('gloss-hanzi');key.append(term,play);dt.append(key);
+   }else dt.append(term);
    item.append(dt,elem('dd','',meaning));return item;
  }));
  glossary.querySelector('button[data-clip]')?.remove();
@@ -105,10 +117,10 @@ glossary.addEventListener('close',()=>{
  if(!reviewing&&advancement?.file&&!advancement.finished)playFeedback(advancement);
  else resumeAdvance();
 });
-for(const key of glossary.querySelectorAll('[data-clip]')){
+for(const key of glossary.querySelectorAll('[data-clip],[data-word-audio]')){
  key.addEventListener('click',()=>{
   if(!glossary.open)return;
-  const file='audio/'+key.dataset.clip+'.mp3';
+  const file=key.dataset.wordAudio||'audio/'+key.dataset.clip+'.mp3';
   stopGlossaryAudio();glossaryStatus.hidden=true;
   const playback=glossaryPlayback;activeGlossaryKey=key;key.classList.add('word-playing');
   if(glossaryAudio.getAttribute('src')!==file)glossaryAudio.setAttribute('src',file);
