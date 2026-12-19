@@ -116,7 +116,7 @@ const routes={
         "audio": "我还没吃早饭。",
         "fixedListen": "g4-l25-first-301.829.mp3",
         "transcript": "我还没吃早饭。",
-        "revealArt": "chapter7-l25-detail"
+        "revealArt": "chapter7-l25"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -378,7 +378,7 @@ const routes={
         "audio": "你怎么去机场？",
         "fixedListen": "g4-l26-first-301.829.mp3",
         "transcript": "你怎么去机场？",
-        "revealArt": "chapter7-l26-detail"
+        "revealArt": "chapter7-l26"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -640,7 +640,7 @@ const routes={
         "audio": "你喝茶还是喝咖啡？",
         "fixedListen": "g4-l27-first-301.829.mp3",
         "transcript": "你喝茶还是喝咖啡？",
-        "revealArt": "chapter7-l27-detail"
+        "revealArt": "chapter7-l27"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -902,7 +902,7 @@ const routes={
         "audio": "你明天方不方便？",
         "fixedListen": "g4-l28-first-301.829.mp3",
         "transcript": "你明天方不方便？",
-        "revealArt": "chapter7-l28-detail"
+        "revealArt": "chapter7-l28"
       },
       "21": {
         "label": "声調・ピンイン",

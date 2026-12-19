@@ -116,7 +116,7 @@ const routes={
         "audio": "因为下雨，所以我没去。",
         "fixedListen": "g4-l45-first-301.834.mp3",
         "transcript": "因为下雨，所以我没去。",
-        "revealArt": "chapter12-l45-detail"
+        "revealArt": "chapter12-l45"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -377,7 +377,7 @@ const routes={
         "audio": "虽然很忙，但是我每天学习。",
         "fixedListen": "g4-l46-first-301.834.mp3",
         "transcript": "虽然很忙，但是我每天学习。",
-        "revealArt": "chapter12-l46-detail"
+        "revealArt": "chapter12-l46"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -638,7 +638,7 @@ const routes={
         "audio": "只要有时间，我就去。",
         "fixedListen": "g4-l47-first-301.834.mp3",
         "transcript": "只要有时间，我就去。",
-        "revealArt": "chapter12-l47-detail"
+        "revealArt": "chapter12-l47"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -899,7 +899,7 @@ const routes={
         "audio": "她一边听音乐，一边做饭。",
         "fixedListen": "g4-l48-first-301.834.mp3",
         "transcript": "她一边听音乐，一边做饭。",
-        "revealArt": "chapter12-l48-detail"
+        "revealArt": "chapter12-l48"
       },
       "21": {
         "label": "声調・ピンイン",

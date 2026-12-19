@@ -116,7 +116,7 @@ const routes={
         "audio": "那个年轻的老师是我哥哥。",
         "fixedListen": "g4-l33-first-301.831.mp3",
         "transcript": "那个年轻的老师是我哥哥。",
-        "revealArt": "chapter9-l33-detail"
+        "revealArt": "chapter9-l33"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -378,7 +378,7 @@ const routes={
         "audio": "她认真地听老师讲课。",
         "fixedListen": "g4-l34-first-301.831.mp3",
         "transcript": "她认真地听老师讲课。",
-        "revealArt": "chapter9-l34-detail"
+        "revealArt": "chapter9-l34"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -640,7 +640,7 @@ const routes={
         "audio": "他说得很清楚。",
         "fixedListen": "g4-l35-first-301.831.mp3",
         "transcript": "他说得很清楚。",
-        "revealArt": "chapter9-l35-detail"
+        "revealArt": "chapter9-l35"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -901,7 +901,7 @@ const routes={
         "audio": "我听懂了这个故事。",
         "fixedListen": "g4-l36-first-301.831.mp3",
         "transcript": "我听懂了这个故事。",
-        "revealArt": "chapter9-l36-detail"
+        "revealArt": "chapter9-l36"
       },
       "21": {
         "label": "声調・ピンイン",

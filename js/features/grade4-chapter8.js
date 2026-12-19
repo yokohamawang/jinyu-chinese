@@ -116,7 +116,7 @@ const routes={
         "audio": "我完成了今天的工作。",
         "fixedListen": "g4-l29-first-301.830.mp3",
         "transcript": "我完成了今天的工作。",
-        "revealArt": "chapter8-l29-detail"
+        "revealArt": "chapter8-l29"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -378,7 +378,7 @@ const routes={
         "audio": "门开着。",
         "fixedListen": "g4-l30-first-301.830.mp3",
         "transcript": "门开着。",
-        "revealArt": "chapter8-l30-detail"
+        "revealArt": "chapter8-l30"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -639,7 +639,7 @@ const routes={
         "audio": "我尝过这种菜。",
         "fixedListen": "g4-l31-first-301.830.mp3",
         "transcript": "我尝过这种菜。",
-        "revealArt": "chapter8-l31-detail"
+        "revealArt": "chapter8-l31"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -900,7 +900,7 @@ const routes={
         "audio": "火车快要到了。",
         "fixedListen": "g4-l32-first-301.830.mp3",
         "transcript": "火车快要到了。",
-        "revealArt": "chapter8-l32-detail"
+        "revealArt": "chapter8-l32"
       },
       "21": {
         "label": "声調・ピンイン",

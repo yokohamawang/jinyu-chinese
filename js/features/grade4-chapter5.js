@@ -116,7 +116,7 @@ const routes={
         "audio": "我的钥匙在哪儿？",
         "fixedListen": "g4-l17-first-301.827.mp3",
         "transcript": "我的钥匙在哪儿？",
-        "revealArt": "chapter5-l17-detail"
+        "revealArt": "chapter5-l17"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -378,7 +378,7 @@ const routes={
         "audio": "车站离学校远吗？",
         "fixedListen": "g4-l18-first-301.827.mp3",
         "transcript": "车站离学校远吗？",
-        "revealArt": "chapter5-l18-detail"
+        "revealArt": "chapter5-l18"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -641,7 +641,7 @@ const routes={
         "audio": "先坐地铁到公园站。",
         "fixedListen": "g4-l19-first-301.827.mp3",
         "transcript": "先坐地铁到公园站。",
-        "revealArt": "chapter5-l19-detail"
+        "revealArt": "chapter5-l19"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -903,7 +903,7 @@ const routes={
         "audio": "上车以前，我买了一瓶水。",
         "fixedListen": "g4-l20-first-301.827.mp3",
         "transcript": "上车以前，我买了一瓶水。",
-        "revealArt": "chapter5-l20-detail"
+        "revealArt": "chapter5-l20"
       },
       "21": {
         "label": "声調・ピンイン",

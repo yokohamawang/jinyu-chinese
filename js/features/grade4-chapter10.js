@@ -116,7 +116,7 @@ const routes={
         "audio": "请进来坐吧。",
         "fixedListen": "g4-l37-first-301.832.mp3",
         "transcript": "请进来坐吧。",
-        "revealArt": "chapter10-l37-detail"
+        "revealArt": "chapter10-l37"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -377,7 +377,7 @@ const routes={
         "audio": "我看得见黑板。",
         "fixedListen": "g4-l38-first-301.832.mp3",
         "transcript": "我看得见黑板。",
-        "revealArt": "chapter10-l38-detail"
+        "revealArt": "chapter10-l38"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -638,7 +638,7 @@ const routes={
         "audio": "哥哥比我高。",
         "fixedListen": "g4-l39-first-301.832.mp3",
         "transcript": "哥哥比我高。",
-        "revealArt": "chapter10-l39-detail"
+        "revealArt": "chapter10-l39"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -900,7 +900,7 @@ const routes={
         "audio": "我的书包和你的一样大。",
         "fixedListen": "g4-l40-first-301.832.mp3",
         "transcript": "我的书包和你的一样大。",
-        "revealArt": "chapter10-l40-detail"
+        "revealArt": "chapter10-l40"
       },
       "21": {
         "label": "声調・ピンイン",

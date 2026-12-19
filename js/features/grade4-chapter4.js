@@ -116,7 +116,7 @@ const routes={
         "audio": "我想买一双鞋。",
         "fixedListen": "g4-l13-first-301.826.mp3",
         "transcript": "我想买一双鞋。",
-        "revealArt": "chapter4-l13-detail"
+        "revealArt": "chapter4-l13"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -378,7 +378,7 @@ const routes={
         "audio": "蓝衬衫八十块，白衬衫六十块。",
         "fixedListen": "g4-l14-first-301.826.mp3",
         "transcript": "蓝衬衫八十块，白衬衫六十块。",
-        "revealArt": "chapter4-l14-detail"
+        "revealArt": "chapter4-l14"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -641,7 +641,7 @@ const routes={
         "audio": "这件和那件一样贵。",
         "fixedListen": "g4-l15-first-301.826.mp3",
         "transcript": "这件和那件一样贵。",
-        "revealArt": "chapter4-l15-detail"
+        "revealArt": "chapter4-l15"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -903,7 +903,7 @@ const routes={
         "audio": "请给我一碗面。",
         "fixedListen": "g4-l16-first-301.826.mp3",
         "transcript": "请给我一碗面。",
-        "revealArt": "chapter4-l16-detail"
+        "revealArt": "chapter4-l16"
       },
       "21": {
         "label": "声調・ピンイン",

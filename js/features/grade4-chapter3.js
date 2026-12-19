@@ -118,8 +118,7 @@ const routes={
     "audio": "你去过北京吗？",
     "fixedListen": "g4-l9-first-301.824.mp3",
     "label": "聞き取り",
-    "art": "chapter3-l9",
-    "revealArt": "chapter3-l9-detail",
+    "revealArt": "chapter3-l9",
     "transcript": "你去过北京吗？"
    },
    "21": {
@@ -367,8 +366,7 @@ const routes={
     "audio": "你的作业写完了吗？",
     "fixedListen": "g4-l10-first-301.824.mp3",
     "label": "聞き取り",
-    "art": "chapter3-l10",
-    "revealArt": "chapter3-l10-detail",
+    "revealArt": "chapter3-l10",
     "transcript": "你的作业写完了吗？"
    },
    "21": {
@@ -617,7 +615,7 @@ const routes={
     "audio": "妹妹喜欢游泳。",
     "fixedListen": "g4-l11-first-301.824.mp3",
     "label": "聞き取り",
-    "revealArt": "chapter3-l11-detail",
+    "revealArt": "chapter3-l11",
     "transcript": "妹妹喜欢游泳。"
    },
    "21": {
@@ -861,8 +859,7 @@ const routes={
     "audio": "这段录音我听了三遍。",
     "fixedListen": "g4-l12-first-301.824.mp3",
     "label": "聞き取り",
-    "art": "chapter3-l12",
-    "revealArt": "chapter3-l12-detail",
+    "revealArt": "chapter3-l12",
     "transcript": "这段录音我听了三遍。"
    },
    "21": {

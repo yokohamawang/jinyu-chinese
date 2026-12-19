@@ -116,7 +116,7 @@ const routes={
         "audio": "我今天有点儿不舒服。",
         "fixedListen": "g4-l21-first-301.828.mp3",
         "transcript": "我今天有点儿不舒服。",
-        "revealArt": "chapter6-l21-detail"
+        "revealArt": "chapter6-l21"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -378,7 +378,7 @@ const routes={
         "audio": "我会骑自行车。",
         "fixedListen": "g4-l22-first-301.828.mp3",
         "transcript": "我会骑自行车。",
-        "revealArt": "chapter6-l22-detail"
+        "revealArt": "chapter6-l22"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -640,7 +640,7 @@ const routes={
         "audio": "小王向我借了一本词典。",
         "fixedListen": "g4-l23-first-301.828.mp3",
         "transcript": "小王向我借了一本词典。",
-        "revealArt": "chapter6-l23-detail"
+        "revealArt": "chapter6-l23"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -902,7 +902,7 @@ const routes={
         "audio": "如果明天下雨，我们就在家看电影。",
         "fixedListen": "g4-l24-first-301.828.mp3",
         "transcript": "如果明天下雨，我们就在家看电影。",
-        "revealArt": "chapter6-l24-detail"
+        "revealArt": "chapter6-l24"
       },
       "21": {
         "label": "声調・ピンイン",

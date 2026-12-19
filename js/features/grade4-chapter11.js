@@ -116,7 +116,7 @@ const routes={
         "audio": "天气越来越冷了。",
         "fixedListen": "g4-l41-first-301.833.mp3",
         "transcript": "天气越来越冷了。",
-        "revealArt": "chapter11-l41-detail"
+        "revealArt": "chapter11-l41"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -377,7 +377,7 @@ const routes={
         "audio": "请把桌子整理干净。",
         "fixedListen": "g4-l42-first-301.833.mp3",
         "transcript": "请把桌子整理干净。",
-        "revealArt": "chapter11-l42-detail"
+        "revealArt": "chapter11-l42"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -639,7 +639,7 @@ const routes={
         "audio": "我的伞被别人拿走了。",
         "fixedListen": "g4-l43-first-301.833.mp3",
         "transcript": "我的伞被别人拿走了。",
-        "revealArt": "chapter11-l43-detail"
+        "revealArt": "chapter11-l43"
       },
       "21": {
         "label": "声調・ピンイン",
@@ -900,7 +900,7 @@ const routes={
         "audio": "老师让我们读课文。",
         "fixedListen": "g4-l44-first-301.833.mp3",
         "transcript": "老师让我们读课文。",
-        "revealArt": "chapter11-l44-detail"
+        "revealArt": "chapter11-l44"
       },
       "21": {
         "label": "声調・ピンイン",
