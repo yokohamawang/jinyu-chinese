@@ -437,9 +437,9 @@ function nextStudy(){
    phoneExtra.mount(main,stopLessonListen);
    return;
  }
- const chapter3=window.KP_G4_CH3_GAMES;
- const gameInfo=chapter3?.title[lesson]||route.game;
- const game=chapter3?.title[lesson]?chapter3:lesson===5||!route.game?null:lesson<4?window.KP_G4_NEXT_GAME:window.KP_G4_DAILY_GAME;
+ const storyGame=[window.KP_G4_CH3_GAMES,window.KP_G4_CH4_GAMES].find(pack=>pack?.title[lesson]);
+ const gameInfo=storyGame?.title[lesson]||route.game;
+ const game=storyGame??(lesson===5||!route.game?null:lesson<4?window.KP_G4_NEXT_GAME:window.KP_G4_DAILY_GAME);
  if(photoPart==='game'&&game){
    back.href=href+'#g4-next-game-entry';
    show('<section class="g4-card gh-shell"><div id="g4-next-game"></div></section>'+photoLessonNav());
