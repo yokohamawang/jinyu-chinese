@@ -55,19 +55,60 @@
    return ()=>{active=false;stopSpeech?.();stopMedia?.();};
  }
  const answerKey=q=>q.type==='pinyin'?q.item.pinyin:q.type==='stroke'?String(q.stroke+1):q.item.char;
- const normalize=value=>{
-   // Accept both tone marks (nǐ) and numbered Hanyu pinyin (ni3).
-   const raw=String(value||'').trim().normalize('NFC').toLowerCase().replace(/\s+/g,'');
-   return raw.replace(/([a-züv]+)([1-5])/g,(_,word,tone)=>{
-     word=word.replace(/v/g,'ü');const n=Number(tone);if(n===5)return word;
-     const chars=[...word];let at=chars.indexOf('a');if(at<0)at=chars.indexOf('e');
-     if(at<0&&word.includes('ou'))at=chars.indexOf('o');
-     if(at<0){for(let i=chars.length-1;i>=0;i--)if('aeiouü'.includes(chars[i])){at=i;break}}
-     if(at<0)return word;
-     const vowels={a:'āáǎà',e:'ēéěè',i:'īíǐì',o:'ōóǒò',u:'ūúǔù','ü':'ǖǘǚǜ'};
-     chars[at]=vowels[chars[at]][n-1];return chars.join('');
+ const toneMarks={a:'āáǎà',e:'ēéěè',i:'īíǐì',o:'ōóǒò',u:'ūúǔù','ü':'ǖǘǚǜ'};
+ const cleanPinyin=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/\s+/g,'').replace(/u:|v/g,'ü');
+ const barePinyin=value=>value.normalize('NFD').replace(/[\u0300\u0301\u0304\u030c]/g,'').normalize('NFC');
+ function withTone(word,n){
+   if(n===0||n===5)return word;
+   let at=word.indexOf('a');
+   if(at<0)at=word.indexOf('e');
+   if(at<0&&word.includes('ou'))at=word.indexOf('o');
+   if(at<0)for(let i=word.length-1;i>=0;i--)if(toneMarks[word[i]]){at=i;break}
+   return at<0?word:word.slice(0,at)+toneMarks[word[at]][n-1]+word.slice(at+1);
+ }
+ const normalize=value=>cleanPinyin(value).replace(/([a-zü]+)([0-5])/g,(_,word,tone)=>withTone(word,Number(tone)));
+ function pinyinAnswer(q){
+   const form=add('form','kp837-pinyin');
+   const input=add('input','kp353-pinyin-input',undefined,form);
+   input.type='text';input.autocapitalize='off';input.autocomplete='off';input.spellcheck=false;
+   input.inputMode='text';input.enterKeyHint='done';input.maxLength=24;
+   input.placeholder='例：ma';input.setAttribute('aria-label','ピンインのつづり');
+   const group=add('div','kp837-tones',undefined,form);group.setAttribute('role','group');group.setAttribute('aria-label','声調を選ぶ');
+   const texts=['1声','2声','3声','4声','軽声'];
+   let selected=-1, answer='';
+   const tones=texts.map((label,i)=>{
+     const btn=add('button','kp837-tone',undefined,group);btn.type='button';
+     add('span','kp837-tone-label',label,btn);
+     add('span','kp837-tone-value','',btn).lang='zh-Latn-pinyin';
+     btn.onclick=()=>{selected=i;input.blur();sync()};
+     return btn;
    });
- };
+   const check=add('button','kp351-action primary','答え合わせ',form);check.type='submit';
+   function sync(){
+     const typed=cleanPinyin(input.value), normalized=normalize(typed), base=barePinyin(normalized);
+     const valid=/^[a-zü]+$/.test(base)&&/[aeiouü]/.test(base)&&!/[0-9]/.test(normalized);
+     const forms=valid?texts.map((_,i)=>withTone(base,i+1)):[];
+     const direct=valid&&(typed!==barePinyin(typed)||/[0-5]$/.test(typed))?forms.indexOf(normalized):-1;
+     const tone=selected>=0?selected:direct;
+     answer=tone>=0?forms[tone]||'':'';
+     tones.forEach((btn,i)=>{
+       btn.disabled=!valid;
+       btn.setAttribute('aria-pressed',String(valid&&tone===i));
+       btn.lastElementChild.textContent=forms[i]||'';
+       btn.setAttribute("aria-label", forms[i]?texts[i]+" "+forms[i]:texts[i]);
+     });
+     check.disabled=!answer;
+   }
+   input.addEventListener('input',()=>{selected=-1;sync()});
+   input.addEventListener('compositionend',()=>{selected=-1;sync()});
+   form.onsubmit=event=>{
+     event.preventDefault();
+     if(!answer||locked)return;
+     input.disabled=true;tones.forEach(btn=>{btn.disabled=true});check.disabled=true;
+     resolve(q,answer,answer===normalize(q.item.pinyin));
+   };
+   sync();
+ }
  const allRows=()=>entries.map(e=>e.char);
  const play=char=>{try{if(typeof playHanziSystemVoice==='function')playHanziSystemVoice(char);else if(typeof playHanziRecognitionCharacter==='function')playHanziRecognitionCharacter(char)}catch(_){}};
  function exitTest(){
@@ -160,7 +201,7 @@
    if(locked)return;locked=true;
    if(correct){score++;corrects.push({char:q.item.char,type:q.type})}
    else errors.push({char:q.item.char,type:q.type,wrong:String(value),correct:answerKey(q),stroke:q.stroke});
-   const message=correct?'○ 正解！ よくできました。':q.type==='writing'
+   const message=correct?(q.type==='pinyin'?'○ 正解！ '+answerKey(q):'○ 正解！ よくできました。'):q.type==='writing'
      ?('× '+String(value)+'。その筆画の始点・方向を確認して、もう一度練習しよう。')
      :('× 「'+q.item.char+'」は「'+q.item.pinyin+'」。正解：'+answerKey(q));
    showAnswerFeedback(q,value,correct,message);
@@ -249,10 +290,8 @@
      }
    }else if(q.type==='pinyin'){
      add('strong','',q.item.char,display);
-     const input=add('input','kp353-pinyin-input');input.type='text';input.autocapitalize='off';input.autocomplete='off';input.spellcheck=false;
-     input.placeholder='例：ma3 または mǎ';input.setAttribute('aria-label','ピンインを入力');
-     add('p','kp351-description','声調は数字でも入力できます。例：ma3');
-     button('答え合わせ',()=>{if(!input.value.trim())return;input.disabled=true;resolve(q,input.value,normalize(input.value)===normalize(q.item.pinyin))},'primary');
+     add('p','kp351-description','ピンインを入力して、声調を選ぼう。');
+     pinyinAnswer(q);
    }else if(q.type==='stroke'){
      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 1024 1024');svg.setAttribute('class','kp353-stroke-quiz');
      // Match the learning-page SVG coordinate system. Source stroke paths use Y-up coordinates.
