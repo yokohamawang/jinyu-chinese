@@ -1,0 +1,61 @@
+/* Grade 4 bonus cards, scoped so lesson, quiz and workshop styles do not change. */
+.gc3{--gc-ink:#204b41;--gc-line:#b9d0c2;--gc-soft:#eff6ee;--gc-shadow:#bad1c3;--gc-accent:#23624f;display:grid;gap:12px;min-width:0;color:var(--gc-ink)}
+.gc3 h2,.gc3 h3,.gc3 p,.gc3 figure{margin:0}
+.gc3 h2{font-size:clamp(20px,5.25vw,29px);line-height:1.25;letter-spacing:.015em}
+.gc3-head,.gc3-clue-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.gc3-head small{font-size:14px;font-weight:750;color:#526d61}
+.gc3-scene{position:relative;border-radius:17px;overflow:hidden;background:#ecede1;border:1px solid #d4dec9}
+.gc3-scene img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center 35%}
+.gc3-scene figcaption{position:absolute;bottom:9px;left:9px;padding:4px 9px;border-radius:20px;color:white;background:#204b41e8;font-size:12px}
+.gc3-script{display:grid;gap:8px;padding:10px 12px;border-radius:16px;background:#fffdf7;border:1px solid #dddccd}
+.gc3-script>div+div{border-top:1px solid #e6eadf;padding-top:6px}
+.gc3-zh{display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:.22em;row-gap:.12em;font-weight:750;font-size:clamp(17px,4.5vw,23px);line-height:1.55;color:var(--gc-ink)}
+.gc3-word{display:inline-flex;flex-wrap:nowrap;white-space:nowrap}
+.gc3-directions,.gc3-note,.gc3-success p{font-size:15px;line-height:1.55}
+.gc3-note:empty{margin:0;display:none}
+.gc3-note:not(:empty){background:#fff0cf;border-radius:12px;padding:9px 11px}
+.gc3-actions{display:grid;gap:9px}
+.gc3-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+.gc3-btn{appearance:none;display:inline-flex;justify-content:center;align-items:center;min-width:0;min-height:45px;border:1px solid var(--gc-line);border-radius:13px;padding:6px 10px;background:var(--gc-soft);color:var(--gc-ink);font:inherit;font-size:14px;font-weight:750;line-height:1.25;box-shadow:0 3px 0 var(--gc-shadow);cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}
+.gc3-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--gc-shadow)}
+.gc3-btn:focus-visible,.gc3-success:focus-visible{outline:2px solid var(--gc-accent);outline-offset:2px}
+.gc3-btn[aria-pressed=true]{background:#d4ebdb;border-color:#40856e;box-shadow:0 3px 0 #9abbab}
+.gc3-btn:disabled{opacity:.55;cursor:default}
+.gc3-btn.gc3-primary{background:var(--gc-accent);border-color:var(--gc-accent);color:#fff;font-size:15px}
+.gc3-btn.gc3-reset{flex:none;min-height:44px;font-size:13px}
+.gc3-btn.gc3-listen{background:#e1efee;flex:none}
+.gc3-card,.gc3-slot{flex-direction:column;gap:4px}
+.gc3-card{padding:4px 4px 5px}
+.gc3-city-pic{display:block;width:100%;background:#fff0c9;border-radius:8px;overflow:hidden}
+.gc3-city-sh{background:#cfedf2}
+.gc3-city-pic svg{width:100%;display:block;max-height:72px}
+.gc3-slot{min-height:65px;border-style:dashed;background:#fbf7e6}
+.gc3-slot strong{font-size:clamp(11px,3.35vw,14px)}
+.gc3-paper,.gc3-tape,.gc3-pool{display:grid;gap:9px;padding:10px;border:1px solid #d8d6c7;background:#faf4df;border-radius:16px}
+.gc3-paper output,.gc3-tape output{display:block;font-size:18px;font-weight:850;font-variant-numeric:tabular-nums}
+.gc3-flag-track{display:flex;gap:6px;min-height:20px;background:repeating-linear-gradient(transparent 0 9px,#dbceb2 9px 10px);padding:4px 0}
+.gc3-flag-track i{display:block;width:24px;height:23px;border-radius:3px;background:#efbc68;box-shadow:0 2px 0 #c68c4c}
+.gc3-pool{background:#edf7f8;border-color:#c4d9d8}
+.gc3-lane>div{display:grid;grid-template-columns:minmax(83px,1fr) minmax(0,2fr);align-items:center;gap:6px}
+.gc3-lane-pick{font-size:12px;padding:3px 5px}
+.gc3-track{position:relative;display:block;min-height:35px;border:1px solid #9bbbc6;border-radius:6px;background:linear-gradient(0deg,#b7dce5,#dff5fa)}
+.gc3-track:after{content:'⚑';position:absolute;right:1px;top:4px;opacity:.7}
+.gc3-swimmer{position:absolute;left:3%;top:5px;font-size:20px;z-index:1}
+.gc3-swimmer.gc3-finish{left:53%}
+.gc3-swimmer.gc3-fast.gc3-finish{left:73%}
+.gc3-racing{animation:gc3-stroke 1.8s ease-out both}
+.gc3-racing.gc3-fast{animation-duration:1.3s}
+@keyframes gc3-stroke{to{left:75%}}
+.gc3-tape{background:#eae9f2;border-color:#d1cfe1}
+.gc3-tape strong{font-size:12px}
+.gc3-meter{height:7px;background:#d3d1e1;border-radius:30px;overflow:hidden}
+.gc3-meter span{display:block;height:100%;width:0;background:#6d9085}
+.gc3-tracking .gc3-meter span{animation:gc3-progress .42s linear both}
+@keyframes gc3-progress{to{width:100%}}
+.gc3-reels{display:flex;min-height:22px;gap:4px}
+.gc3-reels i{display:grid;place-items:center;width:29px;height:24px;background:#cddccc;border-radius:6px;font-style:normal;font-size:12px;font-weight:800}
+.gc3-reels i.partial{background:#edcea2}
+.gc3-success{display:grid;gap:8px;padding:12px;border-radius:14px;background:#e5f4dc}
+.gc3-success h3{font-size:19px}
+.gc3-celebrate figcaption{background:#28695a}
+@media(prefers-reduced-motion:reduce){.gc3 .gc3-racing,.gc3 .gc3-meter span{animation:none}}

@@ -310,12 +310,12 @@ function currentPhotoScene(k){
  const parts=k.split(':');if(parts.length!==3||Number(parts[1])!==lesson)return null;
  return route.scenes.find(s=>s.types.includes(Number(parts[2])))||null;
 }
-function sceneHeader(scene,label){
+function sceneHeader(scene,label,title){
  const route=sceneRoute();
  const step=route.scenes.indexOf(scene);
  const stops=route.scenes.map((_,i)=>'<span class="'+(i===step?'is-here':i<step?'is-past':'')+'"></span>').join('');
  return '<div class="g4-scene-meter" data-tone="'+scene.tone+'">'+sceneIcon(scene)+
-  '<div><small>場面 '+(step+1)+' / '+route.scenes.length+'</small><strong>'+escape(scene.name)+'</strong></div>'+
+  '<div><small>場面 '+(step+1)+' / '+route.scenes.length+'</small><strong>'+escape(title||scene.name)+'</strong></div>'+
   '<div class="g4-scene-meter-stops" aria-hidden="true">'+stops+'</div></div>'+
   '<small class="g4-scene-qno">'+escape(label)+' · '+(position+1)+' / '+queue.length+'</small>';
 }
@@ -437,11 +437,13 @@ function nextStudy(){
    phoneExtra.mount(main,stopLessonListen);
    return;
  }
- const game=lesson===5||!route.game?null:lesson<4?window.KP_G4_NEXT_GAME:window.KP_G4_DAILY_GAME;
+ const chapter3=window.KP_G4_CH3_GAMES;
+ const gameInfo=chapter3?.title[lesson]||route.game;
+ const game=chapter3?.title[lesson]?chapter3:lesson===5||!route.game?null:lesson<4?window.KP_G4_NEXT_GAME:window.KP_G4_DAILY_GAME;
  if(photoPart==='game'&&game){
    back.href=href+'#g4-next-game-entry';
    show('<section class="g4-card gh-shell"><div id="g4-next-game"></div></section>'+photoLessonNav());
-   game.mount(main.querySelector('#g4-next-game'),lesson);return;
+   game.mount(main.querySelector('#g4-next-game'),lesson,route);return;
  }
  if(route.scenes.some(scene=>scene.id===photoPart)){
    sceneSession=true;back.href=href;
@@ -456,8 +458,8 @@ function nextStudy(){
   row('speak','🎙','まねして話す','お手本を聞いて録音し、聞き比べる')+
   row('hanzi','✍','漢字工房',chars)+'</ol></section>'+
   '<section class="g4-card g4-part-menu"><h2>'+escape(route.arc)+'</h2><p>'+escape(route.intro)+'</p><ol>'+
-  route.scenes.map(scene=>'<li data-tone="'+scene.tone+'"><a href="'+linkTo(scene.id)+'">'+sceneIcon(scene)+'<span><strong>'+escape(scene.name)+'</strong><small>'+escape(scene.cue)+' · '+scene.types.length+'問'+(records[scene.id]?' <span class="g4-part-done">✓ 済</span>':'')+'</small></span></a></li>').join('')+'</ol></section>'+
-  (phoneExtra?'<section class="g4-card g4-next-promo" id="g4-next-game-entry">'+photoArt(route.hero)+'<div><small>おまけ</small><h2>電話が鳴ったら</h2><p>小音とお母さんの会話を、短編で見よう。</p>'+link(linkTo('game'),'短編を見る　›')+'</div></section>':game?'<section class="g4-card g4-next-promo" id="g4-next-game-entry">'+photoArt(route.hero)+'<div><small>おまけゲーム</small><h2>'+escape(route.game[0])+'</h2><p>'+escape(route.game[1])+'</p>'+link(linkTo('game'),'遊ぶ　›')+'</div></section>':''));
+  route.scenes.map(scene=>'<li data-tone="'+scene.tone+'"><a href="'+linkTo(scene.id)+'">'+sceneIcon(scene)+'<span><strong>'+escape(window.KP_G4_LISTENING_SCENES?.[lesson+1]?.[scene.types[0]]?.title||scene.name)+'</strong><small>'+escape(scene.cue)+' · '+scene.types.length+'問'+(records[scene.id]?' <span class="g4-part-done">✓ 済</span>':'')+'</small></span></a></li>').join('')+'</ol></section>'+
+  (phoneExtra?'<section class="g4-card g4-next-promo" id="g4-next-game-entry">'+photoArt(route.hero)+'<div><small>おまけ</small><h2>電話が鳴ったら</h2><p>小音とお母さんの会話を、短編で見よう。</p>'+link(linkTo('game'),'短編を見る　›')+'</div></section>':game?'<section class="g4-card g4-next-promo" id="g4-next-game-entry">'+photoArt(route.hero)+'<div><small>おまけゲーム</small><h2>'+escape(gameInfo[0])+'</h2><p>'+escape(gameInfo[1])+'</p>'+link(linkTo('game'),'遊ぶ　›')+'</div></section>':''));
  if(location.hash==='#g4-next-game-entry')requestAnimationFrame(()=>document.querySelector('#g4-next-game-entry')?.scrollIntoView({block:'nearest'}));
 }
 const lessonWords=(words,tip,fixedSource)=>window.KP_GRADE4_STUDY_VOCAB.render(words,tip,fixedSource,lesson+1);
@@ -754,7 +756,9 @@ function question(){
  clearTimeout(finishTimer);finishing=false;
  const k=queue[position],q=exercise(k);answered=false;
  const scene=currentPhotoScene(k);
- const prefix=label=>scene?sceneHeader(scene,label):'<small>'+escape(label)+' · '+(position+1)+' / '+queue.length+(baseTotal&&!reviewing&&position>=baseTotal?' · おさらい':'')+'</small>';
+ const setup=scene&&q.label==='聞き取り'?window.KP_G4_LISTENING_SCENES?.[lesson+1]?.[Number(k.split(':')[2])]:null;
+ const sceneHint=setup?.caption?'<p class="g4-scene-hint">'+escape(setup.caption)+'</p>':'';
+ const prefix=label=>scene?sceneHeader(scene,label,setup?.title):'<small>'+escape(label)+' · '+(position+1)+' / '+queue.length+(baseTotal&&!reviewing&&position>=baseTotal?' · おさらい':'')+'</small>';
  const questionCard=body=>scene?'<section class="g4-card g4-scene-question">'+body+'</section>':card(body);
  if(q.words){
    show(questionCard(prefix(q.label||'一文を組み立てる')+'<h2>'+escape(q.prompt)+'</h2>'+photoArt(q.art)+'<p>ことばをドラッグ、または順番にタップ</p><div id="g4slots"></div><hr><div id="g4bank"></div>'+button('答え合わせ','order',true)+'<div id="feedback" aria-live="polite"></div>'));
@@ -773,7 +777,7 @@ function question(){
    return button(q.audioChoices?'選択肢 '+(j+1):v,'pick'+j);
  };
  const input=q.word?'<div id="g4write"></div>':currentOptions.length?'<div class="choices'+(q.compactPinyin?' g4-py-choices':q.mapChoices?' g4-scene-map-choices':'')+'">'+currentOptions.map(option).join('')+'</div>':'<textarea aria-label="中国語の答え" lang="zh" id="response"></textarea>'+button(q.model?'解答例と見比べる':'答え合わせ','check',true);
- show(questionCard(prefix(q.label||types[Number(queue[position].split(':')[2])])+'<h2>'+escape(q.prompt)+'</h2>'+photoArt(q.art)+(noHint?'<div data-g4-py-muted>'+(q.body||'')+'</div>':q.body||'')+(q.fixedListen?'<button type="button" data-act="listen" class="g4-fixed-listen" data-listen-state="idle">▶ 聞く</button><p class="g4-fixed-listen-status" role="status"></p>':q.audio?button('▶ 聞く','listen'):'')+(q.readAloud?button('▶ 本文を聞く','read-passage')+'<p class="g4-read-status" role="status"></p>':'')+((noHint&&q.label?.includes('声調'))?'<div data-g4-py-muted>'+input+'</div>':input)+'<div id="feedback" aria-live="polite"></div>'));
+ show(questionCard(prefix(q.label||types[Number(queue[position].split(':')[2])])+'<h2>'+escape(q.prompt)+'</h2>'+photoArt(q.art)+sceneHint+(noHint?'<div data-g4-py-muted>'+(q.body||'')+'</div>':q.body||'')+(q.fixedListen?'<button type="button" data-act="listen" class="g4-fixed-listen" data-listen-state="idle">▶ 聞く</button><p class="g4-fixed-listen-status" role="status"></p>':q.audio?button('▶ 聞く','listen'):'')+(q.readAloud?button('▶ 本文を聞く','read-passage')+'<p class="g4-read-status" role="status"></p>':'')+((noHint&&q.label?.includes('声調'))?'<div data-g4-py-muted>'+input+'</div>':input)+'<div id="feedback" aria-live="polite"></div>'));
  lessonReadingControls(main,q.lineAudio);
  if(q.handwrite)window.KP_GRADE4_INK?.mount(main.querySelector('#response'));
  if(q.word)window.KP_HANDWRITE(main.querySelector('#g4write'),q.word,ok=>grade(ok));
