@@ -1,0 +1,9 @@
+.cg6 .cg6-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+.cg6 .cg6-line .gc3-btn{padding-inline:7px;font-size:12px}
+.cg6-trail{display:flex;flex-wrap:wrap;gap:6px}
+.cg6-trail span,.cg6-bike,.cg6-weather{background:#f8f4e5;padding:8px;border-radius:10px;border:1px solid #d4c9ab;font-size:13px}
+.cg6-trail .cg6-current{background:#cde7d5;border-color:#62997b;font-weight:750}
+.cg6-person{display:flex;flex-direction:column;gap:5px;min-height:74px}
+.cg6-book{font-size:13px}
+.cg6-weather span{font-size:24px;vertical-align:middle;margin-right:6px}
+@media(max-width:345px){.cg6 .gc3-script{padding-inline:8px}.cg6 .gc3-zh{font-size:16px}}
