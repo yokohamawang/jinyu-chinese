@@ -1,0 +1,11 @@
+/* Scoped Chapter 5 game components; the main palette and controls are shared. */
+.cg5 .cg5-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+.cg5 .cg5-line .gc3-btn{padding-inline:7px;font-size:12px}
+.cg5-result{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-height:44px;padding:7px 9px;border-radius:8px;background:#fffdf5;border:1px dashed #cecab0}
+.cg5-trail,.cg5-log{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.cg5-trail li,.cg5-log li{border-radius:8px;background:#e8efde;border:1px solid #c7d4ba;padding:6px 8px;font-size:13px}
+.cg5-trail li[aria-current=step]{background:#cce6d2;border-color:#669d79;font-weight:750}
+.cg5-stops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.cg5-stops span{display:grid;place-items:center;min-height:30px;background:#fffdf5;border:1px solid #cbd4c2;border-radius:16px;font-size:13px}
+.cg5-stops .is-visited{background:#cce6d2;border-color:#669d79;font-weight:750}
+@media(max-width:345px){.cg5 .gc3-script{padding-inline:8px}.cg5 .gc3-zh{font-size:16px}}
