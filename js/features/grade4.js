@@ -437,7 +437,7 @@ function nextStudy(){
    phoneExtra.mount(main,stopLessonListen);
    return;
  }
- const storyGame=[window.KP_G4_CH3_GAMES,window.KP_G4_CH4_GAMES,window.KP_G4_CH5_GAMES,window.KP_G4_CH6_GAMES,window.KP_G4_CH7_GAMES,window.KP_G4_CH8_GAMES].find(pack=>pack?.title[lesson]);
+ const storyGame=[window.KP_G4_CH3_GAMES,window.KP_G4_CH4_GAMES,window.KP_G4_CH5_GAMES,window.KP_G4_CH6_GAMES,window.KP_G4_CH7_GAMES,window.KP_G4_CH8_GAMES,window.KP_G4_FINAL_STORIES].find(pack=>pack?.title[lesson]);
  const gameInfo=storyGame?.title[lesson]||route.game;
  const game=storyGame??(lesson===5||!route.game?null:lesson<4?window.KP_G4_NEXT_GAME:window.KP_G4_DAILY_GAME);
  if(photoPart==='game'&&game){

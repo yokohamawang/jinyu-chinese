@@ -59,3 +59,13 @@
 .gc3-success h3{font-size:19px}
 .gc3-celebrate figcaption{background:#28695a}
 @media(prefers-reduced-motion:reduce){.gc3 .gc3-racing,.gc3 .gc3-meter span{animation:none}}
+
+/* Keep each Chinese glyph and its pinyin together inside the actual choice card.
+   Wide labels may flow to a second row at glyph boundaries; no clipping. */
+.gc3 .gc3-btn:has(.gc3-zh){max-width:100%;min-width:0}
+.gc3 .gc3-btn .gc3-zh{min-width:0;max-width:100%;justify-content:center;text-align:center;overflow-wrap:normal}
+.gc3 .gc3-btn .gc3-word{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center;align-items:flex-end;white-space:normal}
+.gc3 .gc3-btn .gc3-word>.g4-ruby{flex:0 0 auto;max-width:100%;white-space:nowrap}
+.gc3 .gc3-grid>.gc3-btn:has(.gc3-zh){padding-inline:5px}
+.gc3 .gc3-grid>.gc3-btn .gc3-zh{font-size:clamp(16px,4.4vw,21px)}
+.gc3 .gc3-grid>.gc3-btn .g4-ruby-pinyin{font-size:clamp(12px,3.6vw,16px);padding-inline:.035em}
