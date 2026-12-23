@@ -111,3 +111,49 @@
 .wg-btn.wg-lock-slot{display:grid;grid-template-columns:21px minmax(0,1fr);align-content:center;align-items:center;justify-items:start;gap:3px 6px;text-align:left;padding:8px 6px;min-height:75px;background:#fffaf4;box-shadow:0 3px 0 #c9bad1}
 .wg-btn.wg-lock-slot>small{grid-column:1/-1;text-align:center;justify-self:stretch;background:#f0e9f4;border-radius:5px;font-size:16px;line-height:1.15}
 .wg-lock.wg-unlocked{min-height:75px;align-content:center;gap:4px}
+/* Long phrase tiles and new matching / route families. */
+.wg-block .wg-wide-row{grid-template-columns:minmax(0,1fr)}
+.wg-block .wg-wide-row .wg-char,.wg-block[data-wg-lesson="20"] .wg-piece .wg-char{font-size:clamp(18px,5vw,25px)}
+.wg-memory-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:#eadfc7;padding:9px;border-radius:14px;border:1px solid #cdbb97}
+.wg-btn.wg-memory-card{min-height:70px;border-radius:11px;display:grid;place-items:center;text-align:center;padding:5px}
+.wg-btn.wg-memory-closed{background:repeating-linear-gradient(45deg,#54896b 0 8px,#609578 8px 16px);border:3px solid #f7ead0;box-shadow:0 3px 0 #a6b399;color:#fff4d3}
+.wg-cardback{display:grid;place-items:center;width:37px;height:37px;border:1px solid #e8d6a6;border-radius:50%;font-size:26px;color:#f7e3b6;text-shadow:0 2px 2px #406a4b}
+.wg-btn.wg-memory-open{background:#fffdf3;border-color:#c9b995}
+.wg-btn.wg-memory-matched{background:#dbefd2;color:#2c6140;opacity:1;border-color:#8bb08b;box-shadow:none;animation:wg-clear .35s ease-out}
+.wg-btn.wg-memory-open:disabled{opacity:1}
+.wg-path-clue{display:grid;gap:3px;padding:8px 11px;background:#fff3d5;border:1px solid #cdb88a;border-radius:11px;line-height:1.35}
+.wg-path-clue>small{font-size:12px;color:#806d44}.wg-path-clue>b{font-size:16px}
+.wg-path-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:7px;border-radius:14px;background:#c3d6bf;border:2px solid #9cb493}
+.wg-btn.wg-path-cell{display:grid;place-items:center;align-content:center;gap:4px;min-height:92px;padding:4px 2px;border-radius:9px;background:#e9eee1;box-shadow:0 2px 0 #9fb79b}
+.wg-btn.wg-path-cell:disabled{opacity:1;filter:saturate(.62);box-shadow:none}
+.wg-btn.wg-path-near{border:2px solid #648e69;background:#fff9e7;box-shadow:0 3px 0 #9ab38c}
+.wg-btn.wg-path-door{background:#dfd0b0;border-color:#ae9669}
+.wg-btn.wg-path-open{background:#d8efd1;border-color:#7ea880}
+.wg-btn.wg-path-here{background:#badcb8;outline:2px solid #4c8658}
+.wg-door-icon{font-size:24px;line-height:1.1;color:#866a48}
+.wg-path-step{font-size:23px;color:#64896a;line-height:1}
+.wg-path-panda{font-size:24px;animation:wg-clear .3s ease-out}
+.wg-path-door .wg-zh{font-size:clamp(16px,4.4vw,19px)}
+.wg-path-door .g4-ruby-pinyin{font-size:clamp(10px,2.8vw,13px)}
+.wg[data-wg-lesson="14"] .wg-track{background:repeating-linear-gradient(0deg,#d4c4a2 0 8px,#ebdfc7 8px 10px)}
+.wg[data-wg-lesson="19"] .wg-track{background:repeating-linear-gradient(0deg,#9daeb9 0 4px,#d8e5ed 4px 9px)}
+
+.wg-path-term{display:grid;justify-items:center;gap:3px}.wg-path-term .wg-zh{flex-wrap:nowrap}.wg-path-term .g4-ruby-pinyin{font-size:clamp(10px,2.8vw,13px)}
+/* Semantic two-turn link puzzle, with visible tracing line and genuine blocked routes. */
+.wg-connect-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:relative;padding:12px;border:2px solid #b8ceb6;background:#dae9d8;border-radius:15px;isolation:isolate}
+.wg-btn.wg-connect-card{min-height:70px;padding:7px 5px;border-radius:10px;border:1px solid #c5c4a4;background:#fffdf1;box-shadow:0 3px 0 #adbb9b;text-align:center;line-height:1.35}
+.wg-btn.wg-connect-ja{background:#fcf2d8;color:#6d573c}
+.wg-btn.wg-connect-card[aria-pressed=true]{outline:2px solid #5c9c72;border-color:#43875c;background:#ddf1d8}
+.wg-btn.wg-connect-cleared{opacity:.5;background:#d3e4d0;border:1px dashed #b4c9af;box-shadow:none;font-size:18px;color:#96ad8f}
+.wg-connect-line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible;animation:wg-link-fade .75s ease-out both}
+.wg-connect-line polyline{fill:none;stroke:#e5a53b;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px #fff7b0)}
+@keyframes wg-link-fade{0%{opacity:.25}20%,60%{opacity:1}100%{opacity:0}}
+.wg-phrase{display:inline-flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:4px;max-width:100%}
+.wg-phrase .wg-zh{flex-wrap:nowrap}
+.wg-block[data-wg-lesson="41"] .wg-pieces{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wg-block[data-wg-lesson="41"] .wg-piece .wg-char{font-size:clamp(17px,4.7vw,23px)}
+.wg-block[data-wg-lesson="31"] .wg-piece .wg-char{font-size:clamp(18px,4.8vw,23px)}
+.wg[data-wg-lesson="26"] .wg-track{background:repeating-linear-gradient(0deg,#8da5b9 0 5px,#dce9f0 5px 10px)}
+.wg[data-wg-lesson="32"] .wg-track{background:repeating-linear-gradient(0deg,#a0a6a0 0 3px,#d8d6b7 3px 9px)}
+.wg[data-wg-lesson="38"] .wg-track{background:repeating-linear-gradient(0deg,#98bda0 0 5px,#d7e8ce 5px 10px)}
+.wg[data-wg-lesson="45"] .wg-track{background:repeating-linear-gradient(0deg,#cbb48d 0 5px,#f2e3be 5px 10px)}

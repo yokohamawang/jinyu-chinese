@@ -3,21 +3,21 @@
 (()=>{
 'use strict';
 const title={
- 32:['学校公開の名札づくり','小音の話から、家族の名札を完成させよう。'],
- 33:['静かな教室の舞台係','授業の様子を聞いて、教室のシーンを動かそう。'],
- 34:['聞こえ方の音声レポート','話し手と聞き手を分けて、催しの報告を作ろう。'],
- 35:['図書室のふたつの記録','聞いた物語、読んだ記事。それぞれの記録を完成させよう。'],
- 36:['教室のドアをくぐろう','話し手の場所を基準に、人を教室へ案内しよう。'],
- 37:['黒板が見える席','二人の座席と黒板の見え方を再現しよう。'],
- 38:['高さくらべ工房','背の高さと建物の高さを会話どおりに調整。'],
- 39:['ぴったり同じに','かばんのサイズと服の値札をそろえよう。'],
+ 32:['学校公開の名札づくり','声を手がかりに、写真の中で家族を探して名札を貼ろう。'],
+ 33:['授業のことばミッション','先生の話を聞いて、教室のことばを静かな授業へ変えよう。'],
+ 34:['ことばの音声探偵','広場のイベントで、声の情報を取材しよう。'],
+ 35:['図書室の読書スタンプ','二つの物語に、理解できたかどうかのスタンプを貼ろう。'],
+ 36:['教室のドアをくぐろう','声を聞いて、写真の中で行き先を案内しよう。'],
+ 37:['黒板を見つけるカメラ','前と後ろの視点を切り替えて、黒板が見えるか調べよう。'],
+ 38:['くらべる写真カメラ','中国語の順に人物・建物をタップして、比較写真を撮ろう。'],
+ 39:['おそろいショップ','大きさ？ 値段？ 聞こえた中国語に合う二つの商品を見つけよう。'],
  40:['雪の日のことばフェス','雪のことばを集めて、友だちの中国語発表を完成させよう。'],
- 41:['机の片付けミッション','机の上を片付け、本を元の場所に戻そう。'],
- 42:['なくなった傘・割れたコップ','物に何が起きたか、出来事カードを組み立てよう。'],
- 43:['おつかいメッセンジャー','先生とお母さんからの依頼を届けよう。'],
- 44:['原因と結果のドミノ','二つの出来事をつないで、理由のドミノを完成させよう。'],
- 45:['それでも進む一日','忙しさと寒さ、二つの場面でとった行動を再現しよう。'],
- 46:['約束の条件スイッチ','会話の条件に合わせて、二つの約束を動かそう。'],
+ 41:['お部屋の片付け大作戦','写真の机から片付ける物を探して、本を棚へ戻そう。'],
+ 42:['雨の日のできごと探偵','写真の中の人物を調べて、二つの事件を解決しよう。'],
+ 43:['おつかいメッセンジャー','先生とお母さんの声を聞いて、写真の中へ依頼を届けよう。'],
+ 44:['原因と結果のドミノ','原因と結果をつないで、二つの場面を上映しよう。'],
+ 45:['それでも進む一日','二つの行き先から、実際に選んだ行動の道を見つけよう。'],
+ 46:['小音の約束カレンダー','時間と天気の条件を聞いて、予定表にスタンプを貼ろう。'],
  47:['ふたつの動作を同時に','中国語を聞いて、二つの動作が重なる場面を完成させよう。']
 };
 const how={
@@ -93,7 +93,7 @@ function exactParts(route,i){
 function mount(root,lesson,route){
  if(!root||!route||!title[lesson])return;
  const n=lesson-32;
- const init=()=>({phase:0,done:false,note:'',review:1,selected:'',tags:{teacher:'',blue:''},solo:'',room:'',speaker:'',listener:'',story:'',article:'',position:'',seats:{front:'',back:''},brother:1,tower:1,size:1,price:3,trendTokens:[],trendError:'',trendReady:false,trendHints:0,trendOrder:null,cleaned:[],actor:'',event:'',actorLabel:'未設定',eventLabel:'未設定',recipient:'',request:'',effects:{rain:'',tired:''},choice:'',condition:'',outcome:'',active:[],simReady:false});
+ const init=()=>({phase:0,done:false,note:'',review:1,selected:'',tags:{teacher:'',blue:''},solo:'',room:'',speaker:'',listener:'',story:'',article:'',position:'',seats:{front:'',back:''},brother:1,tower:1,size:1,price:3,trendTokens:[],trendError:'',trendReady:false,trendHints:0,trendOrder:null,visualPicked:[],visualRole:'',visualReady:false,visualCards:null,visualError:'',classQuiet:[],viewSeat:'back',viewFound:false,arcReady:false,arcPerson:'',arcCause:'',arcOutcome:'',arcItems:[],cleaned:[],actor:'',event:'',actorLabel:'未設定',eventLabel:'未設定',recipient:'',request:'',effects:{rain:'',tired:''},choice:'',condition:'',outcome:'',active:[],simReady:false});
  let s=init(),clip,serial=0,raf;
  const parts=[exactParts(route,0),exactParts(route,1)];
  root.classList.add('gc3','gcf');
@@ -115,6 +115,259 @@ function mount(root,lesson,route){
  function photo(i,caption='',neutral=false){
    const frame=window.KP_G4_DAILY_ART?.[route.hero+(i?'-detail':'')];
    return frame?'<figure class="gc3-scene"><img src="./games/exam-support/grade4-first/'+esc(frame.file)+'" alt="'+esc(neutral?route.arc+'の場面':frame.alt)+'" width="840" height="420">'+(caption?'<figcaption>'+esc(caption)+'</figcaption>':'')+'</figure>':'';
+ }
+ function visualLine(i){return '<div class="gcf-line" data-gcf-line="'+i+'">'+zh(parts[i])+btn('listen-'+i,'▶','gc3-listen','aria-label="文を聞く"')+'</div>';}
+ function visualHeader(i,label){return '<div class="gcf-visual-head"><span>場面 '+(i+1)+' / 2</span><b>'+label+'</b></div>';}
+ function visualTarget(key,label,x,y,chosen=false){
+   return btn('visual-'+key,'<span class="gcf-hot-ring"></span><b>'+label+'</b>','gcf-visual-hot','style="--x:'+x+'%;--y:'+y+'%" '+pressed(chosen));
+ }
+ function visualPhoto(i,hot='',label=''){return '<div class="gcf-visual-photo">'+photo(i)+hot+(label?'<span class="gcf-visual-toast">'+label+'</span>':'')+'</div>';}
+ function voiceDetective(){
+   const i=s.done?s.review:s.phase,revealed=s.visualReady||s.done;
+   let targets=i?[['speaker','話し手',79,43],['listener','聞き手',41,78]]:[['speaker','話し手',58,55],['listener','聞き手',21,82]];
+   const hotspots=targets.map(([k,l,x,y])=>visualTarget(k,l,x,y,(revealed?(i?'listener':'speaker'):s.visualRole)===k)).join('');
+   return '<section class="gcf-visual-scene">'+visualHeader(i,i?'にぎやかな広場':'ステージ前')+
+      visualPhoto(i,revealed?'':hotspots,revealed?'✓ 取材できた':'')+
+      (revealed?'<div class="gcf-visual-dialogue">'+visualLine(i)+'<p>'+(i?'周りがにぎやかで、聞き手にはあまりはっきり聞こえません。':'話し手は、はっきり話しています。')+'</p></div>':
+      '<div class="gcf-visual-task"><p>音を聞いて、取材する人を写真の中で選ぼう。</p>'+primary('visual-hear','▶　音を聞く')+
+      (s.visualRole?'<div class="gcf-visual-mic"><span aria-hidden="true">🎙</span><b>声のようすは？</b></div>'+group(btn('visual-clear',zh(['很','清楚'])),btn('visual-blur',zh(['不太','清楚']))):'<small>写真の丸をタップしてマイクを向ける。</small>')+'</div>')+
+      '</section>';
+ }
+ function camera(){
+   const i=s.done?s.review:s.phase,revealed=s.visualReady||s.done;
+   const names=i?[['left','この建物',38,48],['right','あの建物',79,61]]:[['left','私',38,77],['right','兄',65,73]];
+   const hot=names.map(([k,l,x,y])=>visualTarget(k,l,x,y,s.visualPicked.includes(k))).join('');
+   const slots=s.visualPicked.map(k=>names.find(x=>x[0]===k)[1]);
+   const shot=revealed?'<div class="gcf-camera-flash" aria-hidden="true"></div>':'';
+   return '<section class="gcf-visual-scene">'+visualHeader(i,i?'町並みの写真':'兄弟の記念写真')+
+    visualPhoto(i,revealed?shot:hot,revealed?'📷　撮影成功！':'')+
+    (revealed?'<div class="gcf-visual-dialogue">'+visualLine(i)+'<p>'+(i?'この建物は、あの建物よりも高い。':'お兄さんは、私より背が高い。')+'</p></div>':
+      '<div class="gcf-visual-task"><p>中国語を聞いて、比べる順に写真の中の二つをタップ。</p>'+primary('visual-hear','▶　音を聞く')+
+      '<div class="gcf-camera-order"><div><small>最初</small><b>'+esc(slots[0]||'？')+'</b></div><span>比</span><div><small>相手</small><b>'+esc(slots[1]||'？')+'</b></div></div>'+
+      (slots.length?btn('visual-undo','一つ戻す','gc3-reset'):'')+'</div>')+
+    '</section>';
+ }
+ const bagSVG=(color,scale)=>'<svg viewBox="0 0 100 100" width="94" height="94" aria-hidden="true"><ellipse cx="50" cy="91" rx="34" ry="5" fill="#8b765332"/><g transform="translate(50 91) scale('+scale+') translate(-50 -91)"><path d="M37 31v-9c0-14 26-14 26 0v9" fill="none" stroke="#5c4e3b" stroke-width="5"/><rect x="16" y="27" width="68" height="62" rx="12" fill="'+color+'" stroke="#5c4e3b" stroke-width="2"/><path d="M17 47q33 13 66 0v-8q-2-12-14-12H31q-12 0-14 12z" fill="#ffffff38" stroke="#68543b" stroke-width="1.6"/><rect x="31" y="55" width="38" height="25" rx="6" fill="#ffffff20" stroke="#68543b" stroke-width="1.6"/><path d="M35 49v14m30-14v14" stroke="#7a542d" stroke-width="5"/><rect x="31" y="57" width="8" height="10" rx="2" fill="#eac881" stroke="#785a36"/><rect x="61" y="57" width="8" height="10" rx="2" fill="#eac881" stroke="#785a36"/></g></svg>';
+ const coatSVG=(color,scale)=>'<svg viewBox="0 0 100 100" width="94" height="94" aria-hidden="true"><g transform="translate(50 90) scale('+scale+') translate(-50 -90)"><path d="M34 16L10 31 3 58l17 9 8-16v40h44V51l8 16 17-9-7-27-24-15-16 7z" fill="'+color+'" stroke="#695b4b" stroke-width="2.1"/><path d="M34 16l16 11 16-11-3 16-13 7-13-7z" fill="#f1dfbe" stroke="#9c835c"/><path d="M50 39v49" stroke="#635748" stroke-width="2"/><path d="M34 61h10m12 0h10" stroke="#f1dca8" stroke-width="3"/><circle cx="50" cy="46" r="2.5" fill="#f7e6bb"/><circle cx="50" cy="59" r="2.5" fill="#f7e6bb"/><circle cx="50" cy="73" r="2.5" fill="#f7e6bb"/></g></svg>';
+ function visualCards(){
+   const i=s.phase;
+   if(s.visualCards)return s.visualCards;
+   const raw=i?[
+     {id:'a',color:'#a85c4a',scale:1,price:68},{id:'b',color:'#759379',scale:.82,price:68},
+     {id:'c',color:'#c8a66b',scale:1,price:58},{id:'d',color:'#7294ab',scale:.68,price:78}
+   ]:[
+     {id:'a',color:'#bb9863',scale:1,price:48},{id:'b',color:'#6a8d76',scale:1,price:58},
+     {id:'c',color:'#a86f5c',scale:.76,price:48},{id:'d',color:'#6e95ad',scale:.86,price:68}
+   ];
+   for(let j=raw.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[raw[j],raw[k]]=[raw[k],raw[j]]}
+   return s.visualCards=raw;
+ }
+ function shopPairs(){
+   const i=s.done?s.review:s.phase,revealed=s.visualReady||s.done;
+   const cards=visualCards();
+   return '<section class="gcf-visual-scene">'+visualHeader(i,i?'洋服のお店':'通学かばんのお店')+
+   (revealed?visualPhoto(i,'','✓ おそろいを発見！')+'<div class="gcf-visual-dialogue">'+visualLine(i)+'<p>'+(i?'二つの服は同じ値段。':'二つの通学かばんは同じ大きさ。')+'</p></div>':
+     '<div class="gcf-visual-task"><p>中国語を聞いて、条件に合う商品を二つ選ぼう。</p>'+primary('visual-hear','▶　音を聞く')+
+     '<div class="gcf-shop-grid">'+cards.map(c=>btn('visual-product-'+c.id,(i?coatSVG(c.color,c.scale):bagSVG(c.color,c.scale))+'<span class="gcf-price">'+c.price+' 元</span>','gcf-shop-product',pressed(s.visualPicked.includes(c.id)))).join('')+'</div><small>選んだ商品は、もう一度タップすると外せます。 <b>'+s.visualPicked.length+'/2</b></small></div>')+'</section>';
+ }
+ function classMission(){
+   const i=s.done?s.review:s.phase,revealed=s.visualReady||s.done;
+   const bubbles=[['chat1','说话',19,76,true],['listen','听课',41,73,false],['chat2','说话',61,72,true],['sit','坐着',83,75,false]];
+   const hot=i&&!revealed?bubbles.map(([k,z,x,y,noisy])=>s.classQuiet.includes(k)?'<span class="gcf-quiet-star" style="--x:'+x+'%;--y:'+y+'%">✓</span>':btn('visual-noise-'+k,trendRuby(z,z==='说话'?'shuō huà':z==='听课'?'tīng kè':'zuò zhe'),'gcf-class-bubble '+(noisy?'gcf-chat-bubble':''),'style="--x:'+x+'%;--y:'+y+'%"')).join(''):'';
+   return '<section class="gcf-visual-scene">'+visualHeader(i,i?'みんなで授業':'先生のお話')+
+     visualPhoto(i,hot,revealed?'✓ 授業の場面が完成！':'')+
+     (revealed?'<div class="gcf-visual-dialogue">'+visualLine(i)+'<p>'+(i?'みんな静かに座っています。':'先生の話を真剣に聞いています。')+'</p></div>':
+       '<div class="gcf-visual-task"><p>'+(i?'会話を聞いて、授業を邪魔することばの吹き出しだけを消そう。':'音を聞いて、先生の授業をどんなふうに聞いているか選ぼう。')+'</p>'+primary('visual-hear','▶　音を聞く')+
+       (i?'<div class="gcf-visual-mic">消した吹き出し <b>'+s.classQuiet.length+' / 2</b></div><small>勉強していることばは残そう。</small>':group(btn('visual-attend',zh(['认真地','听'])),btn('visual-talk',zh(['说话']))))+'</div>')+
+     '</section>';
+ }
+ function viewMission(){
+   const i=s.done?s.review:s.phase,revealed=s.visualReady||s.done;
+   const visible=revealed?!i:s.viewSeat==='front',frame=visible?0:1;
+   const aim=!revealed&&!i&&visible?btn('visual-star','<span class="gcf-hot-ring"></span><b>星を探す</b>','gcf-visual-hot','style="--x:46%;--y:57%" aria-label="黒板の星をタップ"'):'';
+   return '<section class="gcf-visual-scene">'+visualHeader(i,i?'後ろの同学の視点':revealed?'小音の視点':'前と後ろの見え方')+
+     visualPhoto(frame,aim,revealed?'✓ 見え方を確かめた':visible?'前の席から':'後ろの席から')+
+     (revealed?'<div class="gcf-visual-dialogue">'+visualLine(i)+'<p>'+(i?'後ろの同学は、前の人にさえぎられて黒板が見えません。':'小音には黒板が見えます。')+'</p></div>':
+       '<div class="gcf-visual-task"><p>'+(i?'後ろの同学の視点に切り替え、聞こえたことばを選ぼう。':'中国語を聞いて、黒板が見える席を探そう。見えたら星をタップ。')+'</p>'+primary('visual-hear','▶　音を聞く')+
+       group(btn('visual-front','前の席','',pressed(s.viewSeat==='front')),btn('visual-back','後ろの席','',pressed(s.viewSeat==='back')))+
+       (i?group(btn('visual-visible',zh(['看得见'])),btn('visual-hidden',zh(['看不见']))):'')+'</div>')+
+     '</section>';
+ }
+ function arcDialog(i,note){return '<div class="gcf-visual-dialogue">'+visualLine(i)+'<p>'+esc(note)+'</p></div>';}
+ function arcListen(text){return '<p>'+esc(text)+'</p>'+primary('arc-hear','▶　音を聞く');}
+ function arcStamp(key,parts,mark){return btn('arc-'+key,'<span class="gcf-stamp-icon" aria-hidden="true">'+mark+'</span>'+zh(parts),'gcf-arc-stamp');}
+ function arcStory(){
+   const i=s.done?s.review:s.phase,revealed=s.arcReady||s.done;
+   const steps=n===0?['学校で出会った先生','青い服の人']:n===3?['物語の読み聞かせ','記事を読む']:n===4?['教室に招く','教室から見送る']:n===9?['机の上を片付ける','本棚へ戻す']:n===10?['なくなった傘','割れたコップ']:n===11?['先生からの依頼','お母さんからの依頼']:n===12?['雨の日の予定','疲れた一日']:n===13?['忙しい一日','寒い朝']:['空き時間の約束','明日の天気'];
+   let picture='',body='',note='',mark='';
+   if(n===0){
+     const hot=revealed?'<span class="gcf-name-tag-on-photo" style="--x:77%;--y:74%">'+(i?zh(['姐姐']):zh(['哥哥']))+'</span>':visualTarget('arc-adult','この人',i?77:83,72,s.arcPerson==='adult')+visualTarget('arc-friend','この人',i?47:53,75,s.arcPerson==='friend');
+     picture=visualPhoto(i,hot,revealed?'✓ 名札を貼った！':'');
+     note=i?'青い服を着ている人は私の姉です。':'あの若い先生は私の兄です。';
+     if(!revealed)body=arcListen('中国語を聞いて、写真の中から探している人を選ぼう。')+(s.arcPerson?'<b>どちらの名札を貼る？</b>'+group(arcStamp('brother',['哥哥'],'✦'),arcStamp('sister',['姐姐'],'✦')):'');
+   }else if(n===3){
+     picture=visualPhoto(i,'',revealed?'✦ 読書スタンプを貼った':'');
+     note=i?'彼はこの記事を読んでも理解できませんでした。':'私はこの物語を聞いて理解できました。';
+     if(!revealed)body=arcListen('音声を聞いて、読書ノートに合うスタンプを貼ろう。')+
+      group(arcStamp('understood',i?['看懂','了']:['听懂','了'],'✓'),arcStamp('not',i?['没','看懂']:['没','听懂'],'？'));
+   }else if(n===4){
+     const hot=revealed?'<span class="gcf-door-trail '+(i?'gcf-door-out':'gcf-door-in')+'" aria-hidden="true">● ● ●</span>':visualTarget('arc-inside','教室の中',28,77)+visualTarget('arc-outside','外へ',78,77);
+     picture=visualPhoto(i,hot,revealed?'✓　案内できた':'');
+     note=i?'彼は教室から外へ歩いて出ていきました。':'中にいる小音の方へ、入ってきて座るよう招きました。';
+     if(!revealed)body=arcListen('小音がいる場所を基準に、聞こえた方向を写真の中で押そう。');
+   }else if(n===9){
+     if(!i){
+       const items=[['books','本',82,76],['papers','紙',42,77],['pencils','鉛筆',14,73]];
+       const hot=items.map(([k,label,x,y])=>s.arcItems.includes(k)||revealed?'<span class="gcf-quiet-star" style="--x:'+x+'%;--y:'+y+'%">✓</span>':visualTarget('arc-item-'+k,label,x,y)).join('');
+       picture=visualPhoto(revealed&&!s.done?1:0,revealed?'':hot,revealed?'✓ 片付けできた':'');
+       note='机の上をきれいに片付ける、というお願いです。';
+       if(!revealed)body=arcListen('写真にある本・紙・鉛筆をタップして、片付けよう。')+'<div class="gcf-tidy-tray"><span>片付け箱</span>'+['books','papers','pencils'].map((k,j)=>'<i class="'+(s.arcItems.includes(k)?'gcf-tidy-collected':'')+'">'+(s.arcItems.includes(k)?['📚','📄','✏'][j]:'＋')+'</i>').join('')+'</div>';
+     }else{
+       picture=visualPhoto(i,revealed?'':visualTarget('arc-shelf','本棚',20,68)+visualTarget('arc-table','机',84,70),revealed?'✓ 本を戻した':'');
+       note='本を本棚の上に置きました。';
+       if(!revealed)body=arcListen('中国語を聞いて、本を置く場所を写真の中で選ぼう。');
+     }
+   }else if(n===10){
+     const hot=revealed?'':i?visualTarget('arc-younger','弟',35,72,s.arcPerson==='younger')+visualTarget('arc-other','お母さん',77,72,s.arcPerson==='other'):visualTarget('arc-other','別の人',86,71,s.arcPerson==='other')+visualTarget('arc-younger','小音',26,76,s.arcPerson==='younger');
+     picture=visualPhoto(i,hot,revealed?'✦ 事件を解決した！':'');
+     note=i?'コップは弟に割られました。':'私の傘はほかの人に持っていかれました。';
+     if(!revealed)body=arcListen('誰がしたのか、写真の中を調べよう。')+(s.arcPerson?'<b>何が起きた？</b>'+group(arcStamp('take',['拿走'],'☂'),arcStamp('break',['打破'],'✧')):'');
+   }else if(n===11){
+     const hot=revealed?'':i?visualTarget('arc-me','私',25,72,s.arcPerson==='me')+visualTarget('arc-we','お母さん',66,79,s.arcPerson==='we'):visualTarget('arc-we','私たち',67,78,s.arcPerson==='we')+visualTarget('arc-me','私',16,76,s.arcPerson==='me');
+     picture=visualPhoto(i,hot,revealed?'✓ 依頼を届けた':'');
+     note=i?'お母さんは私に牛乳を買うように言いました。':'先生は私たちに教科書を読むように言いました。';
+     if(!revealed)body=arcListen('音声を聞いて、お願いをされた人を選ぼう。')+(s.arcPerson?'<div class="gcf-visual-mic">依頼カードを届けよう</div>'+group(arcStamp('read',['读课文'],'📖'),arcStamp('milk',['买牛奶'],'🥛')):'');
+   }else if(n===12){
+     picture=revealed?visualPhoto(i,'<div class="gcf-domino-fall" aria-hidden="true"><i>因为</i><i>所以</i></div>','✓ 因为 → 所以'):visualPhoto(i,'','');
+     note=i?'とても疲れたので、早く寝ました。':'雨が降ったので、私は行きませんでした。';
+     if(!revealed)body=arcListen('理由と結果を順番につなげよう。正しいとドミノが倒れて場面が完成。')+
+       '<div class="gcf-arc-domino"><div><small>因为</small><b>'+(s.arcCause?zh([s.arcCause==='rain'?'下雨':'太累']):'＋')+'</b></div><span>→</span><div><small>所以</small><b>'+(s.arcOutcome?zh(s.arcOutcome==='stay'?['没','去']:['早睡','了']):'＋')+'</b></div></div>'+
+       (!s.arcCause?group(arcStamp('rain',['下雨'],'☂'),arcStamp('tired',['太累'],'☾')):group(arcStamp('stay',['没','去'],'⌂'),arcStamp('sleep',['早睡','了'],'☾')))+
+       (s.arcCause?btn('arc-undo','理由を選び直す','gc3-reset'):'');
+   }else if(n===13){
+     picture=visualPhoto(i,revealed?'<span class="gcf-door-trail gcf-door-out" aria-hidden="true">✦ ✦ ✦</span>':'',revealed?'✓ それでも進めた':'');
+     note=i?'寒かったけれど、彼は出かけました。':'忙しかったけれど、私は毎日勉強します。';
+     if(!revealed)body=arcListen('「虽然」の後の事情があっても、実際にしたことを選ぼう。')+
+       '<div class="gcf-arc-fork"><span>'+(i?'❄ 寒い日':'📚 忙しい日')+'</span><b>虽然 … 但是</b></div>'+
+       '<div class="gcf-branch-choices">'+(i?[
+         ['goout',['出门'],'chapter12-46-detail-301.834.webp','寒い外へ出かける'],
+         ['stayhome',['在家'],'chapter12-45-detail-301.834.webp','家で過ごす']
+       ]:[['study',['每天','学习'],'chapter12-46-301.834.webp','机で勉強する'],['skip',['不','学习'],'chapter12-45-detail-301.834.webp','勉強せず休む']]).map(([key,w,file,alt])=>btn('arc-'+key,'<img src="./games/exam-support/grade4-first/'+file+'" alt="'+alt+'" width="420" height="230">'+zh(w),'gcf-branch-choice')).join('')+'</div>';
+   }else if(n===14){
+     picture=visualPhoto(i,'',revealed?'✓ 予定表に記録した':'');
+     note=i?'明日雨が降ったら、私たちは行きません。':'時間がありさえすれば、私は行きます。';
+     if(!revealed)body=arcListen('条件を聞いて予定表に入れ、その条件のときの予定を選ぼう。')+
+       '<div class="gcf-arc-calendar"><div><small>'+(i?'明日の天気':'予定の空き')+'</small><strong>'+(s.arcCause?(i?s.arcCause==='rain'?'☂ 雨':'☀ 晴れ':s.arcCause==='time'?'○ 空いている':'× 空いていない'):'？')+'</strong></div><span>→</span><div><small>予定</small><strong>'+(s.arcOutcome?(s.arcOutcome==='go'?'行く':'行かない'):'？')+'</strong></div></div>'+
+       (!s.arcCause?(i?group(arcStamp('rain',['下雨'],'☂'),arcStamp('sun',['天气好'],'☀')):group(arcStamp('time',['有','时间'],'○'),arcStamp('notime',['没','时间'],'×'))):group(arcStamp('go',['去'],'🚶'),arcStamp('nog',['不去'],'⌂')))+
+       (s.arcCause?btn('arc-undo','条件を選び直す','gc3-reset'):'');
+   }
+   return '<section class="gcf-visual-scene">'+visualHeader(i,steps[i])+picture+
+      (revealed?arcDialog(i,note):'<div class="gcf-visual-task">'+body+'</div>')+'</section>';
+ }
+ function renderArc(focus=''){
+   root.innerHTML='<div class="gc3-head"><small>おまけゲーム ・ 第'+(lesson+1)+'課</small>'+btn('reset','最初から','gc3-reset')+'</div><h2>'+esc(title[lesson][0])+'</h2>'+arcStory()+
+    (s.done?'<section class="gc3-success" tabindex="-1"><h3>✦ '+finish[lesson][0]+'</h3><p>'+finish[lesson][1]+'</p>'+group(btn('review-0','場面 1','',pressed(s.review===0)),btn('review-1','場面 2','',pressed(s.review===1)))+primary('reset','もう一度遊ぶ')+'</section>':s.arcReady?primary('arc-next',s.phase?'完成':'次の場面へ　›'):'')+'<p class="gc3-note" role="status">'+esc(s.note)+'</p>';
+   if(focus)(s.done?root.querySelector('.gc3-success'):root.querySelector('[data-gcf="'+focus+'"]:not(:disabled)'))?.focus({preventScroll:true});
+ }
+ function arcAction(key){
+   // visualTarget adds a "visual-" prefix; actual photo hotspots become arc actions.
+   key=key.replace(/^visual-arc-/,'arc-');
+   if(key==='arc-hear'){play(s.phase);return;}
+   if(key==='arc-next'&&s.arcReady){if(s.phase)win();else{s.phase=1;s.arcReady=false;s.arcPerson='';s.arcCause='';s.arcOutcome='';s.arcItems=[];}stop();render('arc-hear');return;}
+   if(s.arcReady)return;
+   let good=false;
+   if(n===0){
+     if(key==='arc-adult'||key==='arc-friend'){if(key==='arc-adult')s.arcPerson='adult';else{s.arcPerson='';s.note=s.phase?'「穿蓝衣服」の人を探してね。':'「年轻的老师」を探してね。';}}
+     if(s.arcPerson&&(key==='arc-brother'||key==='arc-sister')){good=key===(s.phase?'arc-sister':'arc-brother');if(!good)s.note='家族の呼び方をもう一度聞いてみよう。';}
+   }
+   if(n===3){good=key===(s.phase?'arc-not':'arc-understood');if(!good)s.note='「懂了」と「没…懂」の違いを聞こう。';}
+   if(n===4){good=key===(s.phase?'arc-outside':'arc-inside');if(!good)s.note='話し手がいる教室を基準に、方向を考えよう。';}
+   if(n===9){if(s.phase){good=key==='arc-shelf';if(!good)s.note='「书架上」は本棚の上。';}else if(key.startsWith('arc-item-')){const k=key.slice(9);if(!s.arcItems.includes(k))s.arcItems.push(k);good=s.arcItems.length===3;}}
+   if(n===10){
+     if(key==='arc-younger'||key==='arc-other'){const k=key.slice(4);if(k===(s.phase?'younger':'other'))s.arcPerson=k;else{s.arcPerson='';s.note='「被」の後ろの人を聞き直そう。';}}
+     if(s.arcPerson&&(key==='arc-take'||key==='arc-break')){good=key===(s.phase?'arc-break':'arc-take');if(!good)s.note='物に何が起きたか、音を聞き直そう。';}
+   }
+   if(n===11){
+     if(key==='arc-we'||key==='arc-me'){const k=key.slice(4);if(k===(s.phase?'me':'we'))s.arcPerson=k;else{s.arcPerson='';s.note='「让」の後ろの人を聞いてみよう。';}}
+     if(s.arcPerson&&(key==='arc-read'||key==='arc-milk')){good=key===(s.phase?'arc-milk':'arc-read');if(!good)s.note='どんなお願いだったか、聞き直そう。';}
+   }
+   if(n===12){
+     if(key==='arc-undo'){s.arcCause='';s.arcOutcome='';}
+     if(key==='arc-rain'||key==='arc-tired'){const k=key.slice(4);if(k===(s.phase?'tired':'rain'))s.arcCause=k;else s.note='「因为」の後ろを聞き直そう。';}
+     if(s.arcCause&&(key==='arc-stay'||key==='arc-sleep')){good=key===(s.phase?'arc-sleep':'arc-stay');if(good)s.arcOutcome=key.slice(4);else s.note='「所以」の後ろの結果を聞こう。';}
+   }
+   if(n===13){good=key===(s.phase?'arc-goout':'arc-study');if(!good)s.note='「但是」の後の、実際にした行動を聞き直そう。';}
+   if(n===14){
+     if(key==='arc-undo'){s.arcCause='';s.arcOutcome='';}
+     if(['arc-time','arc-notime','arc-rain','arc-sun'].includes(key)){const k=key.slice(4);if(k===(s.phase?'rain':'time'))s.arcCause=k;else s.note='条件をもう一度聞いてみよう。';}
+     if(s.arcCause&&(key==='arc-go'||key==='arc-nog')){good=key===(s.phase?'arc-nog':'arc-go');if(good)s.arcOutcome=key.slice(4);else s.note='その条件の場合、どうするか聞き直そう。';}
+   }
+   if(good){s.arcReady=true;s.note='';stop();render('arc-next');play(s.phase);}
+   else {stop();render(key);}
+ }
+  function renderVisual(focus=''){
+   const panel=n===1?classMission:n===2?voiceDetective:n===5?viewMission:n===6?camera:shopPairs;
+   root.innerHTML='<div class="gc3-head"><small>おまけゲーム ・ 第'+(lesson+1)+'課</small>'+btn('reset','最初から','gc3-reset')+'</div><h2>'+esc(title[lesson][0])+'</h2>'+panel()+
+    (s.done?'<section class="gc3-success" tabindex="-1"><h3>✦ '+finish[lesson][0]+'</h3><p>'+finish[lesson][1]+'</p>'+group(btn('review-0','場面 1','',pressed(s.review===0)),btn('review-1','場面 2','',pressed(s.review===1)))+primary('reset','もう一度遊ぶ')+'</section>':s.visualReady?primary('visual-next',s.phase?'完成':'次の場面へ　›'):'')+'<p class="gc3-note" role="status">'+esc(s.note)+'</p>';
+   if(focus)(s.done?root.querySelector('.gc3-success'):root.querySelector('[data-gcf="'+focus+'"]:not(:disabled)'))?.focus({preventScroll:true});
+ }
+ function visualAction(key){
+   if(key==='visual-hear'){play(s.phase);return;}
+   if(key==='visual-next'&&s.visualReady){
+     if(s.phase)win();else{s.phase=1;s.visualReady=false;s.visualRole='';s.visualPicked=[];s.visualCards=null;s.classQuiet=[];s.viewSeat=s.phase?'front':'back';s.viewFound=false;}
+     stop();render('visual-hear');return;
+   }
+   if(s.visualReady)return;
+   let good=false;
+   if(n===1){
+     if(!s.phase&&key==='visual-attend')good=true;
+     if(!s.phase&&key==='visual-talk')s.note='「认真地听」は真剣に聞くこと。';
+     if(s.phase&&key.startsWith('visual-noise-')){
+       const k=key.slice(13);
+       if(k.startsWith('chat')&&!s.classQuiet.includes(k)){s.classQuiet.push(k);good=s.classQuiet.length===2;}
+       else s.note='このことばは授業を邪魔していないよ。';
+     }
+   }else if(n===5){
+     if(key==='visual-front'||key==='visual-back')s.viewSeat=key.slice(7);
+     if(!s.phase&&key==='visual-star'&&s.viewSeat==='front')good=true;
+     if(s.phase&&(key==='visual-visible'||key==='visual-hidden')){
+       good=s.viewSeat==='back'&&key==='visual-hidden';
+       if(!good)s.note='後ろの席から、黒板の見え方を確かめよう。';
+     }
+   }else if(n===2){
+     if(key==='visual-speaker'||key==='visual-listener'){
+       const r=key.slice(7);
+       if(r!==(s.phase?'listener':'speaker')){s.note=s.phase?'「我听得」は聞き手のこと。':'「他说得」は話し手のこと。';s.visualRole='';}
+       else s.visualRole=r;
+     }
+     if(key==='visual-clear'||key==='visual-blur'){
+       if(!s.visualRole)return;
+       good=(s.phase?key==='visual-blur':key==='visual-clear');
+       if(!good)s.note='「清楚」の前のことばを聞いてみよう。';
+     }
+   }else if(n===6){
+     if(key==='visual-undo'){s.visualPicked.pop();}
+     if(key==='visual-left'||key==='visual-right'){
+       const x=key.slice(7);
+       if(s.visualPicked.includes(x))s.visualPicked=s.visualPicked.filter(p=>p!==x);
+       else if(s.visualPicked.length<2)s.visualPicked.push(x);
+       if(s.visualPicked.length===2){
+         good=s.visualPicked[0]===(s.phase?'left':'right');
+         if(!good){s.note='「比」の前の人・建物を先に押そう。';s.visualPicked=[];}
+       }
+     }
+   }else if(n===7&&key.startsWith('visual-product-')){
+     const x=key.slice(15);
+     if(s.visualPicked.includes(x))s.visualPicked=s.visualPicked.filter(p=>p!==x);
+     else if(s.visualPicked.length<2)s.visualPicked.push(x);
+     else s.note='選んだ商品を一つ外して、組み合わせを変えよう。';
+     if(s.visualPicked.length===2){
+       const [a,b]=s.visualPicked.map(id=>visualCards().find(c=>c.id===id));
+       if(a&&b){good=s.phase?a.price===b.price:a.scale===b.scale;if(!good)s.note=s.phase?'二つの値札を見比べよう。':'二つのかばんの大きさを見比べよう。';}
+     }
+   }
+   if(good){s.visualReady=true;s.note='';stop();render('visual-next');play(s.phase);}
+   else {stop();render(key);}
  }
  function badge(){
    const person=(id,i,label)=>{const frame=window.KP_G4_DAILY_ART?.[route.hero+(i?'-detail':'')];return btn(id,(frame?'<span class="gcf-portrait-pic"><img src="./games/exam-support/grade4-first/'+esc(frame.file)+'" alt="'+esc(label)+'" width="420" height="315"></span>':'')+'<strong>'+label+'</strong><span class="gcf-nameplate">'+(s.tags[id]?zh([s.tags[id]]):'名札を貼る')+'</span>','gcf-portrait',pressed(s.selected===id));};
@@ -271,6 +524,8 @@ function mount(root,lesson,route){
  function render(focus=''){
    if(n===15){renderSim(focus);return;}
    if(n===8){renderTrend(focus);return;}
+   if([1,2,5,6,7].includes(n)){renderVisual(focus);return;}
+   if([0,3,4,9,10,11,12,13,14].includes(n)){renderArc(focus);return;}
    const neutralInitial=[2,8,9,14].includes(n);
    const showing=s.done||s.phase>0||neutralInitial||(n===15&&s.simReady);
    const sceneIndex=s.done?s.review:(n===15&&s.simReady?s.phase:0);
@@ -287,6 +542,8 @@ function mount(root,lesson,route){
    if(key==='reset'){stop();s=init();render(key);return;}
    if(s.done){if(key==='review-0'||key==='review-1'){s.review=Number(key.slice(-1));stop();render(key);}return;}
    s.note='';let focus=key;
+   if([1,2,5,6,7].includes(n)){visualAction(key);return;}
+   if([0,3,4,9,10,11,12,13,14].includes(n)){arcAction(key);return;}
    if(n===0){
      if(key==='teacher'||key==='blue')s.selected=key;
      if((key==='brother'||key==='sister')&&s.selected){s.tags[s.selected]=key==='brother'?'哥哥':'姐姐';s.selected='';}
