@@ -357,6 +357,8 @@ function photoRecords(){
  try{const [storage,name]=photoStorage();return JSON.parse(storage.getItem(name)||'{}')||{};}
  catch(_){return {};}
 }
+function wordGameEntry(){return window.KP_G4_WORD_GAMES?.entry(lesson)||'';}
+function restoreWordEntry(){if(location.hash==='#g4-word-game-entry')requestAnimationFrame(()=>document.querySelector('#g4-word-game-entry')?.scrollIntoView({block:'nearest'}));}
 function photoLessonNav(){return '<a class="g4-part-return" href="?lesson='+lesson+'">‹　小節一覧へ</a>';}
 function friendsStudy(){
  const route=window.KP_GRADE4_FRIEND;
@@ -401,7 +403,8 @@ function friendsStudy(){
  row('hanzi','✍','漢字工房',chars)+'</ol></section>'+
  '<section class="g4-card g4-part-menu" aria-label="場面練習"><h2>友だちと過ごす一日</h2><p>教室から放課後へ。好きな場面から練習できます。</p><ol>'+
  route.scenes.map(scene=>'<li data-tone="'+scene.tone+'"><a href="?lesson=0&amp;part='+scene.id+'">'+sceneIcon(scene)+'<span><strong>'+escape(scene.name)+'</strong><small>'+escape(scene.cue)+' · '+scene.types.length+'問'+(records[scene.id]?' <span class="g4-part-done">✓ 済</span>':'')+'</small></span></a></li>').join('')+
- '</ol></section>'+route.preview());
+ '</ol></section>'+route.preview()+wordGameEntry());
+ restoreWordEntry();
  if(location.hash==='#g4-friend-game')requestAnimationFrame(()=>document.querySelector('#g4-friend-game')?.scrollIntoView({block:'nearest'}));
 }
 function nextStudy(){
@@ -459,7 +462,8 @@ function nextStudy(){
   row('hanzi','✍','漢字工房',chars)+'</ol></section>'+
   '<section class="g4-card g4-part-menu"><h2>'+escape(route.arc)+'</h2><p>'+escape(route.intro)+'</p><ol>'+
   route.scenes.map(scene=>'<li data-tone="'+scene.tone+'"><a href="'+linkTo(scene.id)+'">'+sceneIcon(scene)+'<span><strong>'+escape(window.KP_G4_LISTENING_SCENES?.[lesson+1]?.[scene.types[0]]?.title||scene.name)+'</strong><small>'+escape(scene.cue)+' · '+scene.types.length+'問'+(records[scene.id]?' <span class="g4-part-done">✓ 済</span>':'')+'</small></span></a></li>').join('')+'</ol></section>'+
-  (phoneExtra?'<section class="g4-card g4-next-promo" id="g4-next-game-entry">'+photoArt(route.hero)+'<div><small>おまけ</small><h2>電話が鳴ったら</h2><p>小音とお母さんの会話を、短編で見よう。</p>'+link(linkTo('game'),'短編を見る　›')+'</div></section>':game?'<section class="g4-card g4-next-promo" id="g4-next-game-entry">'+photoArt(route.hero)+'<div><small>おまけゲーム</small><h2>'+escape(gameInfo[0])+'</h2><p>'+escape(gameInfo[1])+'</p>'+link(linkTo('game'),'遊ぶ　›')+'</div></section>':''));
+  (phoneExtra?'<section class="g4-card g4-next-promo" id="g4-next-game-entry">'+photoArt(route.hero)+'<div><small>おまけ</small><h2>電話が鳴ったら</h2><p>小音とお母さんの会話を、短編で見よう。</p>'+link(linkTo('game'),'短編を見る　›')+'</div></section>':game?'<section class="g4-card g4-next-promo" id="g4-next-game-entry">'+photoArt(route.hero)+'<div><small>おまけゲーム</small><h2>'+escape(gameInfo[0])+'</h2><p>'+escape(gameInfo[1])+'</p>'+link(linkTo('game'),'遊ぶ　›')+'</div></section>':'')+wordGameEntry());
+ restoreWordEntry();
  if(location.hash==='#g4-next-game-entry')requestAnimationFrame(()=>document.querySelector('#g4-next-game-entry')?.scrollIntoView({block:'nearest'}));
 }
 const lessonWords=(words,tip,fixedSource)=>window.KP_GRADE4_STUDY_VOCAB.render(words,tip,fixedSource,lesson+1);
@@ -525,7 +529,8 @@ function study(){
  '<li><a href="?lesson=1&amp;part=speak"><span class="g4-part-icon" aria-hidden="true">🎙</span><span><strong>まねして話す</strong><small>お手本を聞いて録音し、聞き比べる</small></span></a></li>'+
  '<li><a href="?lesson=1&amp;part=hanzi"><span class="g4-part-icon" aria-hidden="true">✍</span><span><strong>漢字工房</strong><small><span lang="zh-Hans">戴</span> ・ <span lang="zh-Hans">镜</span> ・ <span lang="zh-Hans">旁</span> ・ <span lang="zh-Hans">边</span></small></span></a></li></ol></section>'+
  '<section class="g4-card g4-part-menu" aria-label="場面練習"><h2>写真探偵のミッション</h2><p>好きな場面から。区切りごとに終われます。</p><ol>'+
- route.scenes.map(scene=>'<li data-tone="'+scene.tone+'"><a href="?lesson=1&amp;part='+scene.id+'">'+sceneIcon(scene)+'<span><strong>'+escape(scene.name)+'</strong><small>'+escape(scene.cue)+' · '+scene.types.length+'問'+(records[scene.id]?' <span class="g4-part-done">✓ 済</span>':'')+'</small></span></a></li>').join('')+'</ol></section>'+(hunt?.preview()||''));
+ route.scenes.map(scene=>'<li data-tone="'+scene.tone+'"><a href="?lesson=1&amp;part='+scene.id+'">'+sceneIcon(scene)+'<span><strong>'+escape(scene.name)+'</strong><small>'+escape(scene.cue)+' · '+scene.types.length+'問'+(records[scene.id]?' <span class="g4-part-done">✓ 済</span>':'')+'</small></span></a></li>').join('')+'</ol></section>'+(hunt?.preview()||'')+wordGameEntry());
+ restoreWordEntry();
  if(location.hash==='#g4-hunt-entry')requestAnimationFrame(()=>document.querySelector('#g4-hunt-entry')?.scrollIntoView({block:'nearest'}));
 }
 function vocabulary(){
@@ -1001,6 +1006,11 @@ else if(challenge>=0){
  back.href='?stage='+challenge;
  queue=[key(challenge*4,7),key(challenge*4,6)];question();
 }else if(params.has('review'))review();
+else if(lesson>=0 && params.get('part')==='words-game' && window.KP_G4_WORD_GAMES?.has(lesson)){
+ back.href='?lesson='+lesson+'#g4-word-game-entry';
+ show('<section class="g4-card gh-shell"><div id="g4-word-game"></div></section><a class="g4-part-return" href="?lesson='+lesson+'#g4-word-game-entry">‹　小節一覧へ</a>');
+ window.KP_G4_WORD_GAMES.mount(main.querySelector('#g4-word-game'),lesson);
+}
 else if(lesson>=0 && params.get('part')==='speak')openSpeaking();
 else if(lesson===0 && params.get('layout')!=='classic')friendsStudy();
 else if(authoredRoute()&&params.get('layout')!=='classic')nextStudy();

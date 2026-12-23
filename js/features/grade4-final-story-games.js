@@ -11,14 +11,14 @@ const title={
  37:['黒板が見える席','二人の座席と黒板の見え方を再現しよう。'],
  38:['高さくらべ工房','背の高さと建物の高さを会話どおりに調整。'],
  39:['ぴったり同じに','かばんのサイズと服の値札をそろえよう。'],
- 40:['変化のタイムラプス','時間とともに変わる二つの様子を再現しよう。'],
+ 40:['雪の日のことばフェス','雪のことばを集めて、友だちの中国語発表を完成させよう。'],
  41:['机の片付けミッション','机の上を片付け、本を元の場所に戻そう。'],
  42:['なくなった傘・割れたコップ','物に何が起きたか、出来事カードを組み立てよう。'],
  43:['おつかいメッセンジャー','先生とお母さんからの依頼を届けよう。'],
  44:['原因と結果のドミノ','二つの出来事をつないで、理由のドミノを完成させよう。'],
  45:['それでも進む一日','忙しさと寒さ、二つの場面でとった行動を再現しよう。'],
  46:['約束の条件スイッチ','会話の条件に合わせて、二つの約束を動かそう。'],
- 47:['ふたつの動作を同時に','二つの動作をそろえて、同じ時間にスタート。']
+ 47:['ふたつの動作を同時に','中国語を聞いて、二つの動作が重なる場面を完成させよう。']
 };
 const how={
  32:'会話を聞く。写真の人物を選び、家族の名札を貼ろう。二枚ともそろえよう。',
@@ -29,14 +29,14 @@ const how={
  37:'会話を聞く。人を選び、席をタップして座らせよう。',
  38:'＋ と − で左側の高さを調整。まず兄と私、次に二つの建物。',
  39:'左を＋・−で調整して、会話どおりの関係にしよう。',
- 40:'会話を聞いて、次の変化を二回追加しよう。天気と中国語、それぞれの変化を作る。',
+ 40:'音声を聞いて、聞こえたことばを順に集めよう。',
  41:'机の上の物をタップして片付けよう。次に会話どおりに本を戻す。',
  42:'傘とコップ。物に何が起きたか、した人と出来事を記録しよう。',
  43:'依頼を聞いて、届ける相手とお願いの内容を選ぶ。',
  44:'原因のカードをタップして、会話に合う結果につなごう。',
  45:'困難があっても何をしたのか、会話を聞いて道の続きを選ぼう。',
  46:'会話で述べられた条件と、その場合の予定を再現しよう。',
- 47:'動作を二つ選び、同時にスタート。二つの場面を完成させよう。'
+ 47:'中国語を聞いて、同時にしていることを二つ選ぼう。'
 };
 const finish={
  32:['家族の名札がそろった！','「若い先生」と「青い服の人」は人物を説明する言葉。哥哥は兄、姐姐は姉。'],
@@ -47,17 +47,17 @@ const finish={
  37:['座席の見え方を再現！','「看得见」は見えること、「看不见」は見えないこと。'],
  38:['高さくらべが完成！','「A比B高」はAがBより高いという意味。'],
  39:['ぴったりそろった！','「一样大」は同じ大きさ、「一样贵」は同じ値段。'],
- 40:['二つの変化が完成！','「越来越」は変化が少しずつ進むことを表す。'],
+ 40:['雪の日の発表会が大成功！','「越来越」は、時間とともに少しずつ変化が進むことを表します。'],
  41:['机がきれいになった！','「把」は対象を先に示して、その対象をどうするか伝える。'],
  42:['出来事を記録できた！','「被」の後ろは行為をした人。文の主語は影響を受けたもの。'],
  43:['二件の依頼を届けた！','「让」の後ろに人と、その人にしてほしい動作が続く。'],
  44:['ドミノがつながった！','「因为」は原因、「所以」は結果を表す。'],
  45:['二つの場面を進めた！','「虽然…但是…」は事情があっても実際はどうだったかを伝える。'],
  46:['二つの約束を再現！','「只要…就…」「如果…就…」は条件とその場合の結果をつなぐ。'],
- 47:['二つの場面を同時に再現！','「一边…一边…」は二つの動作を同時にすること。']
+ 47:['二つの場面が完成！','「一边…一边…」は「〜しながら〜する」。同じ人が二つの動作を同時にしています。']
 };
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const read={'的':'de','地':'de','得':'de','了':'le','吧':'ba','着':'zhe','那个':'nà ge','这个':'zhè ge','哥哥':'gē ge','姐姐':'jiě jie','弟弟':'dì di','老师':'lǎo shī','衣服':'yī fu','清楚':'qīng chu','不太':'bú tài','故事':'gù shi','坐着':'zuò zhe','看得见':'kàn de jiàn','看不见':'kàn bu jiàn','我的':'wǒ de','你的':'nǐ de','她的':'tā de','一样':'yí yàng','桌子':'zhuō zi','不去':'bú qù'};
+const read={'一边':'yì biān','的':'de','地':'de','得':'de','了':'le','吧':'ba','着':'zhe','那个':'nà ge','这个':'zhè ge','哥哥':'gē ge','姐姐':'jiě jie','弟弟':'dì di','老师':'lǎo shī','衣服':'yī fu','清楚':'qīng chu','不太':'bú tài','故事':'gù shi','坐着':'zuò zhe','看得见':'kàn de jiàn','看不见':'kàn bu jiàn','我的':'wǒ de','你的':'nǐ de','她的':'tā de','一样':'yí yàng','桌子':'zhuō zi','不去':'bú qù'};
 function ruby(x,next=''){
  const bare=x.replace(/[。！？、，；：]+$/u,'');
  const py=bare==='不'?(next.startsWith('去')?'bú':'bù'):read[bare];const punctuation=x.slice(bare.length);
@@ -93,8 +93,8 @@ function exactParts(route,i){
 function mount(root,lesson,route){
  if(!root||!route||!title[lesson])return;
  const n=lesson-32;
- const init=()=>({phase:0,done:false,note:'',review:1,selected:'',tags:{teacher:'',blue:''},solo:'',room:'',speaker:'',listener:'',story:'',article:'',position:'',seats:{front:'',back:''},brother:1,tower:1,size:1,price:3,skillTrend:[2],weatherTrend:[4],cleaned:[],actor:'',event:'',actorLabel:'未設定',eventLabel:'未設定',recipient:'',request:'',effects:{rain:'',tired:''},choice:'',condition:'',outcome:'',active:[],simRunning:false,simReady:false});
- let s=init(),clip,serial=0,simTimer,raf;
+ const init=()=>({phase:0,done:false,note:'',review:1,selected:'',tags:{teacher:'',blue:''},solo:'',room:'',speaker:'',listener:'',story:'',article:'',position:'',seats:{front:'',back:''},brother:1,tower:1,size:1,price:3,trendTokens:[],trendError:'',trendReady:false,trendHints:0,trendOrder:null,cleaned:[],actor:'',event:'',actorLabel:'未設定',eventLabel:'未設定',recipient:'',request:'',effects:{rain:'',tired:''},choice:'',condition:'',outcome:'',active:[],simReady:false});
+ let s=init(),clip,serial=0,raf;
  const parts=[exactParts(route,0),exactParts(route,1)];
  root.classList.add('gc3','gcf');
  function clearWords(){root.querySelectorAll('.gcf-reading').forEach(x=>x.classList.remove('gcf-reading'));}
@@ -167,12 +167,44 @@ function mount(root,lesson,route){
      group(btn('less',price?'− 100元':'− 小さく','',val<=1?'disabled':''),btn('more',price?'＋ 100元':'＋ 大きく','',val>=3?'disabled':''))+primary('check-equal','同じか確かめる'),'gcf-equality');
  }
 
-  function trends(){
-   const skill=s.phase===1,values=skill?s.skillTrend:s.weatherTrend,axis=skill?'中文の練習':'天気';
-   return paper('<strong>'+axis+'・三つの時点</strong><div class="gcf-trend">'+values.map((v,i)=>'<div><span class="gcf-bar '+(skill?'gcf-skill-bar':'gcf-temp-bar')+'" style="--level:'+v+'">'+(skill?'文':'❄')+'</span><small>'+['最初','次','今'][i]+'</small></div>').join('')+'</div>'+
-     '<small>次の時点を追加する</small>'+group(btn('trend-down','− '+(skill?'下がる':'寒くなる'),'',values.length>=3?'disabled':''),btn('trend-up','＋ '+(skill?'上手になる':'暖かくなる'),'',values.length>=3?'disabled':''))+
-     group(btn('undo-trend','一つ戻す','',values.length<=1?'disabled':''),primary('trend-check','変化を確認',values.length===3)),'gcf-trends');
+ function trendWords(phase){
+   return phase?[['她的','tā de'],['中文','zhōng wén'],['越来越','yuè lái yuè'],['好了','hǎo le']]:[['天气','tiān qì'],['越来越','yuè lái yuè'],['冷了','lěng le']];
  }
+ function trendOrder(){
+   const target=trendWords(s.phase),other=s.phase?[['天气','tiān qì'],['冷了','lěng le']]:[['中文','zhōng wén'],['好了','hǎo le']];
+   const pool=[...target,...other];
+   s.trendOrder=pool.map((x,i)=>({i,z:x[0],py:x[1]}));
+   for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[s.trendOrder[i],s.trendOrder[j]]=[s.trendOrder[j],s.trendOrder[i]];}
+ }
+ function trendRuby(z,py){return '<span class="gcf-trend-word" lang="zh-Hans" data-g4-native-pinyin>'+window.KP_GRADE4_PINYIN.rubyHTML(z,py)+'</span>';}
+ function trends(){
+   const phase=s.done?s.review:s.phase,target=trendWords(phase),revealed=s.trendReady||s.done;
+   if(!s.trendOrder)trendOrder();
+   const count=revealed?target.length:s.trendTokens.length;
+   const stage=phase?'発表の台詞を届けよう':'雪玉を集めよう';
+   const snow=Array.from({length:phase?Math.min(count*4,16):Math.min(count*9,31)},(_,i)=>'<i style="--x:'+((i*37+13)%100)+'%;--y:'+((i*23+7)%100)+'%;--t:'+((i%7)*.37)+'s;--d:'+(2.8+(i%4)*.65)+'s"></i>').join('');
+   const alternate=!revealed&&count<2?(phase?'class.webp':'routine-walk-301.802.webp'):null;
+   const frame=alternate?'<figure class="gc3-scene"><img src="./games/exam-support/grade4-first/'+alternate+'" alt="'+(phase?'教室で練習する小音と小林':'秋の学校へ向かう小音と小林')+'" width="840" height="378"></figure>':photo(phase);
+   const moment=phase?(count<2&&!revealed?'練習中':'発表会'):(count===0&&!revealed?'秋の朝':count===1&&!revealed?'冬の始まり':'雪の朝');
+   const line='<div class="gcf-line" data-gcf-line="'+phase+'">'+zh(parts[phase])+btn('listen-'+phase,'▶','gc3-listen','aria-label="文を聞く"')+'</div>';
+   return '<section class="gcf-trend-story '+(phase?'gcf-stage-show':'gcf-stage-snow')+'" style="--count:'+count+'"><div class="gcf-trend-head"><span>場面 '+(phase+1)+' / 2</span><b>'+esc(stage)+'</b></div>'+
+     '<div class="gcf-trend-picture">'+frame+'<span class="gcf-trend-moment">'+moment+'</span>'+
+     '<div class="gcf-trend-particles" aria-hidden="true">'+snow+'</div>'+
+     '<div class="gcf-trend-speech"><span>'+ (phase?'小林':'小音')+'</span><div class="gcf-trend-caption">'+(revealed?line:target.map(([z,py],i)=>i<count?trendRuby(z,py):'<span class="gcf-trend-blank">…</span>').join(''))+'</div></div></div>'+
+     (revealed?'<div class="gcf-trend-result">✦ '+(phase?'発表が大成功！　中国語がますます上手になったね。':'雪がだんだん増えたね。ますます寒くなった！')+'</div>':
+       '<div class="gcf-trend-task"><p>'+(phase?'発表の音声を聞いて、台詞のことばを順にタップ。':'音を聞いて、聞こえたことばの雪玉を順にタップ。')+'</p>'+primary('trend-hear','▶　音を聞く')+
+       '<div class="gcf-trend-progress"><b>'+(phase?'台詞':'集めた雪玉')+'</b><span>'+count+' / '+target.length+'</span></div><div class="gcf-trend-pool">'+s.trendOrder.map((p,j)=>{
+         const used=s.trendTokens.includes(p.z);return btn('trend-token-'+p.i,trendRuby(p.z,p.py)+(used?'<span aria-hidden="true">✓</span>':''),'gcf-trend-token '+(used?'gcf-trend-used':'')+(s.trendError===p.z?' gcf-trend-wrong':''),used?'disabled':'data-trend-token="'+esc(p.z)+'"');
+       }).join('')+'</div></div>')+
+     '</section>';
+ }
+ function renderTrend(focus=''){
+   root.innerHTML='<div class="gc3-head"><small>おまけゲーム ・ 第41課</small>'+btn('reset','最初から','gc3-reset')+'</div><h2>'+esc(title[lesson][0])+'</h2>'+trends()+
+     (s.done?'<section class="gc3-success" tabindex="-1"><h3>'+finish[lesson][0]+'</h3><p>'+finish[lesson][1]+'</p>'+group(btn('review-0','雪の通学路','',pressed(s.review===0)),btn('review-1','中国語の発表','',pressed(s.review===1)))+primary('reset','もう一度遊ぶ')+'</section>':
+       s.trendReady?primary('trend-next',s.phase?'完成':'発表会へ　›'):'')+'<p class="gc3-note" role="status">'+esc(s.note)+'</p>';
+   if(focus)(s.done?root.querySelector('.gc3-success'):root.querySelector('[data-gcf="'+focus+'"]:not(:disabled)'))?.focus({preventScroll:true});
+ }
+
  function tidy(){
    const placed=(id,icon,label)=>btn(id,'<span>'+(s.cleaned.includes(id)?'✓':icon)+'</span><small>'+(s.cleaned.includes(id)?'片付けた':label)+'</small>','gcf-object',s.cleaned.includes(id)?'disabled':pressed(s.selected===id));
    if(!s.phase)return paper('<div class="gcf-desk"><strong>机の上</strong><div class="gcf-object-grid">'+placed('pencil','✏️','鉛筆')+placed('cup','☕','カップ')+placed('paper','📄','紙')+'</div></div>'+
@@ -215,16 +247,30 @@ function mount(root,lesson,route){
      primary('check-condition','条件を実行',!!s.condition&&!!s.outcome),'gcf-conditions');
  }
  function simultaneous(){
-   const walking=s.phase===1,opts=walking?[['cook','做饭','🍳'],['call','打电话','☎'],['read','看书','📖'],['walk','走路','🚶']]:[['listen','听音乐','♫'],['walk','走路','🚶'],['cook','做饭','🍳'],['read','看书','📖']];
+   const walking=s.phase===1,opts=walking?[['cook','做饭'],['call','打电话'],['read','看书'],['walk','走']]:[['listen','听音乐'],['walk','走'],['cook','做饭'],['read','看书']];
    const active=s.active;
-   return paper('<div class="gcf-sim-view '+(s.simRunning?'gcf-sim-running':s.simReady?'gcf-sim-ready':'')+'"><strong>'+(s.simRunning?'同時に進行中…':s.simReady?'二つの動作が同時に完了！':'同じ時間に進む二つの動作')+'</strong><div class="gcf-sim-lanes">'+[0,1].map(i=>'<div><span>'+(active[i]?opts.find(x=>x[0]===active[i])?.[2]:'＋')+'</span><i></i></div>').join('')+'</div></div>'+
-     '<strong>二つの動作を選ぶ</strong><div class="gcf-sim-options">'+opts.map(([key,t,icon])=>btn(key,'<span>'+icon+'</span>'+zh([t]),'gcf-action-tile',(s.simRunning||s.simReady?'disabled ': '')+pressed(active.includes(key)))).join('')+'</div>'+
-     (s.simReady?primary('sim-next',s.phase?'完成':'次の場面へ'):primary('sim-start','二つを同時にスタート',active.length===2&&!s.simRunning)),'gcf-sim');
+   const current=s.done?s.review:s.phase;
+   const revealed=s.simReady||s.done;
+   const line='<div class="gcf-line" data-gcf-line="'+current+'">'+zh(parts[current])+btn('listen-'+current,'▶','gc3-listen','aria-label="中国語を聞く"')+'</div>';
+   const header='<div class="gcf-sim-kicker"><span>場面 '+(current+1)+' / 2</span><span>'+ (current?'彼の帰り道':'彼女のひととき')+'</span></div>';
+   if(revealed){
+     const effects=current?'<div class="gcf-scene-fx gcf-phone-fx" aria-hidden="true"><i></i><i></i></div><span class="gcf-scene-fx gcf-step-fx" aria-hidden="true">✧</span>':'<span class="gcf-scene-fx gcf-music-fx" aria-hidden="true">♪</span><div class="gcf-scene-fx gcf-steam-fx" aria-hidden="true"><i></i><i></i></div>';
+     return '<section class="gcf-sim-film">'+header+'<div class="gcf-film-picture">'+photo(current)+effects+'</div><div class="gcf-film-caption">'+line+'<p>'+ (current?'電話をしながら歩いています。':'音楽を聞きながら料理をしています。')+'</p></div></section>';
+   }
+   return '<section class="gcf-sim-prompt">'+header+line+'<p class="gc3-directions">'+how[lesson]+'</p><div class="gcf-sim-count"><b>動作を選ぶ</b><span aria-live="polite">'+active.length+' / 2</span></div><div class="gcf-sim-options">'+opts.map(([key,t])=>btn(key,zh([t])+'<span class="gcf-sim-check" aria-hidden="true">'+(active.includes(key)?'✓':'')+'</span>','gcf-action-tile',pressed(active.includes(key)))).join('')+'</div>'+(active.length?'<small>選んだ動作をもう一度押すと取り消せます。</small>':'')+'</section>';
+ }
+ function renderSim(focus=''){
+   root.innerHTML='<div class="gc3-head"><small>おまけゲーム ・ 第48課</small>'+btn('reset','最初から','gc3-reset')+'</div><h2>'+esc(title[lesson][0])+'</h2>'+
+     simultaneous()+
+     (s.done?'<section class="gc3-success" tabindex="-1"><h3>✦ '+finish[lesson][0]+'</h3><p>'+finish[lesson][1]+'</p>'+group(btn('review-0','場面 1','',pressed(s.review===0)),btn('review-1','場面 2','',pressed(s.review===1)))+primary('reset','もう一度遊ぶ')+'</section>':s.simReady?'<div class="gcf-sim-result" role="status">✓ 二つの動作が同時にできた！</div>'+primary('sim-next',s.phase?'完成':'次の場面へ'):'')+
+     '<p class="gc3-note" role="status">'+esc(s.note)+'</p>';
+   if(focus)(s.done?root.querySelector('.gc3-success'):root.querySelector('[data-gcf="'+focus+'"]:not(:disabled)'))?.focus({preventScroll:true});
  }
 
- const clearSim=()=>{if(simTimer){clearTimeout(simTimer);simTimer=null;}};
  const panels=[badge,classroom,audioBoard,library,direction,seats,heights,equality,trends,tidy,incidents,dispatch,causes,hurdles,conditions,simultaneous];
  function render(focus=''){
+   if(n===15){renderSim(focus);return;}
+   if(n===8){renderTrend(focus);return;}
    const neutralInitial=[2,8,9,14].includes(n);
    const showing=s.done||s.phase>0||neutralInitial||(n===15&&s.simReady);
    const sceneIndex=s.done?s.review:(n===15&&s.simReady?s.phase:0);
@@ -238,7 +284,7 @@ function mount(root,lesson,route){
  root.addEventListener('click',e=>{
    const key=e.target.closest('[data-gcf]')?.dataset.gcf;if(!key)return;
    if(key==='listen-0'||key==='listen-1'){play(Number(key.slice(-1)));return;}
-   if(key==='reset'){stop();clearSim();s=init();render(key);return;}
+   if(key==='reset'){stop();s=init();render(key);return;}
    if(s.done){if(key==='review-0'||key==='review-1'){s.review=Number(key.slice(-1));stop();render(key);}return;}
    s.note='';let focus=key;
    if(n===0){
@@ -292,14 +338,25 @@ function mount(root,lesson,route){
        else s.note='「一样」は二つが等しいこと。ぴったり同じにしよう。';
      }
    }else if(n===8){
-     const k=s.phase?'skillTrend':'weatherTrend',v=s[k];
-     if(key==='trend-up'&&v.length<3)v.push(Math.min(5,v.at(-1)+1));
-     if(key==='trend-down'&&v.length<3)v.push(Math.max(1,v.at(-1)-1));
-     if(key==='undo-trend'&&v.length>1)v.pop();
-     if(key==='trend-check'&&v.length===3){
-       const correct=s.phase?v[0]<v[1]&&v[1]<v[2]:v[0]>v[1]&&v[1]>v[2];
-       if(correct){if(s.phase)win();else{s.phase=1;focus='trend-up';}}
-       else s.note='「越来越」は少しずつ変化が進むこと。一つ戻して直せます。';
+     if(key==='trend-hear'){play(s.phase);return;}
+     if(key.startsWith('trend-token-')&&!s.trendReady){
+       const p=s.trendOrder.find(x=>x.i===Number(key.slice(12))),target=trendWords(s.phase);
+       if(!p||s.trendTokens.includes(p.z))return;
+       if(p.z!==target[s.trendTokens.length][0]){s.trendError=p.z;s.trendHints++;s.note='音声を聞き直して、次のことばを探そう。';stop();render(key);return;}
+       s.trendError='';s.trendTokens.push(p.z);
+       const from=e.target.closest('[data-gcf]').getBoundingClientRect();
+       const last=s.trendTokens.length===target.length;
+       if(last)s.trendReady=true;
+       stop();render(last?'trend-next':'');
+       if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+         const to=root.querySelector('.gcf-trend-caption')?.getBoundingClientRect();
+         if(to){const chip=document.createElement('span');chip.className='gcf-trend-flight';chip.textContent=p.z;chip.style.left=from.left+'px';chip.style.top=from.top+'px';chip.style.width=from.width+'px';chip.style.height=from.height+'px';document.body.append(chip);
+           const motion=chip.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+(to.left-from.left)+'px,'+(to.top-from.top)+'px) scale(.45)',opacity:.15}],{duration:380,easing:'ease-out'});motion.onfinish=()=>chip.remove();setTimeout(()=>chip.remove(),550);}
+       }
+       if(last)play(s.phase);return;
+     }
+     if(key==='trend-next'&&s.trendReady){
+       if(s.phase)win();else{s.phase=1;s.trendTokens=[];s.trendError='';s.trendReady=false;s.trendOrder=null;focus='trend-hear';}
      }
    }else if(n===9){
      if(!s.phase&&['pencil','cup','paper'].includes(key)&&!s.cleaned.includes(key))s.cleaned.push(key);
@@ -342,21 +399,21 @@ function mount(root,lesson,route){
        }else s.note='会話で実際に述べた条件と、その条件のときの予定を再現しよう。';
      }
    }else if(n===15){
-     if(!s.simRunning&&!s.simReady&&['listen','cook','walk','call','read'].includes(key)){
+     if(!s.simReady&&['listen','cook','walk','call','read'].includes(key)){
        if(s.active.includes(key))s.active=s.active.filter(x=>x!==key);
        else if(s.active.length<2)s.active.push(key);
-       else s.note='動作を外して入れ替えよう。二つまで選べます。';
+       else {s.note='選んだ動作を一つ外して、入れ替えよう。';}
+       if(s.active.length===2){
+         const ok=s.phase?s.active.includes('walk')&&s.active.includes('call'):s.active.includes('listen')&&s.active.includes('cook');
+         if(ok){s.simReady=true;stop();render('sim-next');play(s.phase);return;}
+         s.note='もう一度聞いて、二つの動作を選び直そう。';
+       }
      }
-     if(key==='sim-start'&&s.active.length===2&&!s.simRunning&&!s.simReady){
-       const ok=s.phase?s.active.includes('walk')&&s.active.includes('call'):s.active.includes('listen')&&s.active.includes('cook');
-       if(ok){s.simRunning=true;simTimer=setTimeout(()=>{simTimer=null;if(!root.isConnected)return;s.simRunning=false;s.simReady=true;render('sim-next');},1100);}
-       else s.note='「一边…一边…」の二つの動作を聞き直そう。';
-     }
-     if(key==='sim-next'&&s.simReady){if(s.phase)win();else{s.phase=1;s.active=[];s.simReady=false;focus='walk';}}
+     if(key==='sim-next'&&s.simReady){if(s.phase)win();else{s.phase=1;s.active=[];s.simReady=false;focus='listen-1';}}
    }
    stop();render(focus);
  });
- window.addEventListener('pagehide',()=>{stop();clearSim();},{once:true});render();
+ window.addEventListener('pagehide',()=>{stop();},{once:true});render();
 }
 window.KP_G4_FINAL_STORIES=Object.freeze({title,mount});
 })();
