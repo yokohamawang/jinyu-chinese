@@ -1,0 +1,32 @@
+.cg7-story{border:1px solid #c7d8cb;border-radius:18px;overflow:hidden;background:#edf4ec}
+.cg7-story .gc3-scene{border:0;border-radius:0}
+.cg7-dialogue{display:grid;gap:7px;padding:10px}
+.cg7-line{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:5px;border-radius:12px;padding:7px;background:#fffdf7;border:1px solid #d6e1d4}
+.cg7-line:nth-child(2){background:#f2f5e9}
+.cg7 .cg7-reading{background:#ffda83;border-radius:5px;box-shadow:0 0 0 2px #ffda83}
+.cg7 .gc3-listen{padding:0;min-height:44px}
+.cg7-board{display:grid;gap:8px}
+.cg7-board-row{display:grid;gap:5px;background:#fffdf6;border:1px solid #d0cbbc;border-radius:10px;padding:10px}
+.cg7-board-row b{background:#e8efdf;border-radius:7px;padding:6px;font-size:14px}
+.cg7-focus{border:2px solid #4c9476}
+.cg7-tag{background:#fffdf6;min-height:66px}
+.cg7-ticket{display:grid;gap:5px;background:#fffdf6;padding:14px;border:1px dashed #879e8c;border-radius:12px;color:#214e42}
+.cg7-ticket small{letter-spacing:.14em;color:#426556;font-weight:800}
+.cg7-barcode{height:12px;background:repeating-linear-gradient(90deg,#315b4b 0 2px,transparent 2px 4px,#315b4b 4px 5px,transparent 5px 8px)}
+.cg7-station{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#d8ede6;border-radius:9px;gap:5px;font-size:20px}
+.cg7-drink{display:grid;justify-items:center;gap:7px;min-height:108px}
+.cg7-cup{display:block;position:relative;width:46px;height:39px;border-radius:7px 7px 19px 19px;background:#f9fbf4;border:2px solid #99b3a7;box-shadow:0 4px 0 #d0d9cd}
+.cg7-cup::after{content:'';position:absolute;right:-12px;top:6px;width:12px;height:16px;border:3px solid #99b3a7;border-left:0;border-radius:0 9px 9px 0}
+.cg7-cup i{display:block;width:100%;height:10px;border-radius:40%;background:#87604b}
+.cg7-tea i{background:#7ea74e}
+.cg7-tray{display:grid;justify-items:center;gap:8px;padding:16px;background:#e1c69a;border:3px solid #a67d50;border-radius:18px}
+.cg7-hot::before{content:'〰';position:absolute;left:8px;top:-24px;color:#7c9b83;animation:cg7-steam 1.5s ease-in-out infinite}
+@keyframes cg7-steam{50%{opacity:.4;transform:translateY(-4px)}}
+.cg7-calendar{display:grid;grid-template-columns:minmax(50px,.8fr) 1fr 1fr;gap:7px;align-items:center;background:white;padding:8px;border-radius:12px}
+.cg7-calendar .gc3-zh{justify-content:center;font-size:16px}
+.cg7-calendar .gc3-btn{min-height:60px;border-style:dashed;font-size:26px;background:#f4f4e7}
+.cg7-appointment{border:1px solid #8bb39b;padding:8px;border-radius:10px;background:#fffdf6}
+@media(max-width:345px){.cg7-dialogue{padding:6px}.cg7-line{padding:5px}.cg7 .gc3-zh{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.cg7-hot::before{animation:none}}
+
+.cg7-board-row{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;padding:7px;font-size:13px}.cg7-board-row b{padding:5px;font-size:12px}.cg7-tag{min-height:60px;padding-inline:5px}
