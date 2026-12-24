@@ -134,7 +134,7 @@
           cleared.add(tile.word);matchWord=-1;locked=false;hintId=null;
           render();
           if(cleared.size===count)finishOnce(voice);
-          else noteText(combo>1?'連続 '+combo+'！　次の3枚を集めよう':'次の3枚を集めよう','good');
+          else {noteText(combo>1?'連続 '+combo+'！　次の3枚を集めよう':'次の3枚を集めよう','good');const stamp=run,scoreStamp=score;const next=field.piles.find(p=>p.length)?.[0]?.word;Promise.resolve(voice).then(ok=>{if(ok!==false&&!disposed&&!locked&&!finished&&stamp===run&&scoreStamp===score&&next!==undefined&&tray.length===0)ctx.cue?.(next)})}
         },460);
       } else {
         if(tray.length>=6) {

@@ -115,10 +115,10 @@ function mount(root,ctx){
     root.classList.add('jig-cleared');
     $('.jig-photo-flash').classList.add('show');
     hint('写真が完成したよ！','jig-good');
-    const advance=()=>{if(dead)return;if(page+1<groups.length){page++;stage()}else ctx.finish?.()};
+    const advance=()=>{if(dead)return;if(page+1<groups.length){page++;stage();ctx.cue?.(groups[page][0])}else ctx.finish?.()};
     // Let word audio and the complete picture breathe before advancing.
     const started=performance.now();let advanced=false;const safelyAdvance=()=>{if(advanced||dead)return;advanced=true;const delay=Math.max(0,1400-(performance.now()-started));timeout=later(advance,delay)};
-    if(played&&typeof played.then==='function'){played.then(safelyAdvance,safelyAdvance);later(safelyAdvance,4700)}else timeout=later(safelyAdvance,1600);
+    if(played&&typeof played.then==='function'){played.then(safelyAdvance,safelyAdvance);later(safelyAdvance,12500)}else timeout=later(safelyAdvance,1600);
   }
   function attempt(id,slot){
     if(dead||locked||done.has(id))return;
@@ -141,7 +141,7 @@ function mount(root,ctx){
     particles(slot);updateProgress();fx(true);
     const played=play(id);
     hint(combo>1?combo+' コンボ！ '+words[id].zh+' ✓':words[id].zh+' ✓','jig-good');
-    if(placed===groups[page].length)completeRound(played);
+    if(placed===groups[page].length)completeRound(played);else {const next=board.find(x=>x!==null&&!done.has(x));const stamp=total;Promise.resolve(played).then(ok=>{if(ok!==false&&!dead&&!locked&&stamp===total&&selected===null&&next!==undefined)ctx.cue?.(next)})}
   }
   const pointerDown=e=>{
     const tile=e.target.closest('[data-jig-tile]:not(:disabled)');

@@ -8,7 +8,7 @@
  const lessonHref=ordinal>=0?menu.lessonHref(unit,station):'./pre4.html';
  const mapHref=ordinal>=0?menu.mapHref(unit,station):'./pre4.html';
  back.href=mapHref;
- let dead=false,finished=false,soundOn=true,teardown=null,active=null,serial=0,context=null,resolveActive=null,timeout=0,packCache=new Map(),voiceCache=new Map();
+ let dead=false,finished=false,teardown=null,active=null,serial=0,resolveActive=null,timeout=0,packCache=new Map(),voiceCache=new Map();
  const clips=window.KP_COURSE_CLIPS||{};
  function error(message){
   main.removeAttribute('aria-busy');main.innerHTML='<div class="pre4-card"><h1>ことばゲーム</h1><p role="alert">'+esc(message)+'</p><a href="'+esc(mapHref)+'" class="pre4-button">学習ロードに戻る</a></div>';
@@ -22,15 +22,16 @@
   '<nav class="p4-game-footer"><a href="'+esc(mapHref)+'">‹　学習ロードへ戻る</a></nav>';
   main.removeAttribute('aria-busy');
   const root=main.querySelector('#p4Game'),voice=main.querySelector('#p4Voice');
-  const inlineTitle=['SNAKE','CUBE','MATCH'].includes(t.id);
-  root.innerHTML=(inlineTitle?'':'<div class="arcade-top"><div class="arcade-title">'+esc(t.label)+'</div><button type="button" class="arcade-sfx" aria-label="音声" aria-pressed="true">♪</button></div>')+'<div class="arcade-body"></div><div class="arcade-result" hidden></div>';
+  const inlineTitle=t.id==='SNAKE';
+  root.innerHTML=(inlineTitle?'':'<div class="arcade-top"><div class="arcade-title">'+esc(t.label)+'</div><button type="button" class="arcade-sfx" aria-label="BGM" aria-pressed="true">♪</button></div>')+'<div class="arcade-body"></div><div class="arcade-result" hidden></div>';
   const body=root.querySelector('.arcade-body'),result=root.querySelector('.arcade-result'),toggle=root.querySelector('.arcade-sfx');
+  const bus=window.KP_ARCADE_AUDIO.create(root,t.id);bus.bind(toggle);
   function clearHighlight(){root.querySelectorAll('.arcade-speaking').forEach(el=>el.classList.remove('arcade-speaking'));voice.classList.remove('is-speaking')}
   function stop(){
-   serial++;clearTimeout(timeout);timeout=0;
+   serial++;bus.duck(false);bus.cancelCue();clearTimeout(timeout);timeout=0;
    if(active){try{if(active instanceof HTMLAudioElement){active.onended=active.onerror=active.onplaying=null;active.pause()}else {active.onended=null;active.stop()}}catch(_){}active=null}
    clearHighlight();
-   if(resolveActive){const resolve=resolveActive;resolveActive=null;resolve()}
+   if(resolveActive){const resolve=resolveActive;resolveActive=null;resolve(false)}
   }
   function showVoice(w,type,text){
    const label=type==='word'?'単語音声':type==='example'?'例文音声':'音声';
@@ -48,10 +49,9 @@
    }
   }
   function prime(){
-   if(dead||!soundOn)return;
+   if(dead)return;
    try{
-    const Ctx=window.AudioContext||window.webkitAudioContext;
-    if(Ctx){context??=new Ctx();if(context.state!=='running')context.resume().catch(()=>{})}
+    bus.prime();
    }catch(_){}
    warm();
   }
@@ -71,23 +71,21 @@
   function play(i){
    if(dead||!words[i])return Promise.resolve();
    stop();const w=words[i],file=w.audio,clip=w.clip&&clips[w.clip]?w.clip:(w.example?.clip&&clips[w.example.clip]?w.example.clip:null),type=file||w.clip&&clips[w.clip]?'word':clip?'example':'none';
-   if(!soundOn){showVoice(w,type,'音声オフ');return Promise.resolve()}
    if(!file&&!clip){showVoice(w,'none','音声は準備中です');return Promise.resolve()}
-   showVoice(w,type,'');const stamp=serial;
+   showVoice(w,type,'');const stamp=serial;bus.duck(true);
    try{window.KP_AUDIO_SESSION?.preparePlayback()}catch(_){}
    return new Promise(resolve=>{
     resolveActive=resolve;let ended=false;
     const highlight=()=>{if(stamp!==serial||dead||ended)return;voice.classList.add('is-speaking');root.querySelectorAll('[data-arcade-word="'+i+'"]').forEach(el=>el.classList.add('arcade-speaking'))};
     const done=(failed=false)=>{
      if(stamp!==serial||dead||ended)return;ended=true;
-     clearTimeout(timeout);timeout=0;active=null;resolveActive=null;clearHighlight();
+     clearTimeout(timeout);timeout=0;active=null;resolveActive=null;clearHighlight();bus.duck(false);
      if(failed)showVoice(w,type,'再生できませんでした。もう一度お試しください。');
-     resolve();
+     resolve(!failed);
     };
     timeout=setTimeout(()=>{if(stamp===serial){if(active)try{active.pause?active.pause():active.stop()}catch(_){}done(true)}},12000);
     try{
-     const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx){done(true);return}
-     context??=new Ctx();
+     const context=bus.context();if(!context){done(true);return}
      const resume=context.state==='running'?Promise.resolve():context.resume();
      let source;
      if(file){source=recordedFile(file).then(bytes=>bytes.slice(0))}
@@ -108,7 +106,7 @@
   // Reuse existing recorded pronunciation only. Game reactions use visuals/haptics.
   function fx(ok=true){if(!dead)try{navigator.vibrate?.(ok?16:28)}catch(_){}}
   function finish(options={}){
-   if(finished||dead)return;finished=true;
+   if(finished||dead)return;finished=true;bus.setActive(false);
    root.dataset.arcadeComplete='true';
    if(options?.native)return;
    result.hidden=false;
@@ -116,12 +114,11 @@
    result.querySelector('[data-arcade-replay]').onclick=restart;
   }
   function restart(){
-   if(dead)return;teardown?.();teardown=null;stop();finished=false;delete root.dataset.arcadeComplete;
+   if(dead)return;teardown?.();teardown=null;stop();finished=false;bus.setActive(t.id!=='SNAKE');delete root.dataset.arcadeComplete;
    result.hidden=true;result.innerHTML='';body.innerHTML='';body.className='arcade-body';
-   teardown=module.mount(body,{words,art,lesson:ordinal,unit,station,play,stop,fx,finish,escape:esc,shuffle})||null;
+   teardown=module.mount(body,{words,art,lesson:ordinal,unit,station,play,stop,fx,finish,cue:i=>bus.cue(()=>play(i)),music:bus,escape:esc,shuffle})||null;
   }
-  if(toggle)toggle.onclick=()=>{soundOn=!soundOn;toggle.setAttribute('aria-pressed',String(soundOn));toggle.textContent=soundOn?'♪':'×';if(!soundOn)stop();else prime()};
-  window.addEventListener('pagehide',()=>{dead=true;teardown?.();stop();context?.close().catch(()=>{});packCache.clear();voiceCache.clear()},{once:true});
+  window.addEventListener('pagehide',()=>{dead=true;teardown?.();stop();bus.dispose();packCache.clear();voiceCache.clear()},{once:true});
   restart();
   // Fetch only the present lesson, without playing audio automatically.
   setTimeout(warm,700);

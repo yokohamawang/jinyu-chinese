@@ -68,7 +68,7 @@ function mount(root,ctx){
    if(!chosen){const layout=bubbleLayout(n,0);chosen=layout.map((p,i)=>({x:p[0],y:p[1],r:RAD,index:choices[i],color:i%PAL.length,dead:false,kick:0}));}
    // Safety for very short lessons: all target cards always exist and are physically reachable.
    if(!sameRound(chosen,target)||!canReach(chosen,target))chosen=[{x:160,y:72,r:RAD,index:target,color:0,dead:false,kick:0}];
-   bubbles=chosen;updateHud();
+   bubbles=chosen;updateHud();ctx.cue?.(target);
  }
  function aimReset(){aiming=false;keyboard=false;pointer=null;angle=0;}
  function showToast(text,sub,ok){toast={text,sub,ok};toastEl.className='g4-bubble-toast '+(ok?'is-good':'is-bad');toastEl.textContent='';const strong=doc.createElement('strong');strong.textContent=text;const small=doc.createElement('span');if(ok){strong.dataset.arcadeWord=String(order[round]);const py=doc.createElement('span');py.className='arcade-pinyin';py.textContent=words[order[round]].py+'  ';const points=doc.createElement('span');points.textContent=sub;small.append(py,points);}else small.textContent=sub;toastEl.append(strong,small);toastUntil=performance.now()+900;}
@@ -90,7 +90,7 @@ function mount(root,ctx){
  function finishShot(result,time){
    const b=result.hit,correct=b?.index===order[round],bounce=shot.bounces;
    burst(b,correct);
-   if(correct){b.dead=true;combo++;score+=100+Math.min(60,(combo-1)*10)+Math.min(30,bounce*15);phase='celebrate';nextAt=time+1050;ctx.fx?.(true);voiceDone=false;voiceDeadline=time+4200;const token=++voiceRun;showToast(words[order[round]].zh,'+'+(100+Math.min(60,(combo-1)*10)+Math.min(30,bounce*15)),true);Promise.resolve(ctx.play(order[round])).catch(()=>{}).finally(()=>{if(token===voiceRun)voiceDone=true;});scoreEl.textContent=score+' pt';combEl.textContent=combo+' COMBO';combEl.classList.toggle('is-hot',combo>=2);}
+   if(correct){b.dead=true;combo++;score+=100+Math.min(60,(combo-1)*10)+Math.min(30,bounce*15);phase='celebrate';nextAt=time+1050;ctx.fx?.(true);voiceDone=false;voiceDeadline=time+12500;const token=++voiceRun;showToast(words[order[round]].zh,'+'+(100+Math.min(60,(combo-1)*10)+Math.min(30,bounce*15)),true);Promise.resolve(ctx.play(order[round])).catch(()=>{}).finally(()=>{if(token===voiceRun)voiceDone=true;});scoreEl.textContent=score+' pt';combEl.textContent=combo+' COMBO';combEl.classList.toggle('is-hot',combo>=2);}
    else{combo=0;phase='retry';nextAt=time+480;if(b)b.kick=1;ctx.fx?.(false);combEl.textContent='0 COMBO';combEl.classList.remove('is-hot');showToast(b?.rock?'岩に当たった！':b?'ちがうことば':'もう一度',b?.rock?'壁を使ってねらおう':b?.index>=0?words[b.index].zh+' ・ '+words[b.index].jp:'光のガイドを使おう',false);}
    shot=null;
  }

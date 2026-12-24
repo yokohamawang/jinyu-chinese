@@ -126,7 +126,7 @@ function mount(root,ctx){
          if(wave+1===waves.length){ctx.finish?.();return;}
          wave++;state=generate(waves[wave]);noteText='次のブロックがきたよ！';noteKind='good';
       }else{noteText='残りのピースを置こう。';noteKind=''}
-      locked=false;render()
+      locked=false;render();if(state.picks.length)ctx.cue?.(state.picks[0].id)
    },n.lines?1000:620)
  }
  function fail(){ctx.fx?.(false);combo=0;let cc=root.querySelector('.gb-combo');if(cc){cc.classList.remove('hot');cc.querySelector('strong').textContent='×0'}setNote('意味と形が合う場所に置こう。','bad')}
