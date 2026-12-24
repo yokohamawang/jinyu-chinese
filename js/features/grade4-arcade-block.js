@@ -165,7 +165,7 @@ function mount(root,ctx){
  function pointerup(e){up(e,false)}
  function pointercancel(e){up(e,true)}
  function click(e){
-   if(dead||locked)return;const s=e.target.closest('[data-gb-sound]');if(s){ctx.play?.(+s.dataset.gbSound);return}
+   if(dead||locked)return;const s=e.target.closest('[data-gb-sound]');if(s){ctx.play?.(+s.dataset.gbSound,{conceal:true});return}
    const b=e.target.closest('[data-gb-piece]');if(b){if(Date.now()>suppressClick)select(+b.dataset.gbPiece);return}
    const c=e.target.closest('[data-gb-cell]');if(c&&selected!==null){const p=state.picks.find(p=>p.id===selected);if(!p)return;let fit=chooseCell(p,+c.dataset.gbCell);if(fit)success(p,fit);else fail()}
  }

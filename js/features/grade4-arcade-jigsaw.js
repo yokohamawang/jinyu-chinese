@@ -35,14 +35,14 @@ function mount(root,ctx){
   const later=(fn,ms)=>{const id=setTimeout(()=>{pending.delete(id);if(!dead&&root.isConnected)fn()},ms);pending.add(id);return id};
   const stopAll=()=>{pending.forEach(clearTimeout);pending.clear();};
   const $=s=>root.querySelector(s);
-  const play=i=>{try{return ctx.play?.(i)}catch(_){return undefined}};
+  const play=(i,conceal=false)=>{try{return ctx.play?.(i,{conceal})}catch(_){return undefined}};
   const fx=ok=>{try{ctx.fx?.(ok)}catch(_){}};
   const art=ctx.art||'./games/exam-support/grade4-first/class.webp';
   const playIcon='<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 2.5L13 8 4 13.5Z" fill="currentColor"/></svg>';
   root.classList.add('g4-jigsaw');
   root.innerHTML='<section class="jig-game" aria-label="ことばフォトパズル">'+
     '<div class="jig-hud"><div class="jig-photo-count"><i aria-hidden="true">▧</i><b class="jig-round"></b></div><div class="jig-progress"><div class="jig-progress-label">ピース <b class="jig-count">0 / '+words.length+'</b></div><div class="jig-meter"><i></i></div></div><div class="jig-combo" aria-live="polite">✦ <b>0</b></div></div>'+
-    '<div class="jig-guide">ことばのピースを、意味の合う場所へドラッグ。<span>🔊 音も聞けるよ</span></div>'+
+    '<div class="jig-guide">ことばを意味の合う場所へドラッグ。<span>▶ いつでも音を聞けるよ</span></div>'+
     '<div class="jig-board-shell"><div class="jig-board"></div><div class="jig-photo-flash" aria-hidden="true"><span>写真完成！</span></div><div class="jig-effects" aria-hidden="true"></div></div>'+
     '<div class="jig-tray-title"><span>ことばのピース</span><small>中国語を見て選ぼう</small></div><div class="jig-tray"></div>'+
     '<p class="jig-status" aria-live="polite">ピースをつかんで移動しよう！</p></section>';
@@ -86,13 +86,13 @@ function mount(root,ctx){
     boardEl.innerHTML=svg+'</svg><div class="jig-cells">'+board.map((id,i)=>{
       if(id===null)return '<div aria-hidden="true"></div>';
       const w=words[id];
-      return '<button type="button" class="jig-slot" data-jig-slot="'+i+'" data-arcade-word="'+id+'" aria-label="'+esc(w.jp)+'、音を聞く"><span class="jig-slot-clue">'+escape(w.jp)+'</span><span class="jig-slot-listen" aria-hidden="true">'+playIcon+'</span></button>';
+      return '<div class="jig-slot" data-jig-slot="'+i+'" data-arcade-word="'+id+'" role="group" aria-label="'+esc(w.jp)+'"><button type="button" class="jig-slot-clue" data-jig-place aria-label="'+esc(w.jp)+'、ここに置く">'+escape(w.jp)+'</button><button type="button" class="jig-slot-listen" data-jig-listen aria-label="'+esc(w.jp)+'の音声を聞く">'+playIcon+'</button></div>';
     }).join('')+'</div>';
     const palette=['gold','rose','ice','lilac','lime','amber'];
     tray.style.setProperty('--tray-cols',ids.length===4||ids.length===2?2:3);
     tray.innerHTML=shuf(ids).map((id,i)=>{
       const w=words[id];
-      return '<button type="button" data-jig-tile="'+id+'" data-arcade-word="'+id+'" class="jig-tile jig-'+palette[i%palette.length]+'" aria-label="'+esc(w.zh)+' '+esc(w.py)+'"><span class="jig-puzzle-mark" aria-hidden="true"></span><span class="jig-term" lang="zh-Hans">'+escape(w.zh)+'</span><span class="jig-pinyin arcade-pinyin">'+escape(w.py)+'</span></button>';
+      return '<button type="button" data-jig-tile="'+id+'" class="jig-tile jig-'+palette[i%palette.length]+'" aria-label="'+esc(w.zh)+' '+esc(w.py)+'"><span class="jig-puzzle-mark" aria-hidden="true"></span><span class="jig-term" lang="zh-Hans">'+escape(w.zh)+'</span><span class="jig-pinyin arcade-pinyin">'+escape(w.py)+'</span></button>';
     }).join('');
     updateProgress();
   }
@@ -137,7 +137,7 @@ function mount(root,ctx){
     $('[data-mask="'+slot+'"]')?.remove();
     $('[data-fragment="'+slot+'"]')?.classList.add('revealed');
     node.classList.add('jig-placed');node.setAttribute('aria-label',words[id].zh+'、もう一度聞く');
-    node.innerHTML='<span class="jig-replay" aria-hidden="true">'+playIcon+'</span>';
+    node.innerHTML='<button type="button" class="jig-replay" data-jig-listen aria-label="'+esc(words[id].zh)+'、もう一度聞く">'+playIcon+'</button>';
     particles(slot);updateProgress();fx(true);
     const played=play(id);
     hint(combo>1?combo+' コンボ！ '+words[id].zh+' ✓':words[id].zh+' ✓','jig-good');
@@ -203,11 +203,11 @@ function mount(root,ctx){
   const click=e=>{
     const tile=e.target.closest('[data-jig-tile]'),slot=e.target.closest('[data-jig-slot]');
     if(!tile&&!slot)return;
-    if(performance.now()<suppressUntil){e.preventDefault();return}
-    if(tile&&!tile.disabled){select(Number(tile.dataset.jigTile));return}
+    if(tile&&performance.now()<suppressUntil){e.preventDefault();return}
+    if(tile&&!tile.disabled){const id=Number(tile.dataset.jigTile);select(id);if(selected===id)play(id,true);return}
     if(slot){const i=Number(slot.dataset.jigSlot),id=board[i];if(id===null||locked)return;
-      if(!locked&&selected!==null&&!done.has(id))attempt(selected,i);
-      else {play(id);slot.classList.add('jig-listening');later(()=>slot.classList.remove('jig-listening'),600)}
+      if(e.target.closest('[data-jig-listen]')||done.has(id)||selected===null){play(id,!done.has(id));slot.classList.add('jig-listening');later(()=>slot.classList.remove('jig-listening'),600)}
+      else attempt(selected,i);
     }
   };
   root.addEventListener('pointerdown',pointerDown);

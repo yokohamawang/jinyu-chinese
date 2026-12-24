@@ -66,7 +66,7 @@ function playWord(i,after){
  // Allow full recorded example sentences to finish, rather than cutting off
  // their latter half with the old fixed 2.5-second spawn timer.
  voiceTimer=setTimeout(done,12500);
- try{Promise.resolve(gameCtx.play?.(i)).then(done,done)}catch(e){done()}
+ try{Promise.resolve(gameCtx.play?.(i,{conceal:!after})).then(done,done)}catch(e){done()}
 }
 function effect(ok){try{gameCtx.fx?.(ok)}catch(e){}}
 function headsafe(p){return !body.some(b=>Math.hypot(b.x-p.x,b.y-p.y)<.8)&&!rocks.some(r=>same(r,p))}

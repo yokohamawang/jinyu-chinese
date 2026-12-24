@@ -81,7 +81,7 @@ function mount(root,ctx){
  on(canvas,'pointercancel',e=>{if(pointer===e.pointerId)aimReset();});
  on(canvas,'lostpointercapture',e=>{if(pointer===e.pointerId)aimReset();});
  on(canvas,'keydown',e=>{if(phase!=='ready')return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();keyboard=true;angle=clamp(angle+(e.key==='ArrowLeft'?-.065:.065),-1.31,1.31);}else if(e.key===' '||e.key==='Enter'){e.preventDefault();fire();}});
- on(q('.g4-bubble-listen'),'click',()=>{if(!disposed&&phase!=='celebrate'&&phase!=='finished')ctx.play(order[round]);});
+ on(q('.g4-bubble-listen'),'click',()=>{if(!disposed&&phase!=='celebrate'&&phase!=='finished')ctx.play(order[round],{conceal:true});});
  function burst(b,ok){
   const x=b?.x??(shot?.x||ORIGIN.x),y=b?.y??(shot?.y||ORIGIN.y),colors=ok?['#fffbc9','#9cfbf4','#ffb76b','#d9c0ff']:['#ff937d','#ffe2d4','#8ab5cf'];
   for(let i=0;i<(ok?30:10);i++){let t=random()*Math.PI*2,s=35+random()*(ok?145:70);particles.push({x,y,vx:Math.cos(t)*s,vy:Math.sin(t)*s,life:.48+random()*.45,t:0,c:randChoice(colors),r:1.4+random()*3.4});}

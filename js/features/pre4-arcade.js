@@ -33,8 +33,9 @@
    clearHighlight();
    if(resolveActive){const resolve=resolveActive;resolveActive=null;resolve(false)}
   }
-  function showVoice(w,type,text){
+  function showVoice(w,type,text,conceal=false){
    const label=type==='word'?'単語音声':type==='example'?'例文音声':'音声';
+   if(conceal){voice.innerHTML='<b>'+label+'</b><span>'+esc(text||'音を聞いて、ことばを選ぼう')+'</span>';return}
    const v=type==='example'&&w.example?String(w.example.zh):w.zh;
    const i=type==='example'?v.indexOf(w.zh):-1;
    const html=i>=0?esc(v.slice(0,i))+'<mark>'+esc(w.zh)+'</mark>'+esc(v.slice(i+w.zh.length)):esc(v);
@@ -68,19 +69,20 @@
    const req=fetch('./assets/audio/course-lessons/'+encodeURIComponent(name)).then(r=>{if(!r.ok)throw Error('missing recording');return r.arrayBuffer()}).catch(e=>{packCache.delete(name);throw e});
    packCache.set(name,req);if(packCache.size>5)packCache.delete(packCache.keys().next().value);return req;
   }
-  function play(i){
+  function play(i,options={}){
+   const conceal=options.conceal===true;
    if(dead||!words[i])return Promise.resolve();
    stop();const w=words[i],file=w.audio,clip=w.clip&&clips[w.clip]?w.clip:(w.example?.clip&&clips[w.example.clip]?w.example.clip:null),type=file||w.clip&&clips[w.clip]?'word':clip?'example':'none';
-   if(!file&&!clip){showVoice(w,'none','音声は準備中です');return Promise.resolve()}
-   showVoice(w,type,'');const stamp=serial;bus.duck(true);
+   if(!file&&!clip){showVoice(w,'none','音声は準備中です',conceal);return Promise.resolve()}
+   showVoice(w,type,'',conceal);const stamp=serial;bus.duck(true);
    try{window.KP_AUDIO_SESSION?.preparePlayback()}catch(_){}
    return new Promise(resolve=>{
     resolveActive=resolve;let ended=false;
-    const highlight=()=>{if(stamp!==serial||dead||ended)return;voice.classList.add('is-speaking');root.querySelectorAll('[data-arcade-word="'+i+'"]').forEach(el=>el.classList.add('arcade-speaking'))};
+    const highlight=()=>{if(stamp!==serial||dead||ended)return;voice.classList.add('is-speaking');if(!conceal)root.querySelectorAll('[data-arcade-word="'+i+'"]').forEach(el=>el.classList.add('arcade-speaking'))};
     const done=(failed=false)=>{
      if(stamp!==serial||dead||ended)return;ended=true;
      clearTimeout(timeout);timeout=0;active=null;resolveActive=null;clearHighlight();bus.duck(false);
-     if(failed)showVoice(w,type,'再生できませんでした。もう一度お試しください。');
+     if(failed)showVoice(w,type,'再生できませんでした。もう一度お試しください。',conceal);
      resolve(!failed);
     };
     timeout=setTimeout(()=>{if(stamp===serial){if(active)try{active.pause?active.pause():active.stop()}catch(_){}done(true)}},12000);
@@ -116,7 +118,7 @@
   function restart(){
    if(dead)return;teardown?.();teardown=null;stop();finished=false;bus.setActive(t.id!=='SNAKE');delete root.dataset.arcadeComplete;
    result.hidden=true;result.innerHTML='';body.innerHTML='';body.className='arcade-body';
-   teardown=module.mount(body,{words,art,lesson:ordinal,unit,station,play,stop,fx,finish,cue:i=>bus.cue(()=>play(i)),music:bus,escape:esc,shuffle})||null;
+   teardown=module.mount(body,{words,art,lesson:ordinal,unit,station,play,stop,fx,finish,cue:i=>bus.cue(()=>play(i,{conceal:true})),music:bus,escape:esc,shuffle})||null;
   }
   window.addEventListener('pagehide',()=>{dead=true;teardown?.();stop();bus.dispose();packCache.clear();voiceCache.clear()},{once:true});
   restart();

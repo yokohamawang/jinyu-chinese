@@ -23,14 +23,14 @@
 .jig-cleared .jig-fragment-rim{opacity:0}
 .jig-unfilled-path{transition:opacity .2s}
 .jig-cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:0}
-.jig-game button.jig-slot{appearance:none;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:5px;background:transparent;color:#f7fdff;border:0;border-radius:9px;font:inherit;cursor:pointer;margin:5px!important;padding:5px!important;box-shadow:none!important;transform:none!important;transition:background .15s,outline .15s;touch-action:manipulation;overflow:hidden}
+.jig-game .jig-slot{appearance:none;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:5px;background:transparent;color:#f7fdff;border:0;border-radius:9px;font:inherit;cursor:pointer;margin:5px!important;padding:5px!important;box-shadow:none!important;transform:none!important;transition:background .15s,outline .15s;touch-action:manipulation;overflow:hidden}
 .jig-slot-clue{display:block;font-size:clamp(12px,3.3vw,17px);font-weight:750;line-height:1.2;text-wrap:balance;word-break:normal;overflow-wrap:anywhere;text-shadow:0 1px 3px #102735}
 .jig-slot-listen,.jig-replay{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;border:1px solid #e4f9fb75;box-shadow:0 2px 2px #102d35;background:#30657ae0;color:#f8ffd3;border-radius:18px;font-size:11px;width:32px;height:24px}
-.jig-game button.jig-slot:not(.jig-placed):hover,.jig-slot.jig-hover,.jig-slot.jig-listening{background:#54b1c949;outline:2px solid #ffe69b;outline-offset:-3px}
-.jig-game button.jig-slot.jig-wrong{background:#de7469bc!important;animation:jig-shake .3s ease}
+.jig-game .jig-slot:not(.jig-placed):hover,.jig-slot.jig-hover,.jig-slot.jig-listening{background:#54b1c949;outline:2px solid #ffe69b;outline-offset:-3px}
+.jig-game .jig-slot.jig-wrong{background:#de7469bc!important;animation:jig-shake .3s ease}
 @keyframes jig-shake{25%{translate:-4px 0}70%{translate:4px 0}}
-.jig-game button.jig-slot.jig-placed{justify-content:flex-end;align-items:flex-end;cursor:pointer;overflow:visible}
-.jig-game button.jig-slot.jig-placed .jig-replay{width:25px;height:21px;background:#203c51b9;opacity:.85;margin:0}
+.jig-game .jig-slot.jig-placed{justify-content:flex-end;align-items:flex-end;cursor:pointer;overflow:visible}
+.jig-game .jig-slot.jig-placed .jig-replay{width:25px;height:21px;background:#203c51b9;opacity:.85;margin:0}
 .jig-cleared .jig-replay{opacity:0!important;transition:opacity .25s}
 .jig-photo-flash{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;pointer-events:none;opacity:0;z-index:4}
 .jig-photo-flash.show{animation:jig-win 1.5s ease forwards}
@@ -58,8 +58,15 @@
 .jig-tile.jig-ghost{transition:none!important;will-change:transform;position:fixed}
 .jig-status{min-height:22px;line-height:1.3;font-size:12px;margin:0;text-align:center;color:#dcefff;font-weight:650;display:flex;align-items:center;justify-content:center}
 .jig-status.jig-good{color:#ffe48f}.jig-status.jig-bad{color:#ffbcb0}
-@media(max-width:360px){.jig-game{padding:8px;gap:8px}.jig-guide{font-size:12px}.jig-hud{gap:4px}.jig-photo-count{padding:6px;gap:2px}.jig-progress{padding:4px 6px}.jig-combo{padding:6px}.jig-tray{gap:7px}.jig-game button.jig-tile{min-height:56px;padding:8px 3px 6px!important}.jig-pinyin{font-size:10px}.jig-term{font-size:clamp(16px,4.6vw,20px)}.jig-board:has(.jig-cells>:nth-child(5)){aspect-ratio:1.04}.jig-game button.jig-slot{padding:3px!important;margin:4px!important;gap:4px}}
+@media(max-width:360px){.jig-game{padding:8px;gap:8px}.jig-guide{font-size:12px}.jig-hud{gap:4px}.jig-photo-count{padding:6px;gap:2px}.jig-progress{padding:4px 6px}.jig-combo{padding:6px}.jig-tray{gap:7px}.jig-game button.jig-tile{min-height:56px;padding:8px 3px 6px!important}.jig-pinyin{font-size:10px}.jig-term{font-size:clamp(16px,4.6vw,20px)}.jig-board:has(.jig-cells>:nth-child(5)){aspect-ratio:1.04}.jig-game .jig-slot{padding:3px!important;margin:4px!important;gap:4px}}
 @media(prefers-reduced-motion:reduce){.jig-fragment,.jig-meter i,.jig-tile{transition:none}.jig-effects i{animation-duration:1ms}.jig-photo-flash.show{animation:none;opacity:1}.jig-slot.jig-wrong{animation:none}}
 
 .jig-tile.jig-face-up{background:none!important;border:0;box-shadow:none!important;filter:drop-shadow(0 8px 7px #102c3ea0);padding:0!important;}
 .jig-ghost-art{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible}.jig-face-up .jig-puzzle-mark{display:none}.jig-face-up .jig-term,.jig-face-up .jig-pinyin{background:#112d42c4;color:#fff7d4;text-shadow:none;padding:2px 5px;border-radius:6px;max-width:80%}.jig-face-up .jig-pinyin{font-size:10px}.jig-game .jig-pinyin:empty{display:none}
+
+/* Independent listen and place controls. Never use the voiced clue to style the tray answer. */
+.jig-game .jig-slot-clue{appearance:none;border:0;background:transparent;color:inherit;box-shadow:none!important;transform:none!important;padding:0 2px!important;margin:0!important;min-height:0;min-width:0;width:100%;font:inherit;font-size:clamp(12px,3.3vw,17px);font-weight:750;line-height:1.18;text-shadow:0 1px 3px #102735;touch-action:manipulation;cursor:pointer}
+.jig-game .jig-slot-listen,.jig-game .jig-replay{appearance:none;min-width:44px;min-height:34px;width:44px;height:34px;padding:0!important;margin:0!important;box-shadow:0 2px 2px #102d35!important;touch-action:manipulation;cursor:pointer;flex-shrink:0;transform:none!important}
+.jig-game .jig-slot-listen:active,.jig-game .jig-replay:active{filter:brightness(1.22);transform:translateY(1px)!important}
+.jig-game .jig-slot.jig-placed .jig-replay{min-width:44px;min-height:34px;width:44px;height:34px}
+@media(max-width:360px){.jig-game .jig-slot{gap:3px}.jig-game .jig-slot-listen,.jig-game .jig-slot.jig-placed .jig-replay{min-height:30px;height:30px}}

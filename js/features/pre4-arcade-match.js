@@ -38,7 +38,7 @@
     let field=deal(count,randomize), cleared=new Set(), tray=[], run=0, combo=0;
     let matchWord=-1;
     const timers=new Set();
-    const play=i=>{try{return Promise.resolve(ctx.play?.(i)).catch(()=>{})}catch(_){return Promise.resolve()}};
+    const play=(i,conceal=false)=>{try{return Promise.resolve(ctx.play?.(i,{conceal})).catch(()=>{})}catch(_){return Promise.resolve()}};
     const fx=ok=>{try{ctx.fx?.(ok)}catch(_){}};
     const schedule=(fn,ms)=>{
       const stamp=run;
@@ -143,7 +143,7 @@
         } else noteText('同じことばの3枚をそろえよう');
         render();
         trayEl.querySelector('[data-pm-slot="'+tile.id+'"]')?.classList.add('pm-placed');
-        if(tile.kind===0)play(tile.word);
+        if(tile.kind===0)play(tile.word,true);
       }
     }
     function undo() {
