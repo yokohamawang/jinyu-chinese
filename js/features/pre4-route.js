@@ -279,6 +279,14 @@
     const target=chapters.find(c=>stopId===c.id||stopId===c.id+'-supplement'||c.lessons.some(l=>l.id===stopId));
     const current=target||chapters.find(c=>c.lessons.some(l=>l.done)&&c.lessons.some(l=>!l.done))||chapters.find(c=>c.lessons.some(l=>!l.done));
     panel.innerHTML=window.KP_LONG_TRAIL.markup(stage.title,chapters,stage.id,{accordion:true,opened:current?.id||''});
+    // Independent optional word games use the same lesson unlock state.
+    // Add sibling links, leaving the path pins and scored lesson links untouched.
+    chapters.forEach(chapter=>chapter.lessons.forEach((lesson,index)=>{
+      if(lesson.locked)return;
+      const row=panel.querySelector('[id="'+lesson.id+'"]');
+      const game=window.KP_PRE4_ARCADE_MENU?.entry(chapter.id,index+1);
+      if(row&&game)row.insertAdjacentHTML('beforeend',game);
+    }));
     return window.KP_LONG_TRAIL.mount(panel,target?stopId:undefined);
   }
 
@@ -355,7 +363,7 @@
       '</dl><p id="stationWordStatus" role="status" hidden></p></div><audio preload="none" playsinline></audio></dialog>':'')+
       '<label>再生速度 <select id="stationRate"><option value=".88">ふつう</option><option value=".65">ゆっくり</option></select></label>'+
       (item.tip?'<details><summary>ことばのヒント</summary>'+window.KP_PRE4_PINYIN.explanation(item.tip)+'</details>':'')+
-      '<p id="stationAudioStatus" role="status" hidden></p></section>';
+      '<p id="stationAudioStatus" role="status" hidden></p></section>'+(!practiceReviewFrame?(window.KP_PRE4_ARCADE_MENU?.entry(unit.unit_id,number)||''):'');
     const narration=window.KP_COURSE_NARRATION;
     const status=main.querySelector('#stationAudioStatus');
     const whole=main.querySelector('#stationDialogue');
