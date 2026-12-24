@@ -85,3 +85,20 @@ h1,h2,p{margin:0}h1{font-size:clamp(1.5rem,6.2vw,2.65rem);line-height:1.1;font-w
 .merge-board-demo .rule-demo-head strong{font-size:.84rem}
 .merge-board-demo .rule-demo-button{padding:3px 6px;min-height:36px}
 @media(max-height:575px){.merge-stage{width:min(100%,53dvh)}}
+
+/* Maze recognition challenge: identical letter tiles, blank answer slots. */
+[data-game=mazes] .maze-prompt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;align-items:center;background:#e8f1eb;border:1px solid #c0d6ce;border-radius:11px;padding:8px 10px;margin-bottom:7px;text-align:left}
+[data-game=mazes] .maze-meaning{font-size:clamp(.9rem,4vw,1.1rem);line-height:1.25;color:#244b4c;overflow-wrap:anywhere}
+[data-game=mazes] .maze-progress{font-size:.8rem;color:#34645e;font-variant-numeric:tabular-nums;white-space:nowrap}
+[data-game=mazes] .maze-queue{grid-column:1/-1;display:flex;gap:6px;justify-content:center;align-items:center}
+[data-game=mazes] .maze-queue b{min-width:35px;min-height:35px;display:grid;place-items:center;font-size:1.15rem;padding:3px 7px;border:1px solid #afc9bf;background:#f6faf1;color:#377666}
+[data-game=mazes] .maze-queue .maze-blank{color:#78928b;background:#f6faf5;border:1px dashed #acc5bb}
+[data-game=mazes] .maze-queue .queue-next{background:#f5edce;color:#9a8050;border:1px solid #b6a06a}
+[data-game=mazes] .maze-queue .collected{background:#c8e7d6;border-color:#8dc3a5;color:#225c43}
+[data-game=mazes] .maze-cell.prize{background:linear-gradient(145deg,#ffefc5,#e7c887);border:1px solid #ac8249;color:#513d23;box-shadow:inset 0 1px 0 #fff8e3}
+[data-game=mazes] .maze-cell.prize.reachable{box-shadow:inset 0 0 0 2px #427a7e,inset 0 1px 0 #fff8e3}
+[data-game=mazes] .maze-cell.maze-wrong{background:#f2b3a9!important;color:#8d3026!important;box-shadow:inset 0 0 0 2px #b34a37!important;animation:maze-shake .25s ease}
+@keyframes maze-shake{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+@media(prefers-reduced-motion:reduce){[data-game=mazes] .maze-cell.maze-wrong{animation:none}}
+[data-game=mazes] .maze-board .pawn{z-index:2}
+[data-game=mazes] .maze-cell.prize-next{background:linear-gradient(145deg,#ffefc5,#e7c887);border:1px solid #ac8249}

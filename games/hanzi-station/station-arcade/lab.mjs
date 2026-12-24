@@ -1,8 +1,9 @@
 import {stations,stepDeadlocks} from './stations.mjs?v=301.723';
-import {makeRuleDemo} from './rule-demo.mjs?v=4';
+import {makeRuleDemo} from './rule-demo.mjs?v=301.853';
+import {createMazeQuiz,mazeMove} from './maze-quiz.mjs?v=301.853';
 import {armSound,soundButton,chime,sparkAt,gameAudioContext,gameSoundMuted} from './game-feedback.mjs?v=301.743';
 import {createGameMusic} from './music.mjs?v=301.752';
-import {dirs,step,near,walkMaze,pour,sorted,mergeTurn,mergeReachability} from './engine.mjs?v=5';
+import {dirs,step,near,pour,sorted,mergeTurn,mergeReachability} from './engine.mjs?v=5';
 
 
 const app=document.getElementById('app');
@@ -14,7 +15,7 @@ const meta={
  tiles:['重ね札をほどく','読み札めくり','牌を取ると、その下の札が使えるようになる。','表に出ている漢字と、その読みを1枚ずつ選ぼう。下の札はまだ選べない。','「你」と「nǐ」を取ると、隠れていた札が出てくる。',null,tileGame,'▧'],
  paths:['ことば回路','ことばの星つなぎ','漢字とピンインを、指でなぞってつなぐ。','漢字に指を置き、離さずにピンインまでなぞろう。指でなぞる代わりに、漢字から1マスずつタップしてもOK。','',null,pathGame,'⌁'],
  wheels:['時の三重ダイヤル','時間のダイヤル','三つの輪を回すと、文字が入れ替わる。','輪をなぞるか矢印で回し、上の印に外側から順に漢字をそろえよう。','5時半なら「五・点・半」。輪はそれぞれ別に動く。',null,wheelGame,'◉'],
- mazes:['小音のことば迷路','ことばの小路','小音と一歩ずつ進んで、漢字を集めよう。','小音のとなりのマスをタップすると、上下左右に1マス進みます。矢印やスワイプでも1マスずつ進めます。','上のお題と同じ順番で漢字を集めよう。「我 → 回 → 家」なら、最初に「我」のマスへ。しま模様の壁は通れません。',null,mazeGame,'↪'],
+ mazes:['小音のことば迷路','ことばの小路','小音と一歩ずつ進んで、漢字を集めよう。','日本語を見て、空欄に入る漢字を探そう。小音のとなりをタップして1マスずつ進みます。','日本語の意味をヒントに、中国語の文字を順番に集めよう。違う字は取れません。',null,mazeGame,'↪'],
  sorts:['ことばの仕分け棚','ことばクレーン','同じ漢字の荷物を一つの棚へ。','いちばん上の札を、空の棚か同じ漢字の棚へ移そう。タップでもドラッグでも動く。','「本」の荷物を「本」の上に重ね、同じ札だけで棚をいっぱいに。',null,sortGame,'▤'],
  merges:['ことばスライド','漢字ブロック工房','漢字の札をぶつけて、ことばを作ろう。','矢印を押すか、指でスワイプ。動ける札は同じ方向に1マス進みます。お題の2文字がぶつかると、ことばになって消えます。','',null,mergeGame,'◇']
 };
@@ -294,10 +295,10 @@ function wheelGame(c){
 }
 
 function mazeGame(c){
- const m=c.level,hist=[];let state={at:m.at,next:0,trail:[]};
- const goal=E('div','game-prompt'), board=E('div','maze-board'),cells=[];
+ const m=c.level,q=createMazeQuiz(m),hist=[];let state={at:q.at,next:0,trail:[],taken:[]},solved=false,wrongAt=-1,wrongTimer=0;
+ const goal=E('div','game-prompt maze-prompt'), board=E('div','maze-board'),cells=[];
  const mover=E('span','pawn','小音');mover.setAttribute('aria-hidden','true');
- c.play.append(goal,E('p','micro maze-cue','となりをタップ。小音が1マス進むよ。'),board);
+ c.play.append(goal,E('p','micro maze-cue','意味に合う字を順番に集めよう。'),board);
  for(let i=0;i<25;i++){
    const el=B('',e=>{if(e.detail===0)moveTo(i);},'maze-cell');
    el.dataset.mazeIndex=i;
@@ -305,31 +306,43 @@ function mazeGame(c){
  }
  board.append(mover);
  function paint(){
-   goal.replaceChildren(E('span','micro',m.meaning),...Array.from(m.word,(ch,i)=>E('b',i<state.next?'collected':i===state.next?'queue-next':'',ch)));
+   const progress=E('span','maze-progress',state.next+' / '+q.target.length);
+   const queue=E('div','maze-queue');
+   q.target.forEach((ch,i)=>{
+     const done=i<state.next,slot=E('b',done?'collected':i===state.next?'queue-next maze-blank':'maze-blank',done?ch:'□');
+     slot.setAttribute('aria-label',done?ch:(i+1)+'文字目・空欄');queue.append(slot);
+   });
+   goal.replaceChildren(E('span','maze-meaning',q.meaning),progress,queue);
    cells.forEach((el,i)=>{
-     const k=m.goals.indexOf(i),wall=m.walls.includes(i),open=!wall&&near(state.at,i,5);
-     el.className='maze-cell'+(wall?' wall':'')+(state.trail.includes(i)?' trail':'')+(k>=state.next?' prize':'')+(k===state.next?' prize-next':'')+(open?' reachable':'');
-     el.textContent=k>=state.next?m.word[k]:'';
+     const letter=state.taken.includes(i)?'':(q.letters.get(i)||''),wall=q.walls.has(i),open=!wall&&near(state.at,i,5);
+     el.className='maze-cell'+(wall?' wall':'')+(state.trail.includes(i)?' trail':'')+(letter?' prize':'')+(open?' reachable':'')+(i===wrongAt?' maze-wrong':'');
+     el.textContent=letter;
      el.tabIndex=open?0:-1;
-     const label=wall?'壁':i===state.at?'小音':(el.textContent||((i%5)+1)+'列 '+(Math.floor(i/5)+1)+'行');
+     const label=wall?'壁':i===state.at?'小音':(letter||((i%5)+1)+'列 '+(Math.floor(i/5)+1)+'行');
      el.setAttribute('aria-label',label+(open?' に進む':''));
    });
    mover.style.left=(10+20*(state.at%5))+'%';mover.style.top=(10+20*Math.floor(state.at/5))+'%';
  }
  function moveTo(i){
-   if(!c.active||i===state.at)return;
-   const after=walkMaze(state,i,m);
-   if(!after){c.say(m.walls.includes(i)||i<0?'そちらは通れません。':'小音のとなりのマスを選ぼう。');return;}
-   const wanted=state.next,collected=after.next>wanted;
-   hist.push(state);state=after;paint();
-   if(state.next===m.goals.length){c.win([m.word,m.meaning]);return;}
-   c.say(collected?'「'+m.word[wanted]+'」を見つけた！':m.goals.includes(i)&&m.goals.indexOf(i)>wanted?'先に「'+m.word[wanted]+'」を集めよう。':'',collected?'good':'');
+   if(!c.active||solved||i===state.at)return;
+   const after=mazeMove(q,state,i);
+   if(after.kind==='blocked'){c.say(q.walls.has(i)||i<0?'そちらは通れません。':'小音のとなりのマスを選ぼう。');return;}
+   if(after.kind==='wrong'){
+     clearTimeout(wrongTimer);wrongAt=i;paint();c.say('ちがう字だよ。意味をもう一度考えよう。','wrong');
+     wrongTimer=setTimeout(()=>{wrongAt=-1;if(board.isConnected)paint()},420);return;
+   }
+   clearTimeout(wrongTimer);wrongAt=-1;hist.push(state);state=after.state;paint();
+   if(after.kind==='collected'){
+     const ch=q.target[state.next-1];c.say('「'+ch+'」を見つけた！','good');
+     const r=cells[i].getBoundingClientRect(),br=board.getBoundingClientRect();sparkAt(board,r.left-br.left+r.width/2,r.top-br.top+r.height/2,'stars');
+     if(state.next===q.target.length){solved=true;setTimeout(()=>{if(c.active&&board.isConnected)c.win([m.word,q.meaning])},800);return;}
+   }else c.say();
  }
  directional(board,c,k=>moveTo(step(state.at,k,5)),target=>{
    const cell=target.closest('[data-maze-index]');
    if(cell&&board.contains(cell))moveTo(Number(cell.dataset.mazeIndex));
  });
- c.actions.append(B('一手戻す',()=>{if(hist.length&&c.active){state=hist.pop();paint();c.say();}},'quiet'),B('はじめから',c.redo,'quiet'));paint();
+ c.actions.append(B('一手戻す',()=>{if(!solved&&hist.length&&c.active){clearTimeout(wrongTimer);wrongAt=-1;state=hist.pop();paint();c.say();}},'quiet'),B('はじめから',()=>{if(!solved)c.redo()},'quiet'));paint();
 }
 
 function sortGame(c){
