@@ -25,7 +25,7 @@ export function openStationArcade({lessonId,title,trigger}){
  close.setAttribute('aria-label','ゲームを閉じる');close.onclick=()=>box.close();
  bar.append(el('span','',title),close);
  const frame=el('iframe','kpsa-frame');frame.title=title+' 漢字ミニゲーム';
- const url=new URL(game);url.searchParams.set('station',lessonId);url.searchParams.set('v','301.854');
+ const url=new URL(game);url.searchParams.set('station',lessonId);url.searchParams.set('v','301.855');
  frame.src=url.href;
  const onMessage=e=>{
    if(e.source===frame.contentWindow&&e.origin===location.origin&&e.data?.type==='kp-station-arcade-close'&&e.data?.stationId===lessonId&&box.open)box.close();

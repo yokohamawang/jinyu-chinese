@@ -79,11 +79,11 @@ function hunt(){
 }
 function tile(){
  const token=serial,terms=words(),makeLayer=()=>shuffle(terms.flatMap((w,k)=>[0,1,2].map(face=>({k,face}))));const top=makeLayer(),under=makeLayer(),stacks=top.map((x,i)=>[{...under[i],from:i},{...x,from:i}]);
- let tray=[],total=0,busy=false,done=false;
- game.append(el('p','hint','漢字・ピンイン・意味。同じことばの3枚を集めて消そう！'));
+ const CAP=6;let tray=[],total=0,busy=false,done=false;
+ game.append(el('p','hint','漢字・ピンイン・意味の3枚を集めよう。満杯でも、3枚そろう札は消せるよ！'));
  let board=el('div','tiles'),holders=stacks.map(()=>{let h=el('div','pile');board.append(h);return h});game.append(board);
- let label=el('div','tray-label');label.append(el('span','','トレー  最大5枚'),el('span','','0 / 6 組'));game.append(label);
- let shelf=el('div','tray'),slots=Array.from({length:5},()=>{let s=el('div','slot');shelf.append(s);return s});game.append(shelf);let lastMatch=el('div','last-match');lastMatch.hidden=true;game.append(lastMatch);feedback();let bar=controls();let undo=btn('1枚戻す','quiet',()=>{if(busy||done||!tray.length)return;let x=tray.pop();stacks[x.from].push(x);status('1枚戻したよ');paint()});bar.prepend(undo);
+ let label=el('div','tray-label');label.append(el('span','','トレー  最大6枚'),el('span','','0 / 6 組'));game.append(label);
+ let shelf=el('div','tray'),slots=Array.from({length:CAP},()=>{let s=el('div','slot');shelf.append(s);return s});game.append(shelf);let lastMatch=el('div','last-match');lastMatch.hidden=true;game.append(lastMatch);feedback();let bar=controls();let undo=btn('1枚戻す','quiet',()=>{if(busy||done||!tray.length)return;let x=tray.pop();stacks[x.from].push(x);status('1枚戻したよ');paint()});bar.prepend(undo);
  const reshuffle=btn('まぜる','quiet',()=>{if(busy||done)return;
   const remaining=[...stacks.flat(),...tray];tray=[];
   const groups=[];for(let k=0;k<terms.length;k++){
@@ -96,11 +96,34 @@ function tile(){
  });bar.prepend(reshuffle);
  function card(x,active=false){let w=terms[x.k],a=el(active?'button':'div','tile');if(active){a.type='button';a.onclick=()=>pick(x.from,a)}a.dataset.face=x.face;a.dataset.long=String([w.zh,w.py,w.jp][x.face].length>10);a.append(el('span','cap',['漢字','ピンイン','意味'][x.face]),el('span','label',[w.zh,w.py,w.jp][x.face]));return a}
  function paint(){holders.forEach((h,i)=>{let s=stacks[i];h.classList.toggle('layered',s.length>1);h.replaceChildren();if(s.length)h.append(card(s.at(-1),true));});slots.forEach((s,i)=>{s.classList.remove('pop');s.replaceChildren(tray[i]?card(tray[i]):el('span','empty','·'))});label.lastChild.textContent=total+' / 6 組';undo.disabled=busy||!tray.length||done;reshuffle.disabled=busy||done;}
- function pick(i,a){startMusic();if(busy||done||tray.length>=5||!stacks[i].length)return;busy=true;let x=stacks[i].pop(),src=a.getBoundingClientRect(),dst=slots[tray.length].getBoundingClientRect(),ghost=el('div','float');ghost.style.cssText='left:'+src.left+'px;top:'+src.top+'px;width:'+src.width+'px;height:'+src.height+'px';ghost.append(card(x));document.body.append(ghost);tray.push(x);if([0,1,2].every(f=>tray.some(y=>y.k===x.k&&y.face===f)))listen(terms[x.k]);paint();slots[tray.length-1].style.visibility='hidden';requestAnimationFrame(()=>{ghost.style.transform='translate('+ (dst.left-src.left)+'px,'+(dst.top-src.top)+'px) scale('+dst.width/src.width+','+dst.height/src.height+')'});
- setTimeout(()=>{ghost.remove();if(serial!==token)return;slots.forEach(s=>s.style.visibility='');let q=tray.map((w,i)=>({w,i})).filter(({w})=>w.k===x.k),chosen=[0,1,2].map(f=>q.find(({w})=>w.face===f)).filter(Boolean);
- if(chosen.length===3){let ids=new Set(chosen.map(y=>y.i));chosen.forEach(({i})=>slots[i].classList.add('pop'));let w=terms[x.k];lastMatch.replaceChildren(resultWord(w),el('span','review-jp',w.jp));lastMatch.append(speaker(w));lastMatch.hidden=false;score+=150+combo*30;combo++;tally();status('そろった！');setTimeout(()=>{if(serial!==token)return;tray=tray.filter((_,i)=>!ids.has(i));total++;busy=false;paint();particles(shelf,shelf.clientWidth/2,20);if(total===6){done=true;undo.disabled=true;reshuffle.disabled=true;finish(bar,'6組のことばを完成させたよ！')}} ,400);
- }else{busy=false;paint();if(tray.length===5){combo=0;tally();status('トレーがいっぱい。1枚戻して考えよう。',true)}else status('あと'+(3-chosen.length)+'枚でそろうよ')}
- },240)}
+ function matching(x){
+  const q=tray.map((w,i)=>({w,i})).filter(({w})=>w.k===x.k);
+  return [0,1,2].filter(f=>f!==x.face).map(f=>q.find(({w})=>w.face===f)).filter(Boolean);
+ }
+ function settle(x,chosen){
+  const ids=new Set(chosen.map(y=>y.i));
+  chosen.forEach(({i})=>slots[i].classList.add('pop'));
+  const w=terms[x.k];lastMatch.replaceChildren(resultWord(w),el('span','review-jp',w.jp));lastMatch.append(speaker(w));lastMatch.hidden=false;
+  score+=150+combo*30;combo++;tally();status('そろった！');
+  setTimeout(()=>{if(serial!==token)return;tray=tray.filter((_,i)=>!ids.has(i));total++;busy=false;paint();particles(shelf,shelf.clientWidth/2,20);if(total===6){done=true;undo.disabled=true;reshuffle.disabled=true;finish(bar,'6組のことばを完成させたよ！')}},400);
+ }
+ function pick(i,a){
+  startMusic();if(busy||done||!stacks[i].length)return;
+  const x=stacks[i].at(-1),match=matching(x),full=tray.length>=CAP,willClear=match.length===2;
+  if(full&&!willClear){status('満杯だよ。3枚そろう札を選ぶか、1枚戻そう。',true);return;}
+  busy=true;stacks[i].pop();
+  const src=a.getBoundingClientRect(),targetIndex=full?match[0].i:tray.length,dst=slots[targetIndex].getBoundingClientRect(),ghost=el('div','float');
+  ghost.style.cssText='left:'+src.left+'px;top:'+src.top+'px;width:'+src.width+'px;height:'+src.height+'px';ghost.append(card(x));document.body.append(ghost);
+  if(!full)tray.push(x);
+  if(willClear)listen(terms[x.k]);
+  paint();if(!full)slots[targetIndex].style.visibility='hidden';
+  requestAnimationFrame(()=>{ghost.style.transform='translate('+(dst.left-src.left)+'px,'+(dst.top-src.top)+'px) scale('+dst.width/src.width+','+dst.height/src.height+')'});
+  setTimeout(()=>{ghost.remove();if(serial!==token)return;slots.forEach(s=>s.style.visibility='');
+   if(willClear){settle(x,full?match:[...match,{w:x,i:targetIndex}]);return}
+   busy=false;paint();if(tray.length>=CAP)status('満杯でも、3枚そろう札は消せるよ。');else status('あと'+(2-match.length)+'枚でそろうよ');
+  },240);
+ }
+
  paint();
 }
 if(station){

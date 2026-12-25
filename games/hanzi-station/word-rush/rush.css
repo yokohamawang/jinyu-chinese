@@ -86,3 +86,7 @@ button{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation;-webk
 .convoy .slot .carPinyin{font-size:23px;stroke-width:.4px}
 
 .routeReturn{grid-area:3/2;justify-self:end;color:#fff0d5;font-size:.75rem;font-weight:750;min-height:44px;display:grid;align-items:center;padding:0 3px;text-decoration:underline;text-underline-offset:3px}.routeReturn:focus-visible{outline:2px solid #ffe5a8;border-radius:6px}
+
+/* Explicit first-tap audio unlock/replay, independent of the answer choices. */
+.listenWord{grid-area:3/1;justify-self:start;min-height:44px;padding:5px 10px;border:1px solid #e5b78099;border-radius:12px;background:#16264cce;color:#fff0d5;font-size:.80rem;font-weight:800;white-space:nowrap}
+.listenWord:disabled{opacity:.48;cursor:default}.listenWord:focus-visible{outline:2px solid #ffe5a8;outline-offset:3px}

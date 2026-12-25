@@ -64,8 +64,7 @@ const clips=Object.fromEntries(rounds.map(r=>{
  clip.fallback=fallback;
  return [r.audio,clip];
 }));
-const carClips=Object.fromEntries(Object.entries({"人":"ren2","空":"kong1","错":"cuo4"}).map(([char,name])=>[char,loadClip(name)]));
-let audioEnabled=false, passingVoice=null, resultVoice=null;
+let audioEnabled=false, passingVoice=null, passingFallback=null, resultVoice=null;
 const resumeAudio=()=>{
  if(context&&context.state!=="running")context.resume().catch(()=>{});
 };
@@ -81,9 +80,8 @@ const scheduleClip=(clip,ms=0)=>{
  return source;
 };
 function stopPassingVoice(){
- if(!passingVoice)return;
- try{passingVoice.stop();}catch{}
- passingVoice=null;
+ if(passingVoice){try{passingVoice.stop();}catch{} passingVoice=null;}
+ if(passingFallback){passingFallback.pause();passingFallback=null;}
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopPassingVoice();});
 const clipAtImpact=(key,ms)=>{
@@ -105,33 +103,46 @@ let run=makeRun(), shot=null, burst=[], sparks=[], lockAt=0, pos=0, last=0, sx=1
 let camera=-48, visibleIndex=-1;
 const getCars=()=>allSlots[run.index], getChars=()=>allChars[run.index];
 const convoyX=(index)=>((index*spacing-camera+loopLength/2)%loopLength+loopLength)%loopLength-loopLength/2;
-// Start only while this printed glyph is comfortably visible. An empty answer
-// slot and already-completed pairs never give away the word during a pass.
+// Listen to the full word as a clue, while leaving the blank visually empty.
+// Each active word has an exact existing recording, also used after success.
 const heardOnPass=rounds.map(()=>false);
-const printedCenters=rounds.map((r,i)=>{
- const slot=r.target===0?1:0;
- return Number(allChars[i][slot].getAttribute("x"))+Number(allSlots[i][slot].dataset.shift||0);
-});
-function voicePassingCar(){
- const candidates=[];
- rounds.forEach((r,i)=>{
-   const x=printedCenters[i]+convoyX(i);
-   if(x<200||x>510){heardOnPass[i]=false;return;}
-   if(!heardOnPass[i]&&!run.completed.has(i)&&(!reduced||i===visibleIndex))candidates.push({i,x,clip:carClips[r.given]});
- });
- if(!audioEnabled||context?.state!=="running"||document.hidden||run.phase!=="ready"||passingVoice||resultVoice||
-    Object.values(clips).some(c=>!c.fallback.paused&&!c.fallback.ended))return;
- // If several cars are visible, prefer the one closest to the center.
- candidates.sort((a,b)=>Math.abs(a.x-320)-Math.abs(b.x-320));
- const next=candidates.find(({clip})=>clip?.buffer);
- if(!next)return;
+const listenButton=$("listenWord");
+function wordOnPass(i,manual=false){
+ if(i<0||!rounds[i]||run.completed.has(i)||run.phase!=="ready"||resultVoice)return false;
+ const clip=clips[rounds[i].audio];
+ if(!clip)return false;
+ if(manual){stopPassingVoice();resumeAudio();}
+ if(passingVoice||passingFallback)return false;
  try{
-   const source=scheduleClip(next.clip);
-   if(!source)return;
-   heardOnPass[next.i]=true;
-   passingVoice=source;
-   source.onended=()=>{if(passingVoice===source)passingVoice=null;};
+   const source=scheduleClip(clip);
+   if(source){
+     heardOnPass[i]=true;passingVoice=source;
+     source.onended=()=>{if(passingVoice===source)passingVoice=null;};
+     return true;
+   }
  }catch{}
+ // On first manual tap, if decoding is still pending, play the existing HTML audio.
+ if(manual){
+   const player=clip.fallback;player.currentTime=0;
+   heardOnPass[i]=true;passingFallback=player;
+   const done=()=>{if(passingFallback===player)passingFallback=null;};
+   player.addEventListener("ended",done,{once:true});
+   player.play().catch(()=>{done();heardOnPass[i]=false;});
+   return true;
+ }
+ return false;
+}
+listenButton.addEventListener("click",()=>wordOnPass(visibleIndex,true));
+function voicePassingCar(){
+ rounds.forEach((r,i)=>{
+   const slot=allSlots[i][r.target];
+   const x=Number(slot.querySelector(".bullseye").getAttribute("cx"))+Number(slot.dataset.shift||0)+convoyX(i);
+   if(x<8||x>632)heardOnPass[i]=false;
+ });
+ listenButton.disabled=run.phase!=="ready"||visibleIndex<0;
+ if(!audioEnabled||context?.state!=="running"||document.hidden||run.phase!=="ready"||passingVoice||passingFallback||resultVoice||
+    Object.values(clips).some(c=>!c.fallback.paused&&!c.fallback.ended))return;
+ if(visibleIndex>=0&&!heardOnPass[visibleIndex])wordOnPass(visibleIndex);
 }
 
 function measure(){sx=root.clientWidth/640;sy=root.clientHeight/620;}
@@ -210,10 +221,10 @@ function pop(x,y,t){
 function done(){
  sync(); $("launch").hidden=true;$("final").hidden=false;
  if(document.activeElement?.classList.contains("pod"))$("replay").focus({preventScroll:true});
- announce.textContent="ことばが 3 つ つながった！";
+ announce.textContent="ことばが 3 つ つながった！";listenButton.hidden=true;
 }
 $("replay").addEventListener("click",()=>{
- stopPassingVoice();heardOnPass.fill(false);
+ stopPassingVoice();heardOnPass.fill(false);listenButton.hidden=false;
  run=makeRun();lockAt=0;camera=-48;visibleIndex=-1;announce.textContent=""; $("launch").hidden=false;$("final").hidden=true;aim();
  pods[0].focus({preventScroll:true});
 });
