@@ -44,6 +44,7 @@ fleet.forEach((t,i)=>{
  bellows(t,i===0?358:354,i===0?378:382);
 });
 const progress=$("progress"), instruction=$("instruction"), announce=$("speech");
+const fullMeaning={guest:"お客さん",air:"空気",good:"いいね・悪くない"};
 const pods=[...document.querySelectorAll(".pod")];
 
 const svgNS="http://www.w3.org/2000/svg";
@@ -271,9 +272,9 @@ function frame(now){
        allPinyin[run.index][s.round.target].textContent=s.round.pinyin[s.round.target];
        getCars()[s.round.target].classList.remove("open");
        getCars()[s.round.target].classList.add("locked");
-       announce.textContent=word(s.round);
-       instruction.textContent="ことばが つながった！";
-       lockAt=now+Math.max(880,(clips[s.round.audio].buffer?.duration||1.03)*1000+85);
+       announce.textContent=word(s.round)+"。"+fullMeaning[s.round.audio];
+       instruction.replaceChildren();const label=document.createElement("strong");label.lang="zh-Hans";label.textContent=word(s.round);const ja=document.createElement("span");ja.lang="ja";ja.textContent=fullMeaning[s.round.audio];instruction.append(label,ja);
+       lockAt=now+Math.max(2300,(clips[s.round.audio].buffer?.duration||1.03)*1000+550);
        fleet[run.index].classList.add("flashed");
        pop(dest.x,dest.y,now);
      }else{

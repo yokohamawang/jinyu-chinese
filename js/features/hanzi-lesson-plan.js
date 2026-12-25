@@ -21,9 +21,9 @@
  ].flatMap(([name,ids])=>ids.split(" ").map(id=>[id,name])));
  const STATION_GAMES=Object.freeze({
    'pre4-u01-l01':['post/index.html?v=301.593','✉ 小音の郵便局 · 自由にあそぶ'],
-   'pre4-u01-l02':['word-rush/index.html?v=301.855','ことばエクスプレス · 自由にあそぶ'],
+   'pre4-u01-l02':['word-rush/index.html?v=301.856','ことばエクスプレス · 自由にあそぶ'],
    'pre4-u01-l03':['post/index.html?station=03&v=301.593','広場のことば橋 · 自由にあそぶ'],
-   'pre4-u01-l04':['lantern-meet/index.html?v=301.593','灯りの市 · 自由にあそぶ'],
+   'pre4-u01-l04':['lantern-meet/index.html?v=301.856','灯りの市 · 自由にあそぶ'],
    'pre4-u02-l01':['photo-studio/index.html?v=301.593','小音の写真館 · 自由にあそぶ'],
    'pre4-u02-l02':['rain-relay/index.html?v=301.593','雨の日リレー · 自由にあそぶ'],
    'pre4-u02-l03':['classroom-stage/index.html?v=301.593','小音の教室シアター · 自由にあそぶ'],

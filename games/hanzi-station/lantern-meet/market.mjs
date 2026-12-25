@@ -2,11 +2,11 @@ const $=s=>document.querySelector(s);
 const hero=$('#hero'), target=$('#target'), choices=$('#choices'), feedback=$('#feedback');
 const audio=$('#speech-track'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const phases=[
- {name:'見つける',prompt:'向こうに誰かいる。空欄に一字を入れよう。',hint:'「見える」は「看见」。jiàn の字を探そう。',slots:[['看','kàn'],null],key:'见',cue:'look',audio:'see',line:'看见',py:'kànjiàn',message:'見つけた！',speech:'看见了！',options:[['见','jiàn'],['起','qǐ'],['再','zài']]},
- {name:'会いに行く',prompt:'ふたりが待ち合わせ。会うときのことばを選ぼう。',hint:'これから会うなら「见面」。お別れは「再见」。',slots:[null],key:'见面',cue:'meet',audio:'meet',line:'见面',py:'jiànmiàn',message:'会えた！',speech:'见面！',options:[['见面','jiànmiàn'],['再见','zàijiàn']]},
- {name:'帰り道',prompt:'友だちが手を振って帰るよ。また明日、なんて言う？',hint:'会ったときは「你好」。帰りぎわは「明天见」。',slots:[null],key:'明天见',cue:'bye',audio:'bye',line:'明天见',py:'míngtiān jiàn',message:'向こうで友だちも手を振った！',speech:'明天见！',options:[['你好','nǐ hǎo'],['明天见','míngtiān jiàn']]},
+ {name:'見つける',prompt:'向こうに誰かいる。空欄に一字を入れよう。',hint:'「見える」は「看见」。jiàn の字を探そう。',slots:[['看','kàn'],null],key:'见',cue:'look',audio:'see',line:'看见',py:'kàn jiàn',ja:'見える・目にする',message:'見つけた！',speech:'看见了！',options:[['见','jiàn'],['起','qǐ'],['再','zài']]},
+ {name:'会いに行く',prompt:'ふたりが待ち合わせ。会うときのことばを選ぼう。',hint:'これから会うなら「见面」。お別れは「再见」。',slots:[null],key:'见面',cue:'meet',audio:'meet',line:'见面',py:'jiàn miàn',ja:'会う・顔を合わせる',message:'会えた！',speech:'见面！',options:[['见面','jiàn miàn'],['再见','zài jiàn']]},
+ {name:'帰り道',prompt:'友だちが手を振って帰るよ。また明日、なんて言う？',hint:'会ったときは「你好」。帰りぎわは「明天见」。',slots:[null],key:'明天见',cue:'bye',audio:'bye',line:'明天见',py:'míng tiān jiàn',ja:'また明日',message:'向こうで友だちも手を振った！',speech:'明天见！',options:[['你好','nǐ hǎo'],['明天见','míng tiān jiàn']]},
 ];
-const alternate={...phases[2],prompt:'友だちがもう帰るよ。別れのあいさつは？',hint:'会ったときは「你好」。帰りぎわは「再见」。',key:'再见',cue:'farewell',audio:'farewell',line:'再见',py:'zàijiàn',speech:'再见！',options:[['你好','nǐ hǎo'],['再见','zàijiàn']]};
+const alternate={...phases[2],prompt:'友だちがもう帰るよ。別れのあいさつは？',hint:'会ったときは「你好」。帰りぎわは「再见」。',key:'再见',cue:'farewell',audio:'farewell',line:'再见',py:'zài jiàn',ja:'さようなら',speech:'再见！',options:[['你好','nǐ hǎo'],['再见','zài jiàn']]};
 const script=n=>n===2&&run%2===1?alternate:phases[n];
 let run=0,current=-1,locked=false,tries=0,muted=false,active=null;
 const stop=()=>{
@@ -28,11 +28,11 @@ function voice(file){
   audio.play().catch(finish);
  });
 }
-function option(c,py,act){
+function option(c,py,act,ja=''){
  const b=document.createElement('button');b.type='button';b.className='choice';b.lang='zh-Hans';b.dataset.key=c;
  const say=document.createElement('small');say.lang='zh-Latn-pinyin';say.textContent=py;
  const glyph=document.createElement('span');glyph.textContent=c;
- b.append(say,glyph);b.addEventListener('click',()=>act(b,c));return b;
+ b.append(say,glyph);if(ja){const meaning=document.createElement('span');meaning.lang='ja';meaning.className='recap-ja';meaning.textContent=ja.replace(/・/g,"\n");b.append(meaning)}b.addEventListener('click',()=>act(b,c));return b;
 }
 function tile(d,win){
  target.replaceChildren(...d.slots.map(slot=>{
@@ -44,6 +44,7 @@ function tile(d,win){
   if(!slot)el.classList.add('filled');
   return el;
  }));
+ if(win){const ja=document.createElement('span');ja.className='answer-ja';ja.lang='ja';ja.textContent=d.ja;target.append(ja)}
 }
 function phase(n,focus=false){
  current=n;locked=false;tries=0;
@@ -101,7 +102,7 @@ async function choose(b,c){
   },1244));
   await Promise.all([voice('meet-hello'),greeting,new Promise(r=>setTimeout(r,2375))]);
  }else{
-  await Promise.all([voice(d.audio),new Promise(r=>setTimeout(r,reduced.matches?650:1550))]);
+  await Promise.all([voice(d.audio),new Promise(r=>setTimeout(r,2200))]);
  }
  if(n<2){phase(n+1,focus);void voice(script(current).cue);return;}
  result(focus);
@@ -110,7 +111,7 @@ function result(focus){
  hero.dataset.stage='4';$('.scene-label').textContent=run%2?'✓ またね':'✓ また明日';
  $('.result h2').textContent=run%2?'またね！':'また明日！';
  $('.play').hidden=true;$('.result').hidden=false;
- $('#recap').replaceChildren(...phases.map((_,i)=>script(i)).map(d=>option(d.line,d.py,()=>{if(muted){muted=false;setSound();}void voice(d.audio);})));
+ $('#recap').replaceChildren(...phases.map((_,i)=>script(i)).map(d=>option(d.line,d.py,()=>{if(muted){muted=false;setSound();}void voice(d.audio);},d.ja)));
  if(focus)$('#replay').focus({preventScroll:true});
 }
 function launch(from){
