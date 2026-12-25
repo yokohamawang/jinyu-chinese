@@ -28,6 +28,31 @@ const firstReading={
 };
 export let words=fourth?fourthWords:third?thirdWords:second?secondWords:firstWords;
 let reading=fourth?fourthReading:third?thirdReading:second?secondReading:firstReading;
+// Literal full-sentence Japanese meanings for the original four station decks.
+ // Later scene decks already carry the authoritative Japanese sentence.
+const originalJapanese=fourth?{
+ qi3:['そろそろ起きましょう！','私は7時に起きます。'],
+ zai:['また明日！','もう一度言ってください。'],
+ jian:['また明日会いましょう！','あなたに会いたいです。']
+}:third?{
+ dui:['ごめんなさい！','あなたの言うとおりです。'],
+ qi3:['ごめんなさい。','私は7時に起きます。'],
+ zai:['さようなら！','もう一度言ってください。']
+}:second?{
+ bu:['どういたしまして！','お礼はいりません！'],
+ ke:['お客さん、ようこそ！','あなたはお客さんです。'],
+ qi:['どういたしまして！','今日はいい天気です。']
+}:{
+ ni:['こんにちは！','こんにちは！ようこそ。'],
+ hao:['こんにちは！','こんにちは、お会いできてうれしいです！'],
+ xie:['ありがとう！','助けてくれてありがとう。']
+};
+function paintJapaneseMeaning(){
+ const q=queue[idx],line=$('#sentence-ja');
+ const meaning=q?.type==='context'?(custom?words[q.key]?.scene?.ja:originalJapanese[q.key]?.[q.variant??0]):'';
+ line.textContent=meaning?'日本語：'+meaning:'';
+ line.hidden=!meaning;
+}
 let pinyin=true,shownAnswer=false;
 try{pinyin=localStorage.getItem('kp-hanzi-town-pinyin')!=='off';}catch{}
 function paintPinyin(finalRound=null){
@@ -306,7 +331,7 @@ function render({readFromAnswer=false}={}){
  clearStep();listenTapAfter=readFromAnswer?performance.now()+200:0;
  if(idx>=queue.length){finish();return;}
  const q=queue[idx],d=current(),listen=q.type==='listen',pic=$('#clue'),hear=$('#hear');
- shownAnswer=false;paintPinyin();if(storyMode)storyImage(custom?'intro':story.intro);
+ shownAnswer=false;paintPinyin();paintJapaneseMeaning();if(storyMode)storyImage(custom?'intro':story.intro);
  $('#prompt').dataset.type=q.type;$('#stage').textContent=reviewRows?'まちがい復習':listen?(storyMode?'音と漢字':'絵と音'):(storyMode?'会話':'会話で届ける');
  $('#round-title').textContent=listen?(custom&&d.listenPrompt?d.listenPrompt:'聞こえた漢字を選ぼう。'):storyMode?'空欄に入る漢字を選ぼう。':'ことばを入れて、カードを届けよう。';
  $('#delivery').textContent='';$('#delivery').classList.remove('good');

@@ -3,7 +3,7 @@
  'use strict';
  const routeChecks=new Map();
  const COURSE='hanzi-pre4-course';
- const arcadeModule=new URL('./hanzi-station-arcade-launcher.mjs?v=301.853',document.currentScript.src);
+ const arcadeModule=new URL('./hanzi-station-arcade-launcher.mjs?v=301.854',document.currentScript.src);
  const blocksLauncher=new URL('./hanzi-blocks-launcher.mjs?v=301.752',document.currentScript.src);
  let arcadeAssets;
  function loadArcade(){
@@ -180,7 +180,7 @@
        arcade.type='button';arcade.className='kp354-branch-review kp-hanzi-arcade-entry';
        arcade.dataset.arcadeLesson=g.lessonId;
        const isAfterSchool=g.lessonId==='pre4-u08-l04'&&g.newChars.join('')==='说写读';
-       const arcadeName=isAfterSchool?'ことばの放課後パズル':(ARCADE_TITLES.get(g.lessonId)||'漢字ミニゲーム');
+       const legacy=ARCADE_TITLES.get(g.lessonId);const arcadeName=isAfterSchool?'ことばの放課後パズル':(['重ね札をほどく','時の三重ダイヤル','ことばの仕分け棚'].includes(legacy)?'ことばの三つぞろえ':'ことばの宝石さがし');
        arcade.setAttribute('aria-label',station+' '+arcadeName);
        arcade.disabled=!unlocked;
        const arcadeText='◈ '+arcadeName+'　›';
@@ -192,7 +192,7 @@
            const game=await (isAfterSchool?import(blocksLauncher.href):loadArcade());
            if(arcade.isConnected&&arcade.getClientRects().length){
              if(isAfterSchool)game.openAfterSchoolPuzzle(arcade);
-             else game.openStationArcade({lessonId:g.lessonId,chars:g.chars,title:station,trigger:arcade});
+             else game.openStationArcade({lessonId:g.lessonId,chars:g.chars,title:arcadeName,trigger:arcade});
            }
            arcade.textContent=arcadeText;
          }catch(error){

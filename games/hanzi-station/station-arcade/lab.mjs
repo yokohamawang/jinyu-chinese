@@ -61,7 +61,7 @@ if(!station){
  let at=0,ctx;
  function start(i){
    demo.stop();inGameDemo.stop();at=i;
-   stage.textContent=(i+1)+' / '+levels.length+' · '+levels[i].lesson;
+   stage.textContent=query==='mazes'?'ステージ '+(i+1)+' / '+levels.length:(i+1)+' / '+levels.length+' · '+levels[i].lesson;
    intro.hidden=true;field.hidden=false;rulePanel.open=false;rulePanel.hidden=false;pathCue.hidden=false;
    play.replaceChildren();actions.replaceChildren();say('');ctx={play,actions,say,win,level:levels[i],redo:()=>start(i),active:true,boardDemo:mergeMode?inGameDemo:null};run(ctx);
    music.start();window.scrollTo(0,0);
@@ -72,7 +72,7 @@ if(!station){
    const end=E('div','finish');end.append(E('span','badge splash','✓'),E('h2','',at===levels.length-1?'すべてクリア！':'ステージクリア'),E('p','review',words.join('　')));
    play.replaceChildren(end);actions.replaceChildren(B(at===levels.length-1?'もう一度':'次のステージ',()=>start((at+1)%levels.length),'primary'),B('学習ロードへ戻る',()=>{music.leave();goBack();},'quiet'));say('');
  }
- stage.textContent=levels[0].lesson;document.title=name+' | KoePanda';
+ stage.textContent=query==='mazes'?'ステージ 1 / '+levels.length:levels[0].lesson;document.title=name+' | KoePanda';
 }
 
 function tileGame(c){
