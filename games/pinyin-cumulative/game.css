@@ -23,3 +23,10 @@ main:has(.pc-overlay:not([hidden])) .pc-board{min-height:320px}
 footer{font-size:10px;color:#a9ceca;text-align:center;margin-top:9px;line-height:1.5}
 @media(max-width:350px){main{padding:8px 6px 10px}.pc-board.block{padding:5px}.pc-grid{gap:2px;padding:2px}.pc-mini{--tile:13px}.pc-piece{min-height:68px}.pc-head small{font-size:9px}.pc-gem{min-width:48px;min-height:48px;padding:4px}.pc-overlay{left:6px;right:6px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* Preserve the centered drag transform instead of the generic pressed-button
+   translateY(1px), which visibly moved the head away from its hit location. */
+.pc-arena,.pc-arena .pc-headpiece{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}
+.pc-arena .pc-headpiece,.pc-arena .pc-headpiece:active:not(:disabled){transform:translate(-50%,-50%);transition:none;filter:none;will-change:left,top}
+.pc-arena .pc-tail{transition:none;will-change:left,top}
