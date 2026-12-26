@@ -159,7 +159,7 @@
       href:mapHref(item),anchor:'region-'+item.id,palette:item.id,
       icon:landscapes[item.id].icon,title:landscapes[item.id].name,topic:item.title,note:item.preview,
     }));
-    main.innerHTML='<nav class="kp-theater-launch kp-theater-launch--map" aria-label="実用会話の練習"><a class="kp-theater-card"  href="./pre4-theater.html?v=301.861"><span class="kp-theater-icon" aria-hidden="true">🎬</span><span class="kp-theater-text"><strong>場面シアター</strong><small>基礎会話 · 全52場面</small></span><span class="kp-theater-arrow" aria-hidden="true">›</span></a></nav>'+mapHeader('準4級 ことばの旅','小音と、毎日の場面で使える中国語を話そう。')+
+    main.innerHTML='<nav class="kp-theater-launch kp-theater-launch--map" aria-label="実用会話の練習"><a class="kp-theater-card"  href="./pre4-theater.html?v=301.863"><span class="kp-theater-icon" aria-hidden="true">🎬</span><span class="kp-theater-text"><strong>場面シアター</strong><small>基礎会話 · 全52場面</small></span><span class="kp-theater-arrow" aria-hidden="true">›</span></a></nav>'+mapHeader('準4級 ことばの旅','小音と、毎日の場面で使える中国語を話そう。')+
       (window.KP_COURSE_OVERVIEW?.markup('pre4')||'')+
       trailMap('world','学習コース',regions)+
       `<nav class="pre4-journey-links" aria-label="会話学習"><a href="./practice-routes.html?track=scenario&amp;learn=pre4">基礎会話 · 場面で学ぼう <span aria-hidden="true">›</span></a></nav>
@@ -350,7 +350,7 @@
         '<button type="button" class="pre4-button" aria-label="'+escape(word)+'の発音を聞く" data-station-word="'+i+'">'+ruby+' <span aria-hidden="true">▶</span></button>':ruby)+
         '</dt><dd>'+escape(meaning)+'</dd></div>';
     }).join('');
-    main.innerHTML=heading(item.title,'レッスン '+number+' ／ '+window.KP_PRE4_STATIONS[unit.unit_id].length+'　·　約5分')+(!practiceReviewFrame?(window.KP_PRE4_ARCADE_MENU?.theaterEntry(unit.unit_id,number,true)||''):'')+(window.KP_PRE4_STORY?.teaching(unit.unit_id,item.title)||'')+
+    main.innerHTML=heading(item.title,'レッスン '+number+' ／ '+window.KP_PRE4_STATIONS[unit.unit_id].length+'　·　約5分')+(window.KP_PRE4_STORY?.teaching(unit.unit_id,item.title)||'')+
       '<section class="pre4-card station-card">'+sections.join('')+
       '<div class="station-controls"><button type="button" class="pre4-button pre4-primary" id="stationDialogue">▶ 会話を聞く</button>'+
       '</div>'+
@@ -363,7 +363,7 @@
       '</dl><p id="stationWordStatus" role="status" hidden></p></div><audio preload="none" playsinline></audio></dialog>':'')+
       '<label>再生速度 <select id="stationRate"><option value=".88">ふつう</option><option value=".65">ゆっくり</option></select></label>'+
       (item.tip?'<details><summary>ことばのヒント</summary>'+window.KP_PRE4_PINYIN.explanation(item.tip)+'</details>':'')+
-      '<p id="stationAudioStatus" role="status" hidden></p></section>'+(!practiceReviewFrame?(window.KP_PRE4_ARCADE_MENU?.entry(unit.unit_id,number,false)||''):'');
+      '<p id="stationAudioStatus" role="status" hidden></p></section>'+(!practiceReviewFrame?((window.KP_PRE4_ARCADE_MENU?.theaterEntry(unit.unit_id,number,true)||'')+(window.KP_PRE4_ARCADE_MENU?.entry(unit.unit_id,number,false)||'')):'');
     const narration=window.KP_COURSE_NARRATION;
     const status=main.querySelector('#stationAudioStatus');
     const whole=main.querySelector('#stationDialogue');
