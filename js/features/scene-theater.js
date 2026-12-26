@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const episodes=window.KP_SCENE_THEATER,config=window.KP_SCENE_THEATER_CONFIG||null, $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const params=new URLSearchParams(location.search);let ep=episodes.find(e=>e.id===params.get('scene'))||episodes[0],index=0,mode='subtitle',running=false,single=false,loop=false,rate=.85,showPy=true,showJa=true,started=false,token=0,answers={},wrong={},recording=null,stream=null,recordURL=null,recordPlayer=null,recordVersion=0,micPending=false,meter=null;
-const a=new Audio();a.preload='auto';a.preservesPitch=true;const screen=document.querySelector('.screen');
+const audioSession=window.KP_AUDIO_SESSION;const a=new Audio();a.preload='auto';a.preservesPitch=true;a.playsInline=true;const screen=document.querySelector('.screen');
 let sourceLoading=false,sourceError=false,sourceSerial=0;const clipURLs=new Map(),packPromises=new Map();
 function clipKey(s){return s.audio+'@'+s.pack.join(':')}
 function packURL(s){
@@ -25,7 +25,8 @@ function sceneImage(){const s=shot();$('picture').src=s.img;$('picture').alt=s.s
 function setLine(){document.querySelectorAll('.line[data-i]').forEach(el=>{const active=+el.dataset.i===index;el.classList.toggle('active',active);if(active)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current')})}
 function micBusy(){return micPending||recording!==null}
 function guardMic(){if(!micBusy())return false;say(micPending?'マイクの準備中です。少しお待ちください。':'録音を止めてから操作してください。');return true}
-function discardRecording(){recordVersion++;micPending=false;closeMeter(); if(recording&&recording.state!=='inactive')recording.stop();recording=null;stream?.getTracks().forEach(t=>t.stop());stream=null;if(recordPlayer){recordPlayer.pause();recordPlayer=null}if(recordURL){URL.revokeObjectURL(recordURL);recordURL=null}}
+function releaseMic(st){if(st){if(audioSession?.releaseMicrophone)audioSession.releaseMicrophone(st);else st.getTracks().forEach(t=>t.stop())}}
+function discardRecording(){recordVersion++;micPending=false;closeMeter();const old=recording;recording=null;if(old){old.ondataavailable=old.onstop=old.onerror=null;try{if(old.state!=='inactive')old.stop()}catch(_){}}releaseMic(stream);stream=null;if(recordPlayer){recordPlayer.pause();recordPlayer=null}if(recordURL){URL.revokeObjectURL(recordURL);recordURL=null}}
 function stop(){token++;a.pause();running=false;screen.classList.remove('running');sync()}
 function prepare(i,seek=0){
  stop();if(i!==index)discardRecording();index=i;const my=++sourceSerial,s=shot();sourceLoading=false;sourceError=false;
@@ -38,7 +39,7 @@ function prepare(i,seek=0){
  }
  sceneImage();renderPanel();if(sourceLoading)say('音声を準備中…');
 }
-async function play({one=false}={}){if(guardMic())return;if(sourceLoading){say('音声を準備中です。少しお待ちください。');return}if(sourceError){prepare(index);return}const my=++token;single=one;started=true;recordPlayer?.pause();a.playbackRate=rate;if(a.ended)a.currentTime=0;try{await a.play();if(my!==token)return;running=true;screen.classList.add('running');say('');sync()}catch(e){if(my!==token)return;running=false;say('音声を再生できませんでした。もう一度 ▶ を押してください。');sync()}}
+async function play({one=false}={}){if(guardMic())return;if(sourceLoading){say('音声を準備中です。少しお待ちください。');return}if(sourceError){prepare(index);return}const my=++token;single=one;started=true;recordPlayer?.pause();audioSession?.preparePlayback();a.playbackRate=rate;if(a.ended)a.currentTime=0;try{await a.play();if(my!==token)return;running=true;screen.classList.add('running');say('');sync()}catch(e){if(my!==token)return;running=false;say('音声を再生できませんでした。もう一度 ▶ を押してください。');sync()}}
 function go(i,one=false,auto=true){if(i<0||i>=ep.shots.length)return;prepare(i);if(auto)play({one})}
 function move(dir){if(guardMic())return;let i=index+dir;if(mode==='blank'||mode==='shadow'){const indices=speechIndices();const p=indices.indexOf(index);i=indices[p+dir]}if(i>=0&&i<ep.shots.length)go(i,mode!=='subtitle',running)}
 a.addEventListener('timeupdate',sync);a.addEventListener('ended',()=>{if(!running)return;if(loop){a.currentTime=0;play({one:single});return}if(!single&&mode==='subtitle'&&index<ep.shots.length-1){go(index+1,false,true);return}running=false;screen.classList.remove('running');sync();if(mode==='subtitle'&&index===ep.shots.length-1)say('短編を見終わりました！ 次は穴埋めやまねして話す練習へ。')});
@@ -114,27 +115,40 @@ $('play').onclick=()=>running?stop():play({one:mode!=='subtitle'});$('coverPlay'
 $('loop').onclick=()=>{if(guardMic()||sourceLoading)return;loop=!loop;$('loop').setAttribute('aria-pressed',String(loop));if(loop&&!running)play({one:true});};$('speed').onclick=()=>{rate=rate===.85?1:rate===1?.7:.85;a.playbackRate=rate;$('speed').textContent=rate+'×'};
 $('py').onclick=()=>{showPy=!showPy;$('py').setAttribute('aria-pressed',String(showPy));$('py').textContent='ピンイン '+(showPy?'✓':'–');renderPanel()};$('ja').onclick=()=>{showJa=!showJa;$('ja').setAttribute('aria-pressed',String(showJa));$('ja').textContent='日本語 '+(showJa?'✓':'–');renderPanel()};
 $('seek').onchange=()=>{if(guardMic()||sourceLoading){sync();return}const v=+$('seek').value;let i=ep.shots.findIndex(s=>v<s.start+s.duration);if(i<0)i=ep.shots.length-1;if(mode!=='subtitle'&&!ep.shots[i].zh)i=speechIndices().find(j=>j>=i)??speechIndices().at(-1);const was=running;prepare(i,Math.max(0,Math.min(ep.shots[i].duration-.02,v-ep.shots[i].start)));if(was)play({one:mode!=='subtitle'})};
+function recordFailure(error,stage){
+ if(error?.name==='NotReadableError'||error?.name==='TrackStartError')return 'マイクを開始できませんでした。他のアプリでの録音を止めて、もう一度お試しください。';
+ if(error?.name==='NotAllowedError'||error?.name==='NotFoundError')return audioSession?.microphoneErrorMessage(error)||'マイクの使用許可を確認してください。';
+ if(stage==='recorder')return '録音形式の準備に失敗しました。もう一度録音ボタンを押してください。';
+ return audioSession?.microphoneErrorMessage(error)||'録音を開始できませんでした。もう一度お試しください。';
+}
 async function record(){
  if(recording?.state==='recording'){stopTake();return}
  if(guardMic())return;
- if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){say('このブラウザでは録音できません。お手本に合わせて声に出しましょう。');return}
- stop();discardRecording();const v=recordVersion;micPending=true;const m=createMeter();renderPanel();say('マイクの準備中…');
+ if(!audioSession||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){say('このブラウザでは録音できません。Safariなどの対応ブラウザでお試しください。');return}
+ stop();discardRecording();const v=recordVersion;micPending=true;
+ let m=null,acquired=null,stage='mic';
  try{
-  const st=await navigator.mediaDevices.getUserMedia({audio:true});
-  if(v!==recordVersion||mode!=='shadow'){st.getTracks().forEach(t=>t.stop());return}
-  micPending=false;stream=st;const rec=new MediaRecorder(st),chunks=[];recording=rec;
-  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(v!==recordVersion)return;const reason=m.reason;closeMeter();recording=null;stream=null;
-   if(chunks.length)recordURL=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||chunks[0].type||'audio/webm'}));renderPanel();
-   say(!chunks.length?'録音できませんでした。もう一度お試しください。':reason==='silence'?'✓ 録音を自動で終了しました。自分の声を聞いてみよう。':reason==='no-voice'?'声を検出できなかったため終了しました。聞き直すか、もう一度録音してください。':reason==='limit'?'録音時間の上限に達しました。自分の声を聞いてみよう。':'録音しました。自分の声を聞いてみよう。');
+  // Set Safari's play-and-record category BEFORE creating/resuming the waveform context.
+  // Request the microphone synchronously in the user's tap, just like the original lessons.
+  const pending=audioSession.getMicrophone({audio:true});
+  m=createMeter();renderPanel();say('マイクの使用を許可してください。');
+  acquired=await pending;
+  if(v!==recordVersion||mode!=='shadow'||document.hidden){releaseMic(acquired);if(v===recordVersion){micPending=false;closeMeter();renderPanel();say('録音を中止しました。')}return}
+  stream=acquired;stage='recorder';
+  const rec=audioSession.createRecorder(acquired),chunks=[];recording=rec;micPending=false;
+  rec.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+  rec.onstop=()=>{if(v!==recordVersion){releaseMic(acquired);return}const reason=m.reason;closeMeter();releaseMic(acquired);recording=null;stream=null;
+   const mime=rec.mimeType||chunks.find(x=>x.type)?.type||'';
+   if(chunks.length){const blob=new Blob(chunks,mime?{type:mime}:{});if(blob.size)recordURL=URL.createObjectURL(blob)}renderPanel();
+   say(!recordURL?'録音できませんでした。もう一度お試しください。':reason==='silence'?'✓ 録音を自動で終了しました。自分の声を聞いてみよう。':reason==='no-voice'?'声を検出できなかったため終了しました。聞き直すか、もう一度録音してください。':reason==='limit'?'録音時間の上限に達しました。自分の声を聞いてみよう。':'録音しました。自分の声を聞いてみよう。');
   };
-  rec.onerror=()=>{if(v!==recordVersion)return;discardRecording();renderPanel();say('録音に失敗しました。もう一度お試しください。')};
-  rec.start();renderPanel();say('録音中。話し終わると自動で停止します。');monitor(m,st,rec);
- }catch(e){if(v!==recordVersion)return;micPending=false;recording=null;closeMeter();stream?.getTracks().forEach(t=>t.stop());stream=null;renderPanel();say('マイクを利用できませんでした。お手本を聞いて練習できます。')}
+  rec.onerror=e=>{if(v!==recordVersion)return;const message=recordFailure(e.error,'recorder');discardRecording();renderPanel();say(message)};
+  rec.start();renderPanel();say('録音中。話し終わると自動で停止します。');monitor(m,acquired,rec);
+ }catch(e){if(v!==recordVersion){releaseMic(acquired);return}const message=recordFailure(e,stage);discardRecording();renderPanel();say(message);console.warn('[KoePanda] Scene Theater recording:',stage,e?.name||e?.message)}
 }
 
 $('panel').onclick=e=>{const b=e.target.closest('button'),line=e.target.closest('[data-i]');if(!b){if(line&&mode==='subtitle'){loop=false;$('loop').setAttribute('aria-pressed','false');go(+line.dataset.i,false,true)}return}if(b.dataset.line!==undefined){loop=false;$('loop').setAttribute('aria-pressed','false');go(+b.dataset.line,true,true);return}if(b.dataset.repeat!==undefined){loop=true;$('loop').setAttribute('aria-pressed','true');go(+b.dataset.repeat,true,true);return}if(b.dataset.answer!==undefined){if(b.dataset.answer===shot().blank){answers[index]=true;delete wrong[index];renderPanel();sceneImage();if(!running){a.currentTime=0;play({one:true})}}else{wrong[index]=b.dataset.answer;renderPanel()}return}
- switch(b.dataset.act){case 'listen':if(guardMic()||sourceLoading)break;a.currentTime=0;play({one:true});break;case 'nextline':{if(guardMic())break;const ids=speechIndices();if(mode==='blank'&&ids.every(i=>answers[i])){answers={};wrong={};go(ids[0],true,true)}else{let i=ids.find(i=>i>index&&(mode!=='blank'||!answers[i]));if(i===undefined&&mode==='blank')i=ids.find(i=>!answers[i]);if(i!==undefined)go(i,true,true);else say('最後の文です。別の場面も練習してみよう。')}break}case 'record':record();break;case 'recordplay':if(guardMic())break;if(recordURL){stop();recordPlayer?.pause();recordPlayer=new Audio(recordURL);recordPlayer.play().catch(()=>say('録音を再生できませんでした。もう一度録音してください。'))}break;}
+ switch(b.dataset.act){case 'listen':if(guardMic()||sourceLoading)break;a.currentTime=0;play({one:true});break;case 'nextline':{if(guardMic())break;const ids=speechIndices();if(mode==='blank'&&ids.every(i=>answers[i])){answers={};wrong={};go(ids[0],true,true)}else{let i=ids.find(i=>i>index&&(mode!=='blank'||!answers[i]));if(i===undefined&&mode==='blank')i=ids.find(i=>!answers[i]);if(i!==undefined)go(i,true,true);else say('最後の文です。別の場面も練習してみよう。')}break}case 'record':record();break;case 'recordplay':if(guardMic())break;if(recordURL){stop();recordPlayer?.pause();audioSession?.preparePlayback();recordPlayer=new Audio(recordURL);recordPlayer.playsInline=true;recordPlayer.play().catch(()=>say('録音を再生できませんでした。もう一度録音してください。'))}break;}
 };
 const from=Number(params.get('lesson'));if(config){const origin=episodes.find(e=>e.unit===params.get('unit')&&e.station===Number(params.get('station')));$('back').href=origin?(origin.returnPath?'./'+origin.returnPath:'./pre4.html?unit='+encodeURIComponent(origin.unit)+'&station='+origin.station):config.back;}else if(params.has('lesson')&&Number.isInteger(from)&&from>=0&&from<48)$('back').href='./grade4.html?lesson='+from;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&recording?.state==='recording')stopTake('manual')});window.addEventListener('pagehide',()=>{stop();discardRecording();sourceSerial++;for(const url of clipURLs.values())URL.revokeObjectURL(url);clipURLs.clear()});window.addEventListener('pageshow',e=>{if(e.persisted&&config)location.reload()});choose(ep);
