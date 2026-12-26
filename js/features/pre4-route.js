@@ -161,6 +161,7 @@
     }));
     main.innerHTML=mapHeader('準4級 ことばの旅','小音と、毎日の場面で使える中国語を話そう。')+
       (window.KP_COURSE_OVERVIEW?.markup('pre4')||'')+
+      '<nav class="pre4-journey-links" aria-label="場面シアター"><a href="./pre4-theater.html?v=301.860">🎬 場面シアター · 字幕・穴埋め・まねして話す <span aria-hidden="true">›</span></a></nav>'+
       trailMap('world','学習コース',regions)+
       `<nav class="pre4-journey-links" aria-label="会話学習"><a href="./practice-routes.html?track=scenario&amp;learn=pre4">基礎会話 · 場面で学ぼう <span aria-hidden="true">›</span></a></nav>
       <nav class="pre4-journey-links" aria-label="学んだことを確かめる">

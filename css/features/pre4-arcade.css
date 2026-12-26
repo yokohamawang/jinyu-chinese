@@ -40,3 +40,5 @@
 .kp-long-trail .p4-arcade-entry>span:first-child{font-size:16px;flex-basis:19px}
 .kp-pre4-stage-panel .kp-trail-guide label{min-width:0}
 .kp-pre4-stage-panel .kp-trail-guide select{width:0;max-width:100%}
+
+.p4-theater-entry{background:linear-gradient(#eff7ff,#dfedf4);border-color:#abc8d0;color:#315865!important;box-shadow:0 3px 0 #b6ced5}.p4-theater-entry b{color:#4b7682}#pre4Main>.p4-theater-entry{margin:0 0 16px}
