@@ -71,10 +71,20 @@ function renderPanel(){const s=shot(),p=$('panel'),ids=speechIndices();
  $('caption').innerHTML=subtitle(s);
  for(const b of document.querySelectorAll('#coverPlay,#play,#prev,#next,#loop,[data-act=listen],[data-act=nextline]'))b.setAttribute('aria-disabled',String(micBusy()));
 }
-function choose(e){discardRecording();ep=e;index=0;answers={};wrong={};started=false;loop=false;$('loop').setAttribute('aria-pressed','false');mode='subtitle';tabs();$('seek').max=e.duration;document.querySelectorAll('.episode').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ep===e.id)));prepare(0);say('');const u=new URL(location.href);u.searchParams.set('scene',e.id);history.replaceState(null,'',u)}
+const chapterThemes=['出会い・学校・仕事','通学・電話・食事・約束','旅・宿題・趣味','買い物・注文','道案内・移動','体調・貸し借り・天気','日常・交通・予定','状態・経験・到着','人物・教室・理解','方向・見え方・比較','変化・頼みごと','理由・条件・同時動作'];
+const featured=episodes.slice(0,4);
+function chapterOf(n){return Math.ceil(n/4)}
+function groupEpisodes(g){if(g==='featured')return featured;const n=Number(g);return episodes.filter(e=>e.lessons.some(x=>chapterOf(x)===n)).sort((a,b)=>Math.min(...a.lessons.filter(x=>chapterOf(x)===n))-Math.min(...b.lessons.filter(x=>chapterOf(x)===n)))}
+const originLesson=params.has('lesson')?Number(params.get('lesson'))+1:0;
+let group=params.get('group');if(!group||!groupEpisodes(group).includes(ep))group=originLesson&&ep.lessons.includes(originLesson)?String(chapterOf(originLesson)):featured.includes(ep)?'featured':String(chapterOf(ep.lessons[0]));
+$('chapterPicker').innerHTML='<option value="featured">おすすめの4場面</option>'+chapterThemes.map((name,i)=>'<option value="'+(i+1)+'">第'+(i+1)+'章 · '+esc(name)+'</option>').join('');
+$('sceneTotal').textContent='全'+episodes.length+'場面 / '+episodes.reduce((n,e)=>n+e.shots.filter(s=>s.zh).length,0)+'文';
+function episodeCards(){const list=groupEpisodes(group);$('chapterPicker').value=group;$('episodes').innerHTML=list.map(e=>'<button class="episode" data-ep="'+e.id+'" aria-pressed="'+String(e===ep)+'"><img src="'+e.shots[0].img+'" alt="" loading="lazy"><span>'+esc(e.title)+'<small>第'+e.lessons.filter(n=>group==='featured'||chapterOf(n)===Number(group)).join('・')+'課 · '+e.shots.filter(s=>s.zh).length+'文</small></span></button>').join('')}
+function choose(e){discardRecording();ep=e;index=0;answers={};wrong={};started=false;loop=false;$('loop').setAttribute('aria-pressed','false');mode='subtitle';tabs();$('seek').max=e.duration;episodeCards();prepare(0);say('');const u=new URL(location.href);u.searchParams.set('scene',e.id);u.searchParams.set('group',group);history.replaceState(null,'',u)}
 function tabs(){document.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-selected',String(el.dataset.mode===mode)))}
-$('episodes').innerHTML=episodes.map(e=>'<button class="episode" data-ep="'+e.id+'" aria-pressed="false"><img src="'+e.shots[0].img+'" alt=""><span>'+esc(e.title)+'<small>'+e.shots.filter(s=>s.zh).length+' 文</small></span></button>').join('');
+$('chapterPicker').onchange=()=>{group=$('chapterPicker').value;const list=groupEpisodes(group);if(list.length)choose(list[0])};
 $('episodes').onclick=e=>{const b=e.target.closest('[data-ep]');if(b)choose(episodes.find(q=>q.id===b.dataset.ep))};
+
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b||mode===b.dataset.mode)return;stop();discardRecording();mode=b.dataset.mode;loop=false;$('loop').setAttribute('aria-pressed','false');tabs();if(!shot().zh&&mode!=='subtitle')prepare(speechIndices()[0]);else renderPanel();say('')};
 $('play').onclick=()=>running?stop():play({one:mode!=='subtitle'});$('coverPlay').onclick=()=>play({one:mode!=='subtitle'});$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('loop').onclick=()=>{if(guardMic())return;loop=!loop;$('loop').setAttribute('aria-pressed',String(loop));if(loop&&!running)play({one:true});};$('speed').onclick=()=>{rate=rate===.85?1:rate===1?.7:.85;a.playbackRate=rate;$('speed').textContent=rate+'×'};
