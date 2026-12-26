@@ -214,3 +214,17 @@
 .kp-cover-groups button[aria-pressed=true]{background:#34736a;color:white;border-color:#24685b;box-shadow:0 2px 0 #285b50}
 .kp-cover-groups button:focus-visible{outline:3px solid #d6a656;outline-offset:1px}
 .kp-cover-mini.cover-themed-book .kp-themed-cover{width:100%;height:100%;aspect-ratio:900/985}
+
+/* 301.866: show complete cover combinations directly, optional animal filters. */
+.kp-cover-gallery-note{color:#627b69;font-size:12px;text-align:left;margin:7px 0 10px;line-height:1.5}
+.kp-cover-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kp-cover-gallery .kp-cover-option{padding:8px 6px 10px;min-width:0}
+.kp-cover-gallery .kp-cover-mini{width:min(100%,155px)}
+.kp-cover-gallery .kp-cover-option strong{font-size:12px;min-height:1.4em;overflow-wrap:anywhere;line-height:1.3}
+.kp-cover-gallery .kp-cover-option small{font-size:11px}
+.kp-cover-filters button[data-group=all]{font-weight:900}
+@media(min-width:600px){.kp-cover-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.kp-cover-filter-panel{border:1px solid #d5e4d9;border-radius:10px;background:#f6faf5;text-align:left;margin:3px 0 8px;padding:0 9px}
+.kp-cover-filter-panel summary{font-size:12px;font-weight:750;color:#426a57;cursor:pointer;min-height:36px;line-height:36px;touch-action:manipulation}
+.kp-cover-filter-panel[open] .kp-cover-filters{margin-top:2px}
