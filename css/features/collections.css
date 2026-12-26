@@ -195,3 +195,9 @@
     box-shadow:none;
   }
 }
+
+/* Quick cover collection categories: preserve original 1/2 pages; full dog and zodiac notebook pages. */
+.kp-cover-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:5px 0 11px;width:100%;min-width:0}
+.kp-cover-categories button{min-width:0;min-height:40px;border:1px solid #bbd3c2;background:#f0f7f1;color:#365f4b;border-radius:10px;font-size:clamp(10px,3.4vw,13px);font-weight:750;padding:5px 2px;white-space:nowrap;box-shadow:0 2px 0 #d6e4d8;touch-action:manipulation}
+.kp-cover-categories button[aria-pressed=true]{background:#34736a;color:white;border-color:#24685b;box-shadow:0 2px 0 #285b50}
+.kp-cover-categories button:focus-visible{outline:3px solid #d6a656;outline-offset:2px}
