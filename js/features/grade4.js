@@ -233,7 +233,7 @@ async function map(){
  }));
  back.href='./index.html?open=learn';back.setAttribute('aria-label','トップの学習マップへ戻る');
  show(mapHeader('4級のぼうけん','章の見出しを押すと、すぐ下にレッスンが開きます。')+
-  (window.KP_COURSE_OVERVIEW?.markup('grade4')||'')+trailMap('world','学習ルート',stops)+
+  (window.KP_COURSE_OVERVIEW?.markup('grade4')||'')+'<nav class="pre4-journey-links"><a href="./scene-theater.html?v=301.857">🎬 場面シアター · 字幕・穴埋め・まねして話す <span aria-hidden="true">›</span></a></nav>'+trailMap('world','学習ルート',stops)+
   '<nav class="pre4-journey-links"><a href="./practice-routes.html?track=scenario&amp;learn=grade4">実用会話 · 場面で学ぼう <span aria-hidden="true">›</span></a></nav>'+
   '<nav class="pre4-journey-links"><a href="?exam=1">4級の模擬試験</a><a href="?review=1">まちがえた問題を復習</a></nav>');
  const world=main.querySelector('.pre4-trail--world');world.classList.add('kp-pre4-world-inline','g4-world-inline');
@@ -357,7 +357,7 @@ function photoRecords(){
  try{const [storage,name]=photoStorage();return JSON.parse(storage.getItem(name)||'{}')||{};}
  catch(_){return {};}
 }
-function wordGameEntry(){return window.KP_G4_WORD_GAMES?.entry(lesson)||'';}
+function wordGameEntry(){const scene={5:'phone',12:'shop',13:'shop',15:'food',18:'train',26:'food'}[lesson];const theater=scene?'<nav class="pre4-journey-links"><a href="./scene-theater.html?scene='+scene+'&amp;lesson='+lesson+'&amp;v=301.857">🎬 場面シアター · 字幕・穴埋め・まねして話す <span aria-hidden="true">›</span></a></nav>':'';return theater+(window.KP_G4_WORD_GAMES?.entry(lesson)||'');}
 function restoreWordEntry(){if(location.hash==='#g4-word-game-entry')requestAnimationFrame(()=>document.querySelector('#g4-word-game-entry')?.scrollIntoView({block:'nearest'}));}
 function photoLessonNav(){return '<a class="g4-part-return" href="?lesson='+lesson+'">‹　小節一覧へ</a>';}
 function friendsStudy(){
