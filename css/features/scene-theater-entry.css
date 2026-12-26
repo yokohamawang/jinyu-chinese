@@ -1,0 +1,12 @@
+/* Distinct practical conversation entrance. Do not style it as an arcade button. */
+.kp-theater-launch{box-sizing:border-box;display:block;width:100%;min-width:0;margin:0 0 15px;padding:0}
+.kp-theater-launch--map{position:sticky;top:0;z-index:40;background:rgba(248,251,248,.97);padding:6px 0 9px;margin:0 0 10px}
+.kp-theater-launch .kp-theater-card{box-sizing:border-box;display:grid;grid-template-columns:44px minmax(0,1fr) 16px;align-items:center;gap:10px;width:100%;min-height:70px;max-width:none;border:1px solid #245d55;border-radius:16px;background:linear-gradient(135deg,#27675e,#174d4e);color:#fff!important;text-decoration:none;padding:10px 12px;box-shadow:0 4px 0 #143f3b;line-height:1.3;touch-action:manipulation}
+.kp-theater-launch .kp-theater-icon{width:44px;height:44px;display:grid;place-items:center;background:#e8f0df;border:1px solid #f7eed3;border-radius:12px;font-size:23px;color:#1d534b}
+.kp-theater-launch .kp-theater-text{display:block;min-width:0;text-align:left}
+.kp-theater-launch .kp-theater-text strong{display:block;color:#fff;font-size:clamp(16px,4.9vw,20px);font-weight:850;line-height:1.25;white-space:nowrap;letter-spacing:0}
+.kp-theater-launch .kp-theater-text small{display:block;color:#d8eee6;font-size:clamp(11px,3.3vw,14px);font-weight:700;line-height:1.3;margin-top:3px;letter-spacing:0;white-space:normal}
+.kp-theater-launch .kp-theater-arrow{font-size:25px;line-height:1;color:#fff;text-align:center}
+.kp-theater-launch .kp-theater-card:focus-visible{outline:3px solid #d4ab56;outline-offset:3px}
+.kp-theater-launch .kp-theater-card:active{transform:translateY(2px);box-shadow:0 2px 0 #143f3b}
+@media(max-width:350px){.kp-theater-launch .kp-theater-card{grid-template-columns:38px minmax(0,1fr) 13px;gap:8px;padding:9px 10px;min-height:62px}.kp-theater-launch .kp-theater-icon{width:38px;height:38px;font-size:20px}.kp-theater-launch .kp-theater-text strong{font-size:16px}}

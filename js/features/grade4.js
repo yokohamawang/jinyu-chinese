@@ -232,8 +232,8 @@ async function map(){
    chapter:'第'+(i+1)+'章',note:counts[i]+' / 4 レッスン完了',cleared:counts[i]===4
  }));
  back.href='./index.html?open=learn';back.setAttribute('aria-label','トップの学習マップへ戻る');
- show(mapHeader('4級のぼうけん','章の見出しを押すと、すぐ下にレッスンが開きます。')+
-  (window.KP_COURSE_OVERVIEW?.markup('grade4')||'')+'<nav class="pre4-journey-links"><a href="./scene-theater.html?v=301.859">🎬 場面シアター · 字幕・穴埋め・まねして話す <span aria-hidden="true">›</span></a></nav>'+trailMap('world','学習ルート',stops)+
+ show('<nav class="kp-theater-launch kp-theater-launch--map" aria-label="実用会話の練習"><a class="kp-theater-card"  href="./scene-theater.html?v=301.861"><span class="kp-theater-icon" aria-hidden="true">🎬</span><span class="kp-theater-text"><strong>場面シアター</strong><small>実用会話 · 全46場面</small></span><span class="kp-theater-arrow" aria-hidden="true">›</span></a></nav>'+mapHeader('4級のぼうけん','章の見出しを押すと、すぐ下にレッスンが開きます。')+
+  (window.KP_COURSE_OVERVIEW?.markup('grade4')||'')+trailMap('world','学習ルート',stops)+
   '<nav class="pre4-journey-links"><a href="./practice-routes.html?track=scenario&amp;learn=grade4">実用会話 · 場面で学ぼう <span aria-hidden="true">›</span></a></nav>'+
   '<nav class="pre4-journey-links"><a href="?exam=1">4級の模擬試験</a><a href="?review=1">まちがえた問題を復習</a></nav>');
  const world=main.querySelector('.pre4-trail--world');world.classList.add('kp-pre4-world-inline','g4-world-inline');
@@ -357,7 +357,8 @@ function photoRecords(){
  try{const [storage,name]=photoStorage();return JSON.parse(storage.getItem(name)||'{}')||{};}
  catch(_){return {};}
 }
-function wordGameEntry(){const scene={5:'phone',12:'shop',13:'shop',15:'food',18:'train',26:'food'}[lesson]||('l'+String(lesson+1).padStart(2,'0'));const theater=scene?'<nav class="pre4-journey-links"><a href="./scene-theater.html?scene='+scene+'&amp;lesson='+lesson+'&amp;v=301.859">🎬 場面シアター · 字幕・穴埋め・まねして話す <span aria-hidden="true">›</span></a></nav>':'';return theater+(window.KP_G4_WORD_GAMES?.entry(lesson)||'');}
+function theaterEntry(){const scene={5:'phone',12:'shop',13:'shop',15:'food',18:'train',26:'food'}[lesson]||('l'+String(lesson+1).padStart(2,'0'));return '<nav class="kp-theater-launch kp-theater-launch--lesson" aria-label="実用会話の練習"><a class="kp-theater-card"  href="./scene-theater.html?scene='+scene+'&amp;lesson='+lesson+'&amp;v=301.861"><span class="kp-theater-icon" aria-hidden="true">🎬</span><span class="kp-theater-text"><strong>場面シアター</strong><small>実用会話 · 字幕・穴埋め・録音</small></span><span class="kp-theater-arrow" aria-hidden="true">›</span></a></nav>';}
+function wordGameEntry(){return window.KP_G4_WORD_GAMES?.entry(lesson)||'';}
 function restoreWordEntry(){if(location.hash==='#g4-word-game-entry')requestAnimationFrame(()=>document.querySelector('#g4-word-game-entry')?.scrollIntoView({block:'nearest'}));}
 function photoLessonNav(){return '<a class="g4-part-return" href="?lesson='+lesson+'">‹　小節一覧へ</a>';}
 function friendsStudy(){
@@ -396,7 +397,7 @@ function friendsStudy(){
  const records=photoRecords();
  const row=(part,icon,title,note)=>'<li><a href="?lesson=0&amp;part='+part+'"><span class="g4-part-icon" aria-hidden="true">'+icon+'</span><span><strong>'+title+'</strong><small>'+note+'</small></span></a></li>';
  const chars=route.workshop.map(([z,py])=>'<span lang="zh-Hans">'+g4Ruby(z,py)+'</span>').join(' ・ ');
- show(mapHeader('友だちを紹介する','第1課',icons[0])+
+ show(mapHeader('友だちを紹介する','第1課',icons[0])+theaterEntry()+
  '<section class="g4-card g4-part-menu" aria-label="会話と漢字"><h2>まず学ぶ</h2><ol>'+
  row('study','💬','会話とことば','教室の会話を聞く・ことば '+friendWords.length+'項目')+
  row('speak','🎙','まねして話す','お手本を聞いて録音し、聞き比べる')+
@@ -455,7 +456,7 @@ function nextStudy(){
  const records=photoRecords();
  const row=(part,icon,label,note)=>'<li><a href="'+linkTo(part)+'"><span class="g4-part-icon" aria-hidden="true">'+icon+'</span><span><strong>'+label+'</strong><small>'+note+'</small></span></a></li>';
  const chars=route.workshop.map(([z,py])=>'<span lang="zh-Hans">'+g4Ruby(z,py)+'</span>').join(' ・ ');
- show(mapHeader(title,'第'+(lesson+1)+'課',icons[stage])+
+ show(mapHeader(title,'第'+(lesson+1)+'課',icons[stage])+theaterEntry()+
   '<section class="g4-card g4-part-menu"><h2>まず学ぶ</h2><ol>'+
   row('study','💬','会話とことば','場面を見て、会話とことばを聞く')+
   row('speak','🎙','まねして話す','お手本を聞いて録音し、聞き比べる')+
@@ -523,7 +524,7 @@ function study(){
    return;
  }
  const records=photoRecords();
- show(mapHeader(title,'第2課',icons[stage])+
+ show(mapHeader(title,'第2課',icons[stage])+theaterEntry()+
  '<section class="g4-card g4-part-menu" aria-label="会話と漢字"><h2>まず学ぶ</h2><ol>'+
  '<li><a href="?lesson=1&amp;part=study"><span class="g4-part-icon" aria-hidden="true">💬</span><span><strong>会話とことば</strong><small>写真で会話を聞く・ことば '+(words?.length||1)+'項目</small></span></a></li>'+
  '<li><a href="?lesson=1&amp;part=speak"><span class="g4-part-icon" aria-hidden="true">🎙</span><span><strong>まねして話す</strong><small>お手本を聞いて録音し、聞き比べる</small></span></a></li>'+
