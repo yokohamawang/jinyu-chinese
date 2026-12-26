@@ -115,8 +115,43 @@
     [c.head,c.map,c.intro,root,c.note].forEach(function(el){ if(el)el.hidden=!show; });
   }
 
+  /* Optional cumulative practice: the live lesson's unit determines the eligible range.
+     No chapter completion, quiz score or learning-history write is performed here. */
+  var cumulativeDialog=null,cumulativeDock=null;
+  function disposeCumulative(restore){
+    if(cumulativeDialog){var current=cumulativeDialog;cumulativeDialog=null;current.frame.remove();if(current.dialog.open)current.dialog.close();current.dialog.remove();if(restore&&current.entry.isConnected)current.entry.focus({preventScroll:true})}
+    if(!restore&&cumulativeDock){cumulativeDock.remove();cumulativeDock=null;}
+  }
+  function addCumulative(unit,target){
+    disposeCumulative(false);
+    var dock=document.createElement('section');dock.className='kp-cumulative-dock';
+    var entry=document.createElement('button');entry.type='button';entry.className='kp-cumulative-entry';entry.dataset.cumulativeUnit=unit.id;
+    entry.innerHTML='<span class="kp-cumulative-icon" aria-hidden="true">✦</span><span class="kp-cumulative-copy"><small>ここまでの音を復習</small><strong>総復習ゲーム</strong><span>前のレッスンもまとめて、音ブロック・スネークで遊ぼう。</span></span><span class="kp-cumulative-arrow" aria-hidden="true">›</span>';
+    dock.appendChild(entry);target.after(dock);cumulativeDock=dock;
+    entry.addEventListener('click',function(){
+      if(cumulativeDialog||lessonState?.target!==target)return;
+      // Existing playback controls stop their audio when this event is fired.
+      if(/^P1[4-7]$/.test(unit.id))window.dispatchEvent(new CustomEvent('koepandaSpellingArcadePause',{detail:unit.id.toLowerCase()}));
+      try{window.KP134?.stop?.()}catch(_){}
+      target.querySelectorAll('audio').forEach(function(a){try{a.pause()}catch(_){}});
+      target.querySelectorAll('iframe').forEach(function(f){try{f.contentDocument?.querySelectorAll('audio').forEach(function(a){a.pause()})}catch(_){}});
+      var dialog=document.createElement('dialog');dialog.className='kp-cumulative-dialog';
+      var head=document.createElement('header'),label=document.createElement('strong');label.textContent='総復習ゲーム';label.id='kp-cumulative-dialog-title';dialog.setAttribute('aria-labelledby',label.id);
+      var close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','総復習ゲームを閉じる');
+      var frame=document.createElement('iframe');frame.title='総復習ゲーム';frame.allow='autoplay';
+      frame.src='./games/pinyin-cumulative/index.html?unit='+encodeURIComponent(unit.id)+'&v=301.870';
+      head.append(label,close);dialog.append(head,frame);document.body.append(dialog);cumulativeDialog={dialog:dialog,frame:frame,entry:entry};
+      close.addEventListener('click',function(){disposeCumulative(true)});
+      dialog.addEventListener('cancel',function(e){e.preventDefault();disposeCumulative(true)});
+      dialog.addEventListener('close',function(){if(cumulativeDialog?.dialog===dialog)disposeCumulative(true)});
+      frame.addEventListener('load',function(){try{frame.contentDocument?.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();disposeCumulative(true)}})}catch(_){}});
+      if(window.KPGameViewport)window.KPGameViewport.open(dialog,close);else dialog.showModal();
+    });
+  }
+
   function closeLesson(){
     if(!lessonState)return;
+    disposeCumulative(false);
     var returnToOwnDirectory=!!lessonState.returnToOwnDirectory;
     var returnToDock=lessonState.returnToDock;
     var returnY=lessonState.returnY;
@@ -227,6 +262,7 @@
     back.textContent=fromVowelDirectory?'← 戻る　声のお花畑':fromInitialsDirectory?'← 戻る　声母の森':fromFinalsDirectory?'← 戻る　韻母の湖':'← 戻る　学習ロード';
     back.addEventListener('click',function(){if(unit.id==='P21')window.dispatchEvent(new Event('koepandaP21Back'));else closeLesson()});
     var previousHeader=document.querySelector('.kp148-lesson-header');if(previousHeader)previousHeader.remove();var header=document.createElement('div');header.className='kp148-lesson-header';header.appendChild(back);var lessonName=document.createElement('span');lessonName.className='kp148-lesson-name';lessonName.textContent=unit.title;header.appendChild(lessonName);target.parentNode.insertBefore(header,target);
+    addCumulative(unit,target);
     requestAnimationFrame(function(){if(lessonState!==opened)return;if(unit.id==='P0-U1'){window.scrollTo({top:0,left:0,behavior:'auto'});return}if(unit.id==='P16'){var p16Anchor=target.querySelector('.kp192-title')||target;var p16Header=document.querySelector('.kp148-lesson-header');var p16HeaderBottom=p16Header&&getComputedStyle(p16Header).display!=='none'?p16Header.getBoundingClientRect().bottom:0;var p16Top=window.scrollY+p16Anchor.getBoundingClientRect().top-p16HeaderBottom-12;window.scrollTo({top:Math.max(0,p16Top),left:0,behavior:'auto'});return}if(unit.id==='P17'){var p17Anchor=target;var p17Header=document.querySelector('.kp148-lesson-header');var p17HeaderBottom=p17Header&&getComputedStyle(p17Header).display!=='none'?p17Header.getBoundingClientRect().bottom:0;var p17Top=window.scrollY+p17Anchor.getBoundingClientRect().top-p17HeaderBottom-12;window.scrollTo({top:Math.max(0,p17Top),left:0,behavior:'auto'});return}if(unit.id==='P14'){var p14Anchor=target.querySelector('.kp240-head')||target;var p14Header=document.querySelector('.kp148-lesson-header');var p14HeaderBottom=p14Header&&getComputedStyle(p14Header).display!=='none'?p14Header.getBoundingClientRect().bottom:0;var p14Top=window.scrollY+p14Anchor.getBoundingClientRect().top-p14HeaderBottom-12;window.scrollTo({top:Math.max(0,p14Top),left:0,behavior:'auto'});return}if(unit.id==='P18'||unit.id==='P19'||unit.id==='P21'){if(!target.hidden&&target.classList.contains('is-roadmap-lesson-active'))window.scrollTo({top:0,left:0,behavior:'instant'});return}if(unit.id==='P1'||unit.id==='P2'||unit.id==='P3V'||unit.id==='P4V'){if(typeof window.koepandaPlaceVowelEntry==='function')window.koepandaPlaceVowelEntry(document.getElementById('kidsVowelGrid'));return}var grid=target.querySelector('[id$="LetterGrid"]');if(grid){var y=grid.getBoundingClientRect().top+window.scrollY-58;window.scrollTo({top:Math.max(0,y),left:0,behavior:'auto'})}else back.scrollIntoView({block:'start',behavior:'auto'})});
     // Like the single-vowel drill, play after the lesson is mounted, still in the original click.
     if(/^P(?:[3-9]|1[0-3])$/.test(unit.id)&&typeof target.kpPlayCurrentModel==='function')target.kpPlayCurrentModel();

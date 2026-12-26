@@ -1,0 +1,169 @@
+(function(){
+'use strict';
+const bank=window.KP_PINYIN_CUMULATIVE_BANK, $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let unit=new URLSearchParams(location.search).get('unit')||'P0-U1';if(!bank.order.includes(unit))unit='P0-U1';
+let mode=bank.order.indexOf(unit)%2===0?'block':'snake';
+const board=$('#board'),tray=$('#tray'),overlay=$('#overlay'),listen=$('#listen'),audio=document.createElement('audio');
+audio.id='pc-voice';audio.playsInline=true;audio.preload='none';audio.hidden=true;document.body.append(audio);
+const COLORS=['mint','pink','gold','blue','violet','coral'],N=7,SHAPES=[[[0,0]],[[0,0],[1,0]],[[0,0],[0,1]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[0,1]],[[0,0],[1,0],[1,1]],[[0,0],[0,1],[1,1]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[0,1],[0,2],[1,2]]];
+let rounds=[],q=null,round=0,score=0,combo=0,peak=0,first=0,wrong=false,active=false,heard=false,busy=false,dead=false,token=0,voiceToken=0,drag=null,selected=null,tiles=[],pieces=[],head={x:.5,y:.78},tail=[],gems=[],colliding=false,fxTimer=0,nextTimer=0,voiceFailTimer=0;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),rand=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function el(tag,cls,text){let e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function button(cls,text,action){const b=el('button',cls,text);b.type='button';if(action)b.addEventListener('click',action);return b}
+function feedback(text,kind=''){const f=$('#feedback');f.textContent=text;f.className='pc-feedback '+kind}
+function updateScore(){ $('#score').textContent=score;$('#combo').textContent=combo;$('#count').textContent=round+' / '+rounds.length;$('#progress i').style.width=(rounds.length?round/rounds.length*100:0)+'%'; }
+function stopAudio(){voiceToken++;clearTimeout(voiceFailTimer);audio.pause();audio.onplaying=null;audio.onended=null;audio.onerror=null;listen.classList.remove('playing')}
+function play(){
+ if(!active||!q||busy)return;
+ stopAudio();const v=voiceToken,expected=q.id;heard=false;listen.disabled=true;listen.textContent='♪ 再生中';listen.classList.add('playing');feedback('音をよく聞こう。');
+ const fail=()=>{if(v!==voiceToken||q?.id!==expected)return;clearTimeout(voiceFailTimer);heard=false;listen.disabled=false;listen.textContent='▶ 聞き直す';listen.classList.remove('playing');feedback('音が聞けませんでした。「聞き直す」を押してね。','try')};
+ audio.onplaying=()=>{if(v!==voiceToken)return;clearTimeout(voiceFailTimer);voiceFailTimer=setTimeout(fail,9000);feedback('音をよく聞こう。')};
+ audio.onended=()=>{if(v===voiceToken){clearTimeout(voiceFailTimer);heard=true;listen.classList.remove('playing');listen.disabled=false;listen.textContent='▶ もう一度';feedback(mode==='block'?'聞こえた音のピースを置こう！':'聞こえた音の宝石へ、頭を動かそう！')}};
+ audio.onerror=fail;audio.src=q.audio;
+ voiceFailTimer=setTimeout(fail,9000);try{audio.play().catch(fail)}catch(_){fail()}
+}
+function stopDrag(){const old=drag;drag=null;if(old){old.ghost?.remove();try{old.el.releasePointerCapture?.(old.pointerId)}catch(_){}}clearPreview()}
+function cancel(){token++;stopAudio();stopDrag();clearTimeout(nextTimer);clearTimeout(fxTimer);active=false;heard=false;busy=false;colliding=false}
+function showMenu(){
+ cancel();$('[data-mode="block"]').setAttribute('aria-pressed',String(mode==='block'));$('[data-mode="snake"]').setAttribute('aria-pressed',String(mode==='snake'));
+ $('#title').textContent=mode==='block'?'音ブロック':'音のスネーク';
+ $('#instruction').textContent=mode==='block'?'ピースを空いているマスへ。縦・横1列そろうと消えるよ。':'頭をつかんで指で動かすと、しっぽがついてくるよ。';
+ $('#source').textContent='ここまでの範囲';$('#question').textContent='準備はいい？';listen.disabled=true;listen.textContent='▶ 聞く';
+ board.className='pc-board '+mode;board.replaceChildren();tray.replaceChildren();
+ overlay.hidden=false;$('#overlayTitle').textContent=mode==='block'?'音の宝石を並べよう！':'音の宝石を集めよう！';
+ $('#overlayText').textContent=mode==='block'?'聞こえた音のピースを置くとボーナス。列を消してコンボをねらおう。':'聞こえた音の宝石をたべると、からだが伸びるよ。ゆっくり動かして大丈夫。';
+ $('#start').textContent='スタート　›';feedback('音を聞いて、スタート！');round=0;rounds=bank.draft(unit);score=combo=peak=0;updateScore();
+}
+function init(){
+ cancel();rounds=bank.draft(unit);round=score=combo=peak=first=0;wrong=false;active=true;busy=false;heard=false;overlay.hidden=true;board.className='pc-board '+mode;
+ head={x:.5,y:.8};tail=Array.from({length:5},(_,i)=>({x:.5,y:.8+(i+1)*.027}));tiles=Array(N*N).fill(null);
+ if(mode==='block'){for(let x=0;x<4;x++)tiles[(N-1)*N+x]='violet';for(let x=0;x<3;x++)tiles[(N-2)*N+x]='blue';buildBoard();}
+ else buildSnake();
+ nextQuestion();
+}
+function choicesFor(q){return shuffle([q.answer,...shuffle(q.choices.filter(x=>x!==q.answer)).slice(0,2)])}
+function nextQuestion(){
+ if(dead||!active)return;if(round>=rounds.length){finish();return}
+ q=rounds[round];wrong=false;busy=false;heard=false;colliding=false;selected=null;
+ $('#source').textContent=bank.names[q.unit]+' · '+(round+1)+'問目';$('#question').textContent=q.kind==='light'?'軽声はどこ？':'どの音が聞こえた？';
+ listen.disabled=false;listen.textContent='▶ 聞く';updateScore();
+ if(mode==='block')makePieces();else makeGems();
+ play();
+}
+function wrongAttempt(){
+ if(!heard||busy||!active)return;
+ wrong=true;combo=0;updateScore();feedback('もう一度、音を聞いてみよう。','try');
+}
+function correct(extra=0){
+ if(!active||busy||!heard)return;
+ busy=true;heard=false;if(!wrong)first++;combo++;peak=Math.max(peak,combo);round++;
+ const gain=100+Math.max(0,combo-1)*40+extra;score+=gain;updateScore();
+ feedback('✦ '+q.answer+'　+'+gain+' pt'+(combo>1?'　COMBO '+combo:''),'good');
+ board.classList.add('celebrate');clearTimeout(fxTimer);fxTimer=setTimeout(()=>board.classList.remove('celebrate'),480);
+ stopAudio();const t=token;clearTimeout(nextTimer);nextTimer=setTimeout(()=>{if(t===token&&active)nextQuestion()},600);
+}
+function finish(){
+ cancel();overlay.hidden=false;$('#overlayTitle').textContent='音のぼうけんクリア！';$('#overlayText').textContent=score+' pt　・　最大コンボ '+peak+'　・　初回正解 '+first+' / '+rounds.length;$('#start').textContent='もう一度あそぶ';
+ listen.disabled=true;$('#question').textContent='おめでとう！';feedback('ここまでの音を、全部集めたね。','good');
+}
+function buildBoard(){
+ board.replaceChildren();board.className='pc-board block';
+ const grid=el('div','pc-grid');for(let i=0;i<N*N;i++){const b=button('pc-cell','',()=>{if(selected&&!busy)placePiece(selected,i%N,Math.floor(i/N))});b.dataset.cell=i;b.setAttribute('aria-label','マス '+(Math.floor(i/N)+1)+'-'+(i%N+1));grid.append(b)}board.append(grid);renderCells();
+ const tip=el('span','pc-board-tag','BLOCK GARDEN');board.append(tip);
+}
+function renderCells(clears=[]){$$('.pc-cell').forEach((b,i)=>{b.className='pc-cell'+(tiles[i]?' filled '+tiles[i]:'')+(clears.includes(i)?' clearing':'');b.textContent=tiles[i]?'✧':''});}
+function cells(shape,x,y){let a=shape.map(([dx,dy])=>[x+dx,y+dy]);if(a.some(([u,v])=>u<0||v<0||u>=N||v>=N))return null;return a.map(([u,v])=>v*N+u)}
+function valid(shape,x,y){const a=cells(shape,x,y);return a&&a.every(i=>!tiles[i])?a:null}
+function canPlace(shape){for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(valid(shape,x,y))return true;return false}
+function boardFull(){return !canPlace(SHAPES[0])}
+function makePieces(){
+ if(boardFull()){tiles.fill(null);renderCells();feedback('盤面を新しくしたよ。音集めはそのまま続くよ。','good')}
+ let pool=SHAPES.filter(canPlace);if(!pool.length)pool=[SHAPES[0]];
+ const labels=choicesFor(q);pieces=labels.map((label,i)=>({label,shape:rand(pool),color:COLORS[(Math.floor(Math.random()*6)+i)%6]}));
+ tray.replaceChildren();tray.className='pc-tray blocks';
+ pieces.forEach((p,i)=>{
+  const b=button('pc-piece '+p.color,'',()=>{if(!busy&&!drag){selected=p;setPicked()}});b.dataset.piece=i;
+  b.setAttribute('aria-label',p.label+'のピース');
+  const shape=el('span','pc-mini'),w=Math.max(...p.shape.map(x=>x[0]))+1,h=Math.max(...p.shape.map(x=>x[1]))+1;
+  shape.style.setProperty('--w',w);shape.style.setProperty('--h',h);p.shape.forEach(([x,y])=>{const t=el('i');t.style.gridColumn=x+1;t.style.gridRow=y+1;shape.append(t)});
+  b.append(shape,el('strong','',p.label));tray.append(b);
+  b.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0||busy)return;selected=p;setPicked();drag={p,el:b,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,moved:false,fit:null,ghost:null};try{b.setPointerCapture(e.pointerId)}catch(_){}});
+ });
+}
+function setPicked(){$$('.pc-piece').forEach((b,i)=>b.classList.toggle('picked',pieces[i]===selected))}
+function clearPreview(){$$('.pc-preview').forEach(b=>b.classList.remove('pc-preview'))}
+function fitPoint(p,x,y){
+ const grid=$('.pc-grid');if(!grid)return null;const rect=grid.getBoundingClientRect(),cell=$('.pc-cell').getBoundingClientRect(),stepX=(rect.width-cell.width)/(N-1),stepY=(rect.height-cell.height)/(N-1);
+ const xx=Math.round((x-rect.left-cell.width/2)/stepX),yy=Math.round((y-rect.top-cell.height/2)/stepY),a=valid(p.shape,xx,yy);
+ return a?{x:xx,y:yy,cells:a}:null;
+}
+function ghost(d){
+ const first=$('.pc-cell').getBoundingClientRect(),g=$('.pc-grid').getBoundingClientRect(),sx=(g.width-first.width)/(N-1),sy=(g.height-first.height)/(N-1),v=el('div','pc-ghost '+d.p.color);
+ d.p.shape.forEach(([x,y])=>{const i=el('i');i.style.cssText='left:'+x*sx+'px;top:'+y*sy+'px;width:'+first.width+'px;height:'+first.height+'px';v.append(i)});
+ document.body.append(v);d.ghost=v;d.dx=first.width/2;d.dy=first.height/2;
+}
+window.addEventListener('pointermove',e=>{
+ if(!drag||drag.pointerId!==e.pointerId)return;const d=drag;if(!d.moved&&Math.hypot(e.clientX-d.startX,e.clientY-d.startY)<4)return;
+ e.preventDefault();if(!d.moved){d.moved=true;ghost(d)}
+ d.ghost.style.transform='translate3d('+(e.clientX-d.dx)+'px,'+(e.clientY-d.dy)+'px,0)';clearPreview();d.fit=fitPoint(d.p,e.clientX,e.clientY);
+ d.fit?.cells.forEach(i=>$('.pc-cell[data-cell="'+i+'"]')?.classList.add('pc-preview'))
+},{passive:false});
+window.addEventListener('pointerup',e=>{
+ if(!drag||drag.pointerId!==e.pointerId)return;const d=drag,fit=d.moved?fitPoint(d.p,e.clientX,e.clientY):null;stopDrag();
+ if(fit)placePiece(d.p,fit.x,fit.y);else if(d.moved)feedback('空いているマスに合わせて置こう。','try')
+});
+window.addEventListener('pointercancel',()=>stopDrag());
+function placePiece(p,x,y){
+ if(!active||busy||!heard){feedback('先に音を聞こう。','try');return}
+ const a=valid(p.shape,x,y);if(!a){feedback('そこには置けないよ。空いているマスへ。','try');return}
+ const isRight=p.label===q.answer;selected=null;setPicked();a.forEach(i=>tiles[i]=p.color);
+ let gone=new Set(),lines=0;
+ for(let r=0;r<N;r++){const row=Array.from({length:N},(_,c)=>r*N+c);if(row.every(i=>tiles[i])){lines++;row.forEach(i=>gone.add(i))}}
+ for(let c=0;c<N;c++){const col=Array.from({length:N},(_,r)=>r*N+c);if(col.every(i=>tiles[i])){lines++;col.forEach(i=>gone.add(i))}}
+ renderCells([...gone]);const t=token;busy=true;
+ setTimeout(()=>{if(t!==token||!active)return;gone.forEach(i=>tiles[i]=null);renderCells();busy=false;
+  if(isRight)correct(lines*150+Math.max(0,lines-1)*100);
+  else{score+=a.length*10+lines*80;wrongAttempt();makePieces();updateScore();if(lines){board.classList.add('celebrate');clearTimeout(fxTimer);fxTimer=setTimeout(()=>board.classList.remove('celebrate'),420)}}
+ },lines?320:100);
+}
+let snakePointer=null,animation=0;
+function buildSnake(){
+ board.replaceChildren();board.className='pc-board snake';tray.replaceChildren();tray.className='pc-tray';
+ const arena=el('div','pc-arena');arena.setAttribute('aria-label','音の宝石のフィールド');board.append(arena);
+ for(let i=0;i<tail.length;i++)arena.append(el('span','pc-tail'));
+ const h=button('pc-headpiece','🐼');h.setAttribute('aria-label','小音の頭（ドラッグ）');h.id='pc-snake-head';arena.append(h);
+ h.addEventListener('pointerdown',e=>{if(!active||busy||!e.isPrimary||e.button!==0)return;const r=arena.getBoundingClientRect();snakePointer={id:e.pointerId,el:h,dx:e.clientX-(r.left+head.x*r.width),dy:e.clientY-(r.top+head.y*r.height)};try{h.setPointerCapture(e.pointerId)}catch(_){};e.preventDefault()});
+ h.addEventListener('pointermove',e=>{if(snakePointer?.id!==e.pointerId||!active||busy)return;e.preventDefault();const r=arena.getBoundingClientRect();moveHead((e.clientX-r.left-snakePointer.dx)/r.width,(e.clientY-r.top-snakePointer.dy)/r.height)});
+ const release=e=>{if(snakePointer?.id===e.pointerId){snakePointer=null;try{h.releasePointerCapture(e.pointerId)}catch(_){}}};h.addEventListener('pointerup',release);h.addEventListener('pointercancel',release);h.addEventListener('lostpointercapture',()=>snakePointer=null);
+ h.addEventListener('keydown',e=>{const step=.07,dir={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];if(dir){e.preventDefault();moveHead(head.x+dir[0],head.y+dir[1])}});
+ drawSnake();
+}
+function drawSnake(){
+ const arena=$('.pc-arena');if(!arena)return;const h=$('#pc-snake-head');h.style.left=head.x*100+'%';h.style.top=head.y*100+'%';
+ let tails=[...arena.querySelectorAll('.pc-tail')];while(tails.length<tail.length){const s=el('span','pc-tail');arena.insertBefore(s,h);tails.push(s)}
+ tails.forEach((t,i)=>{const p=tail[i];if(!p)return;t.style.left=p.x*100+'%';t.style.top=p.y*100+'%';t.style.setProperty('--tail',i)});
+}
+function moveHead(x,y){
+ if(!active||busy)return;const arena=$('.pc-arena');if(!arena)return;
+ const w=arena.clientWidth,h=arena.clientHeight,old={...head};head={x:clamp(x,25/w,1-25/w),y:clamp(y,25/h,1-25/h)};
+ let lead=head;for(let i=0;i<tail.length;i++){const p=tail[i],dx=(lead.x-p.x)*w,dy=(lead.y-p.y)*h,d=Math.hypot(dx,dy);if(d>18){p.x=lead.x-dx/d*18/w;p.y=lead.y-dy/d*18/h}lead=p}
+ drawSnake();if(!heard||colliding)return;
+ const hit=gems.find(g=>Math.hypot((head.x-g.x)*w,(head.y-g.y)*h)<(g.r||34));if(!hit)return;
+ colliding=true;
+ if(hit.label===q.answer){hit.el.classList.add('collected');tail.push({...tail.at(-1)});correct(50*Math.floor(round/4));}
+ else{wrongAttempt();hit.el.classList.add('miss');const t=token;setTimeout(()=>{if(t===token&&active){hit.el.classList.remove('miss');colliding=false;play()}},350)}
+}
+function makeGems(){
+ const arena=$('.pc-arena');arena.querySelectorAll('.pc-gem').forEach(x=>x.remove());
+ const labels=choicesFor(q),spots=shuffle([[.22,.2],[.50,.2],[.78,.2],[.22,.49],[.50,.49],[.78,.49],[.22,.76],[.78,.76]]).filter(([x,y])=>Math.hypot((head.x-x)*arena.clientWidth,(head.y-y)*arena.clientHeight)>78);
+ if(spots.length<labels.length)spots.push(...[[.18,.14],[.82,.15],[.48,.5]]);
+ gems=labels.map((label,i)=>{const [x,y]=spots[i],b=el('span','pc-gem '+COLORS[(i+Math.floor(Math.random()*6))%6],label);b.style.left=x*100+'%';b.style.top=y*100+'%';arena.append(b);return {label,x,y,el:b,r:37}});
+ board.classList.remove('celebrate');
+}
+listen.addEventListener('click',play);$('#start').addEventListener('click',init);$('#restart').addEventListener('click',showMenu);
+$$('[data-mode]').forEach(b=>b.addEventListener('click',()=>{if(mode===b.dataset.mode)return;mode=b.dataset.mode;showMenu()}));
+window.addEventListener('pagehide',()=>{dead=true;cancel();audio.remove()},{once:true});
+const end=bank.order.indexOf(unit);$('#scope').textContent=end===0?'四声だけからスタート':bank.names[unit]+' までの総復習';
+showMenu();
+})();

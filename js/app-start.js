@@ -1698,9 +1698,15 @@ try {
     id:'book_'+key+'_'+theme,name:label+'・'+themeLabel,sub:themeLabel+'の手帳',className:'cover-kinako cover-themed-book',mark:'',
     group:key,fullCover:true,theme,animal,bookTitle:label,image:'assets/stickers/covers/themes/'+theme+'.webp'
   })));
+  // Phototextured, full-cover plush Shiba gallery designs.
+  const FLUFFY_SHIBA_COVERS=[
+    {id:'shiba_fluffy_spring',name:'もふもふ柴犬・さくら',sub:'桜といちごのふわふわ手帳',className:'cover-kinako cover-dog-book',mark:'',group:'dog',image:'assets/stickers/covers/pet-shiba-fluffy-spring.webp',fullCover:true},
+    {id:'shiba_fluffy_meadow',name:'もふもふ柴犬・花畑',sub:'クローバーとお花のふわふわ手帳',className:'cover-kinako cover-dog-book',mark:'',group:'dog',image:'assets/stickers/covers/pet-shiba-fluffy-meadow.webp',fullCover:true},
+    {id:'shiba_fluffy_sky',name:'もふもふ柴犬・青空',sub:'星と虹のふわふわ手帳',className:'cover-kinako cover-dog-book',mark:'',group:'dog',image:'assets/stickers/covers/pet-shiba-fluffy-sky.webp',fullCover:true}
+  ];
   const BASE_COVERS=COVERS.slice();
-  COVERS.push(...THEMED_COVERS);
-  const COVER_PAGES=[BASE_COVERS.slice(0,9),BASE_COVERS.slice(9,18),[...BASE_COVERS.slice(18,26).map(c=>({...c,group:OLD_DOG_GROUPS[c.id]})),...THEMED_COVERS.filter(c=>DOG_GROUPS.some(([key])=>key===c.group))],[...BASE_COVERS.slice(26).map(c=>({...c,group:OLD_ZODIAC_GROUPS[c.id]})),...THEMED_COVERS.filter(c=>ZODIAC_GROUPS.some(([key])=>key===c.group))]];
+  COVERS.push(...THEMED_COVERS,...FLUFFY_SHIBA_COVERS);
+  const COVER_PAGES=[BASE_COVERS.slice(0,9),BASE_COVERS.slice(9,18),[...FLUFFY_SHIBA_COVERS,...BASE_COVERS.slice(18,26).map(c=>({...c,group:OLD_DOG_GROUPS[c.id]})),...THEMED_COVERS.filter(c=>DOG_GROUPS.some(([key])=>key===c.group))],[...BASE_COVERS.slice(26).map(c=>({...c,group:OLD_ZODIAC_GROUPS[c.id]})),...THEMED_COVERS.filter(c=>ZODIAC_GROUPS.some(([key])=>key===c.group))]];
   const COVER_GROUPS=[null,null,[...DOG_GROUPS.map(([key,label])=>[key,label]),['kinako','Kinako']],ZODIAC_GROUPS.map(([key,label,mark])=>[key,mark+' '+label])];
 
   const COVER_PAGE_LABELS=['定番①','定番②','わんこ','十二支帳'];
