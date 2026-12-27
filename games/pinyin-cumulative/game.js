@@ -26,17 +26,17 @@ function play(){
 function stopDrag(){const old=drag;drag=null;if(old){old.ghost?.remove();try{old.el.releasePointerCapture?.(old.pointerId)}catch(_){}}clearPreview()}
 function cancel(){token++;stopAudio();stopDrag();releaseSnake();clearTimeout(nextTimer);clearTimeout(fxTimer);active=false;heard=false;busy=false;colliding=false}
 function showMenu(){
- cancel();$('[data-mode="block"]').setAttribute('aria-pressed',String(mode==='block'));$('[data-mode="snake"]').setAttribute('aria-pressed',String(mode==='snake'));
+ cancel();$('#pc-game').classList.add('pc-menu');$('[data-mode="block"]').setAttribute('aria-pressed',String(mode==='block'));$('[data-mode="snake"]').setAttribute('aria-pressed',String(mode==='snake'));
  $('#title').textContent=mode==='block'?'音ブロック':'音のスネーク';
  $('#instruction').textContent=mode==='block'?'ピースを空いているマスへ。縦・横1列そろうと消えるよ。':'頭をつかんで指で動かすと、しっぽがついてくるよ。';
  $('#source').textContent='ここまでの範囲';$('#question').textContent='準備はいい？';listen.disabled=true;listen.textContent='▶ 聞く';
  board.className='pc-board '+mode;board.replaceChildren();tray.replaceChildren();
  overlay.hidden=false;$('#overlayTitle').textContent=mode==='block'?'音の宝石を並べよう！':'音の宝石を集めよう！';
  $('#overlayText').textContent=mode==='block'?'聞こえた音のピースを置くとボーナス。列を消してコンボをねらおう。':'聞こえた音の宝石をたべると、からだが伸びるよ。ゆっくり動かして大丈夫。';
- $('#start').textContent='スタート　›';feedback('音を聞いて、スタート！');round=0;rounds=bank.draft(unit);score=combo=peak=0;updateScore();
+ $('#start').textContent='スタート　›';feedback('音を聞いて、スタート！');round=0;rounds=bank.draft(unit);score=combo=peak=0;updateScore();window.scrollTo(0,0);
 }
 function init(){
- cancel();rounds=bank.draft(unit);round=score=combo=peak=first=0;wrong=false;active=true;busy=false;heard=false;overlay.hidden=true;board.className='pc-board '+mode;
+ cancel();rounds=bank.draft(unit);round=score=combo=peak=first=0;wrong=false;active=true;busy=false;heard=false;overlay.hidden=true;$('#pc-game').classList.remove('pc-menu');window.scrollTo(0,0);board.className='pc-board '+mode;
  head={x:.5,y:.78};tail=Array.from({length:5},(_,i)=>({x:.5-(i+1)*.035,y:.78+(i+1)*.012}));tiles=Array(N*N).fill(null);
  if(mode==='block'){for(let x=0;x<4;x++)tiles[(N-1)*N+x]='violet';for(let x=0;x<3;x++)tiles[(N-2)*N+x]='blue';buildBoard();}
  else buildSnake();
@@ -64,8 +64,8 @@ function correct(extra=0){
  stopAudio();const t=token;clearTimeout(nextTimer);nextTimer=setTimeout(()=>{if(t===token&&active)nextQuestion()},600);
 }
 function finish(){
- cancel();overlay.hidden=false;$('#overlayTitle').textContent='音のぼうけんクリア！';$('#overlayText').textContent=score+' pt　・　最大コンボ '+peak+'　・　初回正解 '+first+' / '+rounds.length;$('#start').textContent='もう一度あそぶ';
- listen.disabled=true;$('#question').textContent='おめでとう！';feedback('ここまでの音を、全部集めたね。','good');
+ cancel();$('#pc-game').classList.add('pc-menu');overlay.hidden=false;$('#overlayTitle').textContent='音のぼうけんクリア！';$('#overlayText').textContent=score+' pt　・　最大コンボ '+peak+'　・　初回正解 '+first+' / '+rounds.length;$('#start').textContent='もう一度あそぶ';
+ listen.disabled=true;$('#question').textContent='おめでとう！';feedback('ここまでの音を、全部集めたね。','good');window.scrollTo(0,0);
 }
 function buildBoard(){
  board.replaceChildren();board.className='pc-board block';

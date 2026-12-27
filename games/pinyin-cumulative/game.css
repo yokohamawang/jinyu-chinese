@@ -30,3 +30,28 @@ footer{font-size:10px;color:#a9ceca;text-align:center;margin-top:9px;line-height
 .pc-arena,.pc-arena .pc-headpiece{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}
 .pc-arena .pc-headpiece,.pc-arena .pc-headpiece:active:not(:disabled){transform:translate(-50%,-50%);transition:none;filter:none;will-change:left,top}
 .pc-arena .pc-tail{transition:none;will-change:left,top}
+
+/* Ready/results are a real compact screen, not a tall overlay covering an
+   empty board. Keep mode choices, instructions and start in the first view. */
+main.pc-menu .pc-score,main.pc-menu .pc-progress,main.pc-menu .pc-prompt,
+main.pc-menu .pc-board,main.pc-menu .pc-tray,main.pc-menu .pc-feedback,
+main.pc-menu .pc-instruction,main.pc-menu #restart{display:none}
+main.pc-menu .pc-overlay{position:relative;inset:auto;min-height:0;display:grid;padding:12px 12px 14px;margin:0;box-shadow:0 4px 12px #07162770}
+main.pc-menu .pc-overlay>div{width:100%;max-width:310px}
+main.pc-menu .pc-overlay .pc-star{font-size:36px;line-height:1.1}
+main.pc-menu .pc-overlay h2{font-size:20px;line-height:1.2;margin:5px 0 7px}
+main.pc-menu .pc-overlay p{font-size:14px;line-height:1.45;margin:6px 0 12px}
+main.pc-menu .pc-overlay button{min-height:48px;width:100%;max-width:260px}
+main.pc-menu footer{margin-top:8px}
+@media(max-height:390px){
+ main.pc-menu{padding:7px 7px 8px}
+ main.pc-menu .pc-head{margin-bottom:5px}
+ main.pc-menu .pc-head small{display:none}
+ main.pc-menu .pc-mode{margin-bottom:6px}
+ main.pc-menu .pc-mode button{min-height:36px}
+ main.pc-menu .pc-overlay{padding:8px 10px 10px}
+ main.pc-menu .pc-overlay .pc-star{font-size:26px}
+ main.pc-menu .pc-overlay h2{font-size:18px;margin:4px 0}
+ main.pc-menu .pc-overlay p{font-size:13px;margin:4px 0 8px}
+ main.pc-menu .pc-overlay button{min-height:44px}
+}
