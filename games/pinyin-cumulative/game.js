@@ -46,7 +46,7 @@ function choicesFor(q){return shuffle([q.answer,...shuffle(q.choices.filter(x=>x
 function nextQuestion(){
  if(dead||!active)return;if(round>=rounds.length){finish();return}
  q=rounds[round];wrong=false;busy=false;heard=false;colliding=false;selected=null;
- $('#source').textContent=bank.names[q.unit]+' · '+(round+1)+'問目';$('#question').textContent=q.kind==='light'?'軽声はどこ？':'どの音が聞こえた？';
+ $('#source').textContent=(round+1)+'問目';$('#question').textContent=q.kind==='light'?'軽声はどこ？':'どの音が聞こえた？';
  listen.disabled=false;listen.textContent='▶ 聞く';updateScore();
  if(mode==='block')makePieces();else makeGems();
  play();

@@ -55,3 +55,48 @@ main.pc-menu footer{margin-top:8px}
  main.pc-menu .pc-overlay p{font-size:13px;margin:4px 0 8px}
  main.pc-menu .pc-overlay button{min-height:44px}
 }
+
+/* Live game: reserve the visible viewport for controls and the playing field.
+   The start/result layout above remains self-contained. */
+main:not(.pc-menu){
+ height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;
+ gap:5px;padding:7px 7px 8px;overflow:hidden
+}
+main:not(.pc-menu)>.pc-head{flex:none;align-items:center;gap:6px;margin:0}
+main:not(.pc-menu)>.pc-head small{display:none}
+main:not(.pc-menu)>.pc-head h1{font-size:18px;line-height:1.15;margin:0}
+main:not(.pc-menu)>.pc-head p{font-size:11px;margin:2px 0 0;line-height:1.2}
+main:not(.pc-menu) #restart{flex:none;width:36px;height:36px;font-size:22px}
+main:not(.pc-menu)>.pc-mode,main:not(.pc-menu)>.pc-instruction,main:not(.pc-menu)>footer{display:none}
+main:not(.pc-menu)>.pc-score{flex:none;margin:0;gap:5px}
+main:not(.pc-menu)>.pc-score>div{padding:3px 2px}
+main:not(.pc-menu)>.pc-score strong{font-size:19px}
+main:not(.pc-menu)>.pc-progress{flex:none;height:4px;margin:0}
+main:not(.pc-menu)>.pc-prompt{flex:none;min-height:48px;margin:0;padding:4px 7px}
+main:not(.pc-menu)>.pc-prompt strong{font-size:15px}
+main:not(.pc-menu)>.pc-prompt button{min-height:40px;padding:4px 7px}
+main:not(.pc-menu)>.pc-board{flex:1 1 0;min-height:0;margin:1px 0}
+main:not(.pc-menu)>.pc-board.snake .pc-arena{height:100%;aspect-ratio:auto}
+main:not(.pc-menu)>.pc-board.block{display:flex;align-items:center;justify-content:center;padding:4px}
+main:not(.pc-menu) .pc-grid{height:min(100%,calc(100vw - 34px),444px);width:auto;max-width:100%;aspect-ratio:1;grid-template-rows:repeat(7,minmax(0,1fr));gap:2px;padding:2px}
+main:not(.pc-menu) .pc-cell{height:100%;aspect-ratio:auto}
+main:not(.pc-menu) .pc-board-tag{display:none}
+main:not(.pc-menu)>.pc-tray:empty{display:none}
+main:not(.pc-menu)>.pc-tray.blocks{flex:none;margin:1px 0 0;gap:5px}
+main:not(.pc-menu) .pc-piece{min-height:58px;padding:3px 2px;gap:2px}
+main:not(.pc-menu) .pc-mini{--tile:11px;min-height:24px}
+main:not(.pc-menu) .pc-piece strong{font-size:clamp(16px,4.6vw,22px)}
+main:not(.pc-menu)>.pc-feedback{flex:0 0 35px;min-height:35px;margin:0;padding:2px 5px;font-size:12px;line-height:1.2}
+@media(max-height:450px){
+ main:not(.pc-menu){gap:4px;padding:5px 5px 6px}
+ main:not(.pc-menu)>.pc-head h1{font-size:16px}
+ main:not(.pc-menu)>.pc-head p{font-size:10px}
+ main:not(.pc-menu) #restart{height:33px;width:33px}
+ main:not(.pc-menu)>.pc-score>div{padding:2px}
+ main:not(.pc-menu)>.pc-score strong{font-size:16px}
+ main:not(.pc-menu)>.pc-prompt{min-height:44px;padding:3px 5px}
+ main:not(.pc-menu)>.pc-prompt button{min-height:36px}
+ main:not(.pc-menu) .pc-piece{min-height:50px}
+ main:not(.pc-menu) .pc-mini{--tile:9px;min-height:19px}
+ main:not(.pc-menu)>.pc-feedback{flex-basis:30px;min-height:30px;font-size:11px}
+}
