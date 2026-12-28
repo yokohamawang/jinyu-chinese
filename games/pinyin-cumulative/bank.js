@@ -15,13 +15,22 @@ const initials={P3:'b p m f',P4:'d t n l',P5:'g k h',P6:'j q x',P7:'zh ch sh r',
 for(const [unit,letters] of Object.entries(initials))letters.split(' ').forEach(letter=>append(unit,'initial',letter,rec('initial',letter),null,'声母の音を聞き分けよう'));
 const finals={P9:'ai ei ui',P10:'ao ou iu',P11:'ie ve er',P12:'an en in un vn',P13:'ang eng ing ong'};
 for(const [unit,letters] of Object.entries(finals))letters.split(' ').forEach(letter=>append(unit,'final',letter.replaceAll('v','ü'),rec('final',letter),null,'韻母の音を聞き分けよう'));
+// Some user-supplied whole-syllable clips are unmarked articulation
+// recordings. Do not attach lexical tone marks to those clips. Use the
+// already recorded exact readings or clearly cut final syllables instead.
+const exactWhole={
+ ri:'../../games/hanzi-station/town/assets/ri4-301.691.mp3?v=301.877',
+ zi:'./audio/zi4-301.877.wav',
+ ci:'./audio/ci4-301.877.wav',
+ yu:base+'course-134/yu2.wav?v=301.877'
+};
 for(const [unit,rows,dir,kind] of [
  ['P16',[['bo1','bō'],['po1','pō'],['mo1','mō'],['fo1','fō'],['de1','dē'],['te1','tē'],['ne1','nē'],['le1','lē'],['ge1','gē'],['ke1','kē'],['he1','hē'],['ji1','jī'],['qi1','qī'],['xi1','xī']],'p16','two'],
  ['P17',[['gua','guā'],['huo','huǒ'],['jia','jiā'],['qiao','qiáo']],'p17-merged','three'],
  ['P14',[['zhi','zhī'],['chi','chī'],['shi','shī'],['ri','rì'],['zi','zì'],['ci','cì'],['si','sī']],'recorded/whole','whole'],
  ['P15',[['yi','yī'],['wu','wū'],['yu','yú'],['ye','yē'],['yue','yuē'],['yuan','yuān'],['yin','yīn'],['yun','yūn'],['ying','yīng']],'recorded/whole','whole']
 ]){
- for(const [key,label] of rows)append(unit,kind,label,base+dir+'/'+key+'.wav?v='+(unit==='P16'||unit==='P17'?'301.499':'301.545'),null,'音節を聞き分けよう')
+ for(const [key,label] of rows)append(unit,kind,label,(kind==='whole'&&exactWhole[key])||base+dir+'/'+key+'.wav?v='+(unit==='P16'||unit==='P17'?'301.499':'301.545'),null,'音節を聞き分けよう')
 }
 for(const [key,answer] of [['mama','2つ目'],['baba','2つ目'],['gege','2つ目'],['pengyou','2つ目'],['xuexi','なし'],['xuexiao','なし']])
  append('P19','light',answer,'../light-tone-studio/audio/'+key+'.mp3?v=301.719',['2つ目','なし'],'軽声はどこ？');

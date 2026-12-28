@@ -1,0 +1,6 @@
+KoePanda 301.877 — marked whole-syllable recordings.
+zi4-301.877.wav: final 字 (zì) from existing course recording 李老师教我写汉字。 in assets/audio/course-lessons/pre4-u06-exercise-2-0.bin, exact byte offset 13624 / length 8588. Decode mono 24 kHz; retain 1.560–1.885 s, 7 ms edge fades, peak -3 dB, 55/100 ms quiet margins.
+ci4-301.877.wav: final 次 (cì) from existing games/hanzi-station/post/audio/bridge-zh/zai-lai-yici.mp3 (再来一次). Decode mono 24 kHz; retain 0.850–1.230 s, 7 ms edge fades, peak -3 dB, 55/100 ms quiet margins.
+rì: existing dedicated 日 recording games/hanzi-station/town/assets/ri4-301.691.mp3.
+yú: existing user-recorded rising ü (phonemically yú), assets/audio/course-134/yu2.wav, byte-identical to assets/audio/recorded/final/v2.wav.
+No change to original recordings, tone marks, score, order or course progress. Acoustic analysis verified falling pitch on rì/zì/cì and rising pitch on yú; original speech retained, no generated speech.
