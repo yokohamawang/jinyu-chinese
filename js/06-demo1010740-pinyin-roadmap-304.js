@@ -119,7 +119,7 @@
      No chapter completion, quiz score or learning-history write is performed here. */
   var cumulativeDialog=null,cumulativeDock=null;
   function disposeCumulative(restore){
-    if(cumulativeDialog){var current=cumulativeDialog;cumulativeDialog=null;current.frame.remove();if(current.dialog.open)current.dialog.close();current.dialog.remove();if(restore&&current.entry.isConnected)current.entry.focus({preventScroll:true})}
+    if(cumulativeDialog){var current=cumulativeDialog;cumulativeDialog=null;current.cleanup?.();current.frame.remove();if(current.dialog.open)current.dialog.close();current.dialog.remove();if(restore&&current.entry.isConnected)current.entry.focus({preventScroll:true})}
     if(!restore&&cumulativeDock){cumulativeDock.remove();cumulativeDock=null;}
   }
   function addCumulative(unit,target){
@@ -139,13 +139,30 @@
       var head=document.createElement('header'),label=document.createElement('strong');label.textContent='総復習ゲーム';label.id='kp-cumulative-dialog-title';dialog.setAttribute('aria-labelledby',label.id);
       var close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','総復習ゲームを閉じる');
       var frame=document.createElement('iframe');frame.title='総復習ゲーム';frame.allow='autoplay';
-      frame.src='./games/pinyin-cumulative/index.html?unit='+encodeURIComponent(unit.id)+'&v=301.878';
+      frame.src='./games/pinyin-cumulative/index.html?unit='+encodeURIComponent(unit.id)+'&embedded=1&v=301.879';
       head.append(label,close);dialog.append(head,frame);document.body.append(dialog);cumulativeDialog={dialog:dialog,frame:frame,entry:entry};
       close.addEventListener('click',function(){disposeCumulative(true)});
       dialog.addEventListener('cancel',function(e){e.preventDefault();disposeCumulative(true)});
       dialog.addEventListener('close',function(){if(cumulativeDialog?.dialog===dialog)disposeCumulative(true)});
       frame.addEventListener('load',function(){try{frame.contentDocument?.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();disposeCumulative(true)}})}catch(_){}});
       if(window.KPGameViewport)window.KPGameViewport.open(dialog,close);else dialog.showModal();
+      // The visible Safari viewport (not the larger layout viewport) is the
+      // actual game area. Reclaim the redundant modal title row; keep close
+      // above the iframe. Avoid scroll/pinch gestures on the parent backdrop.
+      var vp=window.visualViewport;
+      function sizeGame(){
+        if(!dialog.open)return;
+        var h=vp&&Math.abs(vp.scale-1)<.02?vp.height:window.innerHeight;
+        if(h>0)dialog.style.setProperty('--pc-vh',Math.floor(h)+'px');
+        dialog.style.setProperty('--pc-vtop',(vp&&Math.abs(vp.scale-1)<.02?Math.round(vp.offsetTop):0)+'px');
+      }
+      function blockNav(e){if(dialog.open&&e.cancelable)e.preventDefault()}
+      sizeGame();vp?.addEventListener('resize',sizeGame);vp?.addEventListener('scroll',sizeGame);window.addEventListener('resize',sizeGame);
+      document.addEventListener('touchmove',blockNav,{passive:false,capture:true});
+      document.addEventListener('gesturestart',blockNav,{passive:false,capture:true});
+      document.addEventListener('gesturechange',blockNav,{passive:false,capture:true});
+      cumulativeDialog.cleanup=function(){vp?.removeEventListener('resize',sizeGame);vp?.removeEventListener('scroll',sizeGame);window.removeEventListener('resize',sizeGame);document.removeEventListener('touchmove',blockNav,true);document.removeEventListener('gesturestart',blockNav,true);document.removeEventListener('gesturechange',blockNav,true)};
+
     });
   }
 

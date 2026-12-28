@@ -48,6 +48,7 @@ function play(){
 // Scope this protection to this iframe/game, leaving the normal lesson page
 // and keyboard/button interactions intact.
 const gameRoot=$('#pc-game');
+if(new URLSearchParams(location.search).get('embedded')==='1')gameRoot.classList.add('pc-embedded');
 function inGame(target){return !!target&&gameRoot.contains(target)}
 function clearGameSelection(){const selection=window.getSelection?.();if(selection&&selection.rangeCount&&inGame(selection.anchorNode))selection.removeAllRanges()}
 for(const type of ['selectstart','contextmenu','dragstart']){

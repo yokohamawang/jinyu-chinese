@@ -27,3 +27,24 @@ html:has(dialog.kp-cumulative-dialog[open]),body:has(dialog.kp-cumulative-dialog
 dialog.kp-cumulative-dialog[open],dialog.kp-cumulative-dialog[open] iframe{
  touch-action:none;overscroll-behavior:none
 }
+
+/* Use the actual visible viewport; merge the modal close control into the
+   game's own title row instead of consuming a second header. */
+html body dialog.kp-cumulative-dialog.kp-game-stable[open]{
+ --pc-dialog-h:min(860px,calc(var(--pc-vh) - 6px));
+ top:calc(var(--pc-vtop,0px) + max(3px,calc((var(--pc-vh) - var(--pc-dialog-h))/2)))!important;
+ padding:3px;gap:0
+}
+dialog.kp-cumulative-dialog[open]>header{
+ position:absolute;top:10px;right:10px;z-index:10;min-height:0;
+ padding:0;gap:0;width:40px;pointer-events:none
+}
+dialog.kp-cumulative-dialog[open]>header strong{
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+}
+dialog.kp-cumulative-dialog[open]>header button{
+ width:40px;height:40px;min-width:40px;min-height:40px;pointer-events:auto;touch-action:none
+}
+html:has(dialog.kp-cumulative-dialog[open]),body:has(dialog.kp-cumulative-dialog[open]){
+ touch-action:none!important
+}
