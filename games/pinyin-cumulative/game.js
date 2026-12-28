@@ -44,6 +44,21 @@ function play(){
  }
  start();
 }
+// Touch gestures belong to the arcade, not Safari text selection/scrolling.
+// Scope this protection to this iframe/game, leaving the normal lesson page
+// and keyboard/button interactions intact.
+const gameRoot=$('#pc-game');
+function inGame(target){return !!target&&gameRoot.contains(target)}
+function clearGameSelection(){const selection=window.getSelection?.();if(selection&&selection.rangeCount&&inGame(selection.anchorNode))selection.removeAllRanges()}
+for(const type of ['selectstart','contextmenu','dragstart']){
+ gameRoot.addEventListener(type,e=>{if(e.cancelable)e.preventDefault();clearGameSelection()});
+}
+document.addEventListener('selectionchange',()=>{if(active)clearGameSelection()});
+document.addEventListener('touchmove',e=>{if(active&&e.cancelable)e.preventDefault()},{passive:false,capture:true});
+document.addEventListener('touchstart',e=>{if(active&&e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false,capture:true});
+for(const type of ['gesturestart','gesturechange']){
+ document.addEventListener(type,e=>{if(active&&e.cancelable)e.preventDefault()},{passive:false});
+}
 function stopDrag(){const old=drag;drag=null;if(old){old.ghost?.remove();try{old.el.releasePointerCapture?.(old.pointerId)}catch(_){}}clearPreview()}
 function cancel(){token++;stopAudio();stopDrag();releaseSnake();clearTimeout(nextTimer);clearTimeout(fxTimer);active=false;heard=false;busy=false;colliding=false}
 function showMenu(){
@@ -121,7 +136,7 @@ function makePieces(){
   const shape=el('span','pc-mini'),w=Math.max(...p.shape.map(x=>x[0]))+1,h=Math.max(...p.shape.map(x=>x[1]))+1;
   shape.style.setProperty('--w',w);shape.style.setProperty('--h',h);p.shape.forEach(([x,y])=>{const t=el('i');t.style.gridColumn=x+1;t.style.gridRow=y+1;shape.append(t)});
   b.append(shape,el('strong','',p.label));tray.append(b);
-  b.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0||busy)return;selected=p;setPicked();drag={p,el:b,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,moved:false,fit:null,ghost:null};try{b.setPointerCapture(e.pointerId)}catch(_){}});
+  b.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0||busy)return;e.preventDefault();clearGameSelection();selected=p;setPicked();drag={p,el:b,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,moved:false,fit:null,ghost:null};try{b.setPointerCapture(e.pointerId)}catch(_){}});
  });
 }
 function setPicked(){$$('.pc-piece').forEach((b,i)=>b.classList.toggle('picked',pieces[i]===selected))}
@@ -236,7 +251,7 @@ function buildSnake(){
  h.addEventListener('pointerdown',e=>{
   if(!active||!e.isPrimary||e.button!==0||snakePointer)return;
   const r=arena.getBoundingClientRect();snakePointer={id:e.pointerId,el:h,dx:e.clientX-(r.left+head.x*r.width),dy:e.clientY-(r.top+head.y*r.height)};
-  try{h.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();
+  try{h.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();clearGameSelection();
  });
  h.addEventListener('lostpointercapture',releaseSnake);
  h.addEventListener('contextmenu',e=>e.preventDefault());

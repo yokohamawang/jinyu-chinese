@@ -18,3 +18,12 @@ html body dialog.kp-cumulative-dialog.kp-game-stable[open]{
 }
 .kp-cumulative-dialog>header{min-height:36px}
 .kp-cumulative-dialog>header button{width:38px;height:38px;min-width:38px;min-height:38px}
+
+/* Do not let an arcade drag scroll the underlying lesson or trigger
+   Safari's browser-chrome gesture; normal page scrolling resumes on close. */
+html:has(dialog.kp-cumulative-dialog[open]),body:has(dialog.kp-cumulative-dialog[open]){
+ overflow:hidden!important;overscroll-behavior:none!important
+}
+dialog.kp-cumulative-dialog[open],dialog.kp-cumulative-dialog[open] iframe{
+ touch-action:none;overscroll-behavior:none
+}
