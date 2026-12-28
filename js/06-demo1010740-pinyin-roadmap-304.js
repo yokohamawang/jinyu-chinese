@@ -126,7 +126,7 @@
     disposeCumulative(false);
     var dock=document.createElement('section');dock.className='kp-cumulative-dock';
     var entry=document.createElement('button');entry.type='button';entry.className='kp-cumulative-entry';entry.dataset.cumulativeUnit=unit.id;
-    entry.innerHTML='<span class="kp-cumulative-icon" aria-hidden="true">✦</span><span class="kp-cumulative-copy"><small>ここまでの音を復習</small><strong>総復習ゲーム</strong><span>前のレッスンもまとめて、音ブロック・スネークで遊ぼう。</span></span><span class="kp-cumulative-arrow" aria-hidden="true">›</span>';
+    entry.innerHTML='<span class="kp-cumulative-icon" aria-hidden="true">✦</span><span class="kp-cumulative-copy"><small>ここまでの音を復習</small><strong>総復習ゲーム</strong><span>前のレッスンもまとめて、音ブロック・落下ブロック・スネークで遊ぼう。</span></span><span class="kp-cumulative-arrow" aria-hidden="true">›</span>';
     dock.appendChild(entry);target.after(dock);cumulativeDock=dock;
     entry.addEventListener('click',function(){
       if(cumulativeDialog||lessonState?.target!==target)return;
@@ -139,7 +139,7 @@
       var head=document.createElement('header'),label=document.createElement('strong');label.textContent='総復習ゲーム';label.id='kp-cumulative-dialog-title';dialog.setAttribute('aria-labelledby',label.id);
       var close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','総復習ゲームを閉じる');
       var frame=document.createElement('iframe');frame.title='総復習ゲーム';frame.allow='autoplay';
-      frame.src='./games/pinyin-cumulative/index.html?unit='+encodeURIComponent(unit.id)+'&v=301.873';
+      frame.src='./games/pinyin-cumulative/index.html?unit='+encodeURIComponent(unit.id)+'&v=301.874';
       head.append(label,close);dialog.append(head,frame);document.body.append(dialog);cumulativeDialog={dialog:dialog,frame:frame,entry:entry};
       close.addEventListener('click',function(){disposeCumulative(true)});
       dialog.addEventListener('cancel',function(e){e.preventDefault();disposeCumulative(true)});
