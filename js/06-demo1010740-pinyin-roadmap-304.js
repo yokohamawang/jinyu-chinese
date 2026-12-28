@@ -139,7 +139,7 @@
       var head=document.createElement('header'),label=document.createElement('strong');label.textContent='総復習ゲーム';label.id='kp-cumulative-dialog-title';dialog.setAttribute('aria-labelledby',label.id);
       var close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','総復習ゲームを閉じる');
       var frame=document.createElement('iframe');frame.title='総復習ゲーム';frame.allow='autoplay';
-      frame.src='./games/pinyin-cumulative/index.html?unit='+encodeURIComponent(unit.id)+'&v=301.875';
+      frame.src='./games/pinyin-cumulative/index.html?unit='+encodeURIComponent(unit.id)+'&v=301.876';
       head.append(label,close);dialog.append(head,frame);document.body.append(dialog);cumulativeDialog={dialog:dialog,frame:frame,entry:entry};
       close.addEventListener('click',function(){disposeCumulative(true)});
       dialog.addEventListener('cancel',function(e){e.preventDefault();disposeCumulative(true)});

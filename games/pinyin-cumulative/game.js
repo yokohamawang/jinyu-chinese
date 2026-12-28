@@ -6,7 +6,7 @@ let mode=bank.order.indexOf(unit)%2===0?'block':'snake';
 const requestedMode=new URLSearchParams(location.search).get('mode');if(['block','drop','snake'].includes(requestedMode))mode=requestedMode;
 const isBlocks=()=>mode!=='snake',modeTitle=()=>mode==='drop'?'落下ブロック':mode==='block'?'音ブロック':'音のスネーク';
 const board=$('#board'),tray=$('#tray'),overlay=$('#overlay'),listen=$('#listen'),audio=document.createElement('audio');
-audio.id='pc-voice';audio.playsInline=true;audio.preload='none';audio.hidden=true;document.body.append(audio);
+audio.id='pc-voice';audio.playsInline=true;audio.preload='auto';audio.hidden=true;document.body.append(audio);
 const COLORS=['mint','pink','gold','blue','violet','coral'],N=7,SHAPES=[[[0,0]],[[0,0],[1,0]],[[0,0],[0,1]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[0,1]],[[0,0],[1,0],[1,1]],[[0,0],[0,1],[1,1]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[0,1],[0,2],[1,2]]];
 let rounds=[],q=null,round=0,score=0,combo=0,peak=0,first=0,wrong=false,active=false,heard=false,busy=false,dead=false,token=0,voiceToken=0,drag=null,selected=null,tiles=[],pieces=[],head={x:.5,y:.78},tail=[],gems=[],colliding=false,fxTimer=0,nextTimer=0,voiceFailTimer=0;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),rand=a=>a[Math.floor(Math.random()*a.length)];
@@ -18,12 +18,31 @@ function updateScore(){ $('#score').textContent=score;$('#combo').textContent=co
 function stopAudio(){voiceToken++;clearTimeout(voiceFailTimer);audio.pause();audio.onplaying=null;audio.onended=null;audio.onerror=null;listen.classList.remove('playing')}
 function play(){
  if(!active||!q||busy)return;
- stopAudio();const v=voiceToken,expected=q.id;heard=false;listen.disabled=true;listen.textContent='♪ 再生中';listen.classList.add('playing');feedback('音をよく聞こう。');
- const fail=()=>{if(v!==voiceToken||q?.id!==expected)return;clearTimeout(voiceFailTimer);heard=false;listen.disabled=false;listen.textContent='▶ 聞き直す';listen.classList.remove('playing');feedback('音が聞けませんでした。「聞き直す」を押してね。','try')};
- audio.onplaying=()=>{if(v!==voiceToken)return;clearTimeout(voiceFailTimer);voiceFailTimer=setTimeout(fail,9000);feedback('音をよく聞こう。')};
- audio.onended=()=>{if(v===voiceToken){clearTimeout(voiceFailTimer);heard=true;listen.classList.remove('playing');listen.disabled=false;listen.textContent='▶ もう一度';feedback(mode==='drop'?'音のピースを空きマスへ！':mode==='block'?'聞こえた音のピースを置こう！':'聞こえた音の宝石へ、頭を動かそう！')}};
- audio.onerror=fail;audio.src=q.audio;
- voiceFailTimer=setTimeout(fail,9000);try{audio.play().catch(fail)}catch(_){fail()}
+ stopAudio();const v=voiceToken,expected=q.id,src=new URL(q.audio,location.href).href;
+ heard=false;listen.disabled=true;listen.textContent='♪ 再生中';listen.classList.add('playing');feedback('音をよく聞こう。');
+ let attempt=0,finished=false,retrying=false;
+ const current=()=>v===voiceToken&&active&&q?.id===expected;
+ const fail=(err,a)=>{
+  if(!current()||a!==attempt||finished||retrying)return;
+  clearTimeout(voiceFailTimer);
+  // A transient media abort or load error gets one automatic retry, using
+  // the same original clip. Browser autoplay denial needs a user tap.
+  if(attempt===1&&err?.name!=='NotAllowedError'){
+   retrying=true;audio.onplaying=null;audio.onended=null;audio.onerror=null;audio.pause();
+   voiceFailTimer=setTimeout(()=>{if(current())start(true)},160);return;
+  }
+  finished=true;heard=false;listen.disabled=false;listen.textContent='▶ 聞き直す';listen.classList.remove('playing');feedback('音が聞けませんでした。「聞き直す」を押してね。','try');
+ };
+ function start(reload=false){
+  if(!current())return;retrying=false;const a=++attempt;
+  audio.onplaying=()=>{if(!current()||a!==attempt||retrying||finished)return;clearTimeout(voiceFailTimer);voiceFailTimer=setTimeout(()=>fail(null,a),9000);feedback('音をよく聞こう。')};
+  audio.onended=()=>{if(!current()||a!==attempt||retrying||finished)return;finished=true;clearTimeout(voiceFailTimer);heard=true;listen.classList.remove('playing');listen.disabled=false;listen.textContent='▶ もう一度';feedback(mode==='drop'?'音のピースを空きマスへ！':mode==='block'?'聞こえた音のピースを置こう！':'聞こえた音の宝石へ、頭を動かそう！')};
+  audio.onerror=()=>fail(audio.error,a);
+  if(audio.src!==src)audio.src=src;else if(reload)audio.load();else{try{audio.currentTime=0}catch(_){}}
+  voiceFailTimer=setTimeout(()=>fail(null,a),9000);
+  try{const pending=audio.play();if(pending?.catch)pending.catch(err=>fail(err,a))}catch(err){fail(err,a)}
+ }
+ start();
 }
 function stopDrag(){const old=drag;drag=null;if(old){old.ghost?.remove();try{old.el.releasePointerCapture?.(old.pointerId)}catch(_){}}clearPreview()}
 function cancel(){token++;stopAudio();stopDrag();releaseSnake();clearTimeout(nextTimer);clearTimeout(fxTimer);active=false;heard=false;busy=false;colliding=false}
@@ -56,6 +75,12 @@ function nextQuestion(){
 function wrongAttempt(){
  if(!heard||busy||!active)return;
  wrong=true;combo=0;updateScore();feedback('もう一度、音を聞いてみよう。','try');
+}
+function repeatQuestion(after){
+ if(!active||!q)return;
+ const t=token,id=q.id;stopAudio();heard=false;listen.disabled=true;listen.textContent='♪ 再生準備';
+ feedback('もう一度、音を聞いてみよう。','try');
+ clearTimeout(nextTimer);nextTimer=setTimeout(()=>{if(t===token&&active&&q?.id===id){if(after)after();play()}},350);
 }
 function correct(extra=0){
  if(!active||busy||!heard)return;
@@ -139,7 +164,7 @@ function placePiece(p,x,y){
  renderCells([...gone]);const t=token;busy=true;
  setTimeout(()=>{if(t!==token||!active)return;gone.forEach(i=>tiles[i]=null);renderCells();busy=false;
   if(isRight)correct(lines*150+Math.max(0,lines-1)*100);
-  else{score+=a.length*10+lines*80;wrongAttempt();makePieces();updateScore();if(lines){board.classList.add('celebrate');clearTimeout(fxTimer);fxTimer=setTimeout(()=>board.classList.remove('celebrate'),420)}}
+  else{score+=a.length*10+lines*80;wrongAttempt();makePieces();updateScore();if(lines){board.classList.add('celebrate');clearTimeout(fxTimer);fxTimer=setTimeout(()=>board.classList.remove('celebrate'),420)}repeatQuestion()}
  },lines?320:100);
 }
 // Drop mode intentionally keeps original free-placement rules separate.
@@ -170,7 +195,7 @@ function placeDropPiece(p,x,y){
   const settle=()=>{
    if(t!==token||!active)return;busy=false;
    if(isRight)correct(rows.length*150+Math.max(0,rows.length-1)*100);
-   else{score+=fit.cells.length*10+rows.length*80;wrongAttempt();makePieces();updateScore();}
+   else{score+=fit.cells.length*10+rows.length*80;wrongAttempt();makePieces();updateScore();repeatQuestion();}
   };
   if(!rows.length){settle();return}
   board.classList.add('celebrate');feedback('✦ '+rows.length+'列消えた！ 上のブロックが落ちるよ。','good');
@@ -249,7 +274,7 @@ function checkSnakeHit(){
  const hit=gems.find(g=>Math.hypot((head.x-g.x)*w,(head.y-g.y)*h)<(g.r||34));if(!hit)return;
  colliding=true;
  if(hit.label===q.answer){hit.el.classList.add('collected');tail.push({...tail.at(-1)});drawSnake();correct(50*Math.floor(round/4));}
- else{wrongAttempt();hit.el.classList.add('miss');const t=token;setTimeout(()=>{if(t===token&&active){hit.el.classList.remove('miss');colliding=false;play()}},350)}
+ else{wrongAttempt();hit.el.classList.add('miss');repeatQuestion(()=>{hit.el.classList.remove('miss');colliding=false})}
 }
 function makeGems(){
  const arena=$('.pc-arena');arena.querySelectorAll('.pc-gem').forEach(x=>x.remove());
