@@ -21,7 +21,7 @@ function play(){
  stopAudio();const v=voiceToken,expected=q.id;heard=false;listen.disabled=true;listen.textContent='♪ 再生中';listen.classList.add('playing');feedback('音をよく聞こう。');
  const fail=()=>{if(v!==voiceToken||q?.id!==expected)return;clearTimeout(voiceFailTimer);heard=false;listen.disabled=false;listen.textContent='▶ 聞き直す';listen.classList.remove('playing');feedback('音が聞けませんでした。「聞き直す」を押してね。','try')};
  audio.onplaying=()=>{if(v!==voiceToken)return;clearTimeout(voiceFailTimer);voiceFailTimer=setTimeout(fail,9000);feedback('音をよく聞こう。')};
- audio.onended=()=>{if(v===voiceToken){clearTimeout(voiceFailTimer);heard=true;listen.classList.remove('playing');listen.disabled=false;listen.textContent='▶ もう一度';feedback(mode==='drop'?'音のピースを列へ落とそう！':mode==='block'?'聞こえた音のピースを置こう！':'聞こえた音の宝石へ、頭を動かそう！')}};
+ audio.onended=()=>{if(v===voiceToken){clearTimeout(voiceFailTimer);heard=true;listen.classList.remove('playing');listen.disabled=false;listen.textContent='▶ もう一度';feedback(mode==='drop'?'音のピースを空きマスへ！':mode==='block'?'聞こえた音のピースを置こう！':'聞こえた音の宝石へ、頭を動かそう！')}};
  audio.onerror=fail;audio.src=q.audio;
  voiceFailTimer=setTimeout(fail,9000);try{audio.play().catch(fail)}catch(_){fail()}
 }
@@ -30,11 +30,11 @@ function cancel(){token++;stopAudio();stopDrag();releaseSnake();clearTimeout(nex
 function showMenu(){
  cancel();$('#pc-game').classList.add('pc-menu');$$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
  $('#title').textContent=modeTitle();
- $('#instruction').textContent=mode==='drop'?'ピースを選んで列へ。横一列がそろうと上のブロックが落ちるよ。':mode==='block'?'ピースを空いているマスへ。縦・横1列そろうと消えるよ。':'頭をつかんで指で動かすと、しっぽがついてくるよ。';
+ $('#instruction').textContent=mode==='drop'?'空きマスへ直接置けるよ。最上段からは落下、横一列で上のブロックが下がるよ。':mode==='block'?'ピースを空いているマスへ。縦・横1列そろうと消えるよ。':'頭をつかんで指で動かすと、しっぽがついてくるよ。';
  $('#source').textContent='ここまでの範囲';$('#question').textContent='準備はいい？';listen.disabled=true;listen.textContent='▶ 聞く';
  board.className='pc-board '+(mode==='drop'?'block drop':mode);board.replaceChildren();tray.replaceChildren();
  overlay.hidden=false;$('#overlayTitle').textContent=mode==='drop'?'宝石を落としてつなごう！':mode==='block'?'音の宝石を並べよう！':'音の宝石を集めよう！';
- $('#overlayText').textContent=mode==='drop'?'聞こえた音のピースを選び、列に落とそう。横一列を消すと上のブロックが落ちるよ。時間制限なし。':mode==='block'?'聞こえた音のピースを置くとボーナス。列を消してコンボをねらおう。':'聞こえた音の宝石をたべると、からだが伸びるよ。ゆっくり動かして大丈夫。';
+ $('#overlayText').textContent=mode==='drop'?'空きマスに直接置こう。最上段からは自動落下。横一列を消すと上のブロックが下がるよ。':mode==='block'?'聞こえた音のピースを置くとボーナス。列を消してコンボをねらおう。':'聞こえた音の宝石をたべると、からだが伸びるよ。ゆっくり動かして大丈夫。';
  $('#start').textContent='スタート　›';feedback('音を聞いて、スタート！');round=0;rounds=bank.draft(unit);score=combo=peak=0;updateScore();window.scrollTo(0,0);
 }
 function init(){
@@ -78,7 +78,12 @@ function renderCells(clears=[]){$$('.pc-cell').forEach((b,i)=>{b.className='pc-c
 function cells(shape,x,y){let a=shape.map(([dx,dy])=>[x+dx,y+dy]);if(a.some(([u,v])=>u<0||v<0||u>=N||v>=N))return null;return a.map(([u,v])=>v*N+u)}
 function valid(shape,x,y){const a=cells(shape,x,y);return a&&a.every(i=>!tiles[i])?a:null}
 function landing(shape,x){if(!valid(shape,x,0))return null;let y=0;while(valid(shape,x,y+1))y++;return {x,y,cells:valid(shape,x,y)}}
-function canPlace(shape){if(mode==='drop'){for(let x=0;x<N;x++)if(landing(shape,x))return true;return false}for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(valid(shape,x,y))return true;return false}
+// Choose the actual target cell. Only an explicit top-row placement falls.
+function dropFit(shape,x,y){
+ if(y===0){const fit=landing(shape,x);return fit?{...fit,targetY:0,fromTop:true}:null}
+ const a=valid(shape,x,y);return a?{x,y,cells:a,targetY:y,fromTop:false}:null
+}
+function canPlace(shape){for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(valid(shape,x,y))return true;return false}
 function boardFull(){return !canPlace(SHAPES[0])}
 function makePieces(){
  if(boardFull()){tiles.fill(null);renderCells();feedback('盤面を新しくしたよ。音集めはそのまま続くよ。','good')}
@@ -98,7 +103,12 @@ function setPicked(){$$('.pc-piece').forEach((b,i)=>b.classList.toggle('picked',
 function clearPreview(){$$('.pc-preview').forEach(b=>b.classList.remove('pc-preview'))}
 function fitPoint(p,x,y){
  const grid=$('.pc-grid');if(!grid)return null;const rect=grid.getBoundingClientRect(),cell=$('.pc-cell').getBoundingClientRect(),stepX=(rect.width-cell.width)/(N-1),stepY=(rect.height-cell.height)/(N-1);
- if(mode==='drop'){if(x<rect.left||x>rect.right||y<rect.top||y>rect.bottom)return null;const col=clamp(Math.round((x-rect.left-cell.width/2)/stepX),0,N-1-Math.max(...p.shape.map(a=>a[0])));return landing(p.shape,col)}
+ if(mode==='drop'){
+  if(x<rect.left||x>rect.right||y<rect.top||y>rect.bottom)return null;
+  const second=$('.pc-cell[data-cell="1"]').getBoundingClientRect(),below=$('.pc-cell[data-cell="7"]').getBoundingClientRect();
+  const col=Math.round((x-cell.left-cell.width/2)/(second.left-cell.left)),row=Math.round((y-cell.top-cell.height/2)/(below.top-cell.top));
+  return dropFit(p.shape,col,row)
+ }
  const xx=Math.round((x-rect.left-cell.width/2)/stepX),yy=Math.round((y-rect.top-cell.height/2)/stepY),a=valid(p.shape,xx,yy);
  return a?{x:xx,y:yy,cells:a}:null;
 }
@@ -115,12 +125,12 @@ window.addEventListener('pointermove',e=>{
 },{passive:false});
 window.addEventListener('pointerup',e=>{
  if(!drag||drag.pointerId!==e.pointerId)return;const d=drag,fit=d.moved?fitPoint(d.p,e.clientX,e.clientY):null;stopDrag();
- if(fit)placePiece(d.p,fit.x,fit.y);else if(d.moved)feedback('空いているマスに合わせて置こう。','try')
+ if(fit)placePiece(d.p,fit.x,fit.targetY??fit.y);else if(d.moved)feedback('空いているマスに合わせて置こう。','try')
 });
 window.addEventListener('pointercancel',()=>stopDrag());
 function placePiece(p,x,y){
  if(!active||busy||!heard){feedback('先に音を聞こう。','try');return}
- if(mode==='drop'){placeDropPiece(p,x);return}
+ if(mode==='drop'){placeDropPiece(p,x,y);return}
  const a=valid(p.shape,x,y);if(!a){feedback('そこには置けないよ。空いているマスへ。','try');return}
  const isRight=p.label===q.answer;selected=null;setPicked();a.forEach(i=>tiles[i]=p.color);
  let gone=new Set(),lines=0;
@@ -141,16 +151,16 @@ function compactRows(before,rows){
  }
  return {next,moves};
 }
-function placeDropPiece(p,x){
- const rightmost=N-1-Math.max(...p.shape.map(a=>a[0])),fit=landing(p.shape,clamp(x,0,rightmost));
- if(!fit){feedback('その列はいっぱいだよ。別の列へ。','try');return}
+function placeDropPiece(p,x,y){
+ const fit=dropFit(p.shape,x,y);
+ if(!fit){feedback('そこには置けないよ。空いているマスへ。','try');return}
  const isRight=p.label===q.answer,t=token,grid=$('.pc-grid'),r=grid.getBoundingClientRect();
  selected=null;setPicked();busy=true;
  const step=$('.pc-cell[data-cell="7"]').getBoundingClientRect().top-$('.pc-cell[data-cell="0"]').getBoundingClientRect().top;
  const falling=el('div','pc-fall '+p.color);
  for(const idx of fit.cells){let cell=$('.pc-cell[data-cell="'+idx+'"]').getBoundingClientRect(),i=el('i');i.style.cssText='left:'+(cell.left-r.left-grid.clientLeft)+'px;top:'+(cell.top-r.top-grid.clientTop)+'px;width:'+cell.width+'px;height:'+cell.height+'px';falling.append(i)}
- falling.style.setProperty('--fall',-(fit.y+1)*step+'px');grid.append(falling);
- feedback('宝石が落ちるよ！');
+ falling.style.setProperty('--fall',fit.fromTop?-(fit.y+1)*step+'px':'0px');if(!fit.fromTop)falling.style.animation='none';grid.append(falling);
+ if(fit.fromTop)feedback('宝石が落ちるよ！');
  setTimeout(()=>{
   falling.remove();if(t!==token||!active)return;
   fit.cells.forEach(i=>tiles[i]=p.color);
@@ -170,7 +180,7 @@ function placeDropPiece(p,x){
    for(const m of result.moves){let e=$('.pc-cell[data-cell="'+m.i+'"]');if(e?.animate&&!window.matchMedia('(prefers-reduced-motion:reduce)').matches)e.animate([{transform:'translateY('+(-m.d*step)+'px)'},{transform:'translateY(0)'}],{duration:190,easing:'cubic-bezier(.3,.1,.8,1)'})}
    setTimeout(()=>{if(t===token&&active){board.classList.remove('celebrate');settle()}},205);
   },320)
- },260);
+ },fit.fromTop?260:120);
 }
 let snakePointer=null;
 function releaseSnake(e){
