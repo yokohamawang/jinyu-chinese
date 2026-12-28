@@ -1522,10 +1522,10 @@ window.KP134_DATA={
       "https://www.coelang.tufs.ac.jp/mt/zh/pmod/practical/02-08-01.php",
       "https://www.gsjtxy.edu.cn/jcjxb/content/169/t202423-169-17079.html"
     ],
-    "audio": "./assets/audio/recorded/final/er.wav?v=301.483",
+    "audio": "./assets/audio/course-134/er2.wav?v=301.880",
     "status": "reference-model",
     "roman": "ér",
-    "audioSource": "Pinyin_Audio_Split_20261102/er.wav"
+    "audioSource": "Pinyin_Audio_Split_20261102/ér.wav"
   },
   "an": {
     "key": "an",

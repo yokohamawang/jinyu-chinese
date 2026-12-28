@@ -20,7 +20,7 @@ function play(){
  if(!active||!q||busy)return;
  stopAudio();const v=voiceToken,expected=q.id,src=new URL(q.audio,location.href).href;
  heard=false;listen.disabled=true;listen.textContent='♪ 再生中';listen.classList.add('playing');feedback('音をよく聞こう。');
- let attempt=0,finished=false,retrying=false;
+ let attempt=0,finished=false,retrying=false,started=false;
  const current=()=>v===voiceToken&&active&&q?.id===expected;
  const fail=(err,a)=>{
   if(!current()||a!==attempt||finished||retrying)return;
@@ -34,11 +34,14 @@ function play(){
   finished=true;heard=false;listen.disabled=false;listen.textContent='▶ 聞き直す';listen.classList.remove('playing');feedback('音が聞けませんでした。「聞き直す」を押してね。','try');
  };
  function start(reload=false){
-  if(!current())return;retrying=false;const a=++attempt;
-  audio.onplaying=()=>{if(!current()||a!==attempt||retrying||finished)return;clearTimeout(voiceFailTimer);voiceFailTimer=setTimeout(()=>fail(null,a),9000);feedback('音をよく聞こう。')};
-  audio.onended=()=>{if(!current()||a!==attempt||retrying||finished)return;finished=true;clearTimeout(voiceFailTimer);heard=true;listen.classList.remove('playing');listen.disabled=false;listen.textContent='▶ もう一度';feedback(mode==='drop'?'音のピースを空きマスへ！':mode==='block'?'聞こえた音のピースを置こう！':'聞こえた音の宝石へ、頭を動かそう！')};
+  if(!current())return;retrying=false;started=false;const a=++attempt;
+  audio.onplaying=()=>{if(!current()||a!==attempt||retrying||finished)return;if(audio.currentSrc!==src||audio.readyState<2)return;started=true;clearTimeout(voiceFailTimer);voiceFailTimer=setTimeout(()=>fail(null,a),9000);feedback('音をよく聞こう。')};
+  audio.onended=()=>{if(!current()||a!==attempt||retrying||finished)return;if(!started||audio.currentSrc!==src||!audio.ended)return;finished=true;clearTimeout(voiceFailTimer);heard=true;listen.classList.remove('playing');listen.disabled=false;listen.textContent='▶ もう一度';feedback(mode==='drop'?'音のピースを空きマスへ！':mode==='block'?'聞こえた音のピースを置こう！':'聞こえた音の宝石へ、頭を動かそう！')};
   audio.onerror=()=>fail(audio.error,a);
-  if(audio.src!==src)audio.src=src;else if(reload)audio.load();else{try{audio.currentTime=0}catch(_){}}
+  // Explicitly reset the decoder for every question/ replay, including
+  // Safari's reused media element. Only accept events for the actual source,
+  // not the requested src attribute or a delayed event from the old clip.
+  audio.pause();if(audio.src!==src)audio.src=src;audio.load();
   voiceFailTimer=setTimeout(()=>fail(null,a),9000);
   try{const pending=audio.play();if(pending?.catch)pending.catch(err=>fail(err,a))}catch(err){fail(err,a)}
  }

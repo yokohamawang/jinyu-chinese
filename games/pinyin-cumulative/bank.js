@@ -14,7 +14,7 @@ for(const [unit,letters] of [['P1',['a','o']],['P2',['e','i']],['P3V',['u','v']]
 const initials={P3:'b p m f',P4:'d t n l',P5:'g k h',P6:'j q x',P7:'zh ch sh r',P8:'z c s'};
 for(const [unit,letters] of Object.entries(initials))letters.split(' ').forEach(letter=>append(unit,'initial',letter,rec('initial',letter),null,'声母の音を聞き分けよう'));
 const finals={P9:'ai ei ui',P10:'ao ou iu',P11:'ie ve er',P12:'an en in un vn',P13:'ang eng ing ong'};
-for(const [unit,letters] of Object.entries(finals))letters.split(' ').forEach(letter=>append(unit,'final',letter.replaceAll('v','ü'),rec('final',letter),null,'韻母の音を聞き分けよう'));
+for(const [unit,letters] of Object.entries(finals))letters.split(' ').forEach(letter=>append(unit,'final',letter.replaceAll('v','ü'),(letter==='er'?base+'course-134/er2.wav?v=301.880':rec('final',letter)),null,'韻母の音を聞き分けよう'));
 // Some user-supplied whole-syllable clips are unmarked articulation
 // recordings. Do not attach lexical tone marks to those clips. Use the
 // already recorded exact readings or clearly cut final syllables instead.
