@@ -2,7 +2,7 @@
   'use strict';
   if(window.KP_TRAFFIC||!['koepanda.com','www.koepanda.com'].includes(location.hostname))return;
   const configUrl=new URL('koepanda-cloud-config-301.165.js',document.currentScript.src);
-  const sections={'/':'home','/index.html':'home','/hanzi-practice.html':'hanzi','/pre4.html':'pre4','/grade4.html':'grade4','/china-explore/':'china','/china-explore/index.html':'china','/practice-routes.html':'practice','/practice-session.html':'practice','/help-station.html':'help','/about.html':'about'};
+  const sections={'/':'home','/index.html':'home','/hanzi-practice.html':'hanzi','/pre4.html':'pre4','/grade4.html':'grade4','/china-explore/':'china','/china-explore/index.html':'china','/practice-routes.html':'practice','/practice-session.html':'practice','/help-station.html':'help','/about.html':'about','/first-lesson.html':'practice'};
   let visitor, clientPromise;
   function visitorId(){
     if(visitor)return visitor;
