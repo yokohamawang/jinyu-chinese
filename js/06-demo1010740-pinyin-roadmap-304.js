@@ -148,7 +148,7 @@
       var head=document.createElement('header'),label=document.createElement('strong');label.textContent=isFilm?'小音のアニメ劇場':'総復習ゲーム';label.id='kp-cumulative-dialog-title';dialog.setAttribute('aria-labelledby',label.id);
       var close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label',(isFilm?'小音のアニメ劇場':'総復習ゲーム')+'を閉じる');
       var frame=document.createElement('iframe');frame.title=isFilm?'小音のアニメ劇場':'総復習ゲーム';frame.allow='autoplay';
-      frame.src=isFilm?(unit.id==='P1'?'./games/pinyin-follow/film-v6.html?v=301.891':'./games/pinyin-theater/index.html?unit='+encodeURIComponent(unit.id)+'&embedded=1&v=301.892'):'./games/pinyin-cumulative/index.html?unit='+encodeURIComponent(unit.id)+'&embedded=1&v=301.880';
+      frame.src=isFilm?(unit.id==='P1'?'./games/pinyin-follow/film-v6.html?v=301.891':'./games/pinyin-theater/index.html?unit='+encodeURIComponent(unit.id)+'&embedded=1&v=301.893'):'./games/pinyin-cumulative/index.html?unit='+encodeURIComponent(unit.id)+'&embedded=1&v=301.880';
       head.append(label,close);dialog.append(head,frame);document.body.append(dialog);cumulativeDialog={dialog:dialog,frame:frame,entry:source};
       close.addEventListener('click',function(){disposeCumulative(true)});
       dialog.addEventListener('cancel',function(e){e.preventDefault();disposeCumulative(true)});
