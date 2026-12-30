@@ -26,15 +26,15 @@ const episodes={
  s('P3','p','surprise','🎊','勢いよく！ 紙吹雪が飛んだ。','p'),
  s('P3','m','glad','🍯','いい音。おいしい顔になった。','m'),
  s('P3','f','sneaky','💨','あれ？ 何の音だろう。知らんぷり。','f')]),
- P9:ep('第9話　あやしいアイス屋','小音がアイス屋さんに寄り道。','アイスは帽子の上！ 先に気づいた人の勝ち。','shop',[
+ P9:ep('第6話　あやしいアイス屋','小音がアイス屋さんに寄り道。','アイスは帽子の上！ 先に気づいた人の勝ち。','shop',[
  s('P9','ai','glad','🍦','おいしそう！ 大きな口からにっこり。','ai'),
  s('P9','ei','sneaky','💰','お金はどこ？ ポケットを探して…','ei'),
  s('P9','ui','surprise','🍦','あれっ、アイスが消えちゃった。','ui')]),
- P16:ep('第16話　お店の合言葉','小音が秘密のお店へ。音をつなげてドアを開けよう。','ドアが開いた！ 中は…パンダだらけの休憩室。','door',[
- s('P16','bō','sneaky','🔒','ひとつ目の合言葉。','bo'),
- s('P16','pō','silly','🔑','カギがくるっと回った！','po'),
- s('P16','dē','surprise','✨','あと少しで開きそう。','de'),
- s('P16','jī','glad','🐼','やった！ 仲間たちが待っていた。','ji')])
+ P4:ep('第5話　お店の合言葉','小音が秘密のお店へ。合言葉をまねしてドアを開けよう。','ドアが開いた！ 中は…パンダだらけの休憩室。','door',[
+ s('P4','d','sneaky','🔒','ひとつ目の合言葉。','d'),
+ s('P4','t','silly','🔑','カギがくるっと回った！','t'),
+ s('P4','n','surprise','✨','あと少しで開きそう。','n'),
+ s('P4','l','glad','🐼','やった！ 仲間たちが待っていた。','l')])
 };
 const art={
  '🍪':'<circle r="28" fill="#d69b51" stroke="#925c36" stroke-width="3"/><circle cx="-10" cy="-11" r="5" fill="#7c492e"/><circle cx="11" cy="6" r="5" fill="#7c492e"/><circle cx="-10" cy="12" r="4" fill="#7c492e"/><circle cx="14" cy="-14" r="4" fill="#7c492e"/>',
@@ -60,7 +60,7 @@ const art={
 };
 const query=new URLSearchParams(location.search);
 let activeKey=episodes[query.get('unit')]?query.get('unit'):'P1', current=episodes[activeKey], index=0;
-const keys=Object.keys(episodes), embedded=query.get('embedded')==='1';
+const keys=bank.order.filter(key=>episodes[key]), embedded=query.get('embedded')==='1';
 if(embedded)document.body.classList.add('embedded');
 if(!embedded){
  const header=document.querySelector('header'), choose=document.createElement('select');choose.id='choose';choose.setAttribute('aria-label','試遊する話を選ぶ');
@@ -70,7 +70,7 @@ if(!embedded){
 }
 const audio=document.createElement('audio');audio.id='followVoice';audio.preload='none';audio.setAttribute('playsinline','');document.body.append(audio);
 let serial=0,timer=0,raf=0,phase='ready';
-const shapes={closed:[15,1],a:[21,13],o:[13,15],e:[17,7],i:[25,4],u:[9,10],v:[10,9],f:[17,3],neutral:[14,3],n:[15,4]};
+const shapes={closed:[15,1],a:[21,13],o:[13,15],e:[17,7],i:[25,4],u:[9,10],v:[10,9],f:[17,3],neutral:[14,3],n:[15,4],l:[15,6]};
 function form(shape){
  const [rx,ry]=shapes[shape]||shapes.neutral;
  $('mouth').setAttribute('rx',rx);$('mouth').setAttribute('ry',Math.max(1,ry-2));
@@ -83,6 +83,8 @@ function viseme(v,t){
  if(t<.055||t>.98)return 'neutral';
  if(v==='b'||v==='p'||v==='m')return t<.55?'closed':'neutral';
  if(v==='f')return 'f';
+ if(v==='d'||v==='t')return t<.3?'neutral':'e';
+ if(v==='n')return 'n';if(v==='l')return 'l';
  if(v==='ai')return t<.53?'a':'i';
  if(v==='ei')return t<.53?'e':'i';
  if(v==='ui')return t<.34?'u':t<.65?'e':'i';
@@ -124,7 +126,7 @@ function endSound(g,x){
 }
 function play(){
  stop();const x=current.steps[index],g=serial;if(!x.row){fail(g);return;}
- let src=x.row.audio.replace(/^\.\/audio\//,'../pinyin-cumulative/audio/');
+ let src=x.row.audio;if(!src.startsWith('../../assets/audio/recorded/')){fail(g);return}
  phase='loading';$('phase').textContent='お手本を準備…';$('hint').textContent='しばらくお待ちください。';$('play').disabled=true;$('caption').textContent='お手本を聞こう';$('speechCue').textContent='♪';
  audio.src=src;audio.load();
  audio.onplaying=()=>{if(g!==serial)return;phase='playing';scene.classList.add('playing');$('phase').textContent='小音の番';$('hint').textContent='よく見て、聞いてね。';animate(g,x);};
