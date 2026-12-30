@@ -122,25 +122,34 @@
     if(cumulativeDialog){var current=cumulativeDialog;cumulativeDialog=null;current.cleanup?.();current.frame.remove();if(current.dialog.open)current.dialog.close();current.dialog.remove();if(restore&&current.entry.isConnected)current.entry.focus({preventScroll:true})}
     if(!restore&&cumulativeDock){cumulativeDock.remove();cumulativeDock=null;}
   }
+  var theaterTitles={"P5":"ころころ岩のたからもの","P15":"お月さまの落としもの","P4V":"なくした小さな贈りもの","P11":"やまびこのいたずら","P3":"くるくる風車まつり","P3V":"ふうせん、まって！","P8":"ひらひら切符と汽車","P12":"かぎは、どこかな？","P17":"ちいさな舟と光の橋","P13":"月あかりのちょうちん祭り","P21":"風とお祝いのプレゼント","P6":"雪だるまのぼうし","P4":"ふしぎな森のとびら","P7":"おほしさまの小舟","P14":"きまぐれ列車と切符","P10":"ちいさな舟のおつかい","P9":"そらまで、ふわり","P2":"びっくり写真館","P18":"森のコンパスがくるくる","P16":"ふくらむパンのひみつ","P1":"お花のなかのひみつ"};
   function addCumulative(unit,target){
     disposeCumulative(false);
     var dock=document.createElement('section');dock.className='kp-cumulative-dock';
     var entry=document.createElement('button');entry.type='button';entry.className='kp-cumulative-entry';entry.dataset.cumulativeUnit=unit.id;
     entry.innerHTML='<span class="kp-cumulative-icon" aria-hidden="true">✦</span><span class="kp-cumulative-copy"><small>ここまでの音を復習</small><strong>総復習ゲーム</strong><span>前のレッスンもまとめて、音ブロック・落下ブロック・スネークで遊ぼう。</span></span><span class="kp-cumulative-arrow" aria-hidden="true">›</span>';
+    var filmEntry=null;
+    if(theaterTitles[unit.id]){
+      filmEntry=document.createElement('button');filmEntry.type='button';filmEntry.className='kp-cumulative-entry kp-theater-entry';filmEntry.dataset.theaterUnit=unit.id;
+      filmEntry.innerHTML='<span class="kp-cumulative-icon" aria-hidden="true">▶</span><span class="kp-cumulative-copy"><small>聞いて、まねして覚える</small><strong>小音のアニメ劇場</strong><span></span></span><span class="kp-cumulative-arrow" aria-hidden="true">›</span>';
+      filmEntry.querySelector('.kp-cumulative-copy span').textContent=theaterTitles[unit.id]+' · 録音なし';
+      dock.appendChild(filmEntry);filmEntry.addEventListener('click',function(){openExtra(filmEntry,true)});
+    }
     dock.appendChild(entry);target.after(dock);cumulativeDock=dock;
-    entry.addEventListener('click',function(){
+    entry.addEventListener('click',function(){openExtra(entry,false)});
+    function openExtra(source,isFilm){
       if(cumulativeDialog||lessonState?.target!==target)return;
       // Existing playback controls stop their audio when this event is fired.
       if(/^P1[4-7]$/.test(unit.id))window.dispatchEvent(new CustomEvent('koepandaSpellingArcadePause',{detail:unit.id.toLowerCase()}));
       try{window.KP134?.stop?.()}catch(_){}
       target.querySelectorAll('audio').forEach(function(a){try{a.pause()}catch(_){}});
       target.querySelectorAll('iframe').forEach(function(f){try{f.contentDocument?.querySelectorAll('audio').forEach(function(a){a.pause()})}catch(_){}});
-      var dialog=document.createElement('dialog');dialog.className='kp-cumulative-dialog';
-      var head=document.createElement('header'),label=document.createElement('strong');label.textContent='総復習ゲーム';label.id='kp-cumulative-dialog-title';dialog.setAttribute('aria-labelledby',label.id);
-      var close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','総復習ゲームを閉じる');
-      var frame=document.createElement('iframe');frame.title='総復習ゲーム';frame.allow='autoplay';
-      frame.src='./games/pinyin-cumulative/index.html?unit='+encodeURIComponent(unit.id)+'&embedded=1&v=301.880';
-      head.append(label,close);dialog.append(head,frame);document.body.append(dialog);cumulativeDialog={dialog:dialog,frame:frame,entry:entry};
+      var dialog=document.createElement('dialog');dialog.className='kp-cumulative-dialog'+(isFilm?' kp-theater-dialog':'');
+      var head=document.createElement('header'),label=document.createElement('strong');label.textContent=isFilm?'小音のアニメ劇場':'総復習ゲーム';label.id='kp-cumulative-dialog-title';dialog.setAttribute('aria-labelledby',label.id);
+      var close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label',(isFilm?'小音のアニメ劇場':'総復習ゲーム')+'を閉じる');
+      var frame=document.createElement('iframe');frame.title=isFilm?'小音のアニメ劇場':'総復習ゲーム';frame.allow='autoplay';
+      frame.src=isFilm?(unit.id==='P1'?'./games/pinyin-follow/film-v6.html?v=301.891':'./games/pinyin-theater/index.html?unit='+encodeURIComponent(unit.id)+'&embedded=1&v=301.892'):'./games/pinyin-cumulative/index.html?unit='+encodeURIComponent(unit.id)+'&embedded=1&v=301.880';
+      head.append(label,close);dialog.append(head,frame);document.body.append(dialog);cumulativeDialog={dialog:dialog,frame:frame,entry:source};
       close.addEventListener('click',function(){disposeCumulative(true)});
       dialog.addEventListener('cancel',function(e){e.preventDefault();disposeCumulative(true)});
       dialog.addEventListener('close',function(){if(cumulativeDialog?.dialog===dialog)disposeCumulative(true)});
@@ -163,7 +172,7 @@
       document.addEventListener('gesturechange',blockNav,{passive:false,capture:true});
       cumulativeDialog.cleanup=function(){vp?.removeEventListener('resize',sizeGame);vp?.removeEventListener('scroll',sizeGame);window.removeEventListener('resize',sizeGame);document.removeEventListener('touchmove',blockNav,true);document.removeEventListener('gesturestart',blockNav,true);document.removeEventListener('gesturechange',blockNav,true)};
 
-    });
+    }
   }
 
   function closeLesson(){

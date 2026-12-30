@@ -48,3 +48,7 @@ dialog.kp-cumulative-dialog[open]>header button{
 html:has(dialog.kp-cumulative-dialog[open]),body:has(dialog.kp-cumulative-dialog[open]){
  touch-action:none!important
 }
+
+/* The optional story is separate from the review game. */
+.kp-cumulative-entry.kp-theater-entry{margin:0 0 15px;background:linear-gradient(135deg,#fff2d9,#f8e0c9);border-color:#e7c9a0;box-shadow:0 4px #d9b994;color:#674c35}.kp-theater-entry .kp-cumulative-icon{background:linear-gradient(#bc915e,#896341);box-shadow:0 2px #785334;color:#fff4cf}.kp-theater-entry .kp-cumulative-copy strong{color:#745332}.kp-theater-entry .kp-cumulative-copy small,.kp-theater-entry .kp-cumulative-copy span{color:#745c48}
+dialog.kp-theater-dialog[open]{background:#eef6ee;color:#28594f}dialog.kp-theater-dialog[open]>header{position:relative;top:auto;right:auto;width:auto;pointer-events:auto;min-height:42px;padding:2px 5px}dialog.kp-theater-dialog[open]>header strong{position:static;clip-path:none;width:auto;height:auto;color:#28594f;font-size:14px}dialog.kp-theater-dialog[open] iframe{background:#eef6ee;border-radius:12px}

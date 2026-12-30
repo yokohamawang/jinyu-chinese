@@ -1,0 +1,390 @@
+{
+  "P1:ā": {
+    "label": "ā",
+    "url": "/assets/audio/recorded/final/a1.wav?v=301.483"
+  },
+  "P1:á": {
+    "label": "á",
+    "url": "/assets/audio/recorded/final/a2.wav?v=301.483"
+  },
+  "P1:ǎ": {
+    "label": "ǎ",
+    "url": "/assets/audio/recorded/final/a3.wav?v=301.483"
+  },
+  "P1:à": {
+    "label": "à",
+    "url": "/assets/audio/recorded/final/a4.wav?v=301.483"
+  },
+  "P1:ō": {
+    "label": "ō",
+    "url": "/assets/audio/recorded/final/o1.wav?v=301.483"
+  },
+  "P1:ó": {
+    "label": "ó",
+    "url": "/assets/audio/recorded/final/o2.wav?v=301.483"
+  },
+  "P1:ǒ": {
+    "label": "ǒ",
+    "url": "/assets/audio/recorded/final/o3.wav?v=301.483"
+  },
+  "P1:ò": {
+    "label": "ò",
+    "url": "/assets/audio/recorded/final/o4.wav?v=301.483"
+  },
+  "P2:ē": {
+    "label": "ē",
+    "url": "/assets/audio/recorded/final/e1.wav?v=301.483"
+  },
+  "P2:é": {
+    "label": "é",
+    "url": "/assets/audio/recorded/final/e2.wav?v=301.483"
+  },
+  "P2:ě": {
+    "label": "ě",
+    "url": "/assets/audio/recorded/final/e3.wav?v=301.483"
+  },
+  "P2:è": {
+    "label": "è",
+    "url": "/assets/audio/recorded/final/e4.wav?v=301.483"
+  },
+  "P2:ī": {
+    "label": "ī",
+    "url": "/assets/audio/recorded/final/i1.wav?v=301.483"
+  },
+  "P2:í": {
+    "label": "í",
+    "url": "/assets/audio/recorded/final/i2.wav?v=301.483"
+  },
+  "P2:ǐ": {
+    "label": "ǐ",
+    "url": "/assets/audio/recorded/final/i3.wav?v=301.483"
+  },
+  "P2:ì": {
+    "label": "ì",
+    "url": "/assets/audio/recorded/final/i4.wav?v=301.483"
+  },
+  "P3V:ū": {
+    "label": "ū",
+    "url": "/assets/audio/recorded/final/u1.wav?v=301.483"
+  },
+  "P3V:ú": {
+    "label": "ú",
+    "url": "/assets/audio/recorded/final/u2.wav?v=301.483"
+  },
+  "P3V:ǔ": {
+    "label": "ǔ",
+    "url": "/assets/audio/recorded/final/u3.wav?v=301.483"
+  },
+  "P3V:ù": {
+    "label": "ù",
+    "url": "/assets/audio/recorded/final/u4.wav?v=301.483"
+  },
+  "P3V:ǖ": {
+    "label": "ǖ",
+    "url": "/assets/audio/recorded/final/v1.wav?v=301.483"
+  },
+  "P3V:ǘ": {
+    "label": "ǘ",
+    "url": "/assets/audio/recorded/final/v2.wav?v=301.483"
+  },
+  "P3V:ǚ": {
+    "label": "ǚ",
+    "url": "/assets/audio/recorded/final/v3.wav?v=301.483"
+  },
+  "P3V:ǜ": {
+    "label": "ǜ",
+    "url": "/assets/audio/recorded/final/v4.wav?v=301.483"
+  },
+  "P3:b": {
+    "label": "b",
+    "url": "/assets/audio/recorded/initial/b.wav?v=301.483"
+  },
+  "P3:p": {
+    "label": "p",
+    "url": "/assets/audio/recorded/initial/p.wav?v=301.483"
+  },
+  "P3:m": {
+    "label": "m",
+    "url": "/assets/audio/recorded/initial/m.wav?v=301.484"
+  },
+  "P3:f": {
+    "label": "f",
+    "url": "/assets/audio/recorded/initial/f.wav?v=301.483"
+  },
+  "P4:d": {
+    "label": "d",
+    "url": "/assets/audio/recorded/initial/d.wav?v=301.483"
+  },
+  "P4:t": {
+    "label": "t",
+    "url": "/assets/audio/recorded/initial/t.wav?v=301.483"
+  },
+  "P4:n": {
+    "label": "n",
+    "url": "/assets/audio/recorded/initial/n.wav?v=301.483"
+  },
+  "P4:l": {
+    "label": "l",
+    "url": "/assets/audio/recorded/initial/l.wav?v=301.483"
+  },
+  "P5:g": {
+    "label": "g",
+    "url": "/assets/audio/recorded/initial/g.wav?v=301.483"
+  },
+  "P5:k": {
+    "label": "k",
+    "url": "/assets/audio/recorded/initial/k.wav?v=301.483"
+  },
+  "P5:h": {
+    "label": "h",
+    "url": "/assets/audio/recorded/initial/h.wav?v=301.483"
+  },
+  "P6:j": {
+    "label": "j",
+    "url": "/assets/audio/recorded/initial/j.wav?v=301.483"
+  },
+  "P6:q": {
+    "label": "q",
+    "url": "/assets/audio/recorded/initial/q.wav?v=301.483"
+  },
+  "P6:x": {
+    "label": "x",
+    "url": "/assets/audio/recorded/initial/x.wav?v=301.499"
+  },
+  "P7:zh": {
+    "label": "zh",
+    "url": "/assets/audio/recorded/initial/zh.wav?v=301.483"
+  },
+  "P7:ch": {
+    "label": "ch",
+    "url": "/assets/audio/recorded/initial/ch.wav?v=301.483"
+  },
+  "P7:sh": {
+    "label": "sh",
+    "url": "/assets/audio/recorded/initial/sh.wav?v=301.483"
+  },
+  "P7:r": {
+    "label": "r",
+    "url": "/assets/audio/recorded/initial/r.wav?v=301.483"
+  },
+  "P8:z": {
+    "label": "z",
+    "url": "/assets/audio/recorded/initial/z.wav?v=301.483"
+  },
+  "P8:c": {
+    "label": "c",
+    "url": "/assets/audio/recorded/initial/c.wav?v=301.483"
+  },
+  "P8:s": {
+    "label": "s",
+    "url": "/assets/audio/recorded/initial/s.wav?v=301.483"
+  },
+  "P9:ai": {
+    "label": "ai",
+    "url": "/assets/audio/recorded/final/ai.wav?v=301.483"
+  },
+  "P9:ei": {
+    "label": "ei",
+    "url": "/assets/audio/recorded/final/ei.wav?v=301.483"
+  },
+  "P9:ui": {
+    "label": "ui",
+    "url": "/assets/audio/recorded/final/ui.wav?v=301.483"
+  },
+  "P10:ao": {
+    "label": "ao",
+    "url": "/assets/audio/recorded/final/ao.wav?v=301.483"
+  },
+  "P10:ou": {
+    "label": "ou",
+    "url": "/assets/audio/recorded/final/ou.wav?v=301.483"
+  },
+  "P10:iu": {
+    "label": "iu",
+    "url": "/assets/audio/recorded/final/iu.wav?v=301.483"
+  },
+  "P11:ie": {
+    "label": "ie",
+    "url": "/assets/audio/recorded/final/ie.wav?v=301.483"
+  },
+  "P11:üe": {
+    "label": "üe",
+    "url": "/assets/audio/recorded/final/ve.wav?v=301.483"
+  },
+  "P11:er": {
+    "label": "er",
+    "url": "/assets/audio/course-134/er2.wav?v=301.880"
+  },
+  "P12:an": {
+    "label": "an",
+    "url": "/assets/audio/recorded/final/an.wav?v=301.483"
+  },
+  "P12:en": {
+    "label": "en",
+    "url": "/assets/audio/recorded/final/en.wav?v=301.483"
+  },
+  "P12:in": {
+    "label": "in",
+    "url": "/assets/audio/recorded/final/in.wav?v=301.483"
+  },
+  "P12:un": {
+    "label": "un",
+    "url": "/assets/audio/recorded/final/un.wav?v=301.483"
+  },
+  "P12:ün": {
+    "label": "ün",
+    "url": "/assets/audio/recorded/final/vn.wav?v=301.483"
+  },
+  "P13:ang": {
+    "label": "ang",
+    "url": "/assets/audio/recorded/final/ang.wav?v=301.483"
+  },
+  "P13:eng": {
+    "label": "eng",
+    "url": "/assets/audio/recorded/final/eng.wav?v=301.483"
+  },
+  "P13:ing": {
+    "label": "ing",
+    "url": "/assets/audio/recorded/final/ing.wav?v=301.483"
+  },
+  "P13:ong": {
+    "label": "ong",
+    "url": "/assets/audio/recorded/final/ong.wav?v=301.483"
+  },
+  "P16:bō": {
+    "label": "bō",
+    "url": "/assets/audio/p16/bo1.wav?v=301.499"
+  },
+  "P16:pō": {
+    "label": "pō",
+    "url": "/assets/audio/p16/po1.wav?v=301.499"
+  },
+  "P16:mō": {
+    "label": "mō",
+    "url": "/assets/audio/p16/mo1.wav?v=301.499"
+  },
+  "P16:fō": {
+    "label": "fō",
+    "url": "/assets/audio/p16/fo1.wav?v=301.499"
+  },
+  "P16:dē": {
+    "label": "dē",
+    "url": "/assets/audio/p16/de1.wav?v=301.499"
+  },
+  "P16:tē": {
+    "label": "tē",
+    "url": "/assets/audio/p16/te1.wav?v=301.499"
+  },
+  "P16:nē": {
+    "label": "nē",
+    "url": "/assets/audio/p16/ne1.wav?v=301.499"
+  },
+  "P16:lē": {
+    "label": "lē",
+    "url": "/assets/audio/p16/le1.wav?v=301.499"
+  },
+  "P16:gē": {
+    "label": "gē",
+    "url": "/assets/audio/p16/ge1.wav?v=301.499"
+  },
+  "P16:kē": {
+    "label": "kē",
+    "url": "/assets/audio/p16/ke1.wav?v=301.499"
+  },
+  "P16:hē": {
+    "label": "hē",
+    "url": "/assets/audio/p16/he1.wav?v=301.499"
+  },
+  "P16:jī": {
+    "label": "jī",
+    "url": "/assets/audio/p16/ji1.wav?v=301.499"
+  },
+  "P16:qī": {
+    "label": "qī",
+    "url": "/assets/audio/p16/qi1.wav?v=301.499"
+  },
+  "P16:xī": {
+    "label": "xī",
+    "url": "/assets/audio/p16/xi1.wav?v=301.499"
+  },
+  "P17:guā": {
+    "label": "guā",
+    "url": "/assets/audio/p17-merged/gua.wav?v=301.499"
+  },
+  "P17:huǒ": {
+    "label": "huǒ",
+    "url": "/assets/audio/p17-merged/huo.wav?v=301.499"
+  },
+  "P17:jiā": {
+    "label": "jiā",
+    "url": "/assets/audio/p17-merged/jia.wav?v=301.499"
+  },
+  "P17:qiáo": {
+    "label": "qiáo",
+    "url": "/assets/audio/p17-merged/qiao.wav?v=301.499"
+  },
+  "P14:zhī": {
+    "label": "zhī",
+    "url": "/assets/audio/recorded/whole/zhi.wav?v=301.545"
+  },
+  "P14:chī": {
+    "label": "chī",
+    "url": "/assets/audio/recorded/whole/chi.wav?v=301.545"
+  },
+  "P14:shī": {
+    "label": "shī",
+    "url": "/assets/audio/recorded/whole/shi.wav?v=301.545"
+  },
+  "P14:rì": {
+    "label": "rì",
+    "url": "/games/hanzi-station/town/assets/ri4-301.691.mp3?v=301.877"
+  },
+  "P14:zì": {
+    "label": "zì",
+    "url": "/games/pinyin-cumulative/audio/zi4-301.877.wav"
+  },
+  "P14:cì": {
+    "label": "cì",
+    "url": "/games/pinyin-cumulative/audio/ci4-301.877.wav"
+  },
+  "P14:sī": {
+    "label": "sī",
+    "url": "/assets/audio/recorded/whole/si.wav?v=301.545"
+  },
+  "P15:yī": {
+    "label": "yī",
+    "url": "/assets/audio/recorded/whole/yi.wav?v=301.545"
+  },
+  "P15:wū": {
+    "label": "wū",
+    "url": "/assets/audio/recorded/whole/wu.wav?v=301.545"
+  },
+  "P15:yú": {
+    "label": "yú",
+    "url": "/assets/audio/course-134/yu2.wav?v=301.877"
+  },
+  "P15:yē": {
+    "label": "yē",
+    "url": "/assets/audio/recorded/whole/ye.wav?v=301.545"
+  },
+  "P15:yuē": {
+    "label": "yuē",
+    "url": "/assets/audio/recorded/whole/yue.wav?v=301.545"
+  },
+  "P15:yuān": {
+    "label": "yuān",
+    "url": "/assets/audio/recorded/whole/yuan.wav?v=301.545"
+  },
+  "P15:yīn": {
+    "label": "yīn",
+    "url": "/assets/audio/recorded/whole/yin.wav?v=301.545"
+  },
+  "P15:yūn": {
+    "label": "yūn",
+    "url": "/assets/audio/recorded/whole/yun.wav?v=301.545"
+  },
+  "P15:yīng": {
+    "label": "yīng",
+    "url": "/assets/audio/recorded/whole/ying.wav?v=301.545"
+  }
+}
