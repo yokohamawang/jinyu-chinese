@@ -34,7 +34,12 @@ const episodes={
  s('P4','d','sneaky','🔒','ひとつ目の合言葉。','d'),
  s('P4','t','silly','🔑','カギがくるっと回った！','t'),
  s('P4','n','surprise','✨','あと少しで開きそう。','n'),
- s('P4','l','glad','🐼','やった！ 仲間たちが待っていた。','l')])
+ s('P4','l','glad','🐼','やった！ 仲間たちが待っていた。','l')]),
+ P16:ep('第7話　小音のパン屋さん','お手伝いの小音。音をつなげると、パンが出る不思議な機械！','できたパンに小音そっくりの顔が！ 食べるのがもったいない？','bakery',[
+ s('P16','bō','sneaky','🥐','最初の音をつないで、くるくるパン。','bo'),
+ s('P16','pō','silly','🍞','今度は勢いよく、食パン！','po'),
+ s('P16','dē','surprise','⏰','タイマーが鳴った！ 最後のパンは？','de'),
+ s('P16','jī','glad','🐼','やった、パンダパンのできあがり！','ji')])
 };
 const art={
  '🍪':'<circle r="28" fill="#d69b51" stroke="#925c36" stroke-width="3"/><circle cx="-10" cy="-11" r="5" fill="#7c492e"/><circle cx="11" cy="6" r="5" fill="#7c492e"/><circle cx="-10" cy="12" r="4" fill="#7c492e"/><circle cx="14" cy="-14" r="4" fill="#7c492e"/>',
@@ -56,6 +61,9 @@ const art={
  '🔒':'<rect x="-24" y="-4" width="48" height="36" rx="8" fill="#e0b963" stroke="#ad873e" stroke-width="3"/><path d="M-14-4v-13a14 14 0 0 1 28 0v13" fill="none" stroke="#858d75" stroke-width="8"/><circle cy="10" r="5" fill="#846442"/><path d="M0 12v9" stroke="#846442" stroke-width="5"/>',
  '🔑':'<circle cx="-9" cy="-13" r="17" fill="none" stroke="#e1b65e" stroke-width="9"/><path d="m5 0 25 25m-5-5 9-8m-17 1 8-8" stroke="#e1b65e" stroke-width="9" stroke-linecap="round"/>',
  '✨':'<path d="M0-38 7-11 34-5 8 3 0 30-8 3-34-5-7-11Z" fill="#ffdf72" stroke="#cfa247" stroke-width="3"/><path d="m25-28 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#fff7cb"/>',
+ '🥐':'<path d="M-29 6Q-37-17-12-27Q1-35 16-25Q38-16 29 6L12 22Q11 6 0 8Q-12 6-12 22Z" fill="#e3ac66" stroke="#a96d3f" stroke-width="3"/><path d="M-24-6q10 1 14 11m-6-23q12 2 16 17m12-17q-10 3-12 17m23-5q-10 1-13 12" fill="none" stroke="#bd8549" stroke-width="3"/>',
+ '🍞':'<path d="M-25 28V-9Q-33-26-12-30h24Q33-26 25-9V28Z" fill="#d39455" stroke="#9b663b" stroke-width="3"/><path d="M-18 21V-9Q-23-21-10-22h20Q23-21 18-9V21Z" fill="#fff0c6"/><path d="M-13-14h25" stroke="#f9df9d" stroke-width="3"/>',
+ '⏰':'<circle r="27" fill="#f3d08a" stroke="#a77e46" stroke-width="4"/><circle r="19" fill="#fff8e3"/><path d="M0-11V0l12 8" fill="none" stroke="#755843" stroke-width="4" stroke-linecap="round"/><path d="m-16-25-8-8m40 8 8-8" stroke="#aa8e67" stroke-width="6" stroke-linecap="round"/>',
  '🐼':'<circle cx="-18" cy="-22" r="12" fill="#37453e"/><circle cx="18" cy="-22" r="12" fill="#37453e"/><ellipse rx="27" ry="28" fill="#fff7dc" stroke="#52665a" stroke-width="2"/><ellipse cx="-11" cy="-6" rx="9" ry="11" fill="#37453e"/><ellipse cx="11" cy="-6" rx="9" ry="11" fill="#37453e"/><circle cx="-10" cy="-7" r="4" fill="#fff"/><circle cx="10" cy="-7" r="4" fill="#fff"/><path d="M-6 9q6 8 12 0" stroke="#805745" stroke-width="3" fill="none" stroke-linecap="round"/>'
 };
 const query=new URLSearchParams(location.search);
@@ -126,7 +134,7 @@ function endSound(g,x){
 }
 function play(){
  stop();const x=current.steps[index],g=serial;if(!x.row){fail(g);return;}
- let src=x.row.audio;if(!src.startsWith('../../assets/audio/recorded/')){fail(g);return}
+ let src=x.row.audio;const ownP16=/^\.\.\/\.\.\/assets\/audio\/p16\/(bo1|po1|de1|ji1)\.wav\?v=301\.499$/.test(src);if(!src.startsWith('../../assets/audio/recorded/')&&!ownP16){fail(g);return}
  phase='loading';$('phase').textContent='お手本を準備…';$('hint').textContent='しばらくお待ちください。';$('play').disabled=true;$('caption').textContent='お手本を聞こう';$('speechCue').textContent='♪';
  audio.src=src;audio.load();
  audio.onplaying=()=>{if(g!==serial)return;phase='playing';scene.classList.add('playing');$('phase').textContent='小音の番';$('hint').textContent='よく見て、聞いてね。';animate(g,x);};
