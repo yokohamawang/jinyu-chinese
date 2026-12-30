@@ -4,7 +4,7 @@ const q=new URLSearchParams(location.search),unit=q.get('unit')||'P2',embedded=q
 const $=id=>document.getElementById(id),c=$('stage'),ctx=c.getContext('2d',{alpha:false}),cover=$('cover'),watch=$('watch'),pause=$('pause'),progress=$('progress'),bar=progress.querySelector('i'),note=$('note'),err=$('error');
 if(embedded)document.body.classList.add('embedded');
 const VALID=new Set(['P2','P3V','P4V','P3','P4','P5','P6','P7','P8','P9','P10','P11','P12','P13','P16','P17','P14','P15','P18','P21']);
-const version='301.893',base=new URL('./',location.href),api=(f)=>fetch(new URL(f+'?v='+version,base)).then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.json()});
+const version='301.894',base=new URL('./',location.href),api=(f)=>fetch(new URL(f+'?v='+version,base)).then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.json()});
 const clamp=n=>Math.max(0,Math.min(1,n)),smooth=n=>{n=clamp(n);return n*n*(3-2*n)},lerp=(a,b,x)=>a+(b-a)*x;
 const imgs=new Map(),audioBytes=new Map(),buffers=new Map();let man,sounds,ep,shots=[],lines=[],total=0,ac=null,baseTime=0,started=false,playing=false,finished=false,raf=0,gen=0,sources=[],current=0,preparing=false,ready=false;
 function loadImage(f){if(imgs.has(f))return imgs.get(f);let im=new Image();let p=new Promise((res,rej)=>{im.onload=()=>res(im);im.onerror=()=>rej(Error(f+' load error'));im.src=new URL('assets/'+f+'?v='+version,base)});imgs.set(f,p);return p}
@@ -39,7 +39,7 @@ for(let p of a.props||[])if(BACK.has(p.id))drawProp(p,lt,t);
 drawActor('p',a.p,lt,t);drawActor('r',a.r,lt,t);
 for(let p of a.props||[])if(!BACK.has(p.id))drawProp(p,lt,t);
 ctx.restore();
-let cap=captionAt(t);if(cap){ctx.font='bold 52px system-ui, sans-serif';let ww=Math.max(116,ctx.measureText(cap.label).width+58);ctx.fillStyle='rgba(255,248,222,.97)';ctx.beginPath();ctx.roundRect?.(W/2-ww/2,H-94,ww,70,29);if(!ctx.roundRect)ctx.rect(W/2-ww/2,H-94,ww,70);ctx.fill();ctx.fillStyle='#28594f';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(cap.label,W/2,H-58)}
+let cap=captionAt(t);if(cap){ctx.font='bold 104px system-ui, sans-serif';let ww=Math.min(W-32,Math.max(200,ctx.measureText(cap.label).width+72));ctx.fillStyle='#fff8de';ctx.beginPath();ctx.roundRect?.(W/2-ww/2,H-148,ww,132,34);if(!ctx.roundRect)ctx.rect(W/2-ww/2,H-148,ww,132);ctx.fill();ctx.fillStyle='#193f38';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(cap.label,W/2,H-82,ww-36)}
 let pct=Math.max(0,Math.min(100,t/total*100));bar.style.width=pct+'%';progress.setAttribute('aria-valuenow',String(Math.round(pct)));
 }
 function fail(e){console.error(e);preparing=false;playing=false;watch.disabled=false;watch.textContent='↻ もう一度';cover.hidden=false;err.hidden=false;err.textContent='音声またはアニメの読み込みに失敗しました。通信環境をご確認ください。';pause.hidden=true}
