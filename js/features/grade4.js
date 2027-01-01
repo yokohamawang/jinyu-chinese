@@ -232,9 +232,9 @@ async function map(){
    chapter:'第'+(i+1)+'章',note:counts[i]+' / 4 レッスン完了',cleared:counts[i]===4
  }));
  back.href='./index.html?open=learn';back.setAttribute('aria-label','トップの学習マップへ戻る');
- show('<nav class="kp-theater-launch kp-theater-launch--map" aria-label="実用会話の練習"><a class="kp-theater-card"  href="./scene-theater.html?v=301.906"><span class="kp-theater-icon" aria-hidden="true">🎬</span><span class="kp-theater-text"><strong>場面シアター</strong><small>全46場面 · 文法・日中訳</small></span><span class="kp-theater-arrow" aria-hidden="true">›</span></a></nav>'+mapHeader('4級のぼうけん','章の見出しを押すと、すぐ下にレッスンが開きます。')+
+ show(mapHeader('4級のぼうけん','章の見出しを押すと、すぐ下にレッスンが開きます。')+
   (window.KP_COURSE_OVERVIEW?.markup('grade4')||'')+trailMap('world','学習ルート',stops)+
-  '<nav class="pre4-journey-links"><a href="./practice-routes.html?track=scenario&amp;learn=grade4">実用会話 · 場面で学ぼう <span aria-hidden="true">›</span></a></nav>'+
+  '<nav class="pre4-journey-links"><a href="./practice-routes.html?track=scenario&amp;learn=grade4">実用会話 · 場面で学ぼう <span aria-hidden="true">›</span></a><a href="./scene-theater.html?v=301.909" data-kp-theater-catalog>場面シアター一覧（全46場面） <span aria-hidden="true">›</span></a></nav>'+
   '<nav class="pre4-journey-links"><a href="?exam=1">4級の模擬試験</a><a href="?review=1">まちがえた問題を復習</a></nav>');
  const world=main.querySelector('.pre4-trail--world');world.classList.add('kp-pre4-world-inline','g4-world-inline');
  const chapters=stages.map((_,i)=>{

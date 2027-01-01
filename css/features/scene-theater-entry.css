@@ -1,6 +1,7 @@
 /* Distinct practical conversation entrance. Do not style it as an arcade button. */
 .kp-theater-launch{box-sizing:border-box;display:block;width:100%;min-width:0;margin:0 0 15px;padding:0}
-.kp-theater-launch--map{position:sticky;top:0;z-index:40;background:rgba(248,251,248,.97);padding:6px 0 9px;margin:0 0 10px}
+/* Catalog links belong in normal document flow, never over the course map. */
+.kp-theater-launch--map{position:static;margin:0 0 10px}
 .kp-theater-launch .kp-theater-card{box-sizing:border-box;display:grid;grid-template-columns:44px minmax(0,1fr) 16px;align-items:center;gap:10px;width:100%;min-height:70px;max-width:none;border:1px solid #245d55;border-radius:16px;background:linear-gradient(135deg,#27675e,#174d4e);color:#fff!important;text-decoration:none;padding:10px 12px;box-shadow:0 4px 0 #143f3b;line-height:1.3;touch-action:manipulation}
 .kp-theater-launch .kp-theater-icon{width:44px;height:44px;display:grid;place-items:center;background:#e8f0df;border:1px solid #f7eed3;border-radius:12px;font-size:23px;color:#1d534b}
 .kp-theater-launch .kp-theater-text{display:block;min-width:0;text-align:left}
