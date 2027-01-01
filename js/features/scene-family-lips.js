@@ -10,7 +10,7 @@
   'p-u02-3:0':{actor:'right',timing:[[.319,.441,'i'],[.458,.512,'i',.45],[.514,.610,'i'],[.614,.668,'i',.64],[.670,.799,'a'],[.806,.934,'o'],[.963,1.230,'a']]} // nǐ jīn nián duō dà
  };
  // Pixel-aligned crops mapped to the original 510 x 340 photograph.
- for(const id of ['p-u02-2:1','p-u02-3:1','p-extra-01-1:0','p-extra-01-1:1']){
+ for(const id of ['p-u02-2:1','p-u02-3:1','p-extra-01-1:0','p-extra-01-1:1','p-extra-01-2:0','p-extra-01-2:1']){
    lines[id]={actor:id.endsWith(':0')?'right':'left',phones:window.KP_SCENE_LIP_GALLERY_DATA?.phones[id]||''};
  }
  const boxes={left:[174,115,45,35],right:[362,137,49,39]};
