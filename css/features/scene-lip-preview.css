@@ -1,0 +1,15 @@
+
+/* The existing picture and overlays use the same object-fit and scale.
+   Mask only the two mouths; the original fur, expressions and scene stay intact. */
+.screen.kp-lip-pilot.running img#picture{animation:none;transform:scale(1.02)}
+.screen .kp-mouth-layer,.screen .kp-mouth-layer i{position:absolute;inset:0;display:block;pointer-events:none}
+.screen .kp-mouth-layer{transform:scale(1.02);transform-origin:center}
+.screen .kp-mouth-layer i{background-size:cover;background-position:center;transition:opacity .035s linear;will-change:opacity}
+.kp-mouth-closed{background-image:url("../../assets/illustrations/scene-lip-preview/u10-02-closed.webp")}
+.kp-mouth-mid{background-image:url("../../assets/illustrations/scene-lip-preview/u10-02-mid.webp")}
+.kp-mouth-left i{-webkit-mask-image:radial-gradient(ellipse 6.2% 7.6% at 38.4% 37.0%,#000 66%,transparent 98%);mask-image:radial-gradient(ellipse 6.2% 7.6% at 38.4% 37.0%,#000 66%,transparent 98%)}
+.kp-mouth-right i{-webkit-mask-image:radial-gradient(ellipse 5.8% 7.3% at 64.4% 41.1%,#000 66%,transparent 98%);mask-image:radial-gradient(ellipse 5.8% 7.3% at 64.4% 41.1%,#000 66%,transparent 98%)}
+.kp-mouth-layer[data-mouth="0"] .kp-mouth-closed{opacity:1}.kp-mouth-layer[data-mouth="0"] .kp-mouth-mid{opacity:0}
+.kp-mouth-layer[data-mouth="1"] .kp-mouth-closed{opacity:0}.kp-mouth-layer[data-mouth="1"] .kp-mouth-mid{opacity:1}
+.kp-mouth-layer[data-mouth="2"] .kp-mouth-closed,.kp-mouth-layer[data-mouth="2"] .kp-mouth-mid{opacity:0}
+@media(prefers-reduced-motion:reduce){.kp-mouth-layer{display:none!important}}

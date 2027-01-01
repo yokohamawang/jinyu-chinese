@@ -1,8 +1,8 @@
 // Optional story-based application practice within the existing Scene Theater.
-// No learning-record writes, no microphone, no synthesized pronunciation.
+// No learning-record writes or microphone; correct-answer audio uses exact original or supplemental synthesized clips.
 (()=>{
 'use strict';
-const data=window.KP_SCENE_MISSION_DATA||Object.create(null), states=new Map();
+const data=window.KP_SCENE_MISSION_DATA||Object.create(null), states=new Map(), voice=window.KP_SCENE_MISSION_VOICE;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const normalize=s=>String(s??'').normalize('NFKC').replace(/[\s，。！？、；：,.!?;:「」『』“”]/gu,'');
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -30,23 +30,24 @@ function render(card,ep,d){
  }else{
   play='<div class="kp-ms-options">'+s.order[s.stage].map((v,j)=>btn('answer',v,'data-j="'+j+'" '+(s.solved?'disabled':''),s.solved&&v===t.correct?'kp-ms-right':'')).join('')+'</div>'
  }
- let feedback=s.solved?'<div class="kp-ms-feedback success"><strong>'+ (s.currentAssisted?'表現例を確認':'✓ ナイス！') +'</strong><div lang="zh-Hans" class="kp-ms-answer">'+esc(t.correct)+'</div><p>'+esc(t.explain)+'</p></div>'+btn('next',s.stage===n-1?'ゴールへ ›':'次の場面へ ›','','kp-ms-main kp-ms-next'):s.wrong?'<div class="kp-ms-feedback retry"><strong>もう一度！</strong><p>ヒント：'+esc(d.rule)+'</p>'+ (t.kind==='produce'?'<p>別の自然な表現もあります。入力を見直すか、表現例を確認しましょう。</p>'+btn('review-example','表現例を確認','','kp-ms-example'):'') +'</div>':'<div class="kp-ms-feedback" aria-live="polite"></div>';
+ let feedback=s.solved?'<div class="kp-ms-feedback success"><strong>'+ (s.currentAssisted?'表現例を確認':'✓ ナイス！') +'</strong><div lang="zh-Hans" class="kp-ms-answer">'+esc(t.correct)+'</div>'+(voice?.has(t.correct)?'<div class="kp-ms-voice">'+btn('replay','▶ もう一度聞く','','kp-ms-listen')+'<small>'+ (voice.kind(t.correct)==='recorded'?'収録音声':'合成音声') +'</small></div><small class="kp-ms-voice-status" role="status"></small>':'')+'<p>'+esc(t.explain)+'</p></div>'+btn('next',s.stage===n-1?'ゴールへ ›':'次の場面へ ›','','kp-ms-main kp-ms-next'):s.wrong?'<div class="kp-ms-feedback retry"><strong>もう一度！</strong><p>ヒント：'+esc(d.rule)+'</p>'+ (t.kind==='produce'?'<p>別の自然な表現もあります。入力を見直すか、表現例を確認しましょう。</p>'+btn('review-example','表現例を確認','','kp-ms-example'):'') +'</div>':'<div class="kp-ms-feedback" aria-live="polite"></div>';
  card.innerHTML='<div class="kp-ms-head"><span class="kp-ms-kicker">実践ミッション · '+(s.stage+1)+' / '+n+'</span>'+close+'</div><h3>'+esc(d.title)+'</h3>'+rail(s,n,d)+'<details class="kp-ms-lesson"><summary>文法のヒント · '+esc(d.topic)+'</summary><div lang="zh-Hans">'+esc(ex.zh)+'</div><small>'+esc(ex.ja)+'</small><p>'+esc(d.rule)+'</p></details><div class="kp-ms-scene"><img src="'+esc(img)+'" alt="" loading="lazy"><div><span>'+['出発','トラブル解決','最後のチャレンジ'][s.stage]+'</span><p>'+esc(t.story)+'</p></div></div><div class="kp-ms-exercise"><span class="kp-ms-type">'+(t.kind==='puzzle'?'文のピースを組み立てる':t.kind==='repair'?'自然な表現に直す':t.kind==='produce'?'日本語を見て中国語を書く':'場面に合うことばを選ぶ')+'</span><h4>'+esc(t.prompt)+'</h4>'+play+'<div role="status" aria-live="polite">'+feedback+'</div></div>';
  }
 function mount(panel,ep,mode,halt){
  const d=data[ep.id];if(!d||!['subtitle','key'].includes(mode))return;
  const card=document.createElement('section');card.className='kp-ms-card';card.setAttribute('aria-label','場面実践ミッション');
  // Keep the existing expression and transcript views intact; one compact entry after them.
- panel.append(card);render(card,ep,d);
+ panel.append(card);render(card,ep,d);voice?.prefetch(d.tasks);
  card.addEventListener('input',e=>{if(e.target.id==='kp-ms-writing')state(ep,d).typed=e.target.value});
  card.addEventListener('keydown',e=>{if(e.target.id==='kp-ms-writing'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();card.querySelector('[data-msa=check-produce]')?.click()}});
  card.addEventListener('click',e=>{
   const b=e.target.closest('button[data-msa]');if(!b||b.disabled)return;
   e.preventDefault();e.stopPropagation();const s=state(ep,d),act=b.dataset.msa,t=d.tasks[s.stage];
-  if(act==='start'){halt?.();s.open=true;render(card,ep,d);card.scrollIntoView({block:'start',behavior:'smooth'});return}
-  if(act==='close'){s.open=false;render(card,ep,d);return}
-  if(act==='restart'){const z=fresh(d);z.open=true;states.set(ep.id,z);render(card,ep,d);return}
-  if(act==='next'&&s.solved){s.stage++;s.solved=false;s.wrong=false;s.chosen=[];s.typed='';s.currentAssisted=false;render(card,ep,d);card.scrollIntoView({block:'start',behavior:'smooth'});return}
+  if(act==='start'){halt?.();voice?.prime();voice?.prefetch(d.tasks);s.open=true;render(card,ep,d);card.scrollIntoView({block:'start',behavior:'smooth'});return}
+  if(act==='close'){voice?.stop();s.open=false;render(card,ep,d);return}
+  if(act==='restart'){voice?.stop();const z=fresh(d);z.open=true;states.set(ep.id,z);render(card,ep,d);return}
+  if(act==='next'&&s.solved){voice?.stop();s.stage++;s.solved=false;s.wrong=false;s.chosen=[];s.typed='';s.currentAssisted=false;render(card,ep,d);card.scrollIntoView({block:'start',behavior:'smooth'});return}
+  if(act==='replay'&&t&&s.solved){halt?.();voice?.play(t.correct,card);return}
   if(!t||s.solved)return;
   if(act==='check-produce'&&t.kind==='produce'){const v=normalize(s.typed);s.solved=Boolean(v)&&(t.accepted||[t.correct]).some(x=>normalize(x)===v);s.wrong=!s.solved}
   if(act==='review-example'&&t.kind==='produce'&&s.wrong){s.solved=true;s.assisted++;s.currentAssisted=true;s.wrong=false;}
@@ -56,7 +57,8 @@ function mount(panel,ep,mode,halt){
   if(act==='undo'){s.chosen.pop();s.wrong=false}
   if(act==='check'){s.solved=s.chosen.length===t.tiles.length&&s.chosen.map(j=>t.tiles[j]).join('')===t.correct;s.wrong=!s.solved}
   render(card,ep,d);
+  if(s.solved){halt?.();voice?.play(t.correct,card)}
  })
 }
-window.KP_SCENE_MISSIONS={mount};
+window.KP_SCENE_MISSIONS={mount,stopAudio:()=>voice?.stop()};
 })();
