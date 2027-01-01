@@ -159,7 +159,7 @@
       href:mapHref(item),anchor:'region-'+item.id,palette:item.id,
       icon:landscapes[item.id].icon,title:landscapes[item.id].name,topic:item.title,note:item.preview,
     }));
-    main.innerHTML='<nav class="kp-theater-launch kp-theater-launch--map" aria-label="実用会話の練習"><a class="kp-theater-card"  href="./pre4-theater.html?v=301.897"><span class="kp-theater-icon" aria-hidden="true">🎬</span><span class="kp-theater-text"><strong>場面シアター</strong><small>基礎会話 · 全52場面</small></span><span class="kp-theater-arrow" aria-hidden="true">›</span></a></nav>'+mapHeader('準4級 ことばの旅','小音と、毎日の場面で使える中国語を話そう。')+
+    main.innerHTML='<nav class="kp-theater-launch kp-theater-launch--map" aria-label="実用会話の練習"><a class="kp-theater-card"  href="./pre4-theater.html?v=301.902"><span class="kp-theater-icon" aria-hidden="true">🎬</span><span class="kp-theater-text"><strong>場面シアター</strong><small>全64場面 · 文法実践</small></span><span class="kp-theater-arrow" aria-hidden="true">›</span></a></nav>'+mapHeader('準4級 ことばの旅','小音と、毎日の場面で使える中国語を話そう。')+
       (window.KP_COURSE_OVERVIEW?.markup('pre4')||'')+
       trailMap('world','学習コース',regions)+
       `<nav class="pre4-journey-links" aria-label="会話学習"><a href="./practice-routes.html?track=scenario&amp;learn=pre4">基礎会話 · 場面で学ぼう <span aria-hidden="true">›</span></a></nav>
