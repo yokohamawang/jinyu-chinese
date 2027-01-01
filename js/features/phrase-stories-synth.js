@@ -1,0 +1,25 @@
+// Synthesized Mandarin only for missing conversation recordings.
+window.KP_PHRASE_STORY_SYNTH={
+  "你到了吗？": "synth-01.mp3",
+  "我快到了。": "synth-02.mp3",
+  "我想你了。": "synth-03.mp3",
+  "我也想你。": "synth-04.mp3",
+  "终于见到你了！": "synth-05.mp3",
+  "今天真开心！": "synth-06.mp3",
+  "下次再一起去吧。": "synth-07.mp3",
+  "路上小心！": "synth-08.mp3",
+  "我们在哪儿见？": "synth-09.mp3",
+  "好，到时候见！": "synth-10.mp3",
+  "在体育馆门口见吧。": "synth-11.mp3",
+  "下雨的话，我们去室内球场吧。": "synth-12.mp3",
+  "我们九点在会议室见吧。": "synth-13.mp3",
+  "不好意思，我得晚一点儿到。": "synth-14.mp3",
+  "你们哪天有空？": "synth-15.mp3",
+  "星期六晚上怎么样？": "synth-16.mp3",
+  "晚上七点见吧。": "synth-17.mp3",
+  "我们去哪家餐厅？": "synth-18.mp3",
+  "我订好了餐厅，一共四个人。": "synth-19.mp3",
+  "不好意思，我可能晚十分钟。": "synth-20.mp3",
+  "大家先吃，不用等我。": "synth-21.mp3",
+  "好，路上小心！": "synth-22.mp3"
+};
