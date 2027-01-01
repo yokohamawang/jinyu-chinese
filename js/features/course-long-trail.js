@@ -12,13 +12,13 @@
       const hide=expanded?'':' hidden';
       const extra=chapter.supplement;
       const extraLink=extra?`<a class="kp-trail-supplement" id="${esc(chapter.id)}-supplement" href="${esc(extra.href)}"${hide}><span>${esc(extra.title)}</span><span aria-hidden="true">›</span></a>`:'';
-      const toggle=accordion?`<button type="button" class="kp-chapter-toggle" aria-expanded="${expanded}" aria-controls="${chapter.lessons.map(l=>esc(l.id)).join(' ')}">${esc(chapter.title)}<i aria-hidden="true"></i></button>`:esc(chapter.title);
+      const toggle=accordion?`<button type="button" class="kp-chapter-toggle" aria-label="${esc(chapter.title)}" aria-expanded="${expanded}" aria-controls="${chapter.lessons.map(l=>esc(l.id)).join(' ')}"><i aria-hidden="true"></i></button>`:'';
       const head=`<li class="kp-trail-chapter" id="${esc(chapter.id)}" data-landscape="${esc(palette)}" data-kp-chapter-tone="${chapterTone(chapter,index)}">
         <div class="pre4-landmark"><span class="pre4-landmark-pin" aria-hidden="true">${accordion&&cleared?'✓':'⚑'}</span><div class="pre4-landmark-label">
-          <span class="kp-trail-chapter-number">第${chapter.number??index+1}章</span><h2>${toggle}</h2>
+          <span class="kp-trail-chapter-number">第${chapter.number??index+1}章</span><h2>${esc(chapter.title)}</h2>
           ${accordion&&cleared?'<span class="kp-chapter-cleared">✓ クリア</span>':''}
           ${chapter.goal?`<small class="kp-chapter-goal"${hide}>${esc(chapter.goal)}</small>`:''}
-          <small>${count} / ${chapter.lessons.length} レッスン完了</small>${extraLink}</div></div></li>`;
+          <small>${count} / ${chapter.lessons.length} レッスン完了</small>${extraLink}${toggle}</div></div></li>`;
       const lessons=chapter.lessons.map(lesson=>{
         const status=lesson.done?'完了':lesson.locked?'ロック中':'学習する';
         return `<li class="kp-trail-lesson${lesson.locked?' is-locked':lesson.done?' is-done':' is-open'}" id="${esc(lesson.id)}" data-landscape="${esc(palette)}"${accordion?` data-kp-lesson-of="${esc(chapter.id)}"${hide}`:''}><a class="pre4-landmark" ${lesson.locked?'aria-disabled="true"':`href="${esc(lesson.href)}"`} aria-label="${esc(lesson.title+' · '+status)}"><span class="pre4-landmark-pin" aria-hidden="true">${lesson.locked?'🔒':lesson.done?'✓':esc(lesson.icon||'◈')}</span><span class="pre4-landmark-label"><strong>${esc(lesson.title)}</strong>${lesson.note?`<small>${esc(lesson.note)}</small>`:''}</span></a></li>`;
@@ -110,9 +110,15 @@
       }
     };
     if(accordion)trail.addEventListener('click',event=>{
-      const toggle=event.target.closest('.kp-chapter-toggle');
-      if(!toggle||!trail.contains(toggle))return;
-      setExpanded(toggle.closest('.kp-trail-chapter'),toggle.getAttribute('aria-expanded')!=='true');
+      // Use the real button hit box, plus the chapter flag. A pseudo-element
+      // expanding a text-only button can move on pointerdown when pressed
+      // styling creates a containing block, losing the click on mobile.
+      const hit=event.target.closest('.kp-chapter-toggle,.pre4-landmark-pin,.pre4-landmark-label');
+      const row=hit?.closest('.kp-trail-chapter');
+      if(!row||row.closest('.kp-long-trail')!==trail||event.target.closest('a[href]'))return;
+      const toggle=row.querySelector('.kp-chapter-toggle');
+      if(!toggle)return;
+      setExpanded(row,toggle.getAttribute('aria-expanded')!=='true');
       paint();
     });
     const jump=id=>{
