@@ -10,13 +10,18 @@
   'p-u02-3:0':{actor:'right',timing:[[.319,.441,'i'],[.458,.512,'i',.45],[.514,.610,'i'],[.614,.668,'i',.64],[.670,.799,'a'],[.806,.934,'o'],[.963,1.230,'a']]} // nǐ jīn nián duō dà
  };
  // Pixel-aligned crops mapped to the original 510 x 340 photograph.
+ for(const id of ['p-u02-2:1','p-u02-3:1','p-extra-01-1:0','p-extra-01-1:1']){
+   lines[id]={actor:id.endsWith(':0')?'right':'left',phones:window.KP_SCENE_LIP_GALLERY_DATA?.phones[id]||''};
+ }
  const boxes={left:[174,115,45,35],right:[362,137,49,39]};
  const poses=['a','i','o'],folder='./assets/illustrations/scene-lip-family/';
  const loaded=new Map();
  const motionOff=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  let screen,canvas,clip,audio,ctx,actor,images={},resizeObserver,raf=0,active=false,selected=false,revision=0,last='',weights={a:0,i:0,o:0},lastTs=0;
  function fetchPose(k){if(!loaded.has(k))loaded.set(k,new Promise((ok,bad)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=bad;im.src=folder+k+'.webp?v=301.905';}));return loaded.get(k);}
- function frame(){if(!clip||!audio||!active||audio.paused||audio.ended)return ['rest',0];const t=audio.currentTime;let segment=clip.timing.find(([s,e])=>t>=s&&t<e);if(!segment)return ['rest',0];let [s,e,name,intensity=1]=segment;
+ function frame(){if(!clip||!audio||!active||audio.paused||audio.ended)return ['rest',0];const t=audio.currentTime;
+ if(clip.phones){const code=parseInt(clip.phones[Math.min(clip.phones.length-1,Math.floor(t/.03))],36)||0,shape=Math.floor(code/3),energy=(code%3+1)/3;if(!shape)return ['rest',0];return [shape===3?'o':shape===4?'a':'i',energy*({1:.45,2:.9,3:1,4:1,5:.7,6:.4}[shape]||.6)];}
+ let segment=clip.timing.find(([s,e])=>t>=s&&t<e);if(!segment)return ['rest',0];let [s,e,name,intensity=1]=segment;
    // Soft coarticulation: close smoothly at real gaps and do not jump instantly
    // from a wide vowel to a narrow one when a syllable begins.
    const a=Math.min(1,(t-s)/.028,(e-t)/.035)*intensity;return [name,Math.max(0,a)];}

@@ -3,3 +3,9 @@
 .screen .kp-lip-gallery-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transform:scale(1.02);transform-origin:center;pointer-events:none;z-index:auto}
 .screen.answer-masked .kp-lip-gallery-canvas{display:none!important}
 @media(prefers-reduced-motion:reduce){.screen .kp-lip-gallery-canvas{display:none!important}}
+
+.screen.kp-photo-story{background:linear-gradient(145deg,#b99a70,#f1e2c0 45%,#a78a67)}
+.screen.kp-photo-story::before{content:"";position:absolute;left:24%;right:24%;top:8%;bottom:28%;border:4px solid #eee4ce;border-radius:7px;background:#e9dcc4 url('../../assets/illustrations/scene-lip-continuity/class-photo-301.906.webp') center/contain no-repeat;box-shadow:0 5px 20px #33251c55;z-index:-1;transform:rotate(-2deg)}
+.screen.answer-masked.kp-photo-story::before{display:none}
+
+.kp-lesson-theater .scene-picker[hidden],.kp-lesson-theater .episodes[hidden],.kp-lesson-theater #chapterPicker[hidden]{display:none!important}

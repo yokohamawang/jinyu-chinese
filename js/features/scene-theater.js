@@ -21,7 +21,7 @@ function blankText(s){const pos=s.zh.indexOf(s.blank);return esc(s.zh.slice(0,po
 function cnText(s,key=false){if(mode==='blank'&&!answers[index]&&s.zh)return blankText(s);return esc(s.zh)}
 function sync(){const s=shot(),t=s.start+(Number.isFinite(a.currentTime)?a.currentTime:0);$('seek').value=Math.min(ep.duration,t);$('time').textContent=time(t)+' / '+time(ep.duration);$('play').textContent=running?'Ⅱ':'▶';$('play').setAttribute('aria-label',running?'一時停止':'再生');$('coverPlay').hidden=started||running;$('count').textContent=(index+1)+' / '+ep.shots.length;}
 function subtitle(s){if(!s.zh)return '<div class="jp">'+esc(s.ja)+'</div>';const hide=mode==='blank'&&!answers[index];return (showPy&&!hide?'<div class="pinyin">'+esc(s.py)+'</div>':'')+'<div class="cn" lang="zh-Hans">'+cnText(s)+'</div>'+(showJa&&!hide?'<div class="jp">'+esc(s.ja)+'</div>':'')}
-function sceneImage(){const s=shot();$('picture').src=s.img;$('picture').alt=s.speaker?ep.title+' · '+s.speaker:ep.title;$('title').textContent=ep.title;$('caption').innerHTML=subtitle(s);refreshSceneMask();window.KP_SCENE_LIPS?.setScene(screen,ep,index,a);screen.classList.remove('running');void screen.offsetWidth;if(running)screen.classList.add('running');const next=ep.shots[index+1];if(next){const im=new Image();im.src=next.img}sync()}
+function sceneImage(){const s=shot();screen.classList.toggle("kp-photo-story",!!s.photoBackdrop);$('picture').src=s.img;$('picture').alt=s.speaker?ep.title+' · '+s.speaker:ep.title;$('title').textContent=ep.title;$('caption').innerHTML=subtitle(s);refreshSceneMask();window.KP_SCENE_LIPS?.setScene(screen,ep,index,a);screen.classList.remove('running');void screen.offsetWidth;if(running)screen.classList.add('running');const next=ep.shots[index+1];if(next){const im=new Image();im.src=next.img}sync()}
 function setLine(){document.querySelectorAll('.line[data-i]').forEach(el=>{const active=+el.dataset.i===index;el.classList.toggle('active',active);if(active)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current')})}
 function micBusy(){return micPending||recording!==null}
 function guardMic(){if(!micBusy())return false;say(micPending?'マイクの準備中です。少しお待ちください。':'録音を止めてから操作してください。');return true}
@@ -97,19 +97,34 @@ function renderPanel(){window.KP_SCENE_MISSIONS?.stopAudio();const s=shot(),p=$(
  $('caption').innerHTML=subtitle(s);
  refreshAudioControls();refreshSceneMask();
 }
+// Course entry is intentionally local. Only the large map-level entry opens
+// the complete catalog. A lesson card never repeats all chapter choices.
+const localEpisodes=config
+ ?(params.has('unit')&&params.has('station')?episodes.filter(e=>e.unit===params.get('unit')&&e.station===Number(params.get('station'))):[])
+ :(params.has('lesson')?episodes.filter(e=>e.lessons.includes(Number(params.get('lesson'))+1)):[]);
+const lessonScope=localEpisodes.length>0;
+if(lessonScope&&!localEpisodes.includes(ep))ep=localEpisodes[0];
 const chapterThemes=config?.themes||['出会い・学校・仕事','通学・電話・食事・約束','旅・宿題・趣味','買い物・注文','道案内・移動','体調・貸し借り・天気','日常・交通・予定','状態・経験・到着','人物・教室・理解','方向・見え方・比較','変化・頼みごと','理由・条件・同時動作'];
 const featured=config?config.featured.map(id=>episodes.find(e=>e.id===id)).filter(Boolean):episodes.slice(0,4);
 function chapterOf(n){return Math.ceil(n/4)}
-function groupEpisodes(g){if(g==='featured')return featured;if(config)return episodes.filter(e=>e.group===g);const n=Number(g);return episodes.filter(e=>e.lessons.some(x=>chapterOf(x)===n)).sort((a,b)=>Math.min(...a.lessons.filter(x=>chapterOf(x)===n))-Math.min(...b.lessons.filter(x=>chapterOf(x)===n)))}
+function groupEpisodes(g){if(lessonScope)return localEpisodes;if(g==='featured')return featured;if(config)return episodes.filter(e=>e.group===g);const n=Number(g);return episodes.filter(e=>e.lessons.some(x=>chapterOf(x)===n)).sort((a,b)=>Math.min(...a.lessons.filter(x=>chapterOf(x)===n))-Math.min(...b.lessons.filter(x=>chapterOf(x)===n)))}
 const originLesson=params.has('lesson')?Number(params.get('lesson'))+1:0;
 let group=params.get('group');if(!group||!groupEpisodes(group).includes(ep))group=config?(params.has('unit')?ep.group:featured.includes(ep)?'featured':ep.group):(originLesson&&ep.lessons.includes(originLesson)?String(chapterOf(originLesson)):featured.includes(ep)?'featured':String(chapterOf(ep.lessons[0])));
 $('chapterPicker').innerHTML='<option value="featured">おすすめの4場面</option>'+chapterThemes.map((name,i)=>'<option value="'+(i+1)+'">'+(config?'':'第'+(i+1)+'章 · ')+esc(name)+'</option>').join('');
-$('sceneTotal').textContent='全'+episodes.length+'場面 / '+episodes.reduce((n,e)=>n+e.shots.filter(s=>s.zh).length,0)+'文';
+const displayEpisodes=lessonScope?localEpisodes:episodes;
+$('sceneTotal').textContent=(lessonScope?'この課 · ':'全')+displayEpisodes.length+'場面 / '+displayEpisodes.reduce((n,e)=>n+e.shots.filter(s=>s.zh).length,0)+'文';
+if(lessonScope){
+ document.body.classList.add('kp-lesson-theater');
+ $('chapterPicker').hidden=true;
+ const row=document.querySelector('.scene-picker');
+ if(localEpisodes.length===1){row.hidden=true;$('episodes').hidden=true;}
+ else{const label=row.querySelector('label');label.firstChild.textContent='この課の場面 ';label.removeAttribute('for');}
+}
 function episodeCards(){const list=groupEpisodes(group);$('chapterPicker').value=group;$('episodes').innerHTML=list.map(e=>'<button class="episode" data-ep="'+e.id+'" aria-pressed="'+String(e===ep)+'"><img src="'+e.shots[0].img+'" alt="" loading="lazy"><span>'+esc(e.title)+'<small>'+(config?'生活会話 · ':'第'+e.lessons.filter(n=>group==='featured'||chapterOf(n)===Number(group)).join('・')+'課 · ')+e.shots.filter(s=>s.zh).length+'文</small></span></button>').join('')}
 function choose(e){discardRecording();ep=e;index=0;answers={};wrong={};started=false;loop=false;$('loop').setAttribute('aria-pressed','false');mode='subtitle';tabs();$('seek').max=e.duration;episodeCards();prepare(0);if(!sourceLoading)say('');const u=new URL(location.href);u.searchParams.set('scene',e.id);u.searchParams.set('group',group);history.replaceState(null,'',u)}
 function tabs(){document.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-selected',String(el.dataset.mode===mode)))}
 $('chapterPicker').onchange=()=>{group=$('chapterPicker').value;const list=groupEpisodes(group);if(list.length)choose(list[0])};
-$('episodes').onclick=e=>{const b=e.target.closest('[data-ep]');if(b)choose(episodes.find(q=>q.id===b.dataset.ep))};
+$('episodes').onclick=e=>{const b=e.target.closest('[data-ep]');if(b){const selected=displayEpisodes.find(q=>q.id===b.dataset.ep);if(selected)choose(selected)}};
 
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b||mode===b.dataset.mode)return;stop();discardRecording();mode=b.dataset.mode;loop=false;$('loop').setAttribute('aria-pressed','false');tabs();if(!shot().zh&&mode!=='subtitle')prepare(speechIndices()[0]);else renderPanel();say('')};
 $('play').onclick=()=>running?stop():play({one:mode!=='subtitle'});$('coverPlay').onclick=()=>play({one:mode!=='subtitle'});$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
@@ -149,7 +164,7 @@ async function record(){
 }
 
 $('panel').onclick=e=>{const b=e.target.closest('button'),line=e.target.closest('[data-i]');if(!b){if(line&&mode==='subtitle'){loop=false;$('loop').setAttribute('aria-pressed','false');go(+line.dataset.i,false,true)}return}if(b.dataset.line!==undefined){loop=false;$('loop').setAttribute('aria-pressed','false');go(+b.dataset.line,true,true);return}if(b.dataset.repeat!==undefined){loop=true;$('loop').setAttribute('aria-pressed','true');go(+b.dataset.repeat,true,true);return}if(b.dataset.answer!==undefined){if(b.dataset.answer===shot().blank){answers[index]=true;delete wrong[index];renderPanel();sceneImage();if(!running){a.currentTime=0;play({one:true})}}else{wrong[index]=b.dataset.answer;renderPanel()}return}
- switch(b.dataset.act){case 'listen':if(guardMic()||sourceLoading)break;a.currentTime=0;play({one:true});break;case 'nextline':{if(guardMic())break;const ids=speechIndices();if(mode==='blank'&&ids.every(i=>answers[i])){answers={};wrong={};go(ids[0],true,true)}else{let i=ids.find(i=>i>index&&(mode!=='blank'||!answers[i]));if(i===undefined&&mode==='blank')i=ids.find(i=>!answers[i]);if(i!==undefined)go(i,true,true);else say('最後の文です。別の場面も練習してみよう。')}break}case 'record':record();break;case 'recordplay':if(guardMic())break;if(recordURL){stop();recordPlayer?.pause();audioSession?.preparePlayback();recordPlayer=new Audio(recordURL);recordPlayer.playsInline=true;recordPlayer.play().catch(()=>say('録音を再生できませんでした。もう一度録音してください。'))}break;}
+ switch(b.dataset.act){case 'listen':if(guardMic()||sourceLoading)break;a.currentTime=0;play({one:true});break;case 'nextline':{if(guardMic())break;const ids=speechIndices();if(mode==='blank'&&ids.every(i=>answers[i])){answers={};wrong={};go(ids[0],true,true)}else{let i=ids.find(i=>i>index&&(mode!=='blank'||!answers[i]));if(i===undefined&&mode==='blank')i=ids.find(i=>!answers[i]);if(i!==undefined)go(i,true,true);else say(lessonScope?'最後の文です。この課の練習をもう一度聞いてみよう。':'最後の文です。別の場面も練習してみよう。')}break}case 'record':record();break;case 'recordplay':if(guardMic())break;if(recordURL){stop();recordPlayer?.pause();audioSession?.preparePlayback();recordPlayer=new Audio(recordURL);recordPlayer.playsInline=true;recordPlayer.play().catch(()=>say('録音を再生できませんでした。もう一度録音してください。'))}break;}
 };
 const from=Number(params.get('lesson'));if(config){const origin=episodes.find(e=>e.unit===params.get('unit')&&e.station===Number(params.get('station')));$('back').href=origin?(origin.returnPath?'./'+origin.returnPath:'./pre4.html?unit='+encodeURIComponent(origin.unit)+'&station='+origin.station):config.back;}else if(params.has('lesson')&&Number.isInteger(from)&&from>=0&&from<48)$('back').href='./grade4.html?lesson='+from;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&recording?.state==='recording')stopTake('manual')});window.addEventListener('pagehide',()=>{stop();discardRecording();sourceSerial++;for(const url of clipURLs.values())URL.revokeObjectURL(url);clipURLs.clear()});window.addEventListener('pageshow',e=>{if(e.persisted&&config)location.reload()});choose(ep);
