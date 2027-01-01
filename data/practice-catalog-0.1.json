@@ -495,6 +495,396 @@
       "simplified": "请给我打电话。",
       "pinyin": "qǐng gěi wǒ dǎ diàn huà",
       "ja_meaning": "電話してください。"
+    },
+    {
+      "id": "daily-901-001",
+      "simplified": "你到了吗？",
+      "pinyin": "nǐ dào le ma",
+      "ja_meaning": "着いた？"
+    },
+    {
+      "id": "daily-901-002",
+      "simplified": "我快到了。",
+      "pinyin": "wǒ kuài dào le",
+      "ja_meaning": "もうすぐ着くよ。"
+    },
+    {
+      "id": "daily-901-003",
+      "simplified": "我想你了。",
+      "pinyin": "wǒ xiǎng nǐ le",
+      "ja_meaning": "会いたいな。／あなたが恋しい。"
+    },
+    {
+      "id": "daily-901-004",
+      "simplified": "我也想你。",
+      "pinyin": "wǒ yě xiǎng nǐ",
+      "ja_meaning": "私も会いたいよ。"
+    },
+    {
+      "id": "daily-901-005",
+      "simplified": "终于见到你了！",
+      "pinyin": "zhōng yú jiàn dào nǐ le",
+      "ja_meaning": "やっと会えたね！"
+    },
+    {
+      "id": "daily-901-006",
+      "simplified": "我们一起去吧。",
+      "pinyin": "wǒ men yì qǐ qù ba",
+      "ja_meaning": "一緒に行こう。"
+    },
+    {
+      "id": "daily-901-007",
+      "simplified": "你忙了一天，辛苦了！",
+      "pinyin": "nǐ máng le yì tiān, xīn kǔ le",
+      "ja_meaning": "一日忙しかったね、お疲れさま！"
+    },
+    {
+      "id": "daily-901-008",
+      "simplified": "我今天有点儿不舒服。",
+      "pinyin": "wǒ jīn tiān yǒu diǎnr bù shū fu",
+      "ja_meaning": "今日は少し具合が悪いんだ。"
+    },
+    {
+      "id": "daily-901-009",
+      "simplified": "你早点儿回家休息吧。",
+      "pinyin": "nǐ zǎo diǎnr huí jiā xiū xi ba",
+      "ja_meaning": "早めに帰って休んでね。"
+    },
+    {
+      "id": "daily-901-010",
+      "simplified": "对不起，我来晚了。",
+      "pinyin": "duì bu qǐ, wǒ lái wǎn le",
+      "ja_meaning": "ごめん、遅くなりました。"
+    },
+    {
+      "id": "daily-901-011",
+      "simplified": "没关系，请坐。",
+      "pinyin": "méi guān xi, qǐng zuò",
+      "ja_meaning": "大丈夫。どうぞ座って。"
+    },
+    {
+      "id": "daily-901-012",
+      "simplified": "你想喝什么？",
+      "pinyin": "nǐ xiǎng hē shén me",
+      "ja_meaning": "何が飲みたい？"
+    },
+    {
+      "id": "daily-901-013",
+      "simplified": "我想喝茶。",
+      "pinyin": "wǒ xiǎng hē chá",
+      "ja_meaning": "お茶が飲みたい。"
+    },
+    {
+      "id": "daily-901-014",
+      "simplified": "请给我一碗面。",
+      "pinyin": "qǐng gěi wǒ yì wǎn miàn",
+      "ja_meaning": "麺を一杯ください。"
+    },
+    {
+      "id": "daily-901-015",
+      "simplified": "面条很好吃。",
+      "pinyin": "miàn tiáo hěn hǎo chī",
+      "ja_meaning": "麺がとてもおいしい。"
+    },
+    {
+      "id": "daily-901-016",
+      "simplified": "今天真开心！",
+      "pinyin": "jīn tiān zhēn kāi xīn",
+      "ja_meaning": "今日は本当に楽しかった！"
+    },
+    {
+      "id": "daily-901-017",
+      "simplified": "下次再一起去吧。",
+      "pinyin": "xià cì zài yì qǐ qù ba",
+      "ja_meaning": "また今度一緒に行こう。"
+    },
+    {
+      "id": "daily-901-018",
+      "simplified": "路上小心！",
+      "pinyin": "lù shang xiǎo xīn",
+      "ja_meaning": "帰り道、気をつけてね！"
+    },
+    {
+      "id": "daily-901-019",
+      "simplified": "我们星期几见？",
+      "pinyin": "wǒ men xīng qī jǐ jiàn",
+      "ja_meaning": "何曜日に会う？"
+    },
+    {
+      "id": "daily-901-020",
+      "simplified": "我们星期六见。",
+      "pinyin": "wǒ men xīng qī liù jiàn",
+      "ja_meaning": "土曜日に会おう。"
+    },
+    {
+      "id": "daily-901-021",
+      "simplified": "星期六上午我有课。",
+      "pinyin": "xīng qī liù shàng wǔ wǒ yǒu kè",
+      "ja_meaning": "土曜の午前は授業があるんだ。"
+    },
+    {
+      "id": "daily-901-022",
+      "simplified": "那就改到下午两点吧。",
+      "pinyin": "nà jiù gǎi dào xià wǔ liǎng diǎn ba",
+      "ja_meaning": "じゃあ午後2時に変更しよう。"
+    },
+    {
+      "id": "daily-901-023",
+      "simplified": "我们在哪儿见？",
+      "pinyin": "wǒ men zài nǎr jiàn",
+      "ja_meaning": "どこで会う？"
+    },
+    {
+      "id": "daily-901-024",
+      "simplified": "我们在北京的公园见面吧。",
+      "pinyin": "wǒ men zài Běi jīng de gōng yuán jiàn miàn ba",
+      "ja_meaning": "北京の公園で会おう。"
+    },
+    {
+      "id": "daily-901-025",
+      "simplified": "好，到时候见！",
+      "pinyin": "hǎo, dào shí hou jiàn",
+      "ja_meaning": "うん、そのときにね！"
+    },
+    {
+      "id": "daily-901-026",
+      "simplified": "我们去打篮球，好吗？",
+      "pinyin": "wǒ men qù dǎ lán qiú, hǎo ma",
+      "ja_meaning": "バスケしに行かない？"
+    },
+    {
+      "id": "daily-901-027",
+      "simplified": "好，一起去。",
+      "pinyin": "hǎo, yì qǐ qù",
+      "ja_meaning": "いいね、一緒に行こう。"
+    },
+    {
+      "id": "daily-901-028",
+      "simplified": "我们几点见？",
+      "pinyin": "wǒ men jǐ diǎn jiàn",
+      "ja_meaning": "何時に会う？"
+    },
+    {
+      "id": "daily-901-029",
+      "simplified": "我们三点半见。",
+      "pinyin": "wǒ men sān diǎn bàn jiàn",
+      "ja_meaning": "3時半に会おう。"
+    },
+    {
+      "id": "daily-901-030",
+      "simplified": "在体育馆门口见吧。",
+      "pinyin": "zài tǐ yù guǎn mén kǒu jiàn ba",
+      "ja_meaning": "体育館の入口で会おう。"
+    },
+    {
+      "id": "daily-901-031",
+      "simplified": "如果明天下雨，我们就不去了。",
+      "pinyin": "rú guǒ míng tiān xià yǔ, wǒ men jiù bú qù le",
+      "ja_meaning": "明日雨が降ったら、行かないことにしよう。"
+    },
+    {
+      "id": "daily-901-032",
+      "simplified": "下雨的话，我们去室内球场吧。",
+      "pinyin": "xià yǔ de huà, wǒ men qù shì nèi qiú chǎng ba",
+      "ja_meaning": "雨だったら、屋内コートに行こうよ。"
+    },
+    {
+      "id": "daily-901-033",
+      "simplified": "好，我们一起去。",
+      "pinyin": "hǎo, wǒ men yì qǐ qù",
+      "ja_meaning": "いいね、一緒に行こう。"
+    },
+    {
+      "id": "daily-901-034",
+      "simplified": "你明天方不方便？",
+      "pinyin": "nǐ míng tiān fāng bu fāng biàn",
+      "ja_meaning": "明日、都合はどう？"
+    },
+    {
+      "id": "daily-901-035",
+      "simplified": "明天上午很方便。",
+      "pinyin": "míng tiān shàng wǔ hěn fāng biàn",
+      "ja_meaning": "明日の午前なら都合がいいよ。"
+    },
+    {
+      "id": "daily-901-036",
+      "simplified": "我们九点在会议室见吧。",
+      "pinyin": "wǒ men jiǔ diǎn zài huì yì shì jiàn ba",
+      "ja_meaning": "9時に会議室で会おう。"
+    },
+    {
+      "id": "daily-901-037",
+      "simplified": "我九点到，路上要半个小时。",
+      "pinyin": "wǒ jiǔ diǎn dào, lù shang yào bàn ge xiǎo shí",
+      "ja_meaning": "9時に着くよ。道のりは30分かかる。"
+    },
+    {
+      "id": "daily-901-038",
+      "simplified": "不好意思，我得晚一点儿到。",
+      "pinyin": "bù hǎo yì si, wǒ děi wǎn yì diǎnr dào",
+      "ja_meaning": "すみません、少し遅れて着きそうです。"
+    },
+    {
+      "id": "daily-901-039",
+      "simplified": "你们哪天有空？",
+      "pinyin": "nǐ men nǎ tiān yǒu kòng",
+      "ja_meaning": "みんないつ空いてる？"
+    },
+    {
+      "id": "daily-901-040",
+      "simplified": "星期六晚上怎么样？",
+      "pinyin": "xīng qī liù wǎn shang zěn me yàng",
+      "ja_meaning": "土曜の夜はどう？"
+    },
+    {
+      "id": "daily-901-041",
+      "simplified": "晚上七点见吧。",
+      "pinyin": "wǎn shang qī diǎn jiàn ba",
+      "ja_meaning": "夜7時に会おう。"
+    },
+    {
+      "id": "daily-901-042",
+      "simplified": "我们去哪家餐厅？",
+      "pinyin": "wǒ men qù nǎ jiā cān tīng",
+      "ja_meaning": "どのレストランに行く？"
+    },
+    {
+      "id": "daily-901-043",
+      "simplified": "我订好了餐厅，一共四个人。",
+      "pinyin": "wǒ dìng hǎo le cān tīng, yí gòng sì ge rén",
+      "ja_meaning": "レストランを予約したよ。全部で4人ね。"
+    },
+    {
+      "id": "daily-901-044",
+      "simplified": "不好意思，我可能晚十分钟。",
+      "pinyin": "bù hǎo yì si, wǒ kě néng wǎn shí fēn zhōng",
+      "ja_meaning": "ごめん、10分ほど遅れるかも。"
+    },
+    {
+      "id": "daily-901-045",
+      "simplified": "大家先吃，不用等我。",
+      "pinyin": "dà jiā xiān chī, bú yòng děng wǒ",
+      "ja_meaning": "みんな先に食べて、待たなくていいよ。"
+    },
+    {
+      "id": "daily-901-046",
+      "simplified": "好，路上小心！",
+      "pinyin": "hǎo, lù shang xiǎo xīn",
+      "ja_meaning": "わかった、気をつけて来てね！"
+    },
+    {
+      "id": "daily-901-047",
+      "simplified": "苹果多少钱一个？",
+      "pinyin": "píng guǒ duō shao qián yí ge",
+      "ja_meaning": "りんごは一個いくらですか？"
+    },
+    {
+      "id": "daily-901-048",
+      "simplified": "五块钱一个。",
+      "pinyin": "wǔ kuài qián yí ge",
+      "ja_meaning": "一個5元です。"
+    },
+    {
+      "id": "daily-901-049",
+      "simplified": "我要两个。",
+      "pinyin": "wǒ yào liǎng ge",
+      "ja_meaning": "二個ください。"
+    },
+    {
+      "id": "daily-901-050",
+      "simplified": "一共多少钱？",
+      "pinyin": "yí gòng duō shao qián",
+      "ja_meaning": "合計いくらですか？"
+    },
+    {
+      "id": "daily-901-051",
+      "simplified": "一共十块钱。",
+      "pinyin": "yí gòng shí kuài qián",
+      "ja_meaning": "合計10元です。"
+    },
+    {
+      "id": "daily-901-052",
+      "simplified": "可以用微信支付吗？",
+      "pinyin": "kě yǐ yòng Wēi xìn zhī fù ma",
+      "ja_meaning": "WeChat Payで払えますか？"
+    },
+    {
+      "id": "daily-901-053",
+      "simplified": "可以，请扫这里。",
+      "pinyin": "kě yǐ qǐng sǎo zhè lǐ",
+      "ja_meaning": "はい、ここをスキャンしてください。"
+    },
+    {
+      "id": "daily-901-054",
+      "simplified": "我付好了。",
+      "pinyin": "wǒ fù hǎo le",
+      "ja_meaning": "支払いが済みました。"
+    },
+    {
+      "id": "daily-901-055",
+      "simplified": "我就要这件了。",
+      "pinyin": "wǒ jiù yào zhè jiàn le",
+      "ja_meaning": "この服にします。"
+    },
+    {
+      "id": "daily-901-056",
+      "simplified": "好的，一共一百元。",
+      "pinyin": "hǎo de yí gòng yì bǎi yuán",
+      "ja_meaning": "はい、合計100元です。"
+    },
+    {
+      "id": "daily-901-057",
+      "simplified": "可以刷卡吗？",
+      "pinyin": "kě yǐ shuā kǎ ma",
+      "ja_meaning": "カードで払えますか？"
+    },
+    {
+      "id": "daily-901-058",
+      "simplified": "可以，请刷卡。",
+      "pinyin": "kě yǐ qǐng shuā kǎ",
+      "ja_meaning": "はい、カードをお願いします。"
+    },
+    {
+      "id": "daily-901-059",
+      "simplified": "香蕉多少钱一根？",
+      "pinyin": "xiāng jiāo duō shao qián yì gēn",
+      "ja_meaning": "バナナは一本いくらですか？"
+    },
+    {
+      "id": "daily-901-060",
+      "simplified": "我要三个。",
+      "pinyin": "wǒ yào sān ge",
+      "ja_meaning": "三個ください。"
+    },
+    {
+      "id": "daily-901-061",
+      "simplified": "我要三根。",
+      "pinyin": "wǒ yào sān gēn",
+      "ja_meaning": "三本ください。"
+    },
+    {
+      "id": "daily-901-062",
+      "simplified": "可以扫码吗？",
+      "pinyin": "kě yǐ sǎo mǎ ma",
+      "ja_meaning": "QRコードで払えますか？"
+    },
+    {
+      "id": "daily-901-063",
+      "simplified": "可以用支付宝吗？",
+      "pinyin": "kě yǐ yòng Zhī fù bǎo ma",
+      "ja_meaning": "Alipayは使えますか？"
+    },
+    {
+      "id": "daily-901-064",
+      "simplified": "请给我小票。",
+      "pinyin": "qǐng gěi wǒ xiǎo piào",
+      "ja_meaning": "レシートをください。"
+    },
+    {
+      "id": "daily-901-065",
+      "simplified": "这是找您的零钱。",
+      "pinyin": "zhè shì zhǎo nín de líng qián",
+      "ja_meaning": "おつりです。"
     }
   ],
   "daily_activities": [
@@ -552,11 +942,13 @@
         "daily-extra-03-05",
         "daily-extra-03-06",
         "daily-extra-03-07",
-        "daily-extra-03-08"
+        "daily-extra-03-08",
+        "daily-901-011"
       ],
       "question_ids": [
         "meaning-thanks-and-apology-0",
-        "meaning-thanks-and-apology-1"
+        "meaning-thanks-and-apology-1",
+        "meaning-901-thanks-and-apology-1"
       ],
       "session_style": "visible-shadow-check"
     },
@@ -587,11 +979,46 @@
         "daily-extra-05-03",
         "daily-extra-05-04",
         "daily-extra-05-05",
-        "daily-extra-05-06"
+        "daily-extra-05-06",
+        "daily-901-047",
+        "daily-901-048",
+        "daily-901-049",
+        "daily-901-055",
+        "daily-901-059",
+        "daily-901-060",
+        "daily-901-061"
       ],
       "question_ids": [
         "meaning-daily-topic-05-0",
-        "meaning-daily-topic-05-1"
+        "meaning-daily-topic-05-1",
+        "meaning-901-daily-topic-05-1",
+        "meaning-901-daily-topic-05-2",
+        "meaning-901-daily-topic-05-3"
+      ],
+      "session_style": "visible-shadow-check"
+    },
+    {
+      "id": "daily-pay",
+      "title": "支払い・会計",
+      "description": "ピンインを見ながら聞いて、声に出す",
+      "phrase_ids": [
+        "daily-901-050",
+        "daily-901-051",
+        "daily-901-052",
+        "daily-901-053",
+        "daily-901-054",
+        "daily-901-056",
+        "daily-901-057",
+        "daily-901-058",
+        "daily-901-062",
+        "daily-901-063",
+        "daily-901-064",
+        "daily-901-065"
+      ],
+      "question_ids": [
+        "meaning-901-daily-pay-1",
+        "meaning-901-daily-pay-2",
+        "meaning-901-daily-pay-3"
       ],
       "session_style": "visible-shadow-check"
     },
@@ -626,11 +1053,18 @@
         "daily-extra-07-05",
         "daily-extra-07-06",
         "daily-extra-07-07",
-        "daily-extra-07-08"
+        "daily-extra-07-08",
+        "daily-901-012",
+        "daily-901-013",
+        "daily-901-014",
+        "daily-901-015"
       ],
       "question_ids": [
         "meaning-daily-topic-07-0",
-        "meaning-daily-topic-07-1"
+        "meaning-daily-topic-07-1",
+        "meaning-901-daily-topic-07-1",
+        "meaning-901-daily-topic-07-2",
+        "meaning-901-daily-topic-07-3"
       ],
       "session_style": "visible-shadow-check"
     },
@@ -655,18 +1089,99 @@
     },
     {
       "id": "daily-topic-09",
-      "title": "友だち・遊び",
+      "title": "友だち・気持ち",
       "description": "ピンインを見ながら聞いて、声に出す",
       "phrase_ids": [
         "daily-extra-09-01",
         "daily-extra-09-02",
         "daily-extra-09-03",
         "daily-extra-09-04",
-        "daily-extra-09-05"
+        "daily-extra-09-05",
+        "daily-901-003",
+        "daily-901-004",
+        "daily-901-005",
+        "daily-901-006",
+        "daily-901-007",
+        "daily-901-016",
+        "daily-901-017",
+        "daily-901-026",
+        "daily-901-027",
+        "daily-901-033"
       ],
       "question_ids": [
         "meaning-daily-topic-09-0",
-        "meaning-daily-topic-09-1"
+        "meaning-daily-topic-09-1",
+        "meaning-901-daily-topic-09-1",
+        "meaning-901-daily-topic-09-2",
+        "meaning-901-daily-topic-09-3"
+      ],
+      "session_style": "visible-shadow-check"
+    },
+    {
+      "id": "daily-appointment",
+      "title": "待ち合わせ・日時",
+      "description": "ピンインを見ながら聞いて、声に出す",
+      "phrase_ids": [
+        "daily-901-019",
+        "daily-901-020",
+        "daily-901-023",
+        "daily-901-024",
+        "daily-901-025",
+        "daily-901-028",
+        "daily-901-029",
+        "daily-901-030",
+        "daily-901-034",
+        "daily-901-035",
+        "daily-901-036",
+        "daily-901-037"
+      ],
+      "question_ids": [
+        "meaning-901-daily-appointment-1",
+        "meaning-901-daily-appointment-2",
+        "meaning-901-daily-appointment-3"
+      ],
+      "session_style": "visible-shadow-check"
+    },
+    {
+      "id": "daily-appointment-change",
+      "title": "予定変更・連絡",
+      "description": "ピンインを見ながら聞いて、声に出す",
+      "phrase_ids": [
+        "daily-901-001",
+        "daily-901-002",
+        "daily-901-010",
+        "daily-901-018",
+        "daily-901-021",
+        "daily-901-022",
+        "daily-901-031",
+        "daily-901-032",
+        "daily-901-038",
+        "daily-901-044",
+        "daily-901-045",
+        "daily-901-046"
+      ],
+      "question_ids": [
+        "meaning-901-daily-appointment-change-1",
+        "meaning-901-daily-appointment-change-2",
+        "meaning-901-daily-appointment-change-3"
+      ],
+      "session_style": "visible-shadow-check"
+    },
+    {
+      "id": "daily-group-meal",
+      "title": "食事会の約束",
+      "description": "ピンインを見ながら聞いて、声に出す",
+      "phrase_ids": [
+        "daily-901-039",
+        "daily-901-040",
+        "daily-901-041",
+        "daily-901-042",
+        "daily-901-043"
+      ],
+      "question_ids": [
+        "meaning-901-daily-group-meal-1",
+        "meaning-901-daily-group-meal-2",
+        "meaning-901-daily-group-meal-3"
       ],
       "session_style": "visible-shadow-check"
     },
@@ -679,11 +1194,15 @@
         "daily-extra-10-02",
         "daily-extra-10-03",
         "daily-extra-10-04",
-        "daily-extra-10-05"
+        "daily-extra-10-05",
+        "daily-901-008",
+        "daily-901-009"
       ],
       "question_ids": [
         "meaning-daily-topic-10-0",
-        "meaning-daily-topic-10-1"
+        "meaning-daily-topic-10-1",
+        "meaning-901-daily-topic-10-1",
+        "meaning-901-daily-topic-10-2"
       ],
       "session_style": "visible-shadow-check"
     }
@@ -972,6 +1491,294 @@
       "answer_id": "daily-extra-10-02",
       "context": "具合が悪いです。",
       "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-appointment-change-1",
+      "prompt_id": "daily-901-001",
+      "choice_ids": [
+        "daily-901-001",
+        "daily-901-002",
+        "daily-901-010"
+      ],
+      "answer_id": "daily-901-001",
+      "context": "着いた？",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-appointment-change-2",
+      "prompt_id": "daily-901-002",
+      "choice_ids": [
+        "daily-901-002",
+        "daily-901-001",
+        "daily-901-010"
+      ],
+      "answer_id": "daily-901-002",
+      "context": "もうすぐ着くよ。",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-appointment-change-3",
+      "prompt_id": "daily-901-010",
+      "choice_ids": [
+        "daily-901-010",
+        "daily-901-001",
+        "daily-901-002"
+      ],
+      "answer_id": "daily-901-010",
+      "context": "ごめん、遅くなりました。",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-topic-09-1",
+      "prompt_id": "daily-901-003",
+      "choice_ids": [
+        "daily-901-003",
+        "daily-extra-09-01",
+        "daily-extra-09-02"
+      ],
+      "answer_id": "daily-901-003",
+      "context": "会いたいな。／あなたが恋しい。",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-topic-09-2",
+      "prompt_id": "daily-901-004",
+      "choice_ids": [
+        "daily-901-004",
+        "daily-extra-09-01",
+        "daily-extra-09-02"
+      ],
+      "answer_id": "daily-901-004",
+      "context": "私も会いたいよ。",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-topic-09-3",
+      "prompt_id": "daily-901-005",
+      "choice_ids": [
+        "daily-901-005",
+        "daily-extra-09-01",
+        "daily-extra-09-02"
+      ],
+      "answer_id": "daily-901-005",
+      "context": "やっと会えたね！",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-topic-10-1",
+      "prompt_id": "daily-901-008",
+      "choice_ids": [
+        "daily-901-008",
+        "daily-extra-10-01",
+        "daily-extra-10-02"
+      ],
+      "answer_id": "daily-901-008",
+      "context": "今日は少し具合が悪いんだ。",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-topic-10-2",
+      "prompt_id": "daily-901-009",
+      "choice_ids": [
+        "daily-901-009",
+        "daily-extra-10-01",
+        "daily-extra-10-02"
+      ],
+      "answer_id": "daily-901-009",
+      "context": "早めに帰って休んでね。",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-thanks-and-apology-1",
+      "prompt_id": "daily-901-011",
+      "choice_ids": [
+        "daily-901-011",
+        "daily-xiexie",
+        "daily-bukeqi"
+      ],
+      "answer_id": "daily-901-011",
+      "context": "大丈夫。どうぞ座って。",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-topic-07-1",
+      "prompt_id": "daily-901-012",
+      "choice_ids": [
+        "daily-901-012",
+        "daily-extra-07-01",
+        "daily-extra-07-02"
+      ],
+      "answer_id": "daily-901-012",
+      "context": "何が飲みたい？",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-topic-07-2",
+      "prompt_id": "daily-901-013",
+      "choice_ids": [
+        "daily-901-013",
+        "daily-extra-07-01",
+        "daily-extra-07-02"
+      ],
+      "answer_id": "daily-901-013",
+      "context": "お茶が飲みたい。",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-topic-07-3",
+      "prompt_id": "daily-901-014",
+      "choice_ids": [
+        "daily-901-014",
+        "daily-extra-07-01",
+        "daily-extra-07-02"
+      ],
+      "answer_id": "daily-901-014",
+      "context": "麺を一杯ください。",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-appointment-1",
+      "prompt_id": "daily-901-019",
+      "choice_ids": [
+        "daily-901-019",
+        "daily-901-020",
+        "daily-901-023"
+      ],
+      "answer_id": "daily-901-019",
+      "context": "何曜日に会う？",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-appointment-2",
+      "prompt_id": "daily-901-020",
+      "choice_ids": [
+        "daily-901-020",
+        "daily-901-019",
+        "daily-901-023"
+      ],
+      "answer_id": "daily-901-020",
+      "context": "土曜日に会おう。",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-appointment-3",
+      "prompt_id": "daily-901-023",
+      "choice_ids": [
+        "daily-901-023",
+        "daily-901-019",
+        "daily-901-020"
+      ],
+      "answer_id": "daily-901-023",
+      "context": "どこで会う？",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-group-meal-1",
+      "prompt_id": "daily-901-039",
+      "choice_ids": [
+        "daily-901-039",
+        "daily-901-040",
+        "daily-901-041"
+      ],
+      "answer_id": "daily-901-039",
+      "context": "みんないつ空いてる？",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-group-meal-2",
+      "prompt_id": "daily-901-040",
+      "choice_ids": [
+        "daily-901-040",
+        "daily-901-039",
+        "daily-901-041"
+      ],
+      "answer_id": "daily-901-040",
+      "context": "土曜の夜はどう？",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-group-meal-3",
+      "prompt_id": "daily-901-041",
+      "choice_ids": [
+        "daily-901-041",
+        "daily-901-039",
+        "daily-901-040"
+      ],
+      "answer_id": "daily-901-041",
+      "context": "夜7時に会おう。",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-topic-05-1",
+      "prompt_id": "daily-901-047",
+      "choice_ids": [
+        "daily-901-047",
+        "daily-extra-05-01",
+        "daily-extra-05-02"
+      ],
+      "answer_id": "daily-901-047",
+      "context": "りんごは一個いくらですか？",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-topic-05-2",
+      "prompt_id": "daily-901-048",
+      "choice_ids": [
+        "daily-901-048",
+        "daily-extra-05-01",
+        "daily-extra-05-02"
+      ],
+      "answer_id": "daily-901-048",
+      "context": "一個5元です。",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-topic-05-3",
+      "prompt_id": "daily-901-049",
+      "choice_ids": [
+        "daily-901-049",
+        "daily-extra-05-01",
+        "daily-extra-05-02"
+      ],
+      "answer_id": "daily-901-049",
+      "context": "二個ください。",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-pay-1",
+      "prompt_id": "daily-901-050",
+      "choice_ids": [
+        "daily-901-050",
+        "daily-901-051",
+        "daily-901-052"
+      ],
+      "answer_id": "daily-901-050",
+      "context": "合計いくらですか？",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-pay-2",
+      "prompt_id": "daily-901-051",
+      "choice_ids": [
+        "daily-901-051",
+        "daily-901-050",
+        "daily-901-052"
+      ],
+      "answer_id": "daily-901-051",
+      "context": "合計10元です。",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-901-daily-pay-3",
+      "prompt_id": "daily-901-052",
+      "choice_ids": [
+        "daily-901-052",
+        "daily-901-050",
+        "daily-901-051"
+      ],
+      "answer_id": "daily-901-052",
+      "context": "WeChat Payで払えますか？",
+      "kind": "meaning"
     }
   ],
   "scenario_activities": [
@@ -986,14 +1793,15 @@
       "category_title": "人と会う・訪ねる"
     },
     {
-      "id": "food-ordering",
-      "title": "レストランで注文",
-      "description": "食べたいものや飲みものを伝える",
+      "id": "extra-menu",
+      "title": "メニューを見る",
+      "description": "料理のおすすめと味を聞く",
       "unlock_unit": "pre4-u10",
-      "dialogue_id": "restaurant-order",
-      "turn_count": 4,
+      "dialogue_id": "extra-menu",
+      "turn_count": 6,
       "category_id": "food",
-      "category_title": "食べる・買う"
+      "category_title": "食べる・買う",
+      "level": "4級"
     },
     {
       "id": "weekend-outing",
@@ -1026,11 +1834,11 @@
       "category_title": "移動する"
     },
     {
-      "id": "bill-payment",
-      "title": "お会計をする",
-      "description": "会計を頼み、支払いを確認する",
+      "id": "food-ordering",
+      "title": "レストランで注文",
+      "description": "食べたいものや飲みものを伝える",
       "unlock_unit": "pre4-u10",
-      "dialogue_id": "bill-payment",
+      "dialogue_id": "restaurant-order",
       "turn_count": 4,
       "category_id": "food",
       "category_title": "食べる・買う"
@@ -1046,12 +1854,12 @@
       "category_title": "人と会う・訪ねる"
     },
     {
-      "id": "fruit-shopping",
-      "title": "果物を買う",
-      "description": "果物を選び、買いたいものを伝える",
+      "id": "bill-payment",
+      "title": "お会計をする",
+      "description": "会計を頼み、支払いを確認する",
       "unlock_unit": "pre4-u10",
-      "dialogue_id": "fruit-shop",
-      "turn_count": 6,
+      "dialogue_id": "bill-payment",
+      "turn_count": 4,
       "category_id": "food",
       "category_title": "食べる・買う"
     },
@@ -1078,23 +1886,22 @@
       "level": "準4級〜4級"
     },
     {
-      "id": "extra-menu",
-      "title": "メニューを見る",
-      "description": "料理のおすすめと味を聞く",
+      "id": "fruit-shopping",
+      "title": "果物を買う",
+      "description": "値段・個数・合計・支払いまで",
       "unlock_unit": "pre4-u10",
-      "dialogue_id": "extra-menu",
-      "turn_count": 6,
+      "dialogue_id": "fruit-shop",
+      "turn_count": 14,
       "category_id": "food",
-      "category_title": "食べる・買う",
-      "level": "4級"
+      "category_title": "食べる・買う"
     },
     {
       "id": "extra-clothes",
-      "title": "買い物をする",
-      "description": "服の色やサイズを選ぶ",
+      "title": "服を選んで買う",
+      "description": "値段・サイズ・試着・カード払いまで",
       "unlock_unit": "pre4-u10",
       "dialogue_id": "extra-clothes",
-      "turn_count": 6,
+      "turn_count": 12,
       "category_id": "food",
       "category_title": "食べる・買う",
       "level": "4級"
@@ -1161,8 +1968,8 @@
       "unlock_unit": "pre4-u10",
       "dialogue_id": "extra-appointment",
       "turn_count": 6,
-      "category_id": "school",
-      "category_title": "学校・毎日の生活",
+      "category_id": "meet",
+      "category_title": "人と会う・訪ねる",
       "level": "4級"
     },
     {
@@ -1388,12 +2195,12 @@
     {
       "id": "food",
       "title": "食べる・買う",
-      "description": "注文・メニュー・会計・買い物"
+      "description": "メニュー・注文・会計／果物・服の買い物"
     },
     {
       "id": "meet",
       "title": "人と会う・訪ねる",
-      "description": "自己紹介・友だちの家・あいさつ"
+      "description": "自己紹介・訪問・電話・待ち合わせ"
     },
     {
       "id": "school",

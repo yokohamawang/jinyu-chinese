@@ -293,9 +293,9 @@
     },
     {
       "id": "fruit-shop",
-      "activity_id": "food-ordering",
+      "activity_id": "fruit-shopping",
       "title": "お店で買い物",
-      "context": "お店でりんごを買う",
+      "context": "果物の値段を聞き、個数と合計金額を確認して支払う",
       "unlock_unit": "pre4-u10",
       "turns": [
         {
@@ -379,6 +379,226 @@
               "hanzi": "苹果",
               "pinyin": "píngguǒ",
               "meaning": "りんご"
+            }
+          ]
+        },
+        {
+          "id": "s7",
+          "speaker": "xiaoyin",
+          "hanzi": "苹果多少钱一个？",
+          "translation": "りんごは一個いくらですか？",
+          "words": [
+            {
+              "id": "s7w1",
+              "hanzi": "苹果",
+              "pinyin": "píng guǒ",
+              "meaning": "りんご"
+            },
+            {
+              "id": "s7w2",
+              "hanzi": "多少钱",
+              "pinyin": "duō shao qián",
+              "meaning": "いくら"
+            },
+            {
+              "id": "s7w3",
+              "hanzi": "一个",
+              "pinyin": "yí ge",
+              "meaning": "一個"
+            }
+          ]
+        },
+        {
+          "id": "s8",
+          "speaker": "friend",
+          "hanzi": "五块钱一个。",
+          "translation": "一個5元です。",
+          "words": [
+            {
+              "id": "s8w1",
+              "hanzi": "五",
+              "pinyin": "wǔ",
+              "meaning": "五"
+            },
+            {
+              "id": "s8w2",
+              "hanzi": "块钱",
+              "pinyin": "kuài qián",
+              "meaning": "元（口語）"
+            },
+            {
+              "id": "s8w3",
+              "hanzi": "一个",
+              "pinyin": "yí ge",
+              "meaning": "一個"
+            }
+          ]
+        },
+        {
+          "id": "s9",
+          "speaker": "xiaoyin",
+          "hanzi": "我要两个。",
+          "translation": "二個ください。",
+          "words": [
+            {
+              "id": "s9w1",
+              "hanzi": "我",
+              "pinyin": "wǒ",
+              "meaning": "私"
+            },
+            {
+              "id": "s9w2",
+              "hanzi": "要",
+              "pinyin": "yào",
+              "meaning": "ほしい"
+            },
+            {
+              "id": "s9w3",
+              "hanzi": "两个",
+              "pinyin": "liǎng ge",
+              "meaning": "二個"
+            }
+          ]
+        },
+        {
+          "id": "s10",
+          "speaker": "xiaoyin",
+          "hanzi": "一共多少钱？",
+          "translation": "合計いくらですか？",
+          "words": [
+            {
+              "id": "s10w1",
+              "hanzi": "一共",
+              "pinyin": "yí gòng",
+              "meaning": "合計"
+            },
+            {
+              "id": "s10w2",
+              "hanzi": "多少钱",
+              "pinyin": "duō shao qián",
+              "meaning": "いくら"
+            }
+          ]
+        },
+        {
+          "id": "s11",
+          "speaker": "friend",
+          "hanzi": "一共十块钱。",
+          "translation": "合計10元です。",
+          "words": [
+            {
+              "id": "s11w1",
+              "hanzi": "一共",
+              "pinyin": "yí gòng",
+              "meaning": "合計"
+            },
+            {
+              "id": "s11w2",
+              "hanzi": "十",
+              "pinyin": "shí",
+              "meaning": "十"
+            },
+            {
+              "id": "s11w3",
+              "hanzi": "块钱",
+              "pinyin": "kuài qián",
+              "meaning": "元（口語）"
+            }
+          ]
+        },
+        {
+          "id": "s12",
+          "speaker": "xiaoyin",
+          "hanzi": "可以用微信支付吗？",
+          "translation": "WeChat Payで払えますか？",
+          "words": [
+            {
+              "id": "s12w1",
+              "hanzi": "可以",
+              "pinyin": "kě yǐ",
+              "meaning": "〜してよい"
+            },
+            {
+              "id": "s12w2",
+              "hanzi": "用",
+              "pinyin": "yòng",
+              "meaning": "使う"
+            },
+            {
+              "id": "s12w3",
+              "hanzi": "微信",
+              "pinyin": "Wēi xìn",
+              "meaning": "WeChat"
+            },
+            {
+              "id": "s12w4",
+              "hanzi": "支付",
+              "pinyin": "zhī fù",
+              "meaning": "支払う"
+            },
+            {
+              "id": "s12w5",
+              "hanzi": "吗",
+              "pinyin": "ma",
+              "meaning": "疑問"
+            }
+          ]
+        },
+        {
+          "id": "s13",
+          "speaker": "friend",
+          "hanzi": "可以，请扫这里。",
+          "translation": "はい、ここをスキャンしてください。",
+          "words": [
+            {
+              "id": "s13w1",
+              "hanzi": "可以",
+              "pinyin": "kě yǐ",
+              "meaning": "できます"
+            },
+            {
+              "id": "s13w2",
+              "hanzi": "请",
+              "pinyin": "qǐng",
+              "meaning": "どうぞ"
+            },
+            {
+              "id": "s13w3",
+              "hanzi": "扫",
+              "pinyin": "sǎo",
+              "meaning": "スキャンする"
+            },
+            {
+              "id": "s13w4",
+              "hanzi": "这里",
+              "pinyin": "zhè lǐ",
+              "meaning": "ここ"
+            }
+          ]
+        },
+        {
+          "id": "s14",
+          "speaker": "xiaoyin",
+          "hanzi": "我付好了。",
+          "translation": "支払いが済みました。",
+          "words": [
+            {
+              "id": "s14w1",
+              "hanzi": "我",
+              "pinyin": "wǒ",
+              "meaning": "私"
+            },
+            {
+              "id": "s14w2",
+              "hanzi": "付",
+              "pinyin": "fù",
+              "meaning": "支払う"
+            },
+            {
+              "id": "s14w3",
+              "hanzi": "好了",
+              "pinyin": "hǎo le",
+              "meaning": "完了した"
             }
           ]
         },
@@ -490,6 +710,52 @@
             "nǐ"
           ],
           "answer": 0
+        },
+        {
+          "id": "s-price",
+          "type": "listen_meaning",
+          "turn_id": "s7",
+          "prompt": "りんごの何を聞いていますか？",
+          "choices": [
+            "一個の値段",
+            "二個分の代金",
+            "産地"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "s-total",
+          "type": "reply_choice",
+          "turn_id": "s10",
+          "prompt": "一個5元のりんごを二個。合計は？",
+          "choice_turn_ids": [
+            "s11",
+            "s8",
+            "s9"
+          ],
+          "answer_turn_id": "s11"
+        },
+        {
+          "id": "s-pay-order",
+          "type": "word_order",
+          "turn_id": "s12",
+          "prompt": "WeChat Payで払えるか聞こう",
+          "distractor_word_ids": [
+            "s7w3",
+            "s11w2"
+          ]
+        },
+        {
+          "id": "s-pay-reply",
+          "type": "reply_choice",
+          "turn_id": "s12",
+          "prompt": "店員の自然な返事は？",
+          "choice_turn_ids": [
+            "s13",
+            "s11",
+            "s9"
+          ],
+          "answer_turn_id": "s13"
         }
       ],
       "session_flow": [
@@ -506,6 +772,7 @@
       ],
       "challenge": {
         "role": "店員",
+        "step_count": 7,
         "nodes": {
           "start": {
             "prompt": "你想买什么？",
@@ -517,7 +784,7 @@
                   "我要苹果",
                   "我买苹果"
                 ],
-                "next": "a"
+                "next": "a-price"
               },
               {
                 "answers": [
@@ -525,50 +792,328 @@
                   "我要香蕉",
                   "我买香蕉"
                 ],
+                "next": "b-price"
+              }
+            ]
+          },
+          "a-price": {
+            "prompt": "这里的苹果很新鲜。",
+            "task": "りんご一個の値段を聞こう",
+            "branches": [
+              {
+                "answers": [
+                  "苹果多少钱一个",
+                  "一个多少钱",
+                  "多少钱一个",
+                  "这个苹果多少钱一个"
+                ],
+                "next": "a"
+              }
+            ]
+          },
+          "b-price": {
+            "prompt": "这里有香蕉。",
+            "task": "バナナ一本の値段を聞こう",
+            "branches": [
+              {
+                "answers": [
+                  "香蕉多少钱一根",
+                  "一根多少钱",
+                  "多少钱一根",
+                  "这个香蕉多少钱一根"
+                ],
                 "next": "b"
               }
             ]
           },
           "a": {
-            "prompt": "你要几个苹果？",
-            "task": "二個ほしいと答えよう",
+            "prompt": "五块钱一个，你要几个？",
+            "task": "二個または三個ほしいと答えよう",
             "branches": [
               {
                 "answers": [
                   "我要两个",
-                  "我要两个苹果"
+                  "我要两个苹果",
+                  "两个",
+                  "两个苹果"
+                ],
+                "next": "a2"
+              },
+              {
+                "answers": [
+                  "我要三个",
+                  "我要三个苹果",
+                  "三个",
+                  "三个苹果"
+                ],
+                "next": "a3"
+              }
+            ]
+          },
+          "b": {
+            "prompt": "三块钱一根，你要几根？",
+            "task": "三本または四本ほしいと答えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我要三根",
+                  "我要三根香蕉",
+                  "三根",
+                  "三根香蕉"
+                ],
+                "next": "b3"
+              },
+              {
+                "answers": [
+                  "我要四根",
+                  "我要四根香蕉",
+                  "四根",
+                  "四根香蕉"
+                ],
+                "next": "b4"
+              }
+            ]
+          },
+          "pay-qr": {
+            "prompt": "可以，请扫这里。",
+            "task": "支払いが済んだと伝えよう",
+            "branches": [
+              {
+                "answers": [
+                  "我付好了",
+                  "已经付了",
+                  "付好了",
+                  "我已经付钱了"
                 ],
                 "next": "final"
               }
             ]
           },
-          "b": {
-            "prompt": "你要几根香蕉？",
-            "task": "三本ほしいと答えよう",
+          "pay-card": {
+            "prompt": "可以，请刷卡。",
+            "task": "支払いが済んだと伝えよう",
             "branches": [
               {
                 "answers": [
-                  "我要三根",
-                  "我要三根香蕉"
+                  "我付好了",
+                  "已经付了",
+                  "付好了",
+                  "我已经付钱了"
+                ],
+                "next": "final"
+              }
+            ]
+          },
+          "pay-cash": {
+            "prompt": "可以，请付现金。",
+            "task": "現金を渡そう",
+            "branches": [
+              {
+                "answers": [
+                  "给您",
+                  "给你",
+                  "请收好",
+                  "我付好了"
                 ],
                 "next": "final"
               }
             ]
           },
           "final": {
-            "prompt": "给你。",
-            "task": "お礼を言おう",
+            "prompt": "给您，欢迎下次再来。",
+            "task": "商品を受け取り、お礼を言おう",
             "branches": [
               {
                 "answers": [
                   "谢谢",
-                  "谢谢你"
+                  "谢谢你",
+                  "谢谢您"
                 ],
                 "next": null
               }
             ]
+          },
+          "a2": {
+            "prompt": "好的，两个苹果。",
+            "task": "合計金額を聞こう",
+            "branches": [
+              {
+                "answers": [
+                  "一共多少钱",
+                  "总共多少钱",
+                  "多少钱"
+                ],
+                "next": "total-a2"
+              }
+            ]
+          },
+          "total-a2": {
+            "prompt": "一共十块钱。",
+            "task": "金額を確認して、使いたい支払い方法を聞こう",
+            "branches": [
+              {
+                "answers": [
+                  "可以用微信支付吗",
+                  "可以扫码吗",
+                  "可以用支付宝吗",
+                  "可以用微信吗"
+                ],
+                "next": "pay-qr"
+              },
+              {
+                "answers": [
+                  "可以刷卡吗",
+                  "能刷卡吗"
+                ],
+                "next": "pay-card"
+              },
+              {
+                "answers": [
+                  "可以用现金吗",
+                  "可以付现金吗",
+                  "可以现金支付吗"
+                ],
+                "next": "pay-cash"
+              }
+            ]
+          },
+          "a3": {
+            "prompt": "好的，三个苹果。",
+            "task": "合計金額を聞こう",
+            "branches": [
+              {
+                "answers": [
+                  "一共多少钱",
+                  "总共多少钱",
+                  "多少钱"
+                ],
+                "next": "total-a3"
+              }
+            ]
+          },
+          "total-a3": {
+            "prompt": "一共十五块钱。",
+            "task": "金額を確認して、使いたい支払い方法を聞こう",
+            "branches": [
+              {
+                "answers": [
+                  "可以用微信支付吗",
+                  "可以扫码吗",
+                  "可以用支付宝吗",
+                  "可以用微信吗"
+                ],
+                "next": "pay-qr"
+              },
+              {
+                "answers": [
+                  "可以刷卡吗",
+                  "能刷卡吗"
+                ],
+                "next": "pay-card"
+              },
+              {
+                "answers": [
+                  "可以用现金吗",
+                  "可以付现金吗",
+                  "可以现金支付吗"
+                ],
+                "next": "pay-cash"
+              }
+            ]
+          },
+          "b3": {
+            "prompt": "好的，三根香蕉。",
+            "task": "合計金額を聞こう",
+            "branches": [
+              {
+                "answers": [
+                  "一共多少钱",
+                  "总共多少钱",
+                  "多少钱"
+                ],
+                "next": "total-b3"
+              }
+            ]
+          },
+          "total-b3": {
+            "prompt": "一共九块钱。",
+            "task": "金額を確認して、使いたい支払い方法を聞こう",
+            "branches": [
+              {
+                "answers": [
+                  "可以用微信支付吗",
+                  "可以扫码吗",
+                  "可以用支付宝吗",
+                  "可以用微信吗"
+                ],
+                "next": "pay-qr"
+              },
+              {
+                "answers": [
+                  "可以刷卡吗",
+                  "能刷卡吗"
+                ],
+                "next": "pay-card"
+              },
+              {
+                "answers": [
+                  "可以用现金吗",
+                  "可以付现金吗",
+                  "可以现金支付吗"
+                ],
+                "next": "pay-cash"
+              }
+            ]
+          },
+          "b4": {
+            "prompt": "好的，四根香蕉。",
+            "task": "合計金額を聞こう",
+            "branches": [
+              {
+                "answers": [
+                  "一共多少钱",
+                  "总共多少钱",
+                  "多少钱"
+                ],
+                "next": "total-b4"
+              }
+            ]
+          },
+          "total-b4": {
+            "prompt": "一共十二块钱。",
+            "task": "金額を確認して、使いたい支払い方法を聞こう",
+            "branches": [
+              {
+                "answers": [
+                  "可以用微信支付吗",
+                  "可以扫码吗",
+                  "可以用支付宝吗",
+                  "可以用微信吗"
+                ],
+                "next": "pay-qr"
+              },
+              {
+                "answers": [
+                  "可以刷卡吗",
+                  "能刷卡吗"
+                ],
+                "next": "pay-card"
+              },
+              {
+                "answers": [
+                  "可以用现金吗",
+                  "可以付现金吗",
+                  "可以现金支付吗"
+                ],
+                "next": "pay-cash"
+              }
+            ]
           }
         }
+      },
+      "speaker_labels": {
+        "xiaoyin": "小音（お客さん）",
+        "friend": "店員"
       }
     },
     {
@@ -3094,7 +3639,7 @@
       "id": "extra-clothes",
       "activity_id": "extra-clothes",
       "title": "買い物をする",
-      "context": "服の色やサイズを選ぶ",
+      "context": "服の値段・色・サイズを確認し、試着して購入する",
       "unlock_unit": "pre4-u10",
       "level": "4級",
       "turns": [
@@ -3259,6 +3804,156 @@
               "meaning": "よい"
             }
           ]
+        },
+        {
+          "id": "extra-clothes-7",
+          "speaker": "friend",
+          "hanzi": "我就要这件了。",
+          "translation": "この服にします。",
+          "words": [
+            {
+              "id": "extra-clothes-7w1",
+              "hanzi": "我",
+              "pinyin": "wǒ",
+              "meaning": "私"
+            },
+            {
+              "id": "extra-clothes-7w2",
+              "hanzi": "就",
+              "pinyin": "jiù",
+              "meaning": "では"
+            },
+            {
+              "id": "extra-clothes-7w3",
+              "hanzi": "要",
+              "pinyin": "yào",
+              "meaning": "買う"
+            },
+            {
+              "id": "extra-clothes-7w4",
+              "hanzi": "这件",
+              "pinyin": "zhè jiàn",
+              "meaning": "この一着"
+            },
+            {
+              "id": "extra-clothes-7w5",
+              "hanzi": "了",
+              "pinyin": "le",
+              "meaning": "決定"
+            }
+          ]
+        },
+        {
+          "id": "extra-clothes-8",
+          "speaker": "xiaoyin",
+          "hanzi": "好的，一共一百元。",
+          "translation": "はい、合計100元です。",
+          "words": [
+            {
+              "id": "extra-clothes-8w1",
+              "hanzi": "好的",
+              "pinyin": "hǎo de",
+              "meaning": "はい"
+            },
+            {
+              "id": "extra-clothes-8w2",
+              "hanzi": "一共",
+              "pinyin": "yí gòng",
+              "meaning": "合計"
+            },
+            {
+              "id": "extra-clothes-8w3",
+              "hanzi": "一百",
+              "pinyin": "yì bǎi",
+              "meaning": "百"
+            },
+            {
+              "id": "extra-clothes-8w4",
+              "hanzi": "元",
+              "pinyin": "yuán",
+              "meaning": "元"
+            }
+          ]
+        },
+        {
+          "id": "extra-clothes-9",
+          "speaker": "friend",
+          "hanzi": "可以刷卡吗？",
+          "translation": "カードで払えますか？",
+          "words": [
+            {
+              "id": "extra-clothes-9w1",
+              "hanzi": "可以",
+              "pinyin": "kě yǐ",
+              "meaning": "〜してよい"
+            },
+            {
+              "id": "extra-clothes-9w2",
+              "hanzi": "刷卡",
+              "pinyin": "shuā kǎ",
+              "meaning": "カードで払う"
+            },
+            {
+              "id": "extra-clothes-9w3",
+              "hanzi": "吗",
+              "pinyin": "ma",
+              "meaning": "疑問"
+            }
+          ]
+        },
+        {
+          "id": "extra-clothes-10",
+          "speaker": "xiaoyin",
+          "hanzi": "可以，请刷卡。",
+          "translation": "はい、カードをお願いします。",
+          "words": [
+            {
+              "id": "extra-clothes-10w1",
+              "hanzi": "可以",
+              "pinyin": "kě yǐ",
+              "meaning": "できます"
+            },
+            {
+              "id": "extra-clothes-10w2",
+              "hanzi": "请",
+              "pinyin": "qǐng",
+              "meaning": "どうぞ"
+            },
+            {
+              "id": "extra-clothes-10w3",
+              "hanzi": "刷卡",
+              "pinyin": "shuā kǎ",
+              "meaning": "カードで払う"
+            }
+          ]
+        },
+        {
+          "id": "extra-clothes-11",
+          "speaker": "friend",
+          "hanzi": "谢谢！",
+          "translation": "ありがとう！",
+          "words": [
+            {
+              "id": "extra-clothes-11w1",
+              "hanzi": "谢谢",
+              "pinyin": "xiè xie",
+              "meaning": "ありがとう"
+            }
+          ]
+        },
+        {
+          "id": "extra-clothes-12",
+          "speaker": "xiaoyin",
+          "hanzi": "不客气！",
+          "translation": "どういたしまして！",
+          "words": [
+            {
+              "id": "extra-clothes-12w1",
+              "hanzi": "不客气",
+              "pinyin": "bú kè qi",
+              "meaning": "どういたしまして"
+            }
+          ]
         }
       ],
       "exercises": [
@@ -3317,6 +4012,30 @@
             "zhè jiàn"
           ],
           "answer": 0
+        },
+        {
+          "id": "purchase-choice",
+          "type": "listen_meaning",
+          "turn_id": "extra-clothes-7",
+          "prompt": "試着した後、何と言っていますか？",
+          "choices": [
+            "この服にします",
+            "返品したいです",
+            "別の色を探しています"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "card-payment",
+          "type": "reply_choice",
+          "turn_id": "extra-clothes-9",
+          "prompt": "カード払いを尋ねたとき、自然な返事は？",
+          "choice_turn_ids": [
+            "extra-clothes-10",
+            "extra-clothes-8",
+            "extra-clothes-7"
+          ],
+          "answer_turn_id": "extra-clothes-10"
         }
       ],
       "challenge": {
@@ -3387,6 +4106,10 @@
             ]
           }
         }
+      },
+      "speaker_labels": {
+        "xiaoyin": "店員",
+        "friend": "お客さん"
       }
     },
     {

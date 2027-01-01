@@ -4,7 +4,7 @@ const norm=s=>String(s??'').normalize('NFKC').replace(/[\s，。！？、；：,
 const match=(node,text)=>node.branches.find(b=>b.answers.some(a=>norm(a)===norm(text)));
 window.KP_SCENARIO_CHALLENGE={match,async start({main,dialogue,speak,stopPlayback,back,reviewNode=null}){
  const config=dialogue.challenge;if(!config)return;
- let id=reviewNode||'start',step=1,clean=0,hinted=false,failed=false,done=false,recognizer=null,epoch=0;const total=reviewNode?1:3;
+ let id=reviewNode||'start',step=1,clean=0,hinted=false,failed=false,done=false,recognizer=null,epoch=0;const total=reviewNode?1:(Number(config.step_count)||3);
  const stopRecognition=()=>{epoch++;if(recognizer){recognizer.onresult=recognizer.onerror=recognizer.onend=null;try{recognizer.abort()}catch(_){}recognizer=null}};
  const onHide=()=>{stopRecognition();stopPlayback()};window.addEventListener('pagehide',onHide,{once:true});
  const record=(key,ok)=>Promise.resolve(window.KP_ACCOUNT_API?.recordPracticeAttempt?.(key,'practice-scenario',ok)).catch(e=>console.warn('[Koepanda] challenge sync unavailable',e));
