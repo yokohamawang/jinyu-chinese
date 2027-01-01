@@ -1,0 +1,5 @@
+/* Align the mouth canvas with the same object-fit:cover and image scale. */
+.screen.kp-lip-gallery.running img#picture{animation:none;transform:scale(1.02)}
+.screen .kp-lip-gallery-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transform:scale(1.02);transform-origin:center;pointer-events:none;z-index:auto}
+.screen.answer-masked .kp-lip-gallery-canvas{display:none!important}
+@media(prefers-reduced-motion:reduce){.screen .kp-lip-gallery-canvas{display:none!important}}
