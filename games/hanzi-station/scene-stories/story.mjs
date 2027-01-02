@@ -1,4 +1,4 @@
-import catalog from './questions.mjs?v=301.597';
+import catalog from './questions.mjs?v=301.929';
 const updatedVoice = new Set(["04-04-3", "04-05-3", "09-04-3", "10-05-3"]);
 const $=id=>document.getElementById(id);
 const param=new URLSearchParams(location.search).get('station')||'';
@@ -58,10 +58,13 @@ function main({chars,questions},title){
  function msg(s,bad=false){$('status').textContent=s;$('status').classList.toggle('bad',bad);}
  function ruby(text,py){
   const g=document.createElement('span');g.className='group';g.lang='zh-Hans';
-  Array.from(text).forEach((ch,i)=>{
-   if(!py[i]){g.append(document.createTextNode(ch));return;}
-   const r=document.createElement('ruby'),t=document.createElement('rt');r.append(document.createTextNode(ch));t.textContent=py[i];r.append(t);g.append(r);
-  });return g;
+  const chars=Array.from(text);
+  for(let i=0;i<chars.length;i++){
+   let ch=chars[i],reading=py[i];
+   if(reading&&chars[i+1]==='儿'&&py[i+1]===''&&reading.endsWith('r')){ch+='儿';i++;}
+   if(!reading){g.append(document.createTextNode(ch));continue;}
+   const r=document.createElement('ruby'),t=document.createElement('rt');r.append(document.createTextNode(ch));t.textContent=reading;r.append(t);g.append(r);
+  }return g;
  }
  function blank(len=2){const x=document.createElement('span');x.className='blank';x.style.setProperty('--w',Math.min(101,28*len)+'px');x.textContent='＋';x.setAttribute('aria-label','空欄');return x;}
  function parts(q){
@@ -76,7 +79,7 @@ function main({chars,questions},title){
  function full(q){
   const r=ruby(q.line,q.py);r.classList.add('solved');r.style.whiteSpace='normal';r.style.flexWrap='wrap';return r;
  }
- function chipParts(text,py){return text.length>7?[[text.slice(0,5),py.slice(0,5)],[text.slice(5),py.slice(5)]]:[[text,py]];}
+ function chipParts(text,py){if(text.length<=7)return [[text,py]];const cut=text[5]==='儿'&&py[5]===''&&py[4]?.endsWith('r')?6:5;return [[text.slice(0,cut),py.slice(0,cut)],[text.slice(cut),py.slice(cut)]];}
  function paint(q){
   if(arranging()){
    const line=parts(q);
