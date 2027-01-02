@@ -239,8 +239,8 @@
     main.addEventListener('click',event=>{
       if(event.button||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
       const lessonLink=event.target.closest('.kp-pre4-stage-panel a[href]');
-      const stop=lessonLink?.closest('.kp-trail-lesson')?.id||
-        (lessonLink?.classList.contains('kp-trail-supplement')?lessonLink.id:'');
+      const stop=lessonLink?.classList.contains('p4-chapter-review-entry')?lessonLink.id:
+        (lessonLink?.closest('.kp-trail-lesson')?.id||'');
       const owner=regionsById.get(lessonLink?.closest('[data-kp-region-panel]')?.dataset.kpRegionPanel);
       // Browser Back keeps the active lesson and the other expanded regions.
       if(stop&&owner)history.replaceState(stateFor(openIds()),'',mapHref(owner.stage,stop));
@@ -271,7 +271,7 @@
     const previousChapters=stages.slice(0,stages.indexOf(stage)).reduce((total,area)=>total+area.units.length,0);
     const chapters=stage.units.map((id,index)=>{
       const unitId='pre4-'+id,[title,goal]=chapterGoals[id];
-      return {id:unitId,number:index+1,colorIndex:previousChapters+index+1,title,goal,supplement:{title:window.KP_EXAM_SCENE_TITLES?.pre4[id]||title,href:id==='u01'?'./games/exam-support/pre4-first/index.html?v=301.607':'./games/exam-support/pre4-scenes/index.html?unit='+encodeURIComponent(id)+'&v=301.607'},lessons:window.KP_PRE4_STATIONS[unitId].map((item,i)=>({
+      return {id:unitId,number:index+1,colorIndex:previousChapters+index+1,title,goal,chapterReview:{title:window.KP_EXAM_SCENE_TITLES?.pre4[id]||title,href:id==='u01'?'./games/exam-support/pre4-first/index.html?v=301.607':'./games/exam-support/pre4-scenes/index.html?unit='+encodeURIComponent(id)+'&v=301.607'},lessons:window.KP_PRE4_STATIONS[unitId].map((item,i)=>({
         id:unitId+'-lesson-'+(i+1),title:item.title,icon:item.sentences?'💬':'◈',href:stationHref(unitId,i),
         locked:!progress.unlocked(unitId,i+1),done:progress.done(unitId,i+1)
       }))};
@@ -287,6 +287,14 @@
       const game=window.KP_PRE4_ARCADE_MENU?.entry(chapter.id,index+1);
       if(row&&game)row.insertAdjacentHTML('beforeend',game);
     }));
+    // Chapter-wide recap is supplementary, not an extra scored lesson.
+    // Place it after the last lesson's own optional activities, never in the heading.
+    chapters.forEach(chapter=>{
+      const last=chapter.lessons.at(-1),review=chapter.chapterReview;
+      if(!last||!review)return;
+      const row=panel.querySelector('[id="'+last.id+'"]');
+      if(row)row.insertAdjacentHTML('beforeend','<a class="p4-arcade-entry p4-theater-entry p4-chapter-review-entry" id="'+escape(chapter.id)+'-supplement" href="'+escape(review.href)+'"><span aria-hidden="true">📚</span><span>第'+escape(chapter.number)+'章のまとめ <b>'+escape(review.title)+'</b></span><span aria-hidden="true">›</span></a>');
+    });
     return window.KP_LONG_TRAIL.mount(panel,target?stopId:undefined);
   }
 
