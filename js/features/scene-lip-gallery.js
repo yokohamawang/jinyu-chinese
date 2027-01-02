@@ -10,7 +10,7 @@
  function makePatch(im,a){
    if(!a)return null;
    const iw=im.naturalWidth,ih=im.naturalHeight,x=iw*a[0]/100,y=ih*a[1]/100,mw=Math.max(3,iw*a[2]/100),mh=Math.max(2,ih*a[3]/100),closed=!!a[4];
-   const rx=Math.max(mw*.93,4), ry=Math.max(mh*1.65,mw*.38,5);
+   const rx=Math.max(mw*.93,4), ry=Math.max(mh*1.7,mw*.47,5);
    const x0=Math.max(0,Math.floor(x-rx)),y0=Math.max(0,Math.floor(y-ry)),x1=Math.min(iw,Math.ceil(x+rx)),y1=Math.min(ih,Math.ceil(y+ry)),w=x1-x0,h=y1-y0;
    if(w<4||h<4)return null;
    const cx=x-x0,cy=y-y0,base=new Array(21);
@@ -21,7 +21,10 @@
      const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');if(!g)return null;
      const shape=Math.floor(level/3), intensity=level?(level%3+1)/3:0;
      const [fw,fh]=forms[shape];
-     const factorW=.88+(fw-.88)*intensity, factorH=.14+(fh-.14)*intensity;
+     const factorW=.88+(fw-.88)*intensity;
+     // Raised opening for voiced frames on a phone; retain a fully closed rest.
+     const naturalH=.14+(fh-.14)*intensity;
+     const factorH=level===0?.14:Math.min(1.22,Math.pow(naturalH,.72)*1.15);
      const l=clamp(cx-mw*.5,.1,w-1),r=clamp(cx+mw*.5,l+.5,w-.1),t=clamp(cy-mh*.5,.1,h-1),b=clamp(cy+mh*.5,t+.5,h-.1);
      const dl=clamp(cx-(r-l)*factorW/2,.1,w-1),dr=clamp(cx+(r-l)*factorW/2,dl+.5,w-.1);
      const dt=clamp(t+mh*.08*(1-factorH),.1,h-1),db=clamp(dt+(b-t)*(closed?1:factorH),dt+.5,h-.1);
@@ -29,10 +32,10 @@
      if(closed){
        g.drawImage(im,x0,y0,w,h,0,0,w,h);
        if(level>=3){
-         const rw=Math.max(.55,mw*.41*factorW),rh=Math.max(.35,Math.min(mw*.22,mw*.19*factorH));
+         const rw=Math.max(.55,mw*.41*factorW),rh=Math.max(.35,Math.min(mw*.32,Math.max(mh*.68,mw*.29)*factorH));
          const yy=clamp(cy+rh*.35,1,h-1);
          g.save();g.beginPath();g.ellipse(cx,yy,rw,rh,0,0,Math.PI*2);g.clip();
-         const shade=g.createLinearGradient(0,yy-rh,0,yy+rh);shade.addColorStop(0,'rgba(43,23,21,.76)');shade.addColorStop(.55,'rgba(47,22,23,.90)');shade.addColorStop(1,'rgba(107,56,49,.72)');g.fillStyle=shade;g.fillRect(cx-rw-1,yy-rh-1,rw*2+2,rh*2+2);g.restore();
+         const shade=g.createLinearGradient(0,yy-rh,0,yy+rh);shade.addColorStop(0,'rgba(34,18,17,.87)');shade.addColorStop(.55,'rgba(42,20,22,.97)');shade.addColorStop(1,'rgba(116,61,53,.86)');g.fillStyle=shade;g.fillRect(cx-rw-1,yy-rh-1,rw*2+2,rh*2+2);g.restore();
        }
      }else{
        for(let j=0;j<3;j++)for(let i=0;i<3;i++){
