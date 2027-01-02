@@ -98,7 +98,8 @@
    window.KP_AUDIO_SESSION?.preparePlayback();
    const clips=parts.map(lookup);
    const Ctx=window.AudioContext||window.webkitAudioContext;
-   if(!Ctx||!clips.every(Boolean)){native(op,parts.join(''));return;}
+   const fallback=()=>callbacks.recordingOnly?finish(op,true):native(op,parts.join(''));
+   if(!Ctx||!clips.every(Boolean)){fallback();return;}
    try{
     if(!context||context.state==='closed')context=new Ctx();
     const ctx=context;
@@ -115,7 +116,7 @@
         if(i===buffers.length){finish(op);return;}
         const src=ctx.createBufferSource();
         src.buffer=buffers[i++];src.connect(ctx.destination);op.source=src;
-        const wait=i===1?0.012:.09;
+        const wait=i===1?0.012:(Number.isFinite(callbacks.recordingGap)?Math.max(0,Math.min(2,callbacks.recordingGap)):.09);
         src.onended=()=>{src.disconnect();if(own(op))next();};
         const startsAt=ctx.currentTime+wait;
         src.start(startsAt);
@@ -127,8 +128,8 @@
       }
       next();
      })
-     .catch(()=>{if(own(op)){clearTimeout(op.timer);native(op,parts.join(''));}});
-   }catch{native(op,parts.join(''));}
+     .catch(()=>{if(own(op)){clearTimeout(op.timer);fallback();}});
+   }catch{fallback();}
  }
  function prefetch(text){
    if(navigator.connection?.saveData)return;
