@@ -162,7 +162,7 @@
     main.innerHTML=mapHeader('準4級 ことばの旅','小音と、毎日の場面で使える中国語を話そう。')+
       (window.KP_COURSE_OVERVIEW?.markup('pre4')||'')+
       trailMap('world','学習コース',regions)+
-      `<nav class="pre4-journey-links" aria-label="会話学習"><a href="./practice-routes.html?track=scenario&amp;learn=pre4">基礎会話 · 場面で学ぼう <span aria-hidden="true">›</span></a><a href="./pre4-theater.html?v=301.920" data-kp-theater-catalog>場面シアター一覧（全160場面） <span aria-hidden="true">›</span></a></nav>
+      `<nav class="pre4-journey-links" aria-label="会話学習"><a href="./practice-routes.html?track=scenario&amp;learn=pre4">基礎会話 · 場面で学ぼう <span aria-hidden="true">›</span></a><a href="./pre4-theater.html?v=301.922" data-kp-theater-catalog>場面シアター一覧（全170場面） <span aria-hidden="true">›</span></a></nav>
       <nav class="pre4-journey-links" aria-label="学んだことを確かめる">
         <a href="${route('practice')}">出題別練習 <span aria-hidden="true">›</span></a>
         <a href="${route('exam')}">模擬試験 <span aria-hidden="true">›</span></a>
