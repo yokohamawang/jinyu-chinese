@@ -1,3 +1,4 @@
+import {installContextReview} from "../shared/context-review.mjs?v=301.928";
 import {rounds,makeRun,fire,land,select,release,word} from "./course.mjs?v=301.586";
 const $=(id)=>document.getElementById(id), root=$("rush"), train=$("train"), art=$("art"), fx=$("effects");
 const spacing=545, loopLength=spacing*rounds.length+82, CRUISE=79;
@@ -300,3 +301,5 @@ function frame(now){
  requestAnimationFrame(frame);
 }
 aim(); requestAnimationFrame(frame);
+
+installContextReview("rush", $("contextReview"),{stopGameAudio:()=>{stopPassingVoice();if(resultVoice){try{resultVoice.stop();}catch{}resultVoice=null;}for(const c of Object.values(clips))c.fallback.pause();}});

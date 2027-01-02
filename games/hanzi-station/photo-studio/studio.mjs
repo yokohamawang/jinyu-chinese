@@ -1,3 +1,4 @@
+import {installContextReview} from "../shared/context-review.mjs?v=301.928";
 const $=s=>document.querySelector(s);
 const stage=$('.stage'),cast=$('.cast'),markup=$('#markup'),prompt=$('#prompt'),tiles=$('#tiles'),start=$('#start'),listen=$('#listen'),film=$('#film'),panel=$('#panel'),album=$('#album'),done=$('#finished'),sound=$('#sound'),tag=$('#tag');
 const words={
@@ -59,7 +60,7 @@ function finish(){
  caption.hidden=true;stage.dataset.state='done';markup.hidden=true;done.hidden=false;
  album.replaceChildren(...shots.map((key,i)=>{const w=words[key];const b=document.createElement('button');b.type='button';b.className='album-card';b.setAttribute('aria-label',labels(w)+'を聞く・写真'+(i+1));const pic=new Image();pic.src=w.photo+'.webp';pic.alt='';if(!rounds[i].training)pic.style.scale='-1 1';const label=document.createElement('span'),p=document.createElement('small');p.textContent=w.chars.map(c=>c[1]).join(' ');label.append(p,document.createTextNode(labels(w)));b.append(pic,label);b.onclick=()=>play(key);return b;}));
  tiles.hidden=true;listen.hidden=true;start.hidden=false;start.textContent='もう一度撮る　↻';
- prompt.textContent='写真をタップすると、ことばを聞けるよ。';
+ prompt.textContent='写真をタップすると、ことばを聞けるよ。';$('#contextReview').hidden=false;
 }
 async function select(b,match){
  if(busy||stage.dataset.state!=='round')return;
@@ -73,7 +74,9 @@ async function select(b,match){
  await Promise.all([play(variant+'-'+key,true),sleep(2400)]);if(stamp!==run)return;
  index++;if(index===rounds.length)finish();else showRound();
 }
-start.onclick=()=>{run++;attempt++;index=0;shots=[];done.hidden=true;drawStrip();showRound();};
+start.onclick=()=>{$('#contextReview').hidden=true;run++;attempt++;index=0;shots=[];done.hidden=true;drawStrip();showRound();};
 listen.onclick=()=>play(round().key);
 sound.onclick=()=>{muted=!muted;if(muted&&active){active.pause();active.dispatchEvent(new Event('ended'));}sound.setAttribute('aria-pressed',String(muted));sound.setAttribute('aria-label',muted?'音声をオンにする':'音声をミュート');sound.textContent=muted?'音声 切':'音声 入';};
 drawStrip();
+
+installContextReview("photo", $("#contextReview"),{stopGameAudio:()=>{if(active){active.pause();active=null;}},isMuted:()=>muted});
