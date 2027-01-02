@@ -215,7 +215,7 @@ function renderStage(panel,n){
  const reviewLinks=[
    {href:supplement,label:'場面練習',detail:title},
    {href:'?words='+n,label:'ことばの教室',detail:grade4Vocabulary[n].length+'語'},
-   {href:'?challenge='+n,label:'章末チャレンジ',detail:'全5問 · '+(window.KP_COURSE_CLIPS?.[stories[n][1]]?'聴解・読解':'読解')}
+   {href:'?challenge='+n,label:'章末チャレンジ',detail:'全'+chapterChallengeCount(n)+'問 · 聴解・読解'}
  ];
  panel.innerHTML=trailMap('lessons',stages[n]+'のレッスン',stops)+
    '<section class="g4-chapter-tools g4-chapter-summary" aria-labelledby="'+summaryId+'">'+
@@ -569,7 +569,7 @@ function getKey(key){
  if(parts[0]!=='grade4'||!parts.slice(1).every(part=>/^(0|[1-9]\d*)$/.test(part)))return false;
  const [,a,b,c,d]=parts.map(Number);
  if(parts.length===3)return a<lessons.length&&(b<types.length||(a===1&&Object.hasOwn(window.KP_GRADE4_PHOTO_ROUTE?.additions||{},b)||Object.hasOwn(authoredRoute(a)?.questions||{},b)));
- if(parts.length===4&&c===13)return a<stages.length&&b<2+grade4ChapterReading[a][2].length;
+ if(parts.length===4&&c===13)return a<stages.length&&b<chapterChallengeCount(a);
  if(parts.length===4&&c===14)return a<grade4RecordedShort.length&&b<20;
  if(parts.length===4)return a<mockPapers.length&&b<mockPapers[a].length&&(c===10||c===12);
  return parts.length===5&&a<grade4Vocabulary.length&&b<grade4Vocabulary[a].length&&c<3&&d===11;
@@ -659,7 +659,18 @@ function photoTransferQuestion(type){
 // Chapter challenge keys are separate from lesson question IDs (and from mocks).
 // The old keys remain intact for previous review records.
 const chapterChallengeKey=(chapter,index)=>'grade4:'+chapter+':'+index+':13';
+const chapterOldCount=chapter=>2+grade4ChapterReading[chapter][2].length;
+const chapterChallengeCount=chapter=>chapterOldCount(chapter)+grade4ChapterListening[chapter][2].length;
 function chapterChallengeQuestion(chapter,index){
+ const oldCount=chapterOldCount(chapter);
+ if(index>=oldCount){
+   const [title,parts,questions]=grade4ChapterListening[chapter];
+   const step=index-oldCount,[prompt,...answer]=questions[step];
+   return {label:'章末・応用聴解',prompt,
+     body:'<div class="g4-reading"><small>'+escape(title)+'</small><p class="g4-explanation">収録音声を聞いて答えましょう。全'+questions.length+'問、'+(step+1)+'問目です。</p></div>',
+     audio:parts.join(''),recordingParts:parts,choices:answer.slice(0,4),choiceZh:true,tip:answer[4],
+     transcript:(step===questions.length-1||reviewing)?parts.join(''):null};
+ }
  const row=stories[chapter], passage=row[1];
  // A listening exercise must have an exact indexed project recording.
  // Keep both legacy comprehension questions, but use written comprehension
@@ -1071,7 +1082,10 @@ if(paper>=0){
 else if(chapterWords>=0)vocabulary();
 else if(challenge>=0){
  back.href='?stage='+challenge;
- queue=Array.from({length:2+grade4ChapterReading[challenge][2].length},(_,i)=>chapterChallengeKey(challenge,i));question();
+ // Present the new recorded comprehension first. Retain all five old IDs
+ // and their order, so stored review results remain meaningful.
+ const oldCount=chapterOldCount(challenge),total=chapterChallengeCount(challenge);
+ queue=[...Array.from({length:total-oldCount},(_,i)=>oldCount+i),...Array.from({length:oldCount},(_,i)=>i)].map(i=>chapterChallengeKey(challenge,i));question();
 }else if(params.has('review'))review();
 else if(lesson>=0 && params.get('part')==='words-game' && window.KP_G4_WORD_GAMES?.has(lesson)){
  back.href='?lesson='+lesson+'#g4-word-game-entry';
