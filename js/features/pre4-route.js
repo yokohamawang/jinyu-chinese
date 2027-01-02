@@ -351,13 +351,16 @@
     // Reuse reviewed standalone files only. Entries without a checked clip stay readable
     // as pinyin and meaning; a system voice is not substituted for a word.
     const wordClips={"下午好":"checked-word-4e0b-5348-597d.mp3","八":"checked-word-516b.mp3","六":"checked-word-516d.mp3","再见":"checked-word-518d-89c1.mp3","咱们":"checked-word-54b1-4eec.mp3","哥哥":"checked-word-54e5-54e5.mp3","多大":"checked-word-591a-5927.mp3","姐姐":"checked-word-59d0-59d0.mp3","岁":"checked-word-5c81.mp3","已经":"checked-word-5df2-7ecf.mp3","护士":"checked-word-62a4-58eb.mp3","早上好":"checked-word-65e9-4e0a-597d.mp3","明天见":"checked-word-660e-5929-89c1.mp3","晚上好":"checked-word-665a-4e0a-597d.mp3","晚安":"checked-word-665a-5b89.mp3","爸爸":"checked-word-7238-7238.mp3","老师":"checked-word-8001-5e08.mp3","不小心":"excerpt-word-4e0d-5c0f-5fc3.mp3","外公":"excerpt-word-5916-516c.mp3","姨妈":"yima-mandarin-rising.wav","弄坏":"excerpt-word-5f04-574f.mp3","拿错":"nacuo-clear-v1.mp3","男孩":"nanhai-clear-v1.mp3"};
+    const sharedWordClips=window.KP_PRE4_WORD_RECORDINGS||{};
     const terms=[...new Set(lines.flat().filter(w=>glosses.has(w)))];
+    const wordAvailable=word=>Object.hasOwn(wordClips,word)||Object.hasOwn(sharedWordClips,word);
+    const recordedCount=terms.filter(wordAvailable).length;
     const wordList=terms.map((word,i)=>{
       const [pinyin,meaning]=glosses.get(word);
       const ruby='<ruby lang="zh-CN">'+escape(word)+'<rt>'+escape(pinyin)+'</rt></ruby>';
-      return '<div><dt>'+(Object.hasOwn(wordClips,word)?
+      return '<div data-word-audio="'+(Object.hasOwn(wordClips,word)?'existing':Object.hasOwn(sharedWordClips,word)?'recording':'none')+'"><dt>'+(wordAvailable(word)?
         '<button type="button" class="pre4-button" aria-label="'+escape(word)+'の発音を聞く" data-station-word="'+i+'">'+ruby+' <span aria-hidden="true">▶</span></button>':ruby)+
-        '</dt><dd>'+escape(meaning)+'</dd></div>';
+        '</dt><dd>'+escape(meaning)+(wordAvailable(word)?'':' <small>（文字のみ）</small>')+'</dd></div>';
     }).join('');
     main.innerHTML=heading(item.title,'レッスン '+number+' ／ '+window.KP_PRE4_STATIONS[unit.unit_id].length+'　·　約5分')+(window.KP_PRE4_STORY?.teaching(unit.unit_id,item.title)||'')+
       '<section class="pre4-card station-card">'+sections.join('')+
@@ -368,8 +371,8 @@
         (practiceReviewFrame?'':'<a class="pre4-button pre4-lesson-start" href="'+quiz(unit.unit_id,'station',number)+'&amp;autolisten=1&amp;stationReview=1">練習へ</a>')+'</div>':'')+
       (terms.length?'<dialog class="station-word-dialog" aria-labelledby="stationWordTitle"><header><h2 id="stationWordTitle">ことばの意味</h2>'+
       '<form method="dialog"><button class="pre4-button" autofocus>閉じる</button></form></header>'+
-      '<div class="pre4-word-scroll" tabindex="0" role="region" aria-label="ことば一覧"><dl>'+wordList+
-      '</dl><p id="stationWordStatus" role="status" hidden></p></div><audio preload="none" playsinline></audio></dialog>':'')+
+      '<div class="pre4-word-scroll" tabindex="0" role="region" aria-label="ことば一覧"><p class="pre4-word-audio-note">発音音声 '+recordedCount+' / '+terms.length+' 語 · ▶ で聞く。音声のないことばは意味・ピンインで確認できます。</p><dl>'+wordList+
+      '</dl><p class="pre4-word-audio-note"><a href="./assets/audio/pre4-glossary/checked-credits.html" target="_blank" rel="noopener">既存音声の出典</a> · <a href="./assets/audio/course-lessons/grade4-vocab-recordings-credits.html" target="_blank" rel="noopener">共通録音の出典</a></p><p id="stationWordStatus" role="status" hidden></p></div><audio preload="none" playsinline></audio></dialog>':'')+
       '<label>再生速度 <select id="stationRate"><option value=".88">ふつう</option><option value=".65">ゆっくり</option></select></label>'+
       (item.tip?'<details><summary>ことばのヒント</summary>'+window.KP_PRE4_PINYIN.explanation(item.tip)+'</details>':'')+
       '<p id="stationAudioStatus" role="status" hidden></p></section>'+(!practiceReviewFrame?((window.KP_PRE4_ARCADE_MENU?.theaterEntry(unit.unit_id,number,true)||'')+(window.KP_PRE4_ARCADE_MENU?.entry(unit.unit_id,number,false)||'')):'');
@@ -407,7 +410,7 @@
       const audio=glossary.querySelector('audio');
       const wordStatus=glossary.querySelector('#stationWordStatus');
       let wordAttempt=0;
-      const stopWord=()=>{++wordAttempt;audio.onerror=null;audio.pause();};
+      const stopWord=()=>{++wordAttempt;audio.onerror=null;audio.pause();narration.stop();};
       open.onclick=()=>{narration.stop();stopWord();wordStatus.hidden=true;glossary.showModal();};
       glossary.onclose=()=>{stopWord();open.focus({preventScroll:true});};
       window.addEventListener('pagehide',stopWord);
@@ -416,12 +419,21 @@
         window.KP_AUDIO_SESSION?.preparePlayback();
         const attempt=wordAttempt;
         wordStatus.hidden=true;
-        const file='./assets/audio/pre4-glossary/'+wordClips[terms[Number(b.dataset.stationWord)]];
+        const word=terms[Number(b.dataset.stationWord)];
+        const failed=()=>{if(attempt===wordAttempt&&glossary.open)setError(wordStatus);};
+        if(!Object.hasOwn(wordClips,word)){
+          if(!Object.hasOwn(sharedWordClips,word)){failed();return;}
+          narration.play(word,{recordingOnly:true,recordingRate:rate.value==='.65'?.8:1,
+            onStart:()=>{if(attempt===wordAttempt)b.setAttribute('aria-pressed','true');},
+            onEnd:()=>b.removeAttribute('aria-pressed'),
+            onError:failed});
+          return;
+        }
+        const file='./assets/audio/pre4-glossary/'+wordClips[word];
         if(audio.getAttribute('src')!==file)audio.setAttribute('src',file);
         else if(audio.error)audio.load();
         else audio.currentTime=0;
         audio.playbackRate=rate.value==='.65'?.8:1;
-        const failed=()=>{if(attempt===wordAttempt&&glossary.open)setError(wordStatus);};
         audio.onerror=failed;
         audio.play().catch(failed);
       });

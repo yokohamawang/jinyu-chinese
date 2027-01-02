@@ -115,7 +115,7 @@
         if(!own(op))return;
         if(i===buffers.length){finish(op);return;}
         const src=ctx.createBufferSource();
-        src.buffer=buffers[i++];src.connect(ctx.destination);op.source=src;
+        src.buffer=buffers[i++];if(Number.isFinite(callbacks.recordingRate))src.playbackRate.value=Math.max(.5,Math.min(2,callbacks.recordingRate));src.connect(ctx.destination);op.source=src;
         const wait=i===1?0.012:(Number.isFinite(callbacks.recordingGap)?Math.max(0,Math.min(2,callbacks.recordingGap)):.09);
         src.onended=()=>{src.disconnect();if(own(op))next();};
         const startsAt=ctx.currentTime+wait;
