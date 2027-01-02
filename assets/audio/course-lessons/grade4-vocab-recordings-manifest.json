@@ -1,0 +1,743 @@
+[
+  {
+    "word": "性格",
+    "pinyin": "xìnggé",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%80%A7%E6%A0%BC.mp3",
+    "original_blob": "1e4f35552a5b013c618d7d19cc6eafb84dcaf4c3",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      0,
+      18494
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "亲戚",
+    "pinyin": "qīnqi",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%BA%B2%E6%88%9A.mp3",
+    "original_blob": "3f269830f15b6d61261de02ada02a54135435fed",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      18494,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "叔叔",
+    "pinyin": "shūshu",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%8F%94%E5%8F%94.mp3",
+    "original_blob": "de444c9f30a356d939732a0cb78adc1a934fcde8",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      33854,
+      15046
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "阿姨",
+    "pinyin": "āyí",
+    "source": "Existing KoePanda / credited glossary",
+    "source_url": "../pre4-glossary/checked-credits.html",
+    "original_blob": "8987c003d137f01b0a0c1f47457e327026d3faae",
+    "clip": [
+      "../pre4-glossary/tan-word-963f-59e8.mp3",
+      0,
+      6572
+    ],
+    "license": "See pre-existing glossary credits"
+  },
+  {
+    "word": "邻居",
+    "pinyin": "línjū",
+    "source": "Existing KoePanda / credited glossary",
+    "source_url": "../pre4-glossary/checked-credits.html",
+    "original_blob": "ac522562259af2343c886f787867761199e5f8dd",
+    "clip": [
+      "../pre4-glossary/tan-word-90bb-5c45.mp3",
+      0,
+      7004
+    ],
+    "license": "See pre-existing glossary credits"
+  },
+  {
+    "word": "同事",
+    "pinyin": "tóngshì",
+    "source": "Existing KoePanda / credited glossary",
+    "source_url": "../pre4-glossary/checked-credits.html",
+    "original_blob": "b0766719d281109e0491cb5cb08660cac19380fd",
+    "clip": [
+      "../pre4-glossary/tan-word-540c-4e8b.mp3",
+      0,
+      7604
+    ],
+    "license": "See pre-existing glossary credits"
+  },
+  {
+    "word": "校长",
+    "pinyin": "xiàozhǎng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%A0%A1%E9%95%BF.mp3",
+    "original_blob": "4026b14454dde225be8d3c38d061a1e032df384c",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      48900,
+      18494
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "作家",
+    "pinyin": "zuòjiā",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%BD%9C%E5%AE%B6.mp3",
+    "original_blob": "215c5cd227d1dc61777b887e0bed70bd1c8b911e",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      67394,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "记者",
+    "pinyin": "jìzhě",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E8%AE%B0%E8%80%85.mp3",
+    "original_blob": "611b5eb487101fe4cf40651f9b78fde45b2d08ee",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      85261,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "客人",
+    "pinyin": "kèrén",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%AE%A2%E4%BA%BA.mp3",
+    "original_blob": "04670f550fbada80b771ea5231c6b8866cf5ced4",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      103128,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "主人",
+    "pinyin": "zhǔrén",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%B8%BB%E4%BA%BA.mp3",
+    "original_blob": "e3f09a6773862aa280eb9e92346b033d128511f4",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      120995,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "结婚",
+    "pinyin": "jiéhūn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%BB%93%E5%A9%9A.mp3",
+    "original_blob": "270ca5da9199f565e15a118488152c2482dfa606",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      138235,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "出生",
+    "pinyin": "chūshēng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%87%BA%E7%94%9F.mp3",
+    "original_blob": "8c7282db39a69748e5addefdc51c0a04465807b6",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      154848,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "年龄",
+    "pinyin": "niánlíng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%B9%B4%E9%BE%84.mp3",
+    "original_blob": "67a659c98756bd19173b9026f34fbaac950cb6a5",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      171461,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "外公",
+    "pinyin": "wàigōng",
+    "source": "Existing KoePanda / credited glossary",
+    "source_url": "../pre4-glossary/checked-credits.html",
+    "original_blob": "8674a7b58c3ee1bb77ac89aadd84e23beacef9ee",
+    "clip": [
+      "../pre4-glossary/excerpt-word-5916-516c.mp3",
+      0,
+      4196
+    ],
+    "license": "See pre-existing glossary credits"
+  },
+  {
+    "word": "外婆",
+    "pinyin": "wàipó",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%A4%96%E5%A9%86.mp3",
+    "original_blob": "ad61deee591a3627aa41d371c8e5e8490ad8f6d5",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      188701,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "孙子",
+    "pinyin": "sūnzi",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%AD%99%E5%AD%90.mp3",
+    "original_blob": "d8be7154d04ddd271b4d1d65faf86645f90cd4f9",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      205941,
+      15046
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "孙女",
+    "pinyin": "sūnnǚ",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%AD%99%E5%A5%B3.mp3",
+    "original_blob": "0a14fe68fb91a2e20f19e0a0bdd3e7313e9fee42",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      220987,
+      14419
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "丈夫",
+    "pinyin": "zhàngfu",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%B8%88%E5%A4%AB.mp3",
+    "original_blob": "0b60c71a12f271d9d08ee0588b6a1748657cafb5",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      235406,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "妻子",
+    "pinyin": "qīzi",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%A6%BB%E5%AD%90.mp3",
+    "original_blob": "cc009836e028bafdbcdd47a9d4b8acccd13b9c03",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      250766,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "夫妻",
+    "pinyin": "fūqī",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%A4%AB%E5%A6%BB.mp3",
+    "original_blob": "78f0f3fd7a3ef99ffd12d54cd82d4ff672fae861",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      266126,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "儿童",
+    "pinyin": "értóng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%84%BF%E7%AB%A5.mp3",
+    "original_blob": "94a5068b84f6b9ec4b93c2e8f50d8810cb36eb39",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      282112,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "青年",
+    "pinyin": "qīngnián",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E9%9D%92%E5%B9%B4.mp3",
+    "original_blob": "37be4459c0e39479f536b479fb96c44ce7e9c02b",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      299979,
+      18494
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "联系",
+    "pinyin": "liánxì",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E8%81%94%E7%B3%BB.mp3",
+    "original_blob": "321da2187aba71dd722c5b088feedf8e14651503",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      318473,
+      15046
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "见面",
+    "pinyin": "jiànmiàn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E8%A7%81%E9%9D%A2.mp3",
+    "original_blob": "eb179ed727e5d0c6002a8e95e749c04b449955d8",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      333519,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "热情",
+    "pinyin": "rèqíng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%83%AD%E6%83%85.mp3",
+    "original_blob": "f739726cfc03613aee201914791b7c5b7a15c506",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      349505,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "害羞",
+    "pinyin": "hàixiū",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%AE%B3%E7%BE%9E.mp3",
+    "original_blob": "0eb7315fb1a75446b5d89611bfed4e48d70a3cbd",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      367372,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "活泼",
+    "pinyin": "huópo",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%B4%BB%E6%B3%BC.mp3",
+    "original_blob": "c60e26e368ce3457f16e6aba5bf124ee8a5e0c47",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      382732,
+      14419
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "医生",
+    "pinyin": "yīshēng",
+    "source": "Existing KoePanda / credited glossary",
+    "source_url": "../pre4-glossary/checked-credits.html",
+    "original_blob": "1917a96d0ebcdd1b5a9334fdd8ab1192a31288c4",
+    "clip": [
+      "../pre4-glossary/tan-word-533b-751f.mp3",
+      0,
+      6476
+    ],
+    "license": "See pre-existing glossary credits"
+  },
+  {
+    "word": "护士",
+    "pinyin": "hùshi",
+    "source": "Existing KoePanda / credited glossary",
+    "source_url": "../pre4-glossary/checked-credits.html",
+    "original_blob": "eba2c796a0c0e609ab17172705ffe49a30b4addb",
+    "clip": [
+      "../pre4-glossary/checked-word-62a4-58eb.mp3",
+      0,
+      7724
+    ],
+    "license": "See pre-existing glossary credits"
+  },
+  {
+    "word": "经理",
+    "pinyin": "jīnglǐ",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%BB%8F%E7%90%86.mp3",
+    "original_blob": "e7c30cce30ab3c6a3d44ef495c385eca0ba2aa5c",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      397151,
+      18494
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "工程师",
+    "pinyin": "gōngchéngshī",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%B7%A5%E7%A8%8B%E5%B8%88.mp3",
+    "original_blob": "c75a69b56c717269de369c131b71a71c7974d892",
+    "clip": [
+      "g4-tan-vocab-ch01-301.936.bin",
+      415645,
+      19121
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "打扫",
+    "pinyin": "dǎsǎo",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%89%93%E6%89%AB.mp3",
+    "original_blob": "18433a62edc28aff482f5f65937a63aca2678e95",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      0,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "洗澡",
+    "pinyin": "xǐzǎo",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%B4%97%E6%BE%A1.mp3",
+    "original_blob": "1623dc63f3741848146890384b49c6520fe9b149",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      15986,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "收拾",
+    "pinyin": "shōushi",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%94%B6%E6%8B%BE.mp3",
+    "original_blob": "b049773cceb455a2d1365a362f4e0f6dd5036f85",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      33226,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "加班",
+    "pinyin": "jiābān",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%8A%A0%E7%8F%AD.mp3",
+    "original_blob": "e7a087aa22be176f225fede5f8da365af1c1968b",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      48586,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "放假",
+    "pinyin": "fàngjià",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%94%BE%E5%81%87.mp3",
+    "original_blob": "24dac29c72b9be175c63ac6431c286d556d038dd",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      63946,
+      15046
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "请假",
+    "pinyin": "qǐngjià",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E8%AF%B7%E5%81%87.mp3",
+    "original_blob": "90c045aeca49313025991bfbf2559bd9f85bd70b",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      78992,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "牙刷",
+    "pinyin": "yáshuā",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%89%99%E5%88%B7.mp3",
+    "original_blob": "556875d5f1dac7103e6c31d31c1ef773121769fd",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      95605,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "肥皂",
+    "pinyin": "féizào",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E8%82%A5%E7%9A%82.mp3",
+    "original_blob": "2315195d908b19c4f6050c0d2b554b743285ffc4",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      111591,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "毛巾",
+    "pinyin": "máojīn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%AF%9B%E5%B7%BE.mp3",
+    "original_blob": "35e97d8016d5b1634a6f49932da2ea03685fff5e",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      127577,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "镜子",
+    "pinyin": "jìngzi",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E9%95%9C%E5%AD%90.mp3",
+    "original_blob": "6037933860994d341df6ba3a92cb56c99e06488a",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      145444,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "洗衣机",
+    "pinyin": "xǐyījī",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%B4%97%E8%A1%A3%E6%9C%BA.mp3",
+    "original_blob": "23b8ce71016680f716eb9e348e87c3263d1986a9",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      161430,
+      21629
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "地板",
+    "pinyin": "dìbǎn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%9C%B0%E6%9D%BF.mp3",
+    "original_blob": "da1a3be137cc70d6ac842ebe8baa9ba31c148499",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      183059,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "窗户",
+    "pinyin": "chuānghu",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%AA%97%E6%88%B7.mp3",
+    "original_blob": "42d34c9c6321c10aee36db0efe8e9ddaf87b923c",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      199672,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "厨房",
+    "pinyin": "chúfáng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%8E%A8%E6%88%BF.mp3",
+    "original_blob": "ed85e8e8532fa83d16f863da4e4cca0114eec770",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      215032,
+      18494
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "客厅",
+    "pinyin": "kètīng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%AE%A2%E5%8E%85.mp3",
+    "original_blob": "06024566d52dfb05882c6a7fb820ca3ff308579c",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      233526,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "卧室",
+    "pinyin": "wòshì",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%8D%A7%E5%AE%A4.mp3",
+    "original_blob": "b69a059243c524aaad765a630a4b93142284fe19",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      250766,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "家具",
+    "pinyin": "jiājù",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%AE%B6%E5%85%B7.mp3",
+    "original_blob": "71bd3cc783a12112941e189f9b8123973ebf857a",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      266752,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "沙发",
+    "pinyin": "shāfā",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%B2%99%E5%8F%91.mp3",
+    "original_blob": "353b9f26d38d160445b1011235a7f66f00c62159",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      283365,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "生活",
+    "pinyin": "shēnghuó",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%94%9F%E6%B4%BB.mp3",
+    "original_blob": "f28d5beb76cfb64ceaa8acf7577625671230494c",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      300605,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "习惯",
+    "pinyin": "xíguàn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%B9%A0%E6%83%AF.mp3",
+    "original_blob": "e893c122cde24f18b0c84036ad439ed915bc2b12",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      318472,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "锻炼",
+    "pinyin": "duànliàn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E9%94%BB%E7%82%BC.mp3",
+    "original_blob": "c8e07820dffa4a3b80d72283a12ae495be00ce70",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      335085,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "被子",
+    "pinyin": "bèizi",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E8%A2%AB%E5%AD%90.mp3",
+    "original_blob": "bd8eb095da95f8ebe3f8c855fcc9049319f35ebd",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      351698,
+      14419
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "枕头",
+    "pinyin": "zhěntou",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%9E%95%E5%A4%B4.mp3",
+    "original_blob": "b751f0d90c8c2feeff786f9877b39cdfb3c0fa19",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      366117,
+      15046
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "收音机",
+    "pinyin": "shōuyīnjī",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%94%B6%E9%9F%B3%E6%9C%BA.mp3",
+    "original_blob": "dd577a8487bbfcc44f7f97baf658473745724ea1",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      381163,
+      19748
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "钥匙",
+    "pinyin": "yàoshi",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E9%92%A5%E5%8C%99.mp3",
+    "original_blob": "06da86e2297e485b410c6fc502bd2193722b0212",
+    "clip": [
+      "g4-tan-vocab-ch02-301.936.bin",
+      400911,
+      14419
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  }
+]

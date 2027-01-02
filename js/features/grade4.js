@@ -535,6 +535,8 @@ function study(){
  restoreWordEntry();
  if(location.hash==='#g4-hunt-entry')requestAnimationFrame(()=>document.querySelector('#g4-hunt-entry')?.scrollIntoView({block:'nearest'}));
 }
+const hasVocabRecording=word=>!!window.KP_COURSE_CLIPS?.[word];
+const vocabAudioLabel=word=>hasVocabRecording(word)?'▶ 録音':'▶ 端末音声';
 function vocabulary(){
  back.href='?stage='+chapterWords;
  const words=grade4Vocabulary[chapterWords];
@@ -546,12 +548,14 @@ function vocabulary(){
      .filter((example,index)=>index===group);
    return card('<h2>'+markZh(rows[0][0],'g4-inline-chinese')+' 〜 '+markZh(rows.at(-1)[0],'g4-inline-chinese')+'</h2>'+
      '<dl class="g4-vocab">'+rows.map(([word,reading,meaning],index)=>'<div><dt><b lang="zh-Hans" >'+g4Ruby(word,reading)+'</b></dt><dd>'+escape(meaning)+'</dd>'+
-       button('🔊 '+word,'word-say-'+encodeURIComponent(word))+'<details><summary>例文</summary>'+line(grade4WordExamples[chapterWords][start+index],'')+button('▶ 例文を聞く','say-'+encodeURIComponent(grade4WordExamples[chapterWords][start+index]))+'</details></div>').join('')+'</dl>'+
+       '<button type="button" data-act="word-say-'+encodeURIComponent(word)+'" data-vocab-word="1" data-vocab-label="'+escape(vocabAudioLabel(word))+'" aria-label="'+escape(word+'：'+vocabAudioLabel(word))+'">'+escape(vocabAudioLabel(word))+'</button><details><summary>例文</summary>'+line(grade4WordExamples[chapterWords][start+index],'')+button('▶ 例文を聞く','say-'+encodeURIComponent(grade4WordExamples[chapterWords][start+index]))+'</details></div>').join('')+'</dl><p class="g4-vocab-audio-status" role="status" aria-live="polite"></p>'+
      examples.map(([word,zh,ja,tip])=>'<div class="g4-reading"><h3>'+markZh(word,'g4-inline-chinese')+' の使い方</h3>'+
        line(zh,ja)+button('▶ 例文を聞く','say-'+encodeURIComponent(zh))+'<p>'+escape(tip)+'</p></div>').join('')+
      '<div class="g4-vocab-actions">'+labels.map((label,mode)=>button(label,'vocab-'+start+'-'+mode)).join('')+'</div>');
  });
- show(mapHeader('ことばの教室',stages[chapterWords]+' · '+words.length+'語',icons[chapterWords])+groups.join(''));
+ const recorded=words.filter(([w])=>hasVocabRecording(w)).length;
+ show(mapHeader('ことばの教室',stages[chapterWords]+' · '+words.length+'語',icons[chapterWords])+
+   card('<p>収録音声 '+recorded+' / '+words.length+'語。未収録の語は端末音声（参考）と表示します。<br><a href="./assets/audio/course-lessons/grade4-vocab-recordings-credits.html">単語音声の出典・ライセンス</a></p>')+groups.join(''));
 }
 function examMap(){
  back.href='./grade4.html';
@@ -603,7 +607,7 @@ function vocabularyExercise(stage,index,mode){
  const peers=[words[(index+3)%words.length],words[(index+8)%words.length],words[(index+13)%words.length]];
  const tip=word+'（'+reading+'）＝ '+meaning;
  if(mode===0)return {label:'語の意味',prompt:'このことばの意味は？',body:'<p class="g4-cn">'+escape(word)+'</p>',choices:[meaning,...peers.map(row=>row[2])],tip};
- if(mode===1)return {label:'聞き取り',prompt:'聞こえたことばを選ぼう',audio:word,choiceZh:true,choices:[word,...peers.map(row=>row[0])],tip};
+ if(mode===1){const recorded=hasVocabRecording(word);return {label:recorded?'録音・聞き取り':'端末音声・参考練習',prompt:'聞こえたことばを選ぼう',audio:word,recordingParts:recorded?[word]:null,choiceZh:true,choices:[word,...peers.map(row=>row[0])],tip};}
  return {label:'漢字を書く',prompt:'簡体字で書いてみよう',body:'<p>'+escape(reading)+' ／ '+escape(meaning)+'</p>',word,tip};
 }
 function exercise(k){
@@ -968,13 +972,14 @@ main.addEventListener('click',e=>{
    const b=e.target.closest('button[data-act]');
    if(b?.dataset.fixedFile){playLessonListen(b.dataset.fixedFile,b,main.querySelector('.g4-study-word-status'));return;}
    stopLessonListen();
-   const target=listenTarget(b),status=main.querySelector('.g4-study-word-status');
+   const vocab=!!b.dataset.vocabWord,word=decodeURIComponent(action.slice(9));
+   const target=listenTarget(b),status=vocab?b.closest('.g4-card')?.querySelector('.g4-vocab-audio-status'):main.querySelector('.g4-study-word-status');
    if(b.dataset.listenState==='playing'||b.dataset.listenState==='loading'){window.KP_COURSE_NARRATION.stop();return;}
    if(status)status.textContent='';
    b.dataset.listenState='loading';
-   window.KP_COURSE_NARRATION.play(decodeURIComponent(action.slice(9)),{rate:.9,singleWord:true,
+   window.KP_COURSE_NARRATION.play(word,{rate:.9,singleWord:true,recordingOnly:vocab&&hasVocabRecording(word),
     onStart(){b.dataset.listenState='playing';b.textContent='■';target?.setAttribute('data-g4-word-audio','true');},
-    onEnd(){b.dataset.listenState='idle';b.textContent='▶';target?.removeAttribute('data-g4-word-audio');},
+    onEnd(){b.dataset.listenState='idle';b.textContent=vocab?b.dataset.vocabLabel:'▶';target?.removeAttribute('data-g4-word-audio');},
     onError(){if(status)status.textContent='音声を再生できませんでした。もう一度お試しください。';}
    });
    return;
