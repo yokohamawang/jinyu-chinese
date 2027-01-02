@@ -4581,5 +4581,119 @@
     "license": "CC0",
     "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "红绿灯",
+    "pinyin": "hónglǜdēng",
+    "source": "AISHELL-3 / Beijing Shell Shell Technology Co., Ltd. / SSB03950419",
+    "source_url": "https://github.com/fbngrm/mandarin-sentence-audio/blob/431c2d31d96db79999366f3d2ae82603c7b80005/audio/aishell3/SSB0395/SSB03950419.mp3",
+    "original_blob": "8b2e646e5ceb2a7f97e5546c708b861e8df57b37",
+    "original_sha256": "cc09e575131091fb4444f26e49950b10c95c0024bd7f21d21ec9762eabec8ff9",
+    "clip": [
+      "g4-aishell-vocab-301.940.bin",
+      0,
+      17665
+    ],
+    "license": "Apache License 2.0",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "changes": "Source WAV converted to MP3 by DouDou Chinese; KoePanda level adjustment and MP3 conversion only; no pitch or rate change; complete word recording"
+  },
+  {
+    "word": "头疼",
+    "pinyin": "tóuténg",
+    "source": "AISHELL-3 / Beijing Shell Shell Technology Co., Ltd. / SSB13820274",
+    "source_url": "https://github.com/fbngrm/mandarin-sentence-audio/blob/431c2d31d96db79999366f3d2ae82603c7b80005/audio/aishell3/SSB1382/SSB13820274.mp3",
+    "original_blob": "8d3258b4c2dc36d88526ef4e78f2255c79181dd3",
+    "original_sha256": "7ad39628cba270f85ee0136354df15256b3148ce48c0ea68514f0dbcdbe48b4d",
+    "clip": [
+      "g4-aishell-vocab-301.940.bin",
+      17665,
+      14545
+    ],
+    "license": "Apache License 2.0",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "changes": "Source WAV converted to MP3 by DouDou Chinese; KoePanda level adjustment and MP3 conversion only; no pitch or rate change; complete word recording"
+  },
+  {
+    "word": "怎么办",
+    "pinyin": "zěnme bàn",
+    "source": "AISHELL-3 / Beijing Shell Shell Technology Co., Ltd. / SSB19560214",
+    "source_url": "https://github.com/fbngrm/mandarin-sentence-audio/blob/431c2d31d96db79999366f3d2ae82603c7b80005/audio/aishell3/SSB1956/SSB19560214.mp3",
+    "original_blob": "9180884bacea1d080b879bbb367eafc1f1370caf",
+    "original_sha256": "58496b1baf36cd85c34d6ca18fec5486d3bd2ab806e5b8d93554ad3f6b0ca072",
+    "clip": [
+      "g4-aishell-vocab-301.940.bin",
+      32210,
+      14785
+    ],
+    "license": "Apache License 2.0",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "changes": "Source WAV converted to MP3 by DouDou Chinese; KoePanda level adjustment and MP3 conversion only; no pitch or rate change; complete word recording"
+  },
+  {
+    "word": "每次",
+    "pinyin": "měicì",
+    "source": "AISHELL-3 / Beijing Shell Shell Technology Co., Ltd. / SSB04340320",
+    "source_url": "https://github.com/fbngrm/mandarin-sentence-audio/blob/431c2d31d96db79999366f3d2ae82603c7b80005/audio/aishell3/SSB0434/SSB04340320.mp3",
+    "original_blob": "865c4733228331cb0bf1fa59465ecb264b893a74",
+    "original_sha256": "08b8fdda2055dca6f6e657a9f7ba4534f0171b786a77b562a0956e012ab5cc58",
+    "clip": [
+      "g4-aishell-vocab-301.940.bin",
+      46995,
+      13585
+    ],
+    "license": "Apache License 2.0",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "changes": "Source WAV converted to MP3 by DouDou Chinese; KoePanda level adjustment and MP3 conversion only; no pitch or rate change; complete word recording"
+  },
+  {
+    "word": "猪肉",
+    "pinyin": "zhūròu",
+    "source": "Association Shtooka / Congcong (2010)",
+    "source_url": "https://www.yojik.eu/audiocollections/detailled/cmn-balm-congcong/ogg/cmn-d6636e3e.ogg",
+    "source_archive": "https://www.yojik.eu/audiocollections/archives/cmn-balm-congcong_flac.tar.xz",
+    "source_file": "flac/cmn-d6636e3e.flac",
+    "original_sha256": "cdb378c5eec30e668a4b1df5ff1861e9842388bf349c52527706199fe45d5ddd",
+    "clip": [
+      "g4-congcong-vocab-301.940.bin",
+      0,
+      14678
+    ],
+    "license": "CC BY 3.0 US",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/us/",
+    "changes": "Complete original FLAC, level adjustment and MP3 conversion only; speed/pitch unchanged"
+  },
+  {
+    "word": "带来",
+    "pinyin": "dàilái",
+    "source": "Association Shtooka / Congcong (2010)",
+    "source_url": "https://www.yojik.eu/audiocollections/detailled/cmn-balm-congcong/ogg/cmn-70c021bc.ogg",
+    "source_archive": "https://www.yojik.eu/audiocollections/archives/cmn-balm-congcong_flac.tar.xz",
+    "source_file": "flac/cmn-70c021bc.flac",
+    "original_sha256": "d03a158df8efa37c0b4f79a0451157b564bb16ad9a5da3725ed58ef6a8aa9fed",
+    "clip": [
+      "g4-congcong-vocab-301.940.bin",
+      14678,
+      15638
+    ],
+    "license": "CC BY 3.0 US",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/us/",
+    "changes": "Complete original FLAC, level adjustment and MP3 conversion only; speed/pitch unchanged"
+  },
+  {
+    "word": "洗脸",
+    "pinyin": "xǐliǎn",
+    "source": "AISHELL-3 / Beijing Shell Shell Technology Co., Ltd. / SSB13660311",
+    "source_url": "https://github.com/fbngrm/mandarin-sentence-audio/blob/431c2d31d96db79999366f3d2ae82603c7b80005/audio/aishell3/SSB1366/SSB13660311.mp3",
+    "original_blob": "8a115fc7cfd2f2c2cf8062bf694298abc54c4793",
+    "original_sha256": "411b4dfe4386b9c083a5fb867851716417d8eb26405f3cead5cae4284d1ef7c8",
+    "clip": [
+      "g4-aishell-extra-vocab-301.940.bin",
+      0,
+      15505
+    ],
+    "license": "Apache License 2.0",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "changes": "Complete recording; MP3 level adjustment and re-encoding only, rate/pitch unchanged; natural third-tone sandhi xi2 lian3, written xǐliǎn"
   }
 ]
