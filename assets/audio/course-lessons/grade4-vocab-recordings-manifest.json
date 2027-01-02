@@ -2117,5 +2117,2124 @@
       15360
     ],
     "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "难道",
+    "pinyin": "nándào",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E9%9A%BE%E9%81%93.mp3",
+    "original_blob": "a90e459dcd3ac8d2f0a2f29a14e87bacc918122f",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      0,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "到底",
+    "pinyin": "dàodǐ",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%88%B0%E5%BA%95.mp3",
+    "original_blob": "46de8f537fb25addc0bdd5e77ca971c0deb6e082",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      16613,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "是否",
+    "pinyin": "shìfǒu",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%98%AF%E5%90%A6.mp3",
+    "original_blob": "f01968a2dc0b80a3b54d4affef98008f64b5b378",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      34480,
+      19121
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "别的",
+    "pinyin": "biéde",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%88%AB%E7%9A%84.mp3",
+    "original_blob": "49de4f0206af59f20cfe0543db7840347b02063b",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      53601,
+      13792
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "一定",
+    "pinyin": "yídìng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%B8%80%E5%AE%9A.mp3",
+    "original_blob": "cda4a64eef90fa2af3008ab238263c3a8eb0f5c5",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      67393,
+      13792
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "大概",
+    "pinyin": "dàgài",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%A4%A7%E6%A6%82.mp3",
+    "original_blob": "ed3fd10926d3d1097ef9b640cfd4ee7df804d20e",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      81185,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "也许",
+    "pinyin": "yěxǔ",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%B9%9F%E8%AE%B8.mp3",
+    "original_blob": "53324b7360867c46079f8d650d1d83e19210ae31",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      96545,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "肯定",
+    "pinyin": "kěndìng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E8%82%AF%E5%AE%9A.mp3",
+    "original_blob": "97d3a6584f0808db3529cad6ddcba746f2be5841",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      111905,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "当然",
+    "pinyin": "dāngrán",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%BD%93%E7%84%B6.mp3",
+    "original_blob": "12549c8b9262fdeb65a3d06209bab45a45e040e5",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      129145,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "其实",
+    "pinyin": "qíshí",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%85%B6%E5%AE%9E.mp3",
+    "original_blob": "2aa677a8c859331c72245f127b2a2efed04ae22f",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      145758,
+      18494
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "果然",
+    "pinyin": "guǒrán",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%9E%9C%E7%84%B6.mp3",
+    "original_blob": "109d78a1be6479d0b63abb08e2f883bc377a7dde",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      164252,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "忽然",
+    "pinyin": "hūrán",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%BF%BD%E7%84%B6.mp3",
+    "original_blob": "1fc8ed60fc3046cf4d83c868ba799b597848e545",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      180865,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "特意",
+    "pinyin": "tèyì",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%89%B9%E6%84%8F.mp3",
+    "original_blob": "b4c843542ebf762c4bc2e1a9e90f22ceb0e77e3b",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      196851,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "故意",
+    "pinyin": "gùyì",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%95%85%E6%84%8F.mp3",
+    "original_blob": "e543949f52ee9516f79f7210ec1bcbe5e540c968",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      212211,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "仍然",
+    "pinyin": "réngrán",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%BB%8D%E7%84%B6.mp3",
+    "original_blob": "7dbd0a636b9cd1f7a9ffe906f7281c899bfd9e82",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      228197,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "马上",
+    "pinyin": "mǎshàng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E9%A9%AC%E4%B8%8A.mp3",
+    "original_blob": "f4f104cb69ee3ba8e214104aa39f566f615c2c8c",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      245437,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "赶快",
+    "pinyin": "gǎnkuài",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E8%B5%B6%E5%BF%AB.mp3",
+    "original_blob": "93c6c6ea8dc6ea3f6b25a2f786c65155c658d878",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      262677,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "刚才",
+    "pinyin": "gāngcái",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%88%9A%E6%89%8D.mp3",
+    "original_blob": "6aad8def5fea34171cf84655fdd1200dd71807f3",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      279290,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "刚刚",
+    "pinyin": "gānggāng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%88%9A%E5%88%9A.mp3",
+    "original_blob": "206764c8c156f8820633195bff9e6b48ed6727b0",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      295903,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "从来",
+    "pinyin": "cónglái",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%BB%8E%E6%9D%A5.mp3",
+    "original_blob": "38e15f3b490c594148b1bffb14558dfdd7c4da0f",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      311263,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "似乎",
+    "pinyin": "sìhū",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%BC%BC%E4%B9%8E.mp3",
+    "original_blob": "8a4a0fe88c1572e86ad3c25ddc3e9e512897fdaa",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      328503,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "差点儿",
+    "pinyin": "chàdiǎnr",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%B7%AE%E7%82%B9%E5%84%BF.mp3",
+    "original_blob": "1c3c0da874dce04bf457a0ddc75c3b68b76e297a",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      345116,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "几乎",
+    "pinyin": "jīhū",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%87%A0%E4%B9%8E.mp3",
+    "original_blob": "183b0c132619d11e662d6a899f1351989906c5f7",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      362983,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "至少",
+    "pinyin": "zhìshǎo",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E8%87%B3%E5%B0%91.mp3",
+    "original_blob": "ed75a21841da7ba6d4d8ae77c95a106a99b6cbc4",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      378969,
+      18494
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "为什么",
+    "pinyin": "wèishénme",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%B8%BA%E4%BB%80%E4%B9%88.mp3",
+    "original_blob": "3a1fb38a90f0953361751793696b12488a6c152a",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      397463,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "不一定",
+    "pinyin": "bù yídìng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%B8%8D%E4%B8%80%E5%AE%9A.mp3",
+    "original_blob": "a15d0bea1863076aa25368ffffc070ff6c55ff58",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      412823,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "不用",
+    "pinyin": "búyòng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%B8%8D%E7%94%A8.mp3",
+    "original_blob": "e9a443857aab793fe0eb835b1d3eb26cf1529597",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      430063,
+      14419
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "难怪",
+    "pinyin": "nánguài",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E9%9A%BE%E6%80%AA.mp3",
+    "original_blob": "d9b933f0663490fa93dbb02d565a2ba1cbc12cd2",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      444482,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "恐怕",
+    "pinyin": "kǒngpà",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%81%90%E6%80%95.mp3",
+    "original_blob": "387ca1f31bd9fdfe0c36797fa93b721d65f651df",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      461095,
+      18494
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "好像",
+    "pinyin": "hǎoxiàng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%A5%BD%E5%83%8F.mp3",
+    "original_blob": "7fed45e1bc3bdb1f94f8cd76ff4b59f121fef2bb",
+    "clip": [
+      "g4-tan-vocab-ch07-301.938.bin",
+      479589,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "去年",
+    "pinyin": "qùnián",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%8E%BB%E5%B9%B4.mp3",
+    "original_blob": "07cabc29f74e327a463683c3b1c72f501bea9e5c",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      0,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "前年",
+    "pinyin": "qiánnián",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%89%8D%E5%B9%B4.mp3",
+    "original_blob": "e4497890fb6ee693a5c605ab5ec985b070302d82",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      17867,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "后年",
+    "pinyin": "hòunián",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%90%8E%E5%B9%B4.mp3",
+    "original_blob": "f62ea23d0c7a2378ed7b88e2ba500b4aeeef42f6",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      35107,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "从前",
+    "pinyin": "cóngqián",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%BB%8E%E5%89%8D.mp3",
+    "original_blob": "bc07f009d18b6e05902eec9fb7eb8aee67a6361c",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      51093,
+      21629
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "当时",
+    "pinyin": "dāngshí",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%BD%93%E6%97%B6.mp3",
+    "original_blob": "8fb9dc795904d224b11b5640d8b6c0038254255c",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      72722,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "后来",
+    "pinyin": "hòulái",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%90%8E%E6%9D%A5.mp3",
+    "original_blob": "e04b42747652a526bc608949e89a0c5fa79d993a",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      89335,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "将来",
+    "pinyin": "jiānglái",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%B0%86%E6%9D%A5.mp3",
+    "original_blob": "eede838af46f6366010dfcd707a9e84b99ea7222",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      104695,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "平时",
+    "pinyin": "píngshí",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%B9%B3%E6%97%B6.mp3",
+    "original_blob": "6c2baa5f82829c4f326668563a1ccee2ce0bc03b",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      121935,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "平常",
+    "pinyin": "píngcháng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%B9%B3%E5%B8%B8.mp3",
+    "original_blob": "f28c4774461aaaa45c2a4a01866d9eb28a6d44d5",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      138548,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "周末",
+    "pinyin": "zhōumò",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%91%A8%E6%9C%AB.mp3",
+    "original_blob": "75de2d95fa1ac5c0abc23b7031eb437a504a8bf8",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      156415,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "假期",
+    "pinyin": "jiàqī",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%81%87%E6%9C%9F.mp3",
+    "original_blob": "7734caf06dc6d70b89c57a7ee8e83bd0e21c2211",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      172401,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "暑假",
+    "pinyin": "shǔjià",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%9A%91%E5%81%87.mp3",
+    "original_blob": "d9dfcec053202a855e8e6fc71f8dec49b3fb064e",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      189014,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "寒假",
+    "pinyin": "hánjià",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%AF%92%E5%81%87.mp3",
+    "original_blob": "fc8494f737d8deef4c720133eb5e765d54656b46",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      206254,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "春节",
+    "pinyin": "Chūnjié",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%98%A5%E8%8A%82.mp3",
+    "original_blob": "9d16cc573a3721ffab38be8ea9dcaeef13809e74",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      222240,
+      18494
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "节日",
+    "pinyin": "jiérì",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E8%8A%82%E6%97%A5.mp3",
+    "original_blob": "d6cbe1f7213081c87f909832f544d08ebb0f7bce",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      240734,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "世纪",
+    "pinyin": "shìjì",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%B8%96%E7%BA%AA.mp3",
+    "original_blob": "cb935c48ad7acd847575a549cb010319f1e9fd6a",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      256720,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "小时",
+    "pinyin": "xiǎoshí",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%B0%8F%E6%97%B6.mp3",
+    "original_blob": "b58b96483551b2161e43d7220b9549ad7eed2723",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      273333,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "分钟",
+    "pinyin": "fēnzhōng",
+    "source": "Existing KoePanda course recording excerpt",
+    "source_url": "g4-l12-vocab-3-301.825.mp3",
+    "original_blob": "e2458fe60febcc370d8432a21afcf1356aa6d2eb",
+    "clip": [
+      "g4-l12-vocab-3-301.825.mp3",
+      0,
+      4364
+    ],
+    "license": "Existing course audio, unchanged"
+  },
+  {
+    "word": "秒",
+    "pinyin": "miǎo",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%A7%92.mp3",
+    "original_blob": "6e79c1559f8810d97b2ab8fa3053e228f93fe5d7",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      289946,
+      15046
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "期间",
+    "pinyin": "qījiān",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%9C%9F%E9%97%B4.mp3",
+    "original_blob": "9336290c20cc78f2865e0ca5b3e4fef2d521ce7b",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      304992,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "提前",
+    "pinyin": "tíqián",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%8F%90%E5%89%8D.mp3",
+    "original_blob": "066c6df6b50fe857e9fc4e5e15209ee9e355aec3",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      322232,
+      19121
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "按时",
+    "pinyin": "ànshí",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%8C%89%E6%97%B6.mp3",
+    "original_blob": "920aa32a3aea291503a8652c80b7beab8ff7c60a",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      341353,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "迟到",
+    "pinyin": "chídào",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E8%BF%9F%E5%88%B0.mp3",
+    "original_blob": "fc151a68b371269035af31cfc71cf66e026adeae",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      357966,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "结束",
+    "pinyin": "jiéshù",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%BB%93%E6%9D%9F.mp3",
+    "original_blob": "bb3383c923f4f91652422aa292364018f926e347",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      374579,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "经过",
+    "pinyin": "jīngguò",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%BB%8F%E8%BF%87.mp3",
+    "original_blob": "fd2db199d8b26be3786316c4e09b47d804bf7a51",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      390565,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "经历",
+    "pinyin": "jīnglì",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%BB%8F%E5%8E%86.mp3",
+    "original_blob": "410793e83524d8f0b84c92dd6ba0779a013022da",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      407178,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "继续",
+    "pinyin": "jìxù",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%BB%A7%E7%BB%AD.mp3",
+    "original_blob": "95e7398c555d641900823d0e48f5d572f35bf741",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      423791,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "发生",
+    "pinyin": "fāshēng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%8F%91%E7%94%9F.mp3",
+    "original_blob": "b717c0754e36cd44b9c76799c0cda3258c967121",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      439151,
+      15046
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "持续",
+    "pinyin": "chíxù",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%8C%81%E7%BB%AD.mp3",
+    "original_blob": "7ea7180bb0ced646706f7a9ce04e1dd0dc4da8df",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      454197,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "等候",
+    "pinyin": "děnghòu",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%AD%89%E5%80%99.mp3",
+    "original_blob": "5f1adcf51a02f75f55a2ee283f5d127d584733a6",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      470810,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "打算",
+    "pinyin": "dǎsuàn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%89%93%E7%AE%97.mp3",
+    "original_blob": "de56530117352a70b8ac2e6d7814e40bd662805e",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      487423,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "推迟",
+    "pinyin": "tuīchí",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%8E%A8%E8%BF%9F.mp3",
+    "original_blob": "bea928f89e4184c3fc5eb0e859defb8f7aa19ee9",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      503409,
+      18494
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "准时",
+    "pinyin": "zhǔnshí",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%87%86%E6%97%B6.mp3",
+    "original_blob": "7f3b347e69195509fb2ccc441f97022074d39506",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      521903,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "及时",
+    "pinyin": "jíshí",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%8F%8A%E6%97%B6.mp3",
+    "original_blob": "54dd9b8525e5cfb602e6dbfcfb0a9043c7ad4bd9",
+    "clip": [
+      "g4-tan-vocab-ch08-301.938.bin",
+      539770,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "干净",
+    "pinyin": "gānjìng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%B9%B2%E5%87%80.mp3",
+    "original_blob": "e9cd7017951ffb7012a3871e4e57bfc9b152af4c",
+    "clip": [
+      "g4-tan-vocab-ch09-301.938.bin",
+      0,
+      15046
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "整齐",
+    "pinyin": "zhěngqí",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%95%B4%E9%BD%90.mp3",
+    "original_blob": "9847329220b1e6ca14e458069fd6027ecd1f152c",
+    "clip": [
+      "g4-tan-vocab-ch09-301.938.bin",
+      15046,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "仔细",
+    "pinyin": "zǐxì",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%BB%94%E7%BB%86.mp3",
+    "original_blob": "5c862681395ec7f76ee590b47490018d17f92d8f",
+    "clip": [
+      "g4-tan-vocab-ch09-301.938.bin",
+      31659,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "小心",
+    "pinyin": "xiǎoxīn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%B0%8F%E5%BF%83.mp3",
+    "original_blob": "49be238a3f26414d0d46f7c06c19fc57e87d6fa3",
+    "clip": [
+      "g4-tan-vocab-ch09-301.938.bin",
+      47645,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "顺利",
+    "pinyin": "shùnlì",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E9%A1%BA%E5%88%A9.mp3",
+    "original_blob": "088ff3cce1368adec88637fbb249a3ecf44be87d",
+    "clip": [
+      "g4-tan-vocab-ch09-301.938.bin",
+      64885,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "成功",
+    "pinyin": "chénggōng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%88%90%E5%8A%9F.mp3",
+    "original_blob": "9f933e38da43594857cf48ae7e7d5b892913ac24",
+    "clip": [
+      "g4-tan-vocab-ch09-301.938.bin",
+      81498,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "失败",
+    "pinyin": "shībài",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%A4%B1%E8%B4%A5.mp3",
+    "original_blob": "1c681fb40cbdf5129ccef055d0212e1456bc119c",
+    "clip": [
+      "g4-tan-vocab-ch09-301.938.bin",
+      98111,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "简单",
+    "pinyin": "jiǎndān",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%AE%80%E5%8D%95.mp3",
+    "original_blob": "94ea3855f0a8fe6a38866d7da07bd18e4a6928ab",
+    "clip": [
+      "g4-tan-vocab-ch09-301.938.bin",
+      114724,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "复杂",
+    "pinyin": "fùzá",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%A4%8D%E6%9D%82.mp3",
+    "original_blob": "d2e0b6dbf68af74b57ffc9ae69e7ac647d9032ae",
+    "clip": [
+      "g4-tan-vocab-ch09-301.938.bin",
+      131964,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "正确",
+    "pinyin": "zhèngquè",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%AD%A3%E7%A1%AE.mp3",
+    "original_blob": "594e7ec82cf1fce99de5291a57c96d2defbe9806",
+    "clip": [
+      "g4-tan-vocab-ch09-301.938.bin",
+      147324,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "错误",
+    "pinyin": "cuòwù",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E9%94%99%E8%AF%AF.mp3",
+    "original_blob": "ea6542ea8b42b8bd3f207071c6fee4c60c8ab457",
+    "clip": [
+      "g4-tan-vocab-ch09-301.938.bin",
+      162684,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "合格",
+    "pinyin": "hégé",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%90%88%E6%A0%BC.mp3",
+    "original_blob": "a2cfae27f89ce68c349a4c7d0ec6594180851962",
+    "clip": [
+      "g4-tan-vocab-ch09-301.938.bin",
+      179924,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "精彩",
+    "pinyin": "jīngcǎi",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%B2%BE%E5%BD%A9.mp3",
+    "original_blob": "991fb258c6d975cd8ca5e68be46a7e00a1234454",
+    "clip": [
+      "g4-tan-vocab-ch09-301.938.bin",
+      195910,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "困难",
+    "pinyin": "kùnnan",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%9B%B0%E9%9A%BE.mp3",
+    "original_blob": "49e4fc774b1f5b678475e7ad789a0efbb2815176",
+    "clip": [
+      "g4-tan-vocab-ch09-301.938.bin",
+      213777,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "重要",
+    "pinyin": "zhòngyào",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E9%87%8D%E8%A6%81.mp3",
+    "original_blob": "a5f66fa3d3864bbc6a958ed233ed3eeea594904d",
+    "clip": [
+      "g4-tan-vocab-ch09-301.938.bin",
+      229137,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "容易",
+    "pinyin": "róngyì",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%AE%B9%E6%98%93.mp3",
+    "original_blob": "4aae33ee648e269c1a3f238165d3a93be468c05d",
+    "clip": [
+      "g4-tan-vocab-ch09-301.938.bin",
+      245123,
+      15046
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "明白",
+    "pinyin": "míngbai",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%98%8E%E7%99%BD.mp3",
+    "original_blob": "1edc8e29f4d88913a64e838a2e16807aba2e95c9",
+    "clip": [
+      "g4-tan-vocab-ch09-301.938.bin",
+      260169,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "看见",
+    "pinyin": "kànjiàn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%9C%8B%E8%A7%81.mp3",
+    "original_blob": "b804e3d621abc131f31947aafdfb70ced2bf065c",
+    "clip": [
+      "g4-tan-vocab-ch09-301.938.bin",
+      275529,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "学会",
+    "pinyin": "xuéhuì",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%AD%A6%E4%BC%9A.mp3",
+    "original_blob": "83e1a94653f2c7f78a3f1ad776ae5b67b641a99b",
+    "clip": [
+      "g4-tan-vocab-ch09-301.938.bin",
+      290889,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "距离",
+    "pinyin": "jùlí",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E8%B7%9D%E7%A6%BB.mp3",
+    "original_blob": "40ed9c387961a02b57f1d52711c69cd1864cca1a",
+    "clip": [
+      "g4-tan-vocab-ch10-301.938.bin",
+      0,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "附近",
+    "pinyin": "fùjìn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E9%99%84%E8%BF%91.mp3",
+    "original_blob": "dd26d4599196c84c1f645b6a62edebd632b4f908",
+    "clip": [
+      "g4-tan-vocab-ch10-301.938.bin",
+      17867,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "周围",
+    "pinyin": "zhōuwéi",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%91%A8%E5%9B%B4.mp3",
+    "original_blob": "21ebb5387faa29ea6c4f2d4432c0323911778f85",
+    "clip": [
+      "g4-tan-vocab-ch10-301.938.bin",
+      33227,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "对面",
+    "pinyin": "duìmiàn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%AF%B9%E9%9D%A2.mp3",
+    "original_blob": "0c4994981a76006124984303ed43ab692f544978",
+    "clip": [
+      "g4-tan-vocab-ch10-301.938.bin",
+      49840,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "中间",
+    "pinyin": "zhōngjiān",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%B8%AD%E9%97%B4.mp3",
+    "original_blob": "73d1d96549660f3bd0a3be8a2c215ac9c52b8c1d",
+    "clip": [
+      "g4-tan-vocab-ch10-301.938.bin",
+      65200,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "角落",
+    "pinyin": "jiǎoluò",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E8%A7%92%E8%90%BD.mp3",
+    "original_blob": "74044d04a691deabf19efc11aecf9b59c924c30a",
+    "clip": [
+      "g4-tan-vocab-ch10-301.938.bin",
+      81813,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "左右",
+    "pinyin": "zuǒyòu",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%B7%A6%E5%8F%B3.mp3",
+    "original_blob": "5bb8e10ba9492e4513999b4362737c8fedc16c81",
+    "clip": [
+      "g4-tan-vocab-ch10-301.938.bin",
+      97799,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "往返",
+    "pinyin": "wǎngfǎn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%BE%80%E8%BF%94.mp3",
+    "original_blob": "0074942887162efd95f918f64bdbe07dc0618f03",
+    "clip": [
+      "g4-tan-vocab-ch10-301.938.bin",
+      113785,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "出去",
+    "pinyin": "chūqu",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%87%BA%E5%8E%BB.mp3",
+    "original_blob": "d4dda537893dc661f4036ae550da648fe8395aec",
+    "clip": [
+      "g4-tan-vocab-ch10-301.938.bin",
+      129771,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "接近",
+    "pinyin": "jiējìn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%8E%A5%E8%BF%91.mp3",
+    "original_blob": "edf103645fa04b9489a8538a1db16b074e9452fb",
+    "clip": [
+      "g4-tan-vocab-ch10-301.938.bin",
+      145757,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "宽",
+    "pinyin": "kuān",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%AE%BD.mp3",
+    "original_blob": "beb94e7011c52224065256e461640211a2dec44b",
+    "clip": [
+      "g4-tan-vocab-ch10-301.938.bin",
+      161743,
+      11911
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "窄",
+    "pinyin": "zhǎi",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%AA%84.mp3",
+    "original_blob": "3f667ebe9c0fe7bee9a196dcf2ce932332601c60",
+    "clip": [
+      "g4-tan-vocab-ch10-301.938.bin",
+      173654,
+      14419
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "深",
+    "pinyin": "shēn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%B7%B1.mp3",
+    "original_blob": "a936dab78757fa90bdfc60b29459936bc27ddffb",
+    "clip": [
+      "g4-tan-vocab-ch10-301.938.bin",
+      188073,
+      13165
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "轻",
+    "pinyin": "qīng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E8%BD%BB.mp3",
+    "original_blob": "a106ef60bdabed2c790e6138c936677a3d230eee",
+    "clip": [
+      "g4-tan-vocab-ch10-301.938.bin",
+      201238,
+      13792
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "相同",
+    "pinyin": "xiāngtóng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%9B%B8%E5%90%8C.mp3",
+    "original_blob": "e81d2b3eeda8bde6cf83ca53cb67f9fea3ad621a",
+    "clip": [
+      "g4-tan-vocab-ch10-301.938.bin",
+      215030,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "相反",
+    "pinyin": "xiāngfǎn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%9B%B8%E5%8F%8D.mp3",
+    "original_blob": "163a8c2888e94cf2fe91bd47baed8ed0f78ebe71",
+    "clip": [
+      "g4-tan-vocab-ch10-301.938.bin",
+      232897,
+      18494
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "超过",
+    "pinyin": "chāoguò",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E8%B6%85%E8%BF%87.mp3",
+    "original_blob": "9158b0b7a7fe9d4941d82f5e934fa009837af90e",
+    "clip": [
+      "g4-tan-vocab-ch10-301.938.bin",
+      251391,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "增加",
+    "pinyin": "zēngjiā",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%A2%9E%E5%8A%A0.mp3",
+    "original_blob": "4c4c6ae7ee119feacc361b7bb2643a9fd30a468c",
+    "clip": [
+      "g4-tan-vocab-ch10-301.938.bin",
+      267377,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "改变",
+    "pinyin": "gǎibiàn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%94%B9%E5%8F%98.mp3",
+    "original_blob": "3569c8311371172979e44364c6fe3d68abe8ea63",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      0,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "变化",
+    "pinyin": "biànhuà",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%8F%98%E5%8C%96.mp3",
+    "original_blob": "41c024152eb1fcc293a254d985c58f16d1e3809c",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      15360,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "改善",
+    "pinyin": "gǎishàn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%94%B9%E5%96%84.mp3",
+    "original_blob": "9f3cc707ed076cafdc09f6b32cccbead1d6f7537",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      32600,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "提高",
+    "pinyin": "tígāo",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%8F%90%E9%AB%98.mp3",
+    "original_blob": "de953955458a682236b3e8bb291eb20f303a568a",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      49840,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "降低",
+    "pinyin": "jiàngdī",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E9%99%8D%E4%BD%8E.mp3",
+    "original_blob": "2a0c41ee4e129dde5d391237fc6cf0773565918a",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      65200,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "减少",
+    "pinyin": "jiǎnshǎo",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%87%8F%E5%B0%91.mp3",
+    "original_blob": "60603a38f6b5223023e53f768502641653a50766",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      81813,
+      18494
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "扩大",
+    "pinyin": "kuòdà",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%89%A9%E5%A4%A7.mp3",
+    "original_blob": "0143b61d54e699a34a7719f094ae20ce6cf4ebed",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      100307,
+      15046
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "发展",
+    "pinyin": "fāzhǎn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%8F%91%E5%B1%95.mp3",
+    "original_blob": "0e8056b4e8717e8c99a4711201a1aac19b59db56",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      115353,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "成为",
+    "pinyin": "chéngwéi",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%88%90%E4%B8%BA.mp3",
+    "original_blob": "af830136afbb7f9a35c88329136f4e889fff015c",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      130713,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "恢复",
+    "pinyin": "huīfù",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%81%A2%E5%A4%8D.mp3",
+    "original_blob": "95dd3cc0849de400ecf03a84d3e7fe5527b2d07f",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      147953,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "出现",
+    "pinyin": "chūxiàn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%87%BA%E7%8E%B0.mp3",
+    "original_blob": "0b4a11d1aaa7fe760054816d6bb5f64332627e85",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      163939,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "消失",
+    "pinyin": "xiāoshī",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%B6%88%E5%A4%B1.mp3",
+    "original_blob": "59cf72353ec894e7ccd8c4ae3bfc09108340fc56",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      180552,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "解决",
+    "pinyin": "jiějué",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E8%A7%A3%E5%86%B3.mp3",
+    "original_blob": "d7ce756a74b300e7dde9171eea9bcdfb7126959a",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      197792,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "处理",
+    "pinyin": "chǔlǐ",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%A4%84%E7%90%86.mp3",
+    "original_blob": "1dc867395d2e6d3f580d9455a799dedcde02008f",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      215032,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "修理",
+    "pinyin": "xiūlǐ",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%BF%AE%E7%90%86.mp3",
+    "original_blob": "ff65011bac6c766a7f1200389e5022660b43c3f6",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      231018,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "安排",
+    "pinyin": "ānpái",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%AE%89%E6%8E%92.mp3",
+    "original_blob": "ce6dc88256c5ee83f91042c4df7527181c893037",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      248885,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "决定",
+    "pinyin": "juédìng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%86%B3%E5%AE%9A.mp3",
+    "original_blob": "a0c99daf74ca3a8ecd9b7e097c75462c947f2fe3",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      266125,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "计划",
+    "pinyin": "jìhuà",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E8%AE%A1%E5%88%92.mp3",
+    "original_blob": "b76146e8a1e6260537d287d90e57e9d9b4d69e97",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      282111,
+      15046
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "准备",
+    "pinyin": "zhǔnbèi",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%87%86%E5%A4%87.mp3",
+    "original_blob": "911286d98e384d91401306f60be46244ad5ba26b",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      297157,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "选择",
+    "pinyin": "xuǎnzé",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E9%80%89%E6%8B%A9.mp3",
+    "original_blob": "951381f2901612b01e67e4bf22de15c4fa4b75ed",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      313143,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "参加",
+    "pinyin": "cānjiā",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%8F%82%E5%8A%A0.mp3",
+    "original_blob": "cfd3f720e36f2f5315ece24e730acce9a9374552",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      331010,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "参观",
+    "pinyin": "cānguān",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%8F%82%E8%A7%82.mp3",
+    "original_blob": "ac9c4f49bad146df19aa7ee65e42c137b3cc3b37",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      348877,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "讨论",
+    "pinyin": "tǎolùn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E8%AE%A8%E8%AE%BA.mp3",
+    "original_blob": "27f51dd0bb1df8d1d5b990f27fdd89f68ae249bc",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      366744,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "交流",
+    "pinyin": "jiāoliú",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%BA%A4%E6%B5%81.mp3",
+    "original_blob": "a2d2a695ac5a099f0f03b2a34fe65f299204a6d7",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      382104,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "合作",
+    "pinyin": "hézuò",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%90%88%E4%BD%9C.mp3",
+    "original_blob": "e1bdd581ffff9ce680ef2db831f2d87a1970d65a",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      399971,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "机会",
+    "pinyin": "jīhuì",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%9C%BA%E4%BC%9A.mp3",
+    "original_blob": "ff8dae9f5ae49ee21a6e54e58691589880db60c7",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      415331,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "活动",
+    "pinyin": "huódòng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%B4%BB%E5%8A%A8.mp3",
+    "original_blob": "2ae4ca7d2a32731e9cfe33c0f2000837102a624f",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      431317,
+      15046
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "影响",
+    "pinyin": "yǐngxiǎng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%BD%B1%E5%93%8D.mp3",
+    "original_blob": "ea30811d39a3e5f71629baf2643b64b550a263ae",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      446363,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "办法",
+    "pinyin": "bànfǎ",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%8A%9E%E6%B3%95.mp3",
+    "original_blob": "e345e4cae4e720790b3287dca826e475364e5aee",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      462349,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "原来",
+    "pinyin": "yuánlái",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%8E%9F%E6%9D%A5.mp3",
+    "original_blob": "e1ba8be9e78f785987a5f6dfdfd549aac4b4ba03",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      479589,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "通知",
+    "pinyin": "tōngzhī",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E9%80%9A%E7%9F%A5.mp3",
+    "original_blob": "cae68ef822ff7465cea91847501390eff2010e44",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      494949,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "报名",
+    "pinyin": "bàomíng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%8A%A5%E5%90%8D.mp3",
+    "original_blob": "b7489bd3b0c60ad836f4565f8c7ed0db675c624c",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      510309,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "申请",
+    "pinyin": "shēnqǐng",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%94%B3%E8%AF%B7.mp3",
+    "original_blob": "8dadceb21533d669e2ce14a83ffd59131ee3e079",
+    "clip": [
+      "g4-tan-vocab-ch11-301.938.bin",
+      527549,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "可是",
+    "pinyin": "kěshì",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%8F%AF%E6%98%AF.mp3",
+    "original_blob": "3d8cf636f1feab102bfff1750368e6256bd67862",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      0,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "不过",
+    "pinyin": "búguò",
+    "source": "Existing KoePanda course recording excerpt",
+    "source_url": "g4-l15-v3-301.826.mp3",
+    "original_blob": "b001c0fbd0b654a9d71cb199d1dad6e79bbf27e0",
+    "clip": [
+      "g4-l15-v3-301.826.mp3",
+      0,
+      5228
+    ],
+    "license": "Existing course audio, unchanged"
+  },
+  {
+    "word": "另外",
+    "pinyin": "lìngwài",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%8F%A6%E5%A4%96.mp3",
+    "original_blob": "d47669acb1e2c58a2266f052bebf2d8c0bfb290f",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      15986,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "而且",
+    "pinyin": "érqiě",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E8%80%8C%E4%B8%94.mp3",
+    "original_blob": "2b685c31a24ecf42c9cd141acc0eedb3088e793d",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      31972,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "比如",
+    "pinyin": "bǐrú",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%AF%94%E5%A6%82.mp3",
+    "original_blob": "1a471f028a54d8ce4c7ee9435e8cc2cd0223100f",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      49212,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "于是",
+    "pinyin": "yúshì",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%BA%8E%E6%98%AF.mp3",
+    "original_blob": "7b893fba32256a5e0ba2dd9427216c2b351314d5",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      65825,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "否则",
+    "pinyin": "fǒuzé",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%90%A6%E5%88%99.mp3",
+    "original_blob": "935a771934cf4e1d17d099904d315307474f14b7",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      82438,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "因此",
+    "pinyin": "yīncǐ",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%9B%A0%E6%AD%A4.mp3",
+    "original_blob": "8c71e7910db6483339d6d24239b9fdd72dc72d98",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      99678,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "既然",
+    "pinyin": "jìrán",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%97%A2%E7%84%B6.mp3",
+    "original_blob": "3f66417898fb9023cd54e5a223b8a3b5b8a3e672",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      115038,
+      18494
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "只有",
+    "pinyin": "zhǐyǒu",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%8F%AA%E6%9C%89.mp3",
+    "original_blob": "b99c751fbf9a106e30ee84b88729393f796f58d5",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      133532,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "即使",
+    "pinyin": "jíshǐ",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%8D%B3%E4%BD%BF.mp3",
+    "original_blob": "5bd22c5d7563421d409ebaf7ce17d59b53194810",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      151399,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "尽管",
+    "pinyin": "jǐnguǎn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%B0%BD%E7%AE%A1.mp3",
+    "original_blob": "1191da12306eb99cba75fe44bf531f2304070b2e",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      167385,
+      17867
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "不但",
+    "pinyin": "búdàn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%B8%8D%E4%BD%86.mp3",
+    "original_blob": "0cd46379ab1535a74a8d463cf4949450211709a0",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      185252,
+      15046
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "不仅",
+    "pinyin": "bùjǐn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%B8%8D%E4%BB%85.mp3",
+    "original_blob": "7f9c383da0e3e01cc8ebc2f7b972e48fc88cd5c1",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      200298,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "无论",
+    "pinyin": "wúlùn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%97%A0%E8%AE%BA.mp3",
+    "original_blob": "102710f192ae0f0576d57843176d17ca2824a96e",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      216284,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "不管",
+    "pinyin": "bùguǎn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%B8%8D%E7%AE%A1.mp3",
+    "original_blob": "d7b188773af73714c611bbf3610879b6b93f66b5",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      232897,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "至于",
+    "pinyin": "zhìyú",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E8%87%B3%E4%BA%8E.mp3",
+    "original_blob": "c143a0653403204062970cbbba04a9d014c15127",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      248257,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "按照",
+    "pinyin": "ànzhào",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%8C%89%E7%85%A7.mp3",
+    "original_blob": "9c605d9fc756a702f3f6d18cefb502b4d5e185b1",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      265497,
+      15986
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "关于",
+    "pinyin": "guānyú",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%85%B3%E4%BA%8E.mp3",
+    "original_blob": "046a0db4b016b572e185c0d99b3541c9026bb2d3",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      281483,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "通过",
+    "pinyin": "tōngguò",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E9%80%9A%E8%BF%87.mp3",
+    "original_blob": "b3ea400185382ad71f0cdff62db0f3056379e12f",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      298723,
+      15046
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "为了",
+    "pinyin": "wèile",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%B8%BA%E4%BA%86.mp3",
+    "original_blob": "78ca0c8eef0b3feff05040c6eac6159ccd5a28f6",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      313769,
+      13165
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "由于",
+    "pinyin": "yóuyú",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%94%B1%E4%BA%8E.mp3",
+    "original_blob": "f6e2f24f0a8d86b858e71d6a458c5c8adae35ca3",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      326934,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "原因",
+    "pinyin": "yuányīn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%8E%9F%E5%9B%A0.mp3",
+    "original_blob": "fee09092d60503e884b809a1055c87df9fb24912",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      343547,
+      16613
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "结果",
+    "pinyin": "jiéguǒ",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%BB%93%E6%9E%9C.mp3",
+    "original_blob": "2db05c54e577c5a569c675267bfa09526949d078",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      360160,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "条件",
+    "pinyin": "tiáojiàn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%9D%A1%E4%BB%B6.mp3",
+    "original_blob": "588810f79ea892dd568446c9b4b0a84ae7e87cb0",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      377400,
+      15360
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "关系",
+    "pinyin": "guānxi",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E5%85%B3%E7%B3%BB.mp3",
+    "original_blob": "b1215d556ee7673f7abddb8b21f4ca18a5bd9d4e",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      392760,
+      14419
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "总之",
+    "pinyin": "zǒngzhī",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%80%BB%E4%B9%8B.mp3",
+    "original_blob": "951a9d347f589c2d6e9c91673d2693e26cdda3c3",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      407179,
+      17240
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "不论",
+    "pinyin": "búlùn",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E4%B8%8D%E8%AE%BA.mp3",
+    "original_blob": "36126f8ef579e6a38db5d7d174d690df3c2d97b9",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      424419,
+      15046
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "要么",
+    "pinyin": "yàome",
+    "source": "Audio-CMN (Yue Tan)",
+    "source_url": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E8%A6%81%E4%B9%88.mp3",
+    "original_blob": "9215afa176bac6d8040ba5a6e28ed08c6e5c41a4",
+    "clip": [
+      "g4-tan-vocab-ch12-301.938.bin",
+      439465,
+      13165
+    ],
+    "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
   }
 ]
