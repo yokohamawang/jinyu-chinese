@@ -560,7 +560,7 @@ function vocabulary(){
 function examMap(){
  back.href='./grade4.html';
  show(mapHeader('4級の模擬試験','リスニング20問・筆記40問', '🎯')+
-   card('<p>各科目100点。リスニングは収録済み音声を再生します。応答問題は音声の選択肢、文章問題は文字の選択肢です。日中翻訳は解答例を見て自分で採点します。</p>'+
+   card('<p>各科目100点。リスニングは収録済み音声を再生します。応答問題は音声の選択肢、文章問題は文字の選択肢です。筆記の文章読解は5つの空欄と内容理解の6問をまとめて解きます。日中翻訳は解答例を見て自分で採点します。</p>'+
      grade4MockReadings.map((_,index)=>link('?mock='+index,'模擬試験 第'+(index+1)+'回')).join('')));
 }
 const types=['読解','ピンイン','語の意味','漢字を書く','聞き取り','日本語から中国語へ','読解','聞き取り','ことばの運用','語順','聞き取り','読解'];
@@ -575,6 +575,7 @@ function getKey(key){
  if(parts.length===3)return a<lessons.length&&(b<types.length||(a===1&&Object.hasOwn(window.KP_GRADE4_PHOTO_ROUTE?.additions||{},b)||Object.hasOwn(authoredRoute(a)?.questions||{},b)));
  if(parts.length===4&&c===13)return a<stages.length&&b<chapterChallengeCount(a);
  if(parts.length===4&&c===14)return a<grade4RecordedShort.length&&b<20;
+ if(parts.length===4&&c===15)return a<grade4ReadingGroups.length&&b>=50&&b<56;
  if(parts.length===4)return a<mockPapers.length&&b<mockPapers[a].length&&(c===10||c===12);
  return parts.length===5&&a<grade4Vocabulary.length&&b<grade4Vocabulary[a].length&&c<3&&d===11;
 }
@@ -614,6 +615,7 @@ function exercise(k){
  const parts=k.split(':');
  if(parts.length===4&&parts[3]==='13')return chapterChallengeQuestion(Number(parts[1]),Number(parts[2]));
  if(parts.length===4&&parts[3]==='14')return recordedMockQuestion(Number(parts[1]),Number(parts[2]));
+ if(parts.length===4&&parts[3]==='15')return mockReadingQuestion(Number(parts[1]),Number(parts[2]));
  const authored=parts.length===3&&authoredRoute(Number(parts[1]))?.questions[parts[2]];
  if(authored){
    const body=authored.lines?'<div class="g4-reading">'+authored.lines.map(text=>line(text,'')).join('')+'</div>':
@@ -789,9 +791,46 @@ function examPaper(round){
  return questions;
 }
 const mockPapers=legacyPapers.map((_,round)=>examPaper(round));
-// Preserve existing keys for all 40 written questions and all old review
-// questions. Only replaced listening questions use a distinct revision.
-const mockKey=(round,index)=>'grade4:'+round+':'+index+':'+(index<20?14:12);
+// Preserve legacy review keys; use distinct revisions for recorded listening
+// and the six new grouped reading questions. Other written keys are unchanged.
+const mockKey=(round,index)=>'grade4:'+round+':'+index+':'+(index<20?14:index>=50&&index<56?15:12);
+// Compute all five gap offsets against the SAME unmodified original passage, not
+// against previous replacements. This also checks anchor uniqueness and ordering.
+const mockReadingNumbers=['1','2','3','4','5','6'];
+function mockReadingPassage(round){
+ const original=grade4MockReadings[round][1],gaps=grade4ReadingGroups[round].gaps;
+ const offsets=gaps.map(([correct,anchor])=>{
+   const start=original.indexOf(anchor),within=anchor.indexOf(correct);
+   if(start<0||start!==original.lastIndexOf(anchor)||within<0||within!==anchor.lastIndexOf(correct))throw Error('Invalid reading gap anchor');
+   return {start:start+within,length:correct.length};
+ });
+ let pos=0,masked='';
+ offsets.forEach(({start,length},i)=>{
+   if(start<pos)throw Error('Overlapping or out-of-order reading gaps');
+   masked+=escape(original.slice(pos,start))+'<span class="g4-mock-gap" aria-label="空欄'+(i+1)+'">'+mockReadingNumbers[i]+'</span>';
+   pos=start+length;
+ });
+ return masked+escape(original.slice(pos));
+}
+function mockReadingQuestion(round,index){
+ const n=index-50,group=grade4ReadingGroups[round];
+ const entry=n<5?group.gaps[n]:group.match;
+ const choices=n<5?[entry[0],...entry.slice(2,5)]:entry.slice(0,4),tip=entry[n<5?5:4];
+ return {label:'筆記・文章読解',prompt:n<5?'空欄（'+mockReadingNumbers[n]+'）に合うことばを選ぼう':'本文の内容と一致するものを選ぼう',
+  body:'<div class="g4-mock-passage"><small>'+escape(grade4MockReadings[round][0])+' · 共通の文章 1〜6</small><p lang="zh-Hans" class="g4-mock-text">'+mockReadingPassage(round)+'</p></div>',
+  choiceZh:true,choices,tip,points:mockPapers[round][index].points,mockReading:{round,n}};
+}
+const mockReadingAttempts=new Map();
+function mockReadingGroupResult(round){
+ const rows=Array.from({length:6},(_,n)=>{
+   const q=mockReadingQuestion(round,n+50),a=mockReadingAttempts.get(n);
+   return '<li class="'+(a?.ok?'correct':'incorrect')+'"><strong>'+mockReadingNumbers[n]+' '+(a?.ok?'正解':'不正解')+'</strong>'+
+    '<p lang="zh-Hans">あなたの答え：'+escape(a?.selected??'—')+'</p><p lang="zh-Hans">正解：'+escape(q.choices[0])+'</p>'+explain(q)+'</li>';
+ });
+ const total=[...mockReadingAttempts.values()].reduce((sum,a)=>sum+(a.ok?a.points:0),0);
+ return '<section class="g4-mock-reading-result" aria-label="文章読解の解答と解説"><h3>文章読解の結果　'+total+' / 20点</h3>'+
+  '<details open><summary>完成した文章</summary><p class="g4-mock-text" lang="zh-Hans">'+escape(grade4MockReadings[round][1])+'</p></details><ol>'+rows.join('')+'</ol></section>';
+}
 function recordedMockQuestion(round,index){
  if(index<10){
    const [prompt,...row]=grade4RecordedShort[round][index];
@@ -841,7 +880,7 @@ function question(){
    return;
  }
  currentOptions=q.choices?mix(q.choices):[];
- const noHint=q.compactPinyin||/ピンイン|読み方|声調/.test(q.prompt+' '+(q.label||''));
+ const noHint=q.compactPinyin||!!q.mockReading||/ピンイン|読み方|声調/.test(q.prompt+' '+(q.label||''));
  const option=(v,j)=>{
    if(q.mapChoices)return '<button type="button" data-act="pick'+j+'" class="g4-scene-map-choice">'+v.split(' ／ ').map(s=>'<span>'+escape(s)+'</span>').join('')+'</button>';
    if(!q.audioChoices&&zhChoices(k,q))return '<button type="button" data-act="pick'+j+'" data-g4-chinese="'+escape(v)+'" lang="zh-Hans"'+
@@ -849,7 +888,7 @@ function question(){
    return button(q.audioChoices?'選択肢 '+(j+1):v,'pick'+j);
  };
  const input=q.word?'<div id="g4write"></div>':currentOptions.length?'<div class="choices'+(q.compactPinyin?' g4-py-choices':q.mapChoices?' g4-scene-map-choices':'')+'">'+currentOptions.map(option).join('')+'</div>':'<textarea aria-label="中国語の答え" lang="zh" id="response"></textarea>'+button(q.model?'解答例と見比べる':'答え合わせ','check',true);
- show(questionCard(prefix(q.label||types[Number(queue[position].split(':')[2])])+'<h2>'+escape(q.prompt)+'</h2>'+photoArt(q.art)+sceneHint+(noHint?'<div data-g4-py-muted>'+(q.body||'')+'</div>':q.body||'')+(q.fixedListen?'<button type="button" data-act="listen" class="g4-fixed-listen" data-listen-state="idle">▶ 聞く</button><p class="g4-fixed-listen-status" role="status"></p>':q.recordingParts?button('▶ 録音を聞く','listen')+'<p class="g4-fixed-listen-status" role="status" aria-live="polite"></p>':q.audio?button('▶ 聞く','listen'):'')+(q.readAloud?button('▶ 本文を聞く','read-passage')+'<p class="g4-read-status" role="status"></p>':'')+((noHint&&q.label?.includes('声調'))?'<div data-g4-py-muted>'+input+'</div>':input)+'<div id="feedback" aria-live="polite"></div>'));
+ show(questionCard(prefix(q.label||types[Number(queue[position].split(':')[2])])+'<h2>'+escape(q.prompt)+'</h2>'+photoArt(q.art)+sceneHint+(noHint?'<div data-g4-py-muted>'+(q.body||'')+'</div>':q.body||'')+(q.fixedListen?'<button type="button" data-act="listen" class="g4-fixed-listen" data-listen-state="idle">▶ 聞く</button><p class="g4-fixed-listen-status" role="status"></p>':q.recordingParts?button('▶ 録音を聞く','listen')+'<p class="g4-fixed-listen-status" role="status" aria-live="polite"></p>':q.audio?button('▶ 聞く','listen'):'')+(q.readAloud?button('▶ 本文を聞く','read-passage')+'<p class="g4-read-status" role="status"></p>':'')+((noHint&&(q.label?.includes('声調')||q.mockReading))?'<div data-g4-py-muted>'+input+'</div>':input)+'<div id="feedback" aria-live="polite"></div>'));
  lessonReadingControls(main,q.lineAudio);
  if(q.handwrite)window.KP_GRADE4_INK?.mount(main.querySelector('#response'));
  if(q.word)window.KP_HANDWRITE(main.querySelector('#g4write'),q.word,ok=>grade(ok));
@@ -865,8 +904,20 @@ function grade(ok,selectedIndex){
  const k=queue[position],q=exercise(k),sentence=lessonAnswerSentence(k,q);
  if(q.recordingParts)window.KP_COURSE_NARRATION.stop();
  const autoRead=!!(sentence&&q.answerListen);
- if(!autoRead){if(ok)window.KP_AUDIO_SESSION?.playCorrectAnswer?.();else window.KP_WRONG_ANSWER_SOUND?.play();}
+ const deferReading=!!q.mockReading&&paper>=0&&!reviewing;
+ if(!autoRead&&!deferReading){if(ok)window.KP_AUDIO_SESSION?.playCorrectAnswer?.();else window.KP_WRONG_ANSWER_SOUND?.play();}
  if(ok){score++;if(baseTotal&&!reviewing&&(sceneSession||lesson===1&&window.KP_GRADE4_PHOTO_ROUTE?scoreTypes().includes(Number(k.split(':')[2])):position<baseTotal))baseScore++;missed.delete(k);if(paper>=0&&!reviewing)sectionScores[position<20?'listening':'written']+=q.points;}else missed.add(k);
+ if(deferReading){
+   const {round,n}=q.mockReading;
+   mockReadingAttempts.set(n,{ok,points:q.points,selected:currentOptions[selectedIndex]});
+   main.querySelectorAll('.choices button').forEach((b,i)=>{b.disabled=true;if(i===selectedIndex){b.classList.add('g4-mock-selected');b.setAttribute('aria-pressed','true');}});
+   const feedback=main.querySelector('#feedback');
+   feedback.innerHTML=n===5?mockReadingGroupResult(round)+button('次へ','next',true):
+    '<div class="g4-mock-answer-saved" role="status">回答しました（'+(n+1)+' / 6）。6問すべて解いてから、解答と解説を確認できます。</div>'+button('次へ','next',true);
+   feedback.scrollIntoView({block:'nearest'});
+   const api=window.KP_ACCOUNT_API;if(api?.recordPracticeAttempt)pendingWrite=pendingWrite.then(()=>api.recordPracticeAttempt(k,'grade4',ok)).catch(()=>false);
+   return;
+ }
  if(q.choices){main.querySelectorAll('.choices button').forEach((b,i)=>{const right=currentOptions[i]===q.choices[0];if(right||i===selectedIndex){b.classList.add(right?'g4-correct':'g4-wrong');if(b.hasAttribute('data-g4-chinese')){b.dataset.g4Chinese=currentOptions[i];}b.textContent=(right?'○ ':'× ')+currentOptions[i];}else if(q.recordingParts&&q.audioChoices){b.textContent=currentOptions[i];}});}
  main.querySelectorAll('button[data-act]:not([data-act="listen"]):not([data-act="read-passage"]):not([data-act="practice-line-audio"]),textarea').forEach(el=>el.disabled=true);
  document.querySelector('#feedback').classList.toggle('g4-py-result',!!q.compactPinyin);
@@ -929,7 +980,9 @@ async function finish(){
    chapterWords>=0?'grade4-words-'+chapterWords+'-'+vocabStart:challenge>=0?'grade4-stage-'+challenge:'grade4-'+lesson):null;
  const destination=params.has('review')?'./index.html?open=practice':paper>=0?'?exam=1':chapterWords>=0?'?words='+chapterWords:
    challenge>=0?'?stage='+challenge:lesson>=0?'?stage='+stage:'./grade4.html';
- const points=paper>=0&&!reviewing?'<p>リスニング '+sectionScores.listening+' / 100点　筆記 '+sectionScores.written+' / 100点</p>':'';
+ const points=paper>=0&&!reviewing?'<section class="g4-mock-score"><p>リスニング '+sectionScores.listening+' / 100点　筆記 '+sectionScores.written+' / 100点</p>'+
+   '<p class="g4-explanation">'+(sectionScores.listening>=60&&sectionScores.written>=60?'両科目とも目安に到達しました。':sectionScores.listening<60&&sectionScores.written<60?'両科目をもう一度復習してみましょう。':sectionScores.listening<60?'リスニングを重点的に復習しましょう。':'筆記を重点的に復習しましょう。')+'</p>'+
+   '<small>中検4級の合格基準は通常、両科目それぞれ60点ですが、回次により調整されます。この模擬試験の点数は学習の目安です。</small></section>':'';
  const photoRoute=lesson===1&&!reviewing&&window.KP_GRADE4_PHOTO_ROUTE;
  show(card('<h2>'+(photoRoute?'探偵ノートが完成！':'おつかれさま！')+'</h2><p>'+queue.length+'問中 '+score+'問できました。</p>'+(photoRoute?'<p>合格判定の問題：'+baseScore+' / '+baseTotal+'問</p>':'')+points+(passMessage?'<p id="g4PassStatus">'+escape(passMessage)+'</p>':'')+
    (missed.size?button('まちがえた問題をもう一度','retry',true):'')+link(lesson>=0&&paper<0&&chapterWords<0&&challenge<0&&!params.has('review')?destination+'#grade4-lesson-'+lesson:destination,'ルートへ戻る')));
@@ -1081,6 +1134,7 @@ async function start(){
  }
 if(paper>=0){
  back.href='?exam=1';
+ mockReadingAttempts.clear();
  queue=mockPapers[paper].map((_,index)=>mockKey(paper,index));
  question();
 }else if(params.has('exam'))examMap();

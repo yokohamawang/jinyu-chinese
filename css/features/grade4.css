@@ -72,3 +72,17 @@
 .g4-chapter-summary-links b,.g4-chapter-summary-links small{display:block}
 .g4-chapter-summary-links small{margin-top:.13rem;font-size:.75rem;color:color-mix(in srgb,var(--g4-ink) 90%,white)}
 .g4-summary-arrow{flex:0 0 auto;font-size:1.15rem}
+
+/* Five numbered blanks share one readable passage throughout the mock group. */
+.g4-mock-passage{padding:clamp(.65rem,3vw,1rem);background:#eef5ec;border:1px solid #d1e2d1;border-radius:16px;margin:.75rem 0}
+.g4-mock-passage small{display:block;font-size:.83rem;margin-bottom:.45rem;color:#48685c}
+.g4-mock-text{font-size:clamp(1.12rem,4.65vw,1.32rem);line-height:1.9;color:#163e34;word-break:normal;overflow-wrap:anywhere;margin:.35rem 0}
+.g4-mock-gap{display:inline-flex;align-items:center;justify-content:center;min-width:2.05em;padding:0 .22em;margin:0 .12em;border:1px solid #558273;border-radius:.45em;color:#194f40;background:#fffdf2;font-family:system-ui,sans-serif;font-weight:750;vertical-align:baseline;line-height:1.5;white-space:nowrap}
+.g4-card .choices button.g4-mock-selected{background:#d9e7ed;border:2px solid #437786;color:#18475a;opacity:1}
+.g4-mock-answer-saved{padding:.85rem;border-radius:14px;background:#eef4f5;color:#28596a;line-height:1.65}
+.g4-mock-reading-result{background:#edf5e9;padding:clamp(.65rem,3vw,1rem);border-radius:16px;margin:1rem 0}
+.g4-mock-reading-result ol{list-style:none;padding:0;display:grid;gap:.55rem}
+.g4-mock-reading-result li{padding:.65rem;border:1px solid #cadbd0;border-radius:12px;background:#fffdf7;border-left:4px solid #558775}
+.g4-mock-reading-result li.incorrect{border-left-color:#bd7959}
+.g4-mock-reading-result li p{margin:.3em 0;overflow-wrap:anywhere}
+.g4-mock-score{background:#eef5ec;border-radius:14px;padding:.8rem;margin:.7rem 0;line-height:1.65}
