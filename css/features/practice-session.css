@@ -60,3 +60,16 @@ body.ps-question-session{height:100svh;min-height:0;overflow:hidden;padding:0;di
 
 /* A Pre-4 teaching review has its own frame; the question behind it must not scroll. */
 html:has(dialog.ps-teaching-review[open]){overflow:hidden;overscroll-behavior:none}
+
+/* The mock timer must not widen the grid beyond a narrow phone viewport. */
+body.ps-pre4-mock-paper{grid-template-columns:minmax(0,1fr);}
+.ps-pre4-mock-paper .ps-top{min-width:0;width:100%;}
+.ps-pre4-mock-paper .ps-top-title{min-width:0;white-space:normal;line-height:1.2;word-break:keep-all;overflow-wrap:normal;}
+.ps-pre4-mock-paper .ps-main,.ps-pre4-mock-paper>.ps-action-dock{min-width:0;max-width:100%;}
+.ps-pre4-mock-paper .ps-prompt-target{max-width:100%;overflow-wrap:anywhere;}
+@media(max-width:480px){
+ .ps-pre4-mock-paper .ps-top{gap:6px;padding-inline:12px}
+ .ps-pre4-mock-paper .ps-top img[data-kp-teacher]{width:32px;height:32px;flex-basis:32px}
+ .ps-pre4-mock-paper .ps-count{min-width:40px;white-space:nowrap}
+ .ps-pre4-mock-paper .ps-mock-clock{font-size:12px;flex-shrink:0}
+}

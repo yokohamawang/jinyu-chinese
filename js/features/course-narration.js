@@ -96,7 +96,7 @@
    if(!parts.length)return;
    const op={stopped:false,callbacks,utterance:null,source:null,timer:null};active=op;
    window.KP_AUDIO_SESSION?.preparePlayback();
-   const clips=parts.map(lookup);
+   const clips=parts.map(part=>callbacks.recordingClips?.[part] || lookup(part));
    const Ctx=window.AudioContext||window.webkitAudioContext;
    const fallback=()=>callbacks.recordingOnly?finish(op,true):native(op,parts.join(''));
    if(!Ctx||!clips.every(Boolean)){fallback();return;}

@@ -73,7 +73,7 @@ lookup.mount(main,localWords);
 // Keep the action outside the scrolling question pane. Native clicks work for
 // touch, mouse and keyboard without cancelling Safari's pointer events.
 function prepareQuestionLayout(){
- document.body.classList.add('ps-question-session');
+ document.body.classList.add('ps-question-session');if(mockPaper)document.body.classList.add('ps-pre4-mock-paper');
  const title=mockPaper?'準4級 模擬試験 第'+lesson+'回':reviewLesson==='words'?'保存したことば':reviewLesson==='scheduled'?'今日のおさらい':reviewLesson?'まちがいレッスン':reviewOnly?'もういちどチャレンジ':pageTitles[track]||'練習';
  document.getElementById('practiceTopTitle').textContent=title;
  const heading=main.querySelector('.ps-session-heading');
@@ -314,6 +314,13 @@ function playReferenceFile(url,onError,automatic=false){
    clip.onerror=fail;clip.play().catch(fail);
  }catch(error){onError?.();}
 }
+function playMockRecording(text,onError){
+ stopReference();
+ const player=window.KP_COURSE_NARRATION, map=window.KP_PRE4_MOCK?.recordingClips;
+ // New questions must have a verified exact clip. Never silently use a different voice.
+ if(!player||!map||!Object.hasOwn(map,text)){onError?.();return;}
+ player.play(text,{recordingOnly:true,recordingClips:map,onError});
+}
 function listenReference(q,automatic=false){
  stopReference();
  const fromTeaching=pre4Quiz&&mode==='station'&&position===0&&params.get('autolisten')==='1';
@@ -328,7 +335,7 @@ function listenReference(q,automatic=false){
 
 function nextLabel(){return position===questions.length-1?(reviewOnly?'復習を終える':mockPaper&&!immediateRetry?'提出して採点':'結果を見る'):'次の問題へ';}
 function buildDailyQuestion(q){const phrases=new Map(catalog.daily_phrase_bank.map(x=>[x.id,x])),p=phrases.get(q.prompt_id);return[{kind:'choice',context:q.context,prompt:'音声にぴったりの返事は？',target:'音声を聞いて選ぼう',audioText:p.simplified,choices:q.choice_ids.map(id=>{const x=phrases.get(id);return{id,label:x.simplified,pinyin:x.pinyin}}),answerId:q.answer_id,explain:`${p.simplified} → ${phrases.get(q.answer_id).simplified} · ${phrases.get(q.answer_id).ja_meaning}`,reviewKey:'daily:'+q.id,course:'practice-daily'}]}
-function loadQuestion(q){document.getElementById('pre4AnswerReading').replaceChildren();stopReference();if(window.speechSynthesis)speechSynthesis.cancel();answered=false;selected=[];document.getElementById('questionCount').textContent=`${position+1} / ${questions.length}${q.adaptiveReview?' · おさらい':''}`;document.getElementById('progressFill').style.width=`${Math.round(position/questions.length*100)}%`;const context=document.getElementById('sceneLabel'),prompt=document.getElementById('promptText'),target=document.getElementById('promptTarget'),audio=document.getElementById('listenButton'),slots=document.getElementById('answerSlots'),choices=document.getElementById('choiceGrid'),feedback=document.getElementById('feedback'),primary=document.getElementById('primaryAction'),detail=document.getElementById('answerDetail');context.textContent=q.context||'';context.hidden=!q.context;prompt.textContent=q.prompt;target.textContent=q.target||'';if(pre4Teach(q)&&q.kind!=='dictation'&&q.kind!=='order')target.innerHTML=py.target(q.target);audio.hidden=!q.audioText&&!q.audioUrl;audio.onclick=()=>listenReference(q);slots.hidden=q.kind!=='order';slots.replaceChildren();choices.replaceChildren();feedback.textContent='';feedback.className='ps-feedback';detail.textContent='';primary.disabled=true;primary.textContent=q.kind==='order'?'ことばを選んでね':(reviewOnly?'答え合わせ': '答えを選んでね');primary.onclick=()=>{if(q.kind==='order'&&!answered){checkOrder(q);return}if(!answered){return}advance()};
+function loadQuestion(q){document.getElementById('pre4AnswerReading').replaceChildren();stopReference();if(window.speechSynthesis)speechSynthesis.cancel();answered=false;selected=[];document.getElementById('questionCount').textContent=`${position+1} / ${questions.length}${q.adaptiveReview?' · おさらい':''}`;document.getElementById('progressFill').style.width=`${Math.round(position/questions.length*100)}%`;const context=document.getElementById('sceneLabel'),prompt=document.getElementById('promptText'),target=document.getElementById('promptTarget'),audio=document.getElementById('listenButton'),slots=document.getElementById('answerSlots'),choices=document.getElementById('choiceGrid'),feedback=document.getElementById('feedback'),primary=document.getElementById('primaryAction'),detail=document.getElementById('answerDetail');context.textContent=(q.context||'')+(q.recordingOnly||q.audioUrl&&q.reviewKey?.startsWith(pre4.prefix+'mock:')?' · 録音':q.section==='listen'&&q.reviewKey?.startsWith(pre4.prefix+'mock:')?' · 録音がない場合は端末読み上げ':'');context.hidden=!q.context;prompt.textContent=q.prompt;target.textContent=q.target||'';if(pre4Teach(q)&&q.kind!=='dictation'&&q.kind!=='order')target.innerHTML=py.target(q.target);audio.hidden=!q.audioText&&!q.audioUrl;audio.onclick=()=>listenReference(q);slots.hidden=q.kind!=='order';slots.replaceChildren();choices.replaceChildren();feedback.textContent='';feedback.className='ps-feedback';detail.textContent='';primary.disabled=true;primary.textContent=q.kind==='order'?'ことばを選んでね':(reviewOnly?'答え合わせ': '答えを選んでね');primary.onclick=()=>{if(q.kind==='order'&&!answered){checkOrder(q);return}if(!answered){return}advance()};
  // Long Japanese answers are easier to compare as full-width rows on a small phone.
  const stackPre4Choices=pre4Quiz&&mode==='station'&&q.kind==='choice'&&Array.isArray(q.choices)&&
    q.choices.some(choice=>Array.from(String(choice.label||'')).length>=24);
@@ -371,7 +378,7 @@ function loadQuestion(q){document.getElementById('pre4AnswerReading').replaceChi
      }
    };
  }
- else q.choices.forEach((choice,i)=>{const b=document.createElement('button');b.type='button';b.className='ps-choice';if(choice.imageData){const img=document.createElement('img');img.src=choice.imageData;img.alt='';b.append(img)}const label=document.createElement('span');label.innerHTML=`${esc(q.choiceAudio?'選択肢 '+(i+1):choice.label)}${choice.pinyin&&(q.course!==pre4.course||pre4Teach(q))?`<small class="ps-choice-pinyin">${esc(choice.pinyin)}</small>`:''}`;if(pre4Teach(q)&&!pre4JapaneseChoices(q)&&!q.choiceAudio&&py.chinese(choice.label))label.innerHTML=py.html(choice.label,py.questionPairs(choice.label,q));b.append(label);b.onclick=()=>{if(answered)return;b.classList.add('is-tapped');setTimeout(()=>b.classList.remove('is-tapped'),170);answered=true;const ok=choice.id===q.answerId;score+=ok?1:0;b.classList.add(mockPaper&&!immediateRetry?'is-selected':ok?'is-correct':'is-wrong');[...choices.querySelectorAll('.ps-choice')].forEach(x=>x.disabled=true);if(!ok&&(!mockPaper||immediateRetry)){const right=q.choices.find(x=>x.id===q.answerId);choices.querySelectorAll('.ps-choice')[q.choices.indexOf(right)]?.classList.add('is-correct')}if(!mockPaper||immediateRetry)showAnswer(q,ok);
+ else q.choices.forEach((choice,i)=>{const b=document.createElement('button');b.type='button';b.className='ps-choice';if(choice.imageData){const img=document.createElement('img');img.src=choice.imageData;img.alt='';b.append(img)}const label=document.createElement('span');label.innerHTML=`${esc(q.choiceAudio?'選択肢 '+(i+1):choice.label)}${choice.pinyin&&(q.course!==pre4.course||pre4Teach(q))?`<small class="ps-choice-pinyin">${esc(choice.pinyin)}</small>`:''}`;if(pre4Teach(q)&&!pre4JapaneseChoices(q)&&!q.choiceAudio&&py.chinese(choice.label))label.innerHTML=py.html(choice.label,py.questionPairs(choice.label,q));b.append(label);b.onclick=()=>{if(answered)return;if(q.recordingOnly||q.audioUrl)stopReference();b.classList.add('is-tapped');setTimeout(()=>b.classList.remove('is-tapped'),170);answered=true;const ok=choice.id===q.answerId;score+=ok?1:0;b.classList.add(mockPaper&&!immediateRetry?'is-selected':ok?'is-correct':'is-wrong');[...choices.querySelectorAll('.ps-choice')].forEach(x=>x.disabled=true);if(!ok&&(!mockPaper||immediateRetry)){const right=q.choices.find(x=>x.id===q.answerId);choices.querySelectorAll('.ps-choice')[q.choices.indexOf(right)]?.classList.add('is-correct')}if(!mockPaper||immediateRetry)showAnswer(q,ok);
  if(q.course===pre4.course&&!ok&&(!mockPaper||immediateRetry)){
    detail.textContent=`あなたの答え：${choice.label}\n${detail.textContent.split('\n').slice(0,2).join('\n')}`;
    detail.scrollIntoView({block:'nearest'});
@@ -385,9 +392,11 @@ function loadQuestion(q){document.getElementById('pre4AnswerReading').replaceChi
    play.className='ps-audio';
    play.textContent='🔊';
    play.setAttribute('aria-label',`選択肢 ${i+1} を聞く`);
-   play.onclick=()=>speak(choice.label,()=>{
-     if(questions[position]===q&&!answered)feedback.textContent='中国語の音声を再生できませんでした。';
-   });
+   play.onclick=()=>{
+     const failed=()=>{if(questions[position]===q)feedback.textContent='中国語の音声を再生できませんでした。もう一度お試しください。';};
+     if(feedback.textContent==='中国語の音声を再生できませんでした。もう一度お試しください。')feedback.textContent='';
+     if(q.recordingOnly)playMockRecording(choice.label,failed);else speak(choice.label,failed);
+   };
    option.append(b,play);
    choices.append(option);
  }else choices.append(b);
@@ -473,7 +482,7 @@ function advance(){
 function renderMockReview(entries,fullResult){
  if(!entries.length)return '';
  const reviewRow=({question:q,actual,ok,number})=>{
-   const audio=q.audioText||(q.kind==="order"&&q.text)||q.choices&&q.choiceAudio&&q.answerId;
+   const audio=q.audioUrl||q.audioText||(q.kind==="order"&&q.text)||q.choices&&q.choiceAudio&&q.answerId;
    const choiceIndex=q.choices?.findIndex(choice=>choice.id===q.answerId);
    const correct=q.kind==='order'?q.text:q.choiceAudio?`${choiceIndex+1}：${q.answerId}`:q.answerId;
    const selected=actual===null?'未解答':q.choiceAudio?`${q.choices.findIndex(choice=>choice.label===actual)+1}：${actual}`:actual;
@@ -483,7 +492,7 @@ function renderMockReview(entries,fullResult){
        <p>あなたの答え：${pre4JapaneseChoices(q)?esc(selected):py.choice(selected,q)}<br>正解：<strong>${pre4JapaneseChoices(q)?esc(correct):py.choice(correct,q)}</strong></p>
        <p>${py.explanation(q.explain,q)}</p>
        ${lookup.review(q)}
-       ${audio?`<button class="pre4-button" type="button" data-pre4-review-audio="${esc(audio)}">
+       ${audio?`<button class="pre4-button" type="button" data-pre4-review-audio="${esc(audio)}" data-audio-mode="${q.audioUrl?'file':q.recordingOnly?'recording':'normal'}">
          ${q.choiceAudio?'正解の音声を聞く':'問題の音声を聞く'}</button><p role="status"></p>`:''}
      </details></li>`;
  };
@@ -537,7 +546,10 @@ async function finishPre4Quiz(){
    button.onclick=()=>{
      const status=button.nextElementSibling;
      status.textContent='';
-     speak(button.dataset.pre4ReviewAudio,()=>{status.textContent='音声を再生できませんでした。';});
+     const fail=()=>{status.textContent='音声を再生できませんでした。もう一度お試しください。';};
+     if(button.dataset.audioMode==='file')playReferenceFile(button.dataset.pre4ReviewAudio,fail);
+     else if(button.dataset.audioMode==='recording')playMockRecording(button.dataset.pre4ReviewAudio,fail);
+     else speak(button.dataset.pre4ReviewAudio,fail);
    };
  }
  if(!immediateRetry&&pending.length){
