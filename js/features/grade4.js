@@ -123,7 +123,8 @@ const markZh=(value,cls='')=>'<span class="'+cls+'" lang="zh-Hans">'+escape(valu
 // Japanese guidance stays a flat line of text. Chinese examples are marked explicitly.
 const grammarParticles={的:'de',得:'de',地:'de',了:'le'};
 const explain=q=>'<p class="g4-explanation" lang="ja">'+escape(q.tip??'')+'</p>'+
- (q.example?'<div class="g4-explanation-example" lang="zh-Hans">'+escape(q.example)+'</div>':'');
+ (q.example?'<div class="g4-explanation-example" lang="zh-Hans">'+escape(q.example)+'</div>':'')+
+ (q.translationAlternates?.length?'<section class="g4-translation-alternatives" aria-label="別解例"><strong>別解の例</strong>'+q.translationAlternates.map(t=>'<p class="g4-explanation-example" lang="zh-Hans">'+escape(t)+'</p>').join('')+'<p class="g4-explanation">意味・語順が正しければ、ここにない自然な表現も正解です。</p></section>':'');
 const zhChoices=(key,q)=>!!q.choiceZh||q.label==='聞き取り・応答'||q.label==='語順・指定位置'||q.label==='読解・文脈'||
  /^筆記・(文法|声調|文の選択)$/.test(q.label||'')||
  (!q.audioChoices&&key.split(':').length===3&&Number(key.split(':')[2])===8);
@@ -737,6 +738,14 @@ function examPaper(round){
    if(masked===passage)throw Error('Missing passage phrase: '+phrase);
    questions[50+i]={label:'筆記・文章読解',prompt:'前後を読んで空欄に合う語を選ぼう',body:line(masked,''),choiceZh:true,choices:[correct,a,b,c],points:questions[50+i].points,tip};
  });
+ // Keep the original legacyPapers and review keys. Only the current mock paper's
+ // four written translation items use an independent textarea/handwriting answer.
+ grade4MockTranslations[round].forEach((t,i)=>{
+   const points=questions[56+i].points;
+   questions[56+i]={label:'筆記・日中翻訳',prompt:'日本語を中国語に訳しましょう',
+     body:'<p lang="ja">'+escape(t.ja)+'</p><p class="g4-explanation">まず自分で一文を書いてから、解答例と見比べましょう。</p>',
+     model:t.model,translationAlternates:t.alternates,handwrite:true,tip:t.tip,points};
+ });
  questions.slice(0,20).forEach(q=>q.audioChoices=true);
  return questions;
 }
@@ -986,7 +995,10 @@ main.addEventListener('click',e=>{
  if(action.startsWith('pick'))grade(currentOptions[Number(action.slice(4))]===q.choices[0],Number(action.slice(4)));
  if(action==='check'){
    const input=document.querySelector('#response');if(!input.value.trim()){input.focus();return;}
-   input.readOnly=true;e.target.disabled=true;document.querySelector('#feedback').innerHTML='<h3>解答例</h3>'+line(q.model,'')+explain(q)+button('意味と語順が合っていた','yes')+button('復習に入れる','no');
+   input.readOnly=true;e.target.disabled=true;
+   document.querySelector('#feedback').innerHTML='<h3>解答例</h3>'+line(q.model,'')+explain(q)+
+     button(q.translationAlternates?'意味と語順が合っていた（5点）':'意味と語順が合っていた','yes')+
+     button(q.translationAlternates?'復習に入れる（0点）':'復習に入れる','no');
   lessonReadingControls(main.querySelector('#feedback'),q.lineAudio);return;
  }
  if(action==='yes'||action==='no')grade(action==='yes');
