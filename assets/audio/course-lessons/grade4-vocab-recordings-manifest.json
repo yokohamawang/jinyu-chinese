@@ -4236,5 +4236,350 @@
       13165
     ],
     "license": "CC BY-SA 4.0 (Audio-CMN distribution)"
+  },
+  {
+    "word": "刷牙",
+    "pinyin": "shuāyá",
+    "source": "Lingua Libre / CanonNi",
+    "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-CanonNi-%E5%88%B7%E7%89%99.wav",
+    "original_sha1": "6a2333840b4ff6b7cc0e0c961aec5e6b2f82caa8",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      0,
+      9260
+    ],
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "打工",
+    "pinyin": "dǎgōng",
+    "source": "Lingua Libre / Luilui6666",
+    "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-Luilui6666-%E6%89%93%E5%B7%A5.wav",
+    "original_sha1": "a65a95d050bb563101b4c9fa67df24c91f49b9da",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      9260,
+      9836
+    ],
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "冰箱",
+    "pinyin": "bīngxiāng",
+    "source": "Lingua Libre / CanonNi",
+    "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-CanonNi-%E5%86%B0%E7%AE%B1.wav",
+    "original_sha1": "f493193395aa2270426d623fb2ba82e6cbfe5082",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      19096,
+      8876
+    ],
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "意思",
+    "pinyin": "yìsi",
+    "source": "Shtooka Project / Wei Gao, Vion Nicolas",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Zh-y%C3%ACsi.ogg",
+    "original_sha1": "69351fb7d2fd898ca05e7333a547ec2d631f8750",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      27972,
+      10220
+    ],
+    "license": "CC BY 2.0 fr",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "例子",
+    "pinyin": "lìzi",
+    "source": "Lingua Libre / Luilui6666",
+    "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-Luilui6666-%E4%BE%8B%E5%AD%90.wav",
+    "original_sha1": "4c33c382456f263a76d59be2a9403b0875bbae81",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      38192,
+      8492
+    ],
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "点菜",
+    "pinyin": "diǎncài",
+    "source": "Lingua Libre / Luilui6666",
+    "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-Luilui6666-%E7%82%B9%E8%8F%9C.wav",
+    "original_sha1": "5a9816f98ec55bbf6e2b32fa4abc1a4404956124",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      46684,
+      9836
+    ],
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "草莓",
+    "pinyin": "cǎoméi",
+    "source": "Lingua Libre / Jouketou",
+    "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-Jouketou-%E8%8D%89%E8%8E%93.wav",
+    "original_sha1": "71b1beed29bd28cb1ab3b2dc1605d7a0d0a1a2ad",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      56520,
+      10220
+    ],
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "羊肉",
+    "pinyin": "yángròu",
+    "source": "Lingua Libre / CanonNi",
+    "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-CanonNi-%E7%BE%8A%E8%82%89.wav",
+    "original_sha1": "dd50ea61434e9afb2043ca8ff9135e89f82f47e8",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      66740,
+      7532
+    ],
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "鸡肉",
+    "pinyin": "jīròu",
+    "source": "Lingua Libre / Luilui6666",
+    "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-Luilui6666-%E9%B8%A1%E8%82%89.wav",
+    "original_sha1": "bbba1a2639defb1f83c6948feedae0d9babc5ed5",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      74272,
+      9836
+    ],
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "果汁",
+    "pinyin": "guǒzhī",
+    "source": "Lingua Libre / CanonNi",
+    "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-CanonNi-%E6%9E%9C%E6%B1%81.wav",
+    "original_sha1": "f64961d0bbe0718e696733b9deac0f56229c821c",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      84108,
+      9068
+    ],
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "找钱",
+    "pinyin": "zhǎoqián",
+    "source": "Lingua Libre / Luilui6666",
+    "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-Luilui6666-%E6%89%BE%E9%92%B1.wav",
+    "original_sha1": "2446712beb83fab89e11c3fdccbdbdde89006b9d",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      93176,
+      11180
+    ],
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "打折",
+    "pinyin": "dǎzhé",
+    "source": "Lingua Libre / Luilui6666",
+    "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-Luilui6666-%E6%89%93%E6%8A%98.wav",
+    "original_sha1": "ca910e09e628f4336adb4aa87632ba1176361bf0",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      104356,
+      9836
+    ],
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "勺子",
+    "pinyin": "sháozi",
+    "source": "Lingua Libre / CanonNi",
+    "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-CanonNi-%E5%8B%BA%E5%AD%90.wav",
+    "original_sha1": "010823f7d18e38f3f2077ace475860ec91691ee2",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      114192,
+      7916
+    ],
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "出租车",
+    "pinyin": "chūzūchē",
+    "source": "Lingua Libre / CanonNi",
+    "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-CanonNi-%E5%87%BA%E7%A7%9F%E8%BD%A6.wav",
+    "original_sha1": "3068de2eca387789a4f8cf70b402f9d236bc2c56",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      122108,
+      9644
+    ],
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "堵车",
+    "pinyin": "dǔchē",
+    "source": "Lingua Libre / CanonNi",
+    "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-CanonNi-%E5%A0%B5%E8%BD%A6.wav",
+    "original_sha1": "4f371a7a215e77bf6cd12231ad1b3af678eacac9",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      131752,
+      6956
+    ],
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "咳嗽",
+    "pinyin": "késou",
+    "source": "Lingua Libre / CanonNi",
+    "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-CanonNi-%E5%92%B3%E5%97%BD.wav",
+    "original_sha1": "728441d9c69f996c24969e170b0177ac0e457617",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      138708,
+      7724
+    ],
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "任何",
+    "pinyin": "rènhé",
+    "source": "Shtooka Project / Wei Gao, Vion Nicolas",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Zh-r%C3%A8nh%C3%A9.ogg",
+    "original_sha1": "cd0eac6a6af62df56b86e29dd4893c1c94a19811",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      146432,
+      11180
+    ],
+    "license": "CC BY 2.0 fr",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "暂时",
+    "pinyin": "zànshí",
+    "source": "Lingua Libre / CanonNi",
+    "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-CanonNi-%E6%9A%82%E6%97%B6.wav",
+    "original_sha1": "dc9d52a3f3766b6ab6f4767fa743e15682b2b025",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      157612,
+      9836
+    ],
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "浅",
+    "pinyin": "qiǎn",
+    "source": "Shtooka Project / Wei Gao, Vion Nicolas",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Zh-qi%C7%8En.ogg",
+    "original_sha1": "b39405d2e97761de1e0678ae375743eb1528f3af",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      167448,
+      9452
+    ],
+    "license": "CC BY 2.0 fr",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "重",
+    "pinyin": "zhòng",
+    "source": "Shtooka Project / Wei Gao, Vion Nicolas",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Zh-zh%C3%B2ng.ogg",
+    "original_sha1": "29df53d5b7361a4d0f1dba17529e28b2236cba02",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      176900,
+      5420
+    ],
+    "license": "CC BY 2.0 fr",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "管理",
+    "pinyin": "guǎnlǐ",
+    "source": "Lingua Libre / CanonNi",
+    "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-CanonNi-%E7%AE%A1%E7%90%86.wav",
+    "original_sha1": "ebb52a0f5cd8433a6c73f17b06916207c765e918",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      182320,
+      7724
+    ],
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "除了",
+    "pinyin": "chúle",
+    "source": "Lingua Libre / Jouketou",
+    "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-Jouketou-%E9%99%A4%E4%BA%86.wav",
+    "original_sha1": "ea4888e11531ab475c3b3eed9539b07703f70611",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      190044,
+      8300
+    ],
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
+  },
+  {
+    "word": "目的",
+    "pinyin": "mùdì",
+    "source": "Lingua Libre / CanonNi",
+    "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-CanonNi-%E7%9B%AE%E7%9A%84.wav",
+    "original_sha1": "86597b54fd7fe5a9d33fc911072d633af40c1a69",
+    "clip": [
+      "g4-commons-vocab-301.939.bin",
+      198344,
+      7724
+    ],
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "MP3 conversion and level adjustment only; speed/pitch unchanged"
   }
 ]
