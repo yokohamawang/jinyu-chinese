@@ -19,8 +19,31 @@ function refreshSceneMask(){screen.classList.toggle('answer-masked',mode==='blan
 const say=s=>$('status').textContent=s,shot=()=>ep.shots[index],time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'),speechIndices=()=>ep.shots.map((s,i)=>s.zh?i:-1).filter(i=>i>=0);
 function blankText(s){const pos=s.zh.indexOf(s.blank);return esc(s.zh.slice(0,pos))+'<span class="blank">　</span>'+esc(s.zh.slice(pos+s.blank.length))}
 function cnText(s,key=false){if(mode==='blank'&&!answers[index]&&s.zh)return blankText(s);return esc(s.zh)}
+// Keep each pronunciation directly above its Chinese character as a single wrapping unit.
+// 儿化 finals (nǎr, zhèr, wánr, diǎnr...) belong to the two-character base.
+function alignedText(s,displayPy,raw=esc(s.zh)){
+ if(!displayPy||!s.py||!s.zh)return '<div class="cn" lang="zh-Hans">'+raw+'</div>';
+ const chars=Array.from(s.zh), syllables=s.py.normalize('NFC').match(/[\p{Script=Latin}\p{M}]+/gu)||[],han=/\p{Script=Han}/u;
+ let i=0,units=[],leading='';
+ for(let j=0;j<chars.length;j++){
+  const ch=chars[j];
+  if(!han.test(ch)){
+   if(/^[“‘（《「『【〔〈]$/u.test(ch)||!units.length)leading+=ch;
+   else units[units.length-1].after+=ch;
+   continue;
+  }
+  if(i>=syllables.length)return '<div class="pinyin">'+esc(s.py)+'</div><div class="cn" lang="zh-Hans">'+raw+'</div>';
+  const py=syllables[i++];let z=ch;
+  if(chars[j+1]==='儿'&&/r$/i.test(py)&&!/^e?r$/i.test(py.normalize('NFD').replace(/\p{M}/gu,''))){z+=chars[++j];}
+  units.push({py,z,before:leading,after:''});leading='';
+ }
+ if(i!==syllables.length||!units.length)return '<div class="pinyin">'+esc(s.py)+'</div><div class="cn" lang="zh-Hans">'+raw+'</div>';
+ if(leading)units[units.length-1].after+=leading;
+ return '<div class="cn kp-annotated" lang="zh-Hans" aria-label="'+esc(s.zh)+'">'+units.map(u=>'<span class="kp-py-unit" aria-hidden="true"><span class="kp-py-reading">'+esc(u.py)+'</span>'+(u.before?'<span class="kp-py-prefix">'+esc(u.before)+'</span>':'')+'<span class="kp-hanzi">'+esc(u.z)+'</span>'+(u.after?'<span class="kp-py-suffix">'+esc(u.after)+'</span>':'')+'</span>').join('')+'</div>';
+}
+
 function sync(){const s=shot(),t=s.start+(Number.isFinite(a.currentTime)?a.currentTime:0);$('seek').value=Math.min(ep.duration,t);$('time').textContent=time(t)+' / '+time(ep.duration);$('play').textContent=running?'Ⅱ':'▶';$('play').setAttribute('aria-label',running?'一時停止':'再生');$('coverPlay').hidden=started||running;$('count').textContent=(index+1)+' / '+ep.shots.length;}
-function subtitle(s){if(!s.zh)return '<div class="jp">'+esc(s.ja)+'</div>';const hide=mode==='blank'&&!answers[index];return (showPy&&!hide?'<div class="pinyin">'+esc(s.py)+'</div>':'')+'<div class="cn" lang="zh-Hans">'+cnText(s)+'</div>'+(showJa&&!hide?'<div class="jp">'+esc(s.ja)+'</div>':'')}
+function subtitle(s){if(!s.zh)return '<div class="jp">'+esc(s.ja)+'</div>';const hide=mode==='blank'&&!answers[index];return alignedText(s,showPy&&!hide,cnText(s))+(showJa&&!hide?'<div class="jp">'+esc(s.ja)+'</div>':'')}
 function sceneImage(){const s=shot();screen.classList.toggle("kp-photo-story",!!s.photoBackdrop);$('picture').src=s.img;$('picture').alt=s.speaker?ep.title+' · '+s.speaker:ep.title;$('title').textContent=ep.title;$('caption').innerHTML=subtitle(s);refreshSceneMask();window.KP_SCENE_LIPS?.setScene(screen,ep,index,a);screen.classList.remove('running');void screen.offsetWidth;if(running)screen.classList.add('running');const next=ep.shots[index+1];if(next){const im=new Image();im.src=next.img}sync()}
 function setLine(){document.querySelectorAll('.line[data-i]').forEach(el=>{const active=+el.dataset.i===index;el.classList.toggle('active',active);if(active)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current')})}
 function micBusy(){return micPending||recording!==null}
@@ -89,10 +112,10 @@ function monitor(m,st,rec){
 }
 function buttons(){return '<div class="actionbar"><button data-act="listen">▶ お手本を聞く</button><button data-act="nextline">次の文 ›</button></div>'}
 function renderPanel(){window.KP_SCENE_MISSIONS?.stopAudio();const s=shot(),p=$('panel'),ids=speechIndices();
- if(mode==='subtitle'){p.innerHTML='<p class="note">'+esc(ep.subtitle)+'　文をタップするとその場面から再生できます。</p><div class="transcript" aria-label="字幕一覧">'+ep.shots.map((q,i)=>q.zh?'<article class="line" data-i="'+i+'"><div><div class="stamp">'+time(q.start)+' – '+time(q.start+q.duration)+' · '+esc(q.speaker)+'</div>'+(showPy?'<div class="pinyin">'+esc(q.py)+'</div>':'')+'<div class="cn" lang="zh-Hans">'+esc(q.zh)+'</div>'+(showJa?'<div class="jp">'+esc(q.ja)+'</div>':'')+'</div><div class="actions"><button data-line="'+i+'" aria-label="この文を聞く">▶</button><button data-repeat="'+i+'" aria-label="この文を繰り返す">↻</button></div></article>':'').join('')+'</div>';setLine();const list=p.querySelector('.transcript'),active=list?.querySelector('.line.active');if(list&&active)list.scrollTop=Math.max(0,active.offsetTop-list.offsetTop-4)}
- if(mode==='blank'){const solved=!!answers[index],completed=ids.filter(i=>answers[i]).length;p.innerHTML='<p class="note">音声を聞いて、空欄に入ることばを選ぼう。　'+completed+' / '+ids.length+' 文</p><div class="practice">'+(solved&&showPy?'<div class="pinyin">'+esc(s.py)+'</div>':'')+'<div class="cn" lang="zh-Hans">'+(solved?esc(s.zh):blankText(s))+'</div>'+(solved&&showJa?'<div class="jp">'+esc(s.ja)+'</div>':'')+'<div class="actionbar"><button data-act="listen">▶ 文を聞く</button></div><div class="opts">'+s.options.map(o=>'<button data-answer="'+esc(o)+'" '+(solved?'disabled class="'+(o===s.blank?'right':'')+'"':wrong[index]===o?'class="wrong"':'')+'>'+esc(o)+'</button>').join('')+'</div><div class="response" role="status">'+(solved?'✓ 正解！ '+esc(s.hint):wrong[index]?'もう一度聞いてみよう。':'')+'</div>'+(solved?'<div class="actionbar"><button class="primary" data-act="nextline">'+(completed===ids.length?'もう一度練習':'次の文 ›')+'</button></div>':'')+'</div>'}
- if(mode==='shadow'){p.innerHTML='<p class="note">お手本を聞き、同じリズムで声に出そう。録音して聞き比べられます。　'+(ids.indexOf(index)+1)+' / '+ids.length+' 文</p><div class="practice">'+(showPy?'<div class="pinyin">'+esc(s.py)+'</div>':'')+'<div class="cn" lang="zh-Hans">'+esc(s.zh)+'</div>'+(showJa?'<div class="jp">'+esc(s.ja)+'</div>':'')+buttons()+recordControls()+'</div>'}
- if(mode==='key'){p.innerHTML='<p class="note">日常で使いたい表現。▶ で元の例文を聞けます。</p><div class="keylist">'+ids.map(i=>{const q=ep.shots[i];return '<article class="line" data-i="'+i+'"><div><div class="keymark">'+esc(q.key)+'</div><div class="jp">'+esc(q.hint)+'</div><div class="cn" lang="zh-Hans">'+esc(q.zh)+'</div>'+(showPy?'<div class="pinyin">'+esc(q.py)+'</div>':'')+(showJa?'<div class="jp">'+esc(q.ja)+'</div>':'')+'</div><div class="actions"><button data-line="'+i+'" aria-label="例文を聞く">▶</button></div></article>'}).join('')+'</div>';setLine()}
+ if(mode==='subtitle'){p.innerHTML='<p class="note">'+esc(ep.subtitle)+'　文をタップするとその場面から再生できます。</p><div class="transcript" aria-label="字幕一覧">'+ep.shots.map((q,i)=>q.zh?'<article class="line" data-i="'+i+'"><div><div class="stamp">'+time(q.start)+' – '+time(q.start+q.duration)+' · '+esc(q.speaker)+'</div>'+alignedText(q,showPy)+(showJa?'<div class="jp">'+esc(q.ja)+'</div>':'')+'</div><div class="actions"><button data-line="'+i+'" aria-label="この文を聞く">▶</button><button data-repeat="'+i+'" aria-label="この文を繰り返す">↻</button></div></article>':'').join('')+'</div>';setLine();const list=p.querySelector('.transcript'),active=list?.querySelector('.line.active');if(list&&active)list.scrollTop=Math.max(0,active.offsetTop-list.offsetTop-4)}
+ if(mode==='blank'){const solved=!!answers[index],completed=ids.filter(i=>answers[i]).length;p.innerHTML='<p class="note">音声を聞いて、空欄に入ることばを選ぼう。　'+completed+' / '+ids.length+' 文</p><div class="practice">'+alignedText(s,solved&&showPy,solved?esc(s.zh):blankText(s))+(solved&&showJa?'<div class="jp">'+esc(s.ja)+'</div>':'')+'<div class="actionbar"><button data-act="listen">▶ 文を聞く</button></div><div class="opts">'+s.options.map(o=>'<button data-answer="'+esc(o)+'" '+(solved?'disabled class="'+(o===s.blank?'right':'')+'"':wrong[index]===o?'class="wrong"':'')+'>'+esc(o)+'</button>').join('')+'</div><div class="response" role="status">'+(solved?'✓ 正解！ '+esc(s.hint):wrong[index]?'もう一度聞いてみよう。':'')+'</div>'+(solved?'<div class="actionbar"><button class="primary" data-act="nextline">'+(completed===ids.length?'もう一度練習':'次の文 ›')+'</button></div>':'')+'</div>'}
+ if(mode==='shadow'){p.innerHTML='<p class="note">お手本を聞き、同じリズムで声に出そう。録音して聞き比べられます。　'+(ids.indexOf(index)+1)+' / '+ids.length+' 文</p><div class="practice">'+alignedText(s,showPy)+(showJa?'<div class="jp">'+esc(s.ja)+'</div>':'')+buttons()+recordControls()+'</div>'}
+ if(mode==='key'){p.innerHTML='<p class="note">日常で使いたい表現。▶ で元の例文を聞けます。</p><div class="keylist">'+ids.map(i=>{const q=ep.shots[i];return '<article class="line" data-i="'+i+'"><div><div class="keymark">'+esc(q.key)+'</div><div class="jp">'+esc(q.hint)+'</div>'+alignedText(q,showPy)+(showJa?'<div class="jp">'+esc(q.ja)+'</div>':'')+'</div><div class="actions"><button data-line="'+i+'" aria-label="例文を聞く">▶</button></div></article>'}).join('')+'</div>';setLine()}
  window.KP_SCENE_MISSIONS?.mount(p,ep,mode,stop);
  $('caption').innerHTML=subtitle(s);
  refreshAudioControls();refreshSceneMask();
