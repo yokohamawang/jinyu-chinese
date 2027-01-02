@@ -336,9 +336,10 @@
     if(practiceReviewFrame)back.target='_top';
     const glosses=dictionary;
     const supportingExamples = item.supportingExamples || [];
-    const lines = item.sentences ? item.sentences.map(([text])=>sentenceTokens(text,glosses)) :
+    const sentences=item.sentences&&unit.unit_id==='pre4-u01'&&number===5&&item.sentences[0]?.[0]==='你好，我姓陈。'&&item.sentences[1]?.[0]==='您好，请问您贵姓？'?[item.sentences[1],item.sentences[0],...item.sentences.slice(2)]:item.sentences;
+    const lines = sentences ? sentences.map(([text])=>sentenceTokens(text,glosses)) :
       [item.ask,item.reply,...supportingExamples.map(([text])=>sentenceTokens(text,glosses))];
-    const translations = item.sentences ? item.sentences.map(([,translation])=>translation) : [item.jaAsk,item.jaReply,...supportingExamples.map(([,translation])=>translation)];
+    const translations = sentences ? sentences.map(([,translation])=>translation) : [item.jaAsk,item.jaReply,...supportingExamples.map(([,translation])=>translation)];
     const endings = item.sentences ? lines.map(()=>'') : item.endings ||[item.ask.some(w=>['谁','什么','吗','几','哪儿','几本','几口','几杯','几斤','几点','几月','几号','是不是','哪','多久','多少','怎么','怎么样','星期几','呢','还是','哪只'].includes(w))?'？':'。','。'];
     const texts=lines.map((line,i)=>line.join('')+(endings[i]||''));
     const sections=lines.map((line,i)=>{
@@ -478,7 +479,7 @@
           location.replace('./games/exam-support/pre4-apology-lesson/index.html?v=301.674');return;
         }
         if(unitId==='pre4-u01' && i>=5 && i<=7 && params.get('layout')!=='classic'){
-          location.replace('./games/exam-support/pre4-context/lesson-'+i+'.html?v=301.674');return;
+          location.replace('./games/exam-support/pre4-context/lesson-'+i+'.html?v='+(i===5?301.927:301.674)+'');return;
         }
         if(unitId==='pre4-u02' && i>=1 && i<=6 && params.get('layout')!=='classic'){
           location.replace('./games/exam-support/pre4-family/lesson-'+i+'.html?v=301.674');return;
